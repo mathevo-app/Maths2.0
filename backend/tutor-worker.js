@@ -29,7 +29,19 @@ async function authenticate(token, env) {
   if (!response.ok) throw new Refusal(401, "Session invalide ou expirée.");
   const user = await response.json();
   if (!user?.id) throw new Refusal(401, "Session invalide ou expirée.");
+  // Pas de compte anonyme ni d'adresse non confirmée : ils permettraient de multiplier les quotas gratuits.
+  if (user.is_anonymous === true || !(user.email_confirmed_at || user.confirmed_at)) throw new Refusal(403, "Confirme ton adresse e-mail pour utiliser le tuteur.");
   return user;
+}
+
+// Limite de débit par compte (Premium compris), au mieux : le compteur est propre à chaque instance du Worker.
+// Elle borne le coût d'un compte qui enverrait des requêtes en boucle ; une règle Cloudflare « Rate limiting » reste recommandée.
+const WINDOW_MS = 10 * 60 * 1000, MAX_REQUESTS = 30, hits = new Map();
+function rateLimit(key) {
+  const now = Date.now(), recent = (hits.get(key) || []).filter(t => now - t < WINDOW_MS);
+  if (recent.length >= MAX_REQUESTS) { hits.set(key, recent); throw new Refusal(429, "Trop de requêtes. Réessaie dans quelques minutes."); }
+  recent.push(now); hits.set(key, recent);
+  if (hits.size > 5000) for (const [k, v] of hits) if (now - v[v.length - 1] > WINDOW_MS) hits.delete(k);
 }
 
 async function checkPremium(token, env) {
@@ -112,6 +124,7 @@ export default {
       if (!env.OPENAI_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.BILLING) throw new Error("Configuration du tuteur incomplète.");
       const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
       const user = await authenticate(token, env);
+      rateLimit(user.id);
       const { mode, text, image, messages } = await readPayload(request);
 
       const isPremium = await checkPremium(token, env);

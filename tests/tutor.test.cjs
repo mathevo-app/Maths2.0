@@ -154,15 +154,15 @@ function world(options = {}) {
     } }
   };
   const fakeFetch = async (url, init) => {
-    if (url.startsWith("https://sb.test")) return init.headers.Authorization === "Bearer bon" ? reply({ id: "u1" }) : reply({}, 401);
+    if (url.startsWith("https://sb.test")) return init.headers.Authorization === "Bearer bon" ? reply({ id: "u1", email_confirmed_at: "2026-01-01T00:00:00Z", ...(options.anonymous ? { is_anonymous: true } : {}), ...(options.unconfirmed ? { email_confirmed_at: null } : {}) }) : reply({}, 401);
     calls.push(JSON.parse(init.body));
     return options.openai ? options.openai() : reply({ choices: [{ message: { content: "Réponse" } }] });
   };
   return { env, calls, quota, fakeFetch };
 }
-async function ask(w, body = {}, token = "bon") {
+async function ask(w, body = {}, token = "bon", fresh = false) {
   const source = fs.readFileSync(path.resolve(__dirname, "..", "backend", "tutor-worker.js"), "utf8");
-  const worker = (await import("data:text/javascript," + encodeURIComponent(source))).default;
+  const worker = (await import("data:text/javascript," + encodeURIComponent(source + (fresh ? "\n//" + Math.random() : "")))).default;
   const real = globalThis.fetch, log = console.error;
   globalThis.fetch = w.fakeFetch; console.error = () => {};
   try {
@@ -205,4 +205,26 @@ test("serveur : une panne OpenAI rend le message gratuit et ne divulgue rien", a
   assert.ok(!JSON.stringify(r).includes("SECRET"));
   assert.deepEqual(w.quota, ["reserve", "release"]);
   assert.equal(TOOLS.classifyProblem(r).key, "credits");
+});
+
+test("serveur : un compte anonyme ou non confirmé n'obtient ni quota gratuit ni appel payant", async () => {
+  for (const options of [{ anonymous: true }, { unconfirmed: true }, { anonymous: true, premium: true }]) {
+    const w = world(options), r = await ask(w);
+    assert.deepEqual([r.status, w.calls.length, w.quota.length], [403, 0, 0], JSON.stringify(options));
+  }
+});
+
+test("serveur : un compte Premium ne peut pas envoyer des requêtes en boucle", async () => {
+  const w = world({ premium: true });
+  const source = fs.readFileSync(path.resolve(__dirname, "..", "backend", "tutor-worker.js"), "utf8");
+  const worker = (await import("data:text/javascript," + encodeURIComponent(source + "\n//rate" + Math.random()))).default;
+  const real = globalThis.fetch, log = console.error;
+  globalThis.fetch = w.fakeFetch; console.error = () => {};
+  const codes = [];
+  try {
+    for (let i = 0; i < 32; i++) codes.push((await worker.fetch(new Request("https://w.test/api/tutor", { method: "POST", headers: { Authorization: "Bearer bon" }, body: JSON.stringify({ mode: "tutor", text: "question" }) }), w.env)).status);
+  } finally { globalThis.fetch = real; console.error = log; }
+  assert.ok(codes.slice(0, 30).every(code => code === 200), "les 30 premières requêtes passent");
+  assert.deepEqual(codes.slice(30), [429, 429]);
+  assert.equal(w.calls.length, 30, "aucun appel payant au-delà de la limite");
 });

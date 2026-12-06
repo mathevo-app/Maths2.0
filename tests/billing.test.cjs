@@ -16,7 +16,7 @@ async function world(subs = {}, stripeState = {}) {
   const reply = (data, status = 200) => new Response(JSON.stringify(data), { status });
   const fake = async (url, init = {}) => {
     const u = new URL(url);
-    if (u.pathname === "/auth/v1/user") { const token = init.headers.Authorization.slice(7); return token.startsWith("u") ? reply({ id: token, email: "t@test.invalid" }) : reply({}, 401); }
+    if (u.pathname === "/auth/v1/user") { const token = init.headers.Authorization.slice(7); return token.startsWith("u") ? reply({ id: token, email: "t@test.invalid", email_confirmed_at: "2026-01-01T00:00:00Z", ...(token.startsWith("u-anon") ? { is_anonymous: true } : {}), ...(token.startsWith("u-unconfirmed") ? { email_confirmed_at: null } : {}) }) : reply({}, 401); }
     if (u.host === "sb.test") {
       if (u.pathname.includes("/rpc/")) return reply(3);
       if (u.pathname.includes("ai_message_usage")) return reply([{ messages_used: 3 }]);
@@ -175,4 +175,34 @@ test("sécurité des pages : MathJax sûr, PDF sans exécution, scripts externes
   assert.ok(read("app.html").includes("load: ['ui/safe']"));
   for (const call of read("app.js").match(/getDocument\(\{[^}]*\}\)/g)) assert.ok(call.includes("isEvalSupported:false"));
   for (const tag of read("app.html").match(/<script[^>]+src="https:[^>]+>/g)) assert.ok(tag.includes("integrity="), tag);
+});
+
+test("comptes anonymes ou non confirmés : refus des routes sensibles, suppression toujours possible", async () => {
+  const w = await world({ sub_1: subscription() });
+  for (const token of ["u-anon", "u-unconfirmed"]) {
+    for (const route of ["/api/checkout", "/api/subscription", "/api/ai-entitlement", "/api/portal", "/api/feedback"]) {
+      assert.equal((await w.call(route, { token, body: { plan: "monthly_flex", category: "bug", message: "bonjour tout le monde" } })).status, 403, token + " " + route);
+    }
+  }
+  assert.equal(w.sent.length, 0, "aucun objet Stripe créé");
+  // La suppression n'exige pas d'adresse confirmée (la simulation ne gère pas l'API d'administration : seul le refus 401/403 est exclu).
+  assert.ok(![401, 403].includes((await w.call("/api/account/delete", { token: "u-unconfirmed", body: { confirm: "SUPPRIMER" } })).status));
+});
+
+test("le schéma protège le quota du tuteur : pas d'accès navigateur, fonctions réservées au serveur", () => {
+  const sql = fs.readFileSync(path.resolve(__dirname, "..", "backend", "schema.sql"), "utf8");
+  assert.match(sql, /create table if not exists public\.ai_message_usage/);
+  assert.match(sql, /alter table public\.ai_message_usage enable row level security/);
+  assert.match(sql, /revoke all on public\.ai_message_usage from anon, authenticated/);
+  for (const fn of ["reserve_ai_message(uuid, integer)", "release_ai_message(uuid)"]) {
+    assert.ok(sql.includes("revoke all on function public." + fn + " from public, anon, authenticated"), fn);
+    assert.ok(sql.includes("grant execute on function public." + fn + " to service_role"), fn);
+  }
+  assert.match(sql, /revoke all on public\.beta_feedback from anon, authenticated/);
+});
+
+test("les en-têtes CORS du navigateur n'annoncent pas l'en-tête interne du tuteur", async () => {
+  const worker = (await import("data:text/javascript," + encodeURIComponent(source + "\n//cors"))).default;
+  const response = await worker.fetch(new Request("https://w.test/api/checkout", { method: "OPTIONS" }), env);
+  assert.ok(!/internal/i.test(response.headers.get("Access-Control-Allow-Headers")));
 });

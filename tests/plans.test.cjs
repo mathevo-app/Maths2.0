@@ -16,7 +16,7 @@ async function world({ sub, row, portals = [] } = {}) {
   const reply = (data, status = 200) => new Response(JSON.stringify(data), { status });
   const fake = async (url, init = {}) => {
     const u = new URL(url), method = init.method || "GET";
-    if (u.pathname === "/auth/v1/user") return reply({ id: "u1", email: "t@test.invalid" });
+    if (u.pathname === "/auth/v1/user") return reply({ id: "u1", email: "t@test.invalid", email_confirmed_at: "2026-01-01T00:00:00Z" });
     if (u.host === "sb.test") {
       if (method === "DELETE") { calls.push({ method, path: u.pathname }); return new Response(null, { status: 204 }); }
       if (method === "POST") return reply([JSON.parse(init.body)]);

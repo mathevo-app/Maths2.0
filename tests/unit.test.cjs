@@ -78,7 +78,7 @@ async function call(request, { row = null, stripeStatus = "active", stripeFails 
   global.fetch = async (url, options = {}) => {
     url = String(url);
     outgoing.push({ url, body: String(options.body || "") });
-    if (url.includes("/auth/v1/user")) return reply({ id: "user-1", email: "eleve@exemple.test" });
+    if (url.includes("/auth/v1/user")) return reply({ id: "user-1", email: "eleve@exemple.test", email_confirmed_at: "2026-01-01T00:00:00Z" });
     if (url.includes("/rest/v1/")) {
       if (dbFails) return reply({ message: "DETAIL-INTERNE" }, 500);
       if (options.method === "POST") { writes.push(JSON.parse(options.body)); return reply([]); }

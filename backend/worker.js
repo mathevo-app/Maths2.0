@@ -33,7 +33,7 @@ const subscriptionRow=async(env,userId)=>(await db(env,"user_subscriptions?selec
 class PublicError extends Error{constructor(message,status=400){super(message);this.status=status;}}
 // Une origine ne contient pas de chemin ; sans configuration, aucune origine n'est autorisée.
 const allowedOrigin=env=>{try{return new URL(env.ALLOWED_ORIGIN||env.APP_URL).origin}catch{return "null"}};
-const cors=(env)=>({"Access-Control-Allow-Origin":allowedOrigin(env),"Access-Control-Allow-Headers":"Authorization,Content-Type,Stripe-Signature,X-Tutor-Internal-Secret","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Vary":"Origin"});
+const cors=(env)=>({"Access-Control-Allow-Origin":allowedOrigin(env),"Access-Control-Allow-Headers":"Authorization,Content-Type","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Vary":"Origin"});
 const json=(data,status=200,env={})=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...cors(env)}});
 const withQuery=(address,key,value)=>{const url=new URL(address);url.searchParams.set(key,value);return url.toString();};
 // Plafonds de taille : les corps légitimes sont petits (évènement Stripe compris).
@@ -56,13 +56,16 @@ function rateLimit(key,max){
  recent.push(now);hits.set(key,recent);
  if(hits.size>5000)for(const [k,v] of hits)if(now-v[v.length-1]>WINDOW_MS)hits.delete(k);
 }
-async function userFromRequest(request,env){
+// strict=false : la suppression de compte reste toujours possible, même pour un compte non confirmé.
+async function userFromRequest(request,env,strict=true){
  const token=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
  if(!token)throw new PublicError("Authentification requise.",401);
  const r=await fetch(env.SUPABASE_URL+"/auth/v1/user",{headers:{apikey:env.SUPABASE_ANON_KEY,Authorization:"Bearer "+token}});
  if(!r.ok)throw new PublicError("Session invalide ou expirée.",401);
  const user=await r.json();
  if(!user?.id)throw new PublicError("Session invalide ou expirée.",401);
+ // Pas de compte anonyme ni d'adresse non confirmée : ils permettraient de multiplier les comptes gratuits.
+ if(strict&&(user.is_anonymous===true||!(user.email_confirmed_at||user.confirmed_at)))throw new PublicError("Confirme ton adresse e-mail pour utiliser cette fonction.",403);
  return user;
 }
 async function db(env,path,options={}){
@@ -196,6 +199,7 @@ export default {
    }
    if(url.pathname==="/api/subscription"&&request.method==="POST"){
     const user=await userFromRequest(request,env);
+    rateLimit("subscription:"+user.id,60);
     const row=await subscriptionRow(env,user.id);
     return json({active:entitled(env,row),status:row?.status||"inactive",currentPeriodEnd:row?.current_period_end||null,manageable:!!row?.stripe_customer_id},200,env);
    }
@@ -227,7 +231,7 @@ export default {
    }
    // Suppression du compte demandée par son propriétaire (exigée par les boutiques d'applications).
    if(url.pathname==="/api/account/delete"&&request.method==="POST"){
-    const user=await userFromRequest(request,env);
+    const user=await userFromRequest(request,env,false);
     rateLimit("delete:"+user.id,3);
     if((await readJson(request)).confirm!=="SUPPRIMER")throw new PublicError("Confirmation manquante.");
     const id=encodeURIComponent(user.id);
