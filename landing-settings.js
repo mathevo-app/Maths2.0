@@ -2,6 +2,7 @@
    (préférences partagées par prefs.js). Les textes sont écrits en français et traduits par i18n.js. */
 (() => {
   "use strict";
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {}));
   const P = window.MathEvoPrefs;
   const toggle = document.getElementById("prefsToggle");
   const panel = document.getElementById("prefsPanel");

@@ -9,7 +9,7 @@ const A = require("./mathevo-adapter.js");
 
 const root = path.resolve(__dirname, "..");
 const context = vm.createContext({ window: {}, console });
-for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
+for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 const TOPICS = JSON.parse(JSON.stringify(context.window.TOPICS));
 const EXERCISES = JSON.parse(JSON.stringify(context.window.EXERCISES));
 

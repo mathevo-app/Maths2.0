@@ -178,7 +178,7 @@
       w.confirm = () => true; q("#tutorSolution").click(); await wait(600); check(aiCalls[3].text.includes("demande explicitement la solution"), "solution");
       q("#chatInput").value = "autre question"; q("#sendChat").click(); await wait(600); check(!aiCalls[4].text.includes("demande explicitement la solution"), "mode solution resté actif");
     });
-    await test("cours : les 26 fiches affichent démonstrations en étapes et contre-exemples sans formule cassée", async () => {
+    await test("cours : toutes les fiches affichent démonstrations en étapes et contre-exemples sans formule cassée", async () => {
       await boot(); const problems = [];
       for (const t of w.TOPICS) {
         await nav("courses"); const input = q("#courseSearch"); input.value = t.title; input.dispatchEvent(new w.Event("input")); await wait(60);
@@ -769,7 +769,7 @@
         check(!wide.length, wide.join(", "));
       });
     }
-    await test("affichage 375 px : les 26 fiches de cours, démonstrations ouvertes, ne débordent pas", async () => {
+    await test("affichage 375 px : toutes les fiches de cours, démonstrations ouvertes, ne débordent pas", async () => {
       await boot("", 375); const wide = [];
       for (const t of w.TOPICS) {
         await nav("courses"); const input = q("#courseSearch"); input.value = t.title; input.dispatchEvent(new w.Event("input")); await wait(60);

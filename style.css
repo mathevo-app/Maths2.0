@@ -441,13 +441,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #courseList[hidden]{display:none!important}
 .course-back-list{display:inline-flex;margin:0 0 18px;}
 
-/* Transition de navigation entre la page de présentation et l'espace Mathevo. */
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:maths-page-out .22s ease both}
-::view-transition-new(root){animation:maths-page-in .42s cubic-bezier(.2,.75,.25,1) both}
-@keyframes maths-page-out{to{opacity:0;transform:scale(.992);filter:blur(2px)}}
-@keyframes maths-page-in{from{opacity:0;transform:translateY(12px) scale(.992);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation-duration:.01ms}}
 
 
 /* Editorial lesson layout: a continuous mathematical explanation, not a checklist. */
@@ -506,9 +499,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 
 /* Transitions homogènes à l'intérieur des cours et des exercices. */
-.content-enter{animation:mathevo-content-enter .34s cubic-bezier(.2,.75,.25,1) both}
+.content-enter{animation:mathevo-content-enter .16s ease-out both}
 @keyframes mathevo-content-enter{
- from{opacity:0;transform:translateY(9px)}
+ from{opacity:.4;transform:translateY(4px)}
  to{opacity:1;transform:translateY(0)}
 }
 @media(prefers-reduced-motion:reduce){
@@ -1006,3 +999,16 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
 .plan-list{display:grid;gap:8px;margin-top:10px}
 .subscription-card .plan-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;line-height:1.45;padding:10px 12px}
 .plan-btn b{font-size:12px}.plan-btn small{font-size:10px;font-weight:500;opacity:.85}
+
+/* Réactivité : la page demandée est visible dès la première image. */
+.view{animation:view-in .14s ease-out}
+@keyframes view-in{from{opacity:.55}to{opacity:1}}
+.sidebar{backdrop-filter:none}
+
+/* Écran d'ouverture, retiré dès que l'application est prête (et au plus tard après 6 s). */
+#appSplash{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:14px;background:#0b1020;color:#edf2ff;font:800 19px/1 Inter,system-ui,sans-serif;animation:splash-timeout 0s linear 6s forwards}
+#appSplash img{animation:splash-pulse .9s ease-in-out infinite alternate}
+#appSplash.done{opacity:0;visibility:hidden;transition:opacity .18s ease,visibility 0s .18s}
+html[data-theme="light"] #appSplash{background:#f4f6fc;color:#17213a}
+@keyframes splash-pulse{from{transform:scale(.96);opacity:.75}to{transform:scale(1);opacity:1}}
+@keyframes splash-timeout{to{opacity:0;visibility:hidden}}

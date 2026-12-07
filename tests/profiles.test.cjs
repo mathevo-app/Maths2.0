@@ -14,7 +14,7 @@ const STORE = require("../store.js");
 
 const root = path.resolve(__dirname, "..");
 const context = vm.createContext({ window: {}, console });
-for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
+for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 const TOPICS = JSON.parse(JSON.stringify(context.window.TOPICS));
 const EXERCISES = JSON.parse(JSON.stringify(context.window.EXERCISES));
 const NODES = GRAPH.enrich(TOPICS);
@@ -129,7 +129,7 @@ test("une baisse annoncée est réellement appliquée, quitte à revoir un exerc
   const picked = A.selectExercise("basis", "emerging", s.adaptive, EXERCISES, { now: at(20) });
   assert.equal(picked.exercise.difficulty, "Facile");
   assert.equal(picked.adjustment, "down");
-  const sameDay = A.selectExercise("basis", "emerging", s.adaptive, EXERCISES.filter(e => e.id !== easy.id), { now: at(20) });
+  const sameDay = A.selectExercise("basis", "emerging", s.adaptive, EXERCISES.filter(e => !(e.topic === "basis" && e.difficulty === "Facile")), { now: at(20) });
   assert.equal(sameDay.adjustment, "", "aucun exercice plus facile : rien n'est annoncé");
 });
 

@@ -22,7 +22,6 @@
       const target = record.target;
       if (record.type === "childList") record.addedNodes.forEach(node => { if (node.nodeType === 1) shown.add(node); });
       else if (record.attributeName === "hidden") { if (!target.hidden && record.oldValue !== null) shown.add(target); }
-      else if (target.classList.contains("view") && target.classList.contains("active") && !/\bactive\b/.test(record.oldValue || "")) shown.add(target);
       else if (target.tagName === "DETAILS" && target.open) [...target.children].slice(1).forEach(child => shown.add(child));
     }
     shown.forEach(element => {

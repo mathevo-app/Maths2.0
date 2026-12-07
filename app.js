@@ -183,7 +183,7 @@ function go(view,options){
  if(view==="visuals")LAB.show();else LAB.pause();
  $$("video").forEach(video=>{if(!video.closest("#view-"+view))video.pause();});
  if(view==="review"){activeReviewCategory=null;activeReviewLevel=null;renderReviewStart();}
- window.scrollTo({top:0,behavior:window.MathEvoPrefs.scrollBehavior()})
+ window.scrollTo({top:0,behavior:"instant"})
 }
 function renderDashboard(){
  const profile=(()=>{try{return JSON.parse(localStorage.getItem('maths2_profile_v1')||'{}')}catch{return {}}})();
@@ -231,7 +231,9 @@ function chooseNextTopic(){
  return remaining.sort((a,b)=>priority(a)-priority(b))[0];
 }
 function courseLevelOf(t){return t.level==="Lycée"||t.level==="Terminale"?"Terminale":t.level==="Prépa"?"Sup":t.level||"Autre";}
-function courseTrackMatches(t,level){if(level==="Sup")return t.level==="L1"||t.level==="Prépa";if(level==="Spé")return t.level==="L2"||t.level==="Prépa";return courseLevelOf(t)===level;}
+function courseTrackMatches(t,level){if(level==="Sup")return t.level==="L1"||t.level==="Prépa";if(level==="Spé")return t.level==="Spé"||t.level==="Prépa";return courseLevelOf(t)===level;}
+const LYCEE_LEVELS=["Seconde","Première","Terminale"];
+const isPrepaTopic=t=>["L1","Prépa","Spé"].includes(t.level);
 function renderCourses(){
  const q=$("#courseSearch").value.trim().toLowerCase();
  const themes=$("#courseThemes"),topicsView=$("#courseTopicsView"),listHost=$("#courseList"),detail=$("#courseDetail"),back=$("#courseBackThemes");
@@ -244,12 +246,13 @@ function renderCourses(){
  if(activeCourseCategory&&!q&&!activeCourseLevel&&!activeTopic){
   back.textContent="← Analyse et Algèbre";
   listHost.innerHTML='<div class="course-level-intro"><b>Choisis ton niveau d\'études</b><span>'+esc(activeCourseCategory)+'</span></div>'+[
+   {name:"Seconde",desc:"Lycée · Classe de seconde",icon:"②"},
+   {name:"Première",desc:"Lycée · Spécialité mathématiques",icon:"①"},
    {name:"Terminale",desc:"Lycée · Spécialité mathématiques",icon:"🎓"},
    {name:"L1",desc:"Université · Première année de licence",icon:"∑"},
-   {name:"L2",desc:"Université · Deuxième année de licence",icon:"∂"},
    {name:"Prépa",desc:"Classes préparatoires · Sup puis Spé",icon:"↗"}
   ].filter(level=>level.name==="Prépa"||TOPICS.some(t=>t.category===activeCourseCategory&&courseLevelOf(t)===level.name)).map(level=>{
-   const count=level.name==="Prépa"?TOPICS.filter(t=>t.category===activeCourseCategory&&(t.level==="L1"||t.level==="L2"||t.level==="Prépa")).length:TOPICS.filter(t=>t.category===activeCourseCategory&&courseLevelOf(t)===level.name).length;
+   const count=level.name==="Prépa"?TOPICS.filter(t=>t.category===activeCourseCategory&&isPrepaTopic(t)).length:TOPICS.filter(t=>t.category===activeCourseCategory&&courseLevelOf(t)===level.name).length;
    return `<button type="button" class="course-theme-card course-level-card" data-course-level="${level.name}"><span class="course-theme-symbol">${level.icon}</span><span><b>${level.name}</b><small>${level.desc}</small></span><i>${count?count+" notions":"Contenu à venir"} →</i></button>`;
   }).join("");
   detail.hidden=true;detail.innerHTML="";
@@ -319,7 +322,7 @@ function renderTopic(id){
  typeset($("#courseDetail"));
 }
 function exerciseLevelOf(e){const t=topic(e.topic);const raw=t?.level==="Prépa"?"Prépa":(e.level||courseLevelOf(t||{}));return raw==="Lycée"?"Terminale":raw;}
-function exerciseTrackMatches(e,track){const level=topic(e.topic)?.level||e.level;if(track==="Sup")return level==="L1"||level==="Prépa";if(track==="Spé")return level==="L2"||level==="Prépa";return exerciseLevelOf(e)===track;}
+function exerciseTrackMatches(e,track){const level=topic(e.topic)?.level||e.level;if(track==="Sup")return level==="L1"||level==="Prépa";if(track==="Spé")return level==="Spé"||level==="Prépa";return exerciseLevelOf(e)===track;}
 function renderExercises(){
  const levelPicker=$("#exerciseLevelPicker"),trackPicker=$("#exerciseTrackPicker"),themes=$("#exerciseThemes"),actions=$("#exerciseStudyActions"),topicsView=$("#exerciseTopicsView");
  [levelPicker,trackPicker,themes,actions,topicsView].forEach(el=>{if(el)el.hidden=true;});
@@ -327,6 +330,8 @@ function renderExercises(){
  if(activeExerciseStage==="levels"){
   levelPicker.hidden=false;
   const levels=[
+   {name:"Seconde",desc:"Classe de seconde · Lycée",icon:"②"},
+   {name:"Première",desc:"Spécialité mathématiques · Lycée",icon:"①"},
    {name:"Terminale",desc:"Spécialité mathématiques · Lycée",icon:"🎓"},
    {name:"L1",desc:"Université · Première année de licence",icon:"∑"},
    {name:"Prépa",desc:"Classes préparatoires · Sup puis Spé",icon:"🎯"}
@@ -357,7 +362,7 @@ function renderExercises(){
   themes.innerHTML='<button type="button" class="course-back study-flow-back" data-ex-back-levels>'+backLabel+'</button><div class="exercise-level-intro"><b>Choisis un domaine</b><span>'+esc(activeExerciseTrack||activeExerciseLevel)+'</span></div>'+categories.map(c=>{
    const count=EXERCISES.filter(e=>e.category===c.name&&levelMatch(e)).length;
    return '<button type="button" class="course-theme-card exercise-level-card" data-ex-category="'+c.name+'"><span class="course-theme-symbol">'+c.icon+'</span><span><b>'+c.name+'</b><small>'+c.desc+'</small></span><i>'+count+' exercice(s) →</i></button>';
-  }).join("")+(activeExerciseLevel==="Terminale"?'<button type="button" class="course-theme-card exercise-level-card study-exam-entry" data-ex-open-exams><span class="course-theme-symbol">▣</span><span><b>Examens</b><small>Sujets de mathématiques mêlant analyse et algèbre</small></span><i>Accéder aux examens →</i></button>':"");
+  }).join("")+(LYCEE_LEVELS.includes(activeExerciseLevel)?'<button type="button" class="course-theme-card exercise-level-card study-exam-entry" data-ex-open-exams><span class="course-theme-symbol">▣</span><span><b>Examens</b><small>Sujets de mathématiques mêlant analyse et algèbre</small></span><i>Accéder aux examens →</i></button>':"");
   return;
  }
  if(activeExerciseStage==="actions"){
@@ -444,7 +449,7 @@ function openStudySubview(destination){
  const selectedLevel=isPrepa?(activeExerciseTrack||"Sup"):(activeExerciseLevel||"L1");
  if(destination==="exams"){
   if($("#examLevel"))$("#examLevel").value=selectedLevel;
-  if($("#examCategory"))$("#examCategory").value=activeExerciseLevel==="Terminale"?"Mixte":(activeExerciseCategory||"Mixte");
+  if($("#examCategory"))$("#examCategory").value=LYCEE_LEVELS.includes(activeExerciseLevel)?"Mixte":(activeExerciseCategory||"Mixte");
   go("exams");
   return;
  }
@@ -454,7 +459,7 @@ function openStudySubview(destination){
   go("colles");
  }
 }
-function openExercise(id){const e=EXERCISES.find(x=>x.id===id);if(e){openThemes.add(e.topic);const selectedPrepaTrack=activeExerciseLevel==="Prépa"&&activeExerciseTrack&&exerciseTrackMatches(e,activeExerciseTrack)?activeExerciseTrack:null;activeExerciseStage="browser";activeExerciseCategory=e.category;activeExerciseLevel=selectedPrepaTrack?"Prépa":exerciseLevelOf(e);activeExerciseTrack=selectedPrepaTrack||(topic(e.topic)?.level==="Prépa"?"Sup":null);activeExerciseDifficulty=e.difficulty;activeExerciseTopic=null;activeExercise=id;}renderExercises();animateContent($("#exerciseDetail"))}
+function openExercise(id){const e=EXERCISES.find(x=>x.id===id);if(e){openThemes.add(e.topic);const selectedPrepaTrack=activeExerciseLevel==="Prépa"&&activeExerciseTrack&&exerciseTrackMatches(e,activeExerciseTrack)?activeExerciseTrack:exerciseLevelOf(e)==="Spé"?"Spé":null;activeExerciseStage="browser";activeExerciseCategory=e.category;activeExerciseLevel=selectedPrepaTrack?"Prépa":exerciseLevelOf(e);activeExerciseTrack=selectedPrepaTrack||(topic(e.topic)?.level==="Prépa"?"Sup":null);activeExerciseDifficulty=e.difficulty;activeExerciseTopic=null;activeExercise=id;}renderExercises();animateContent($("#exerciseDetail"))}
 function renderExercise(id){
  const e=EXERCISES.find(x=>x.id===id);if(!e)return;
  const supportNotice=adaptiveOn()&&ADAPT.estimate(state.adaptive,e.topic).level==="emerging"?'<div class="adaptive-warning">Cette notion est fragile d’après tes dernières tentatives. Reprends la méthode, puis refais un exercice sans aide.</div>':"";
@@ -560,12 +565,13 @@ function scheduleCardReview(card,quality){
 function fallbackReviewCard(t){
  return {topic:t.id,front:t.title,back:t.definitions?.[0]?.[1]||t.summary||"Revois les idées essentielles de ce chapitre."};
 }
-function reviewTopics(){return TOPICS.filter(t=>(!activeReviewCategory||t.category===activeReviewCategory)&&(!activeReviewLevel||courseLevelOf(t)===activeReviewLevel));}
+const reviewLevelMatches=(t,level)=>level==="Prépa"?["Sup","Spé"].includes(courseLevelOf(t)):courseLevelOf(t)===level;
+function reviewTopics(){return TOPICS.filter(t=>(!activeReviewCategory||t.category===activeReviewCategory)&&(!activeReviewLevel||reviewLevelMatches(t,activeReviewLevel)));}
 function automatismPool(ids){
  const short=window.MathEvoPrefs.get().language==="fr"?(window.AUTOMATISMES||[]).filter(q=>ids.has(q.topic)):[];
  return short.length?short:EXERCISES.filter(e=>ids.has(e.topic)&&e.difficulty!=="Avancé");
 }
-function reviewLevelOptions(){return [{name:"Terminale",desc:"Lycée · Spécialité mathématiques",icon:"🎓"},{name:"L1",desc:"Université · Première année de licence",icon:"∑"},{name:"L2",desc:"Université · Deuxième année de licence",icon:"∂"},{name:"Approfondissement",desc:"Notions de niveau prépa et prolongements",icon:"↗"}].filter(l=>TOPICS.some(t=>t.category===activeReviewCategory&&courseLevelOf(t)===l.name));}
+function reviewLevelOptions(){return [{name:"Seconde",desc:"Lycée · Classe de seconde",icon:"②"},{name:"Première",desc:"Lycée · Spécialité mathématiques",icon:"①"},{name:"Terminale",desc:"Lycée · Spécialité mathématiques",icon:"🎓"},{name:"L1",desc:"Université · Première année de licence",icon:"∑"},{name:"Prépa",desc:"Notions de niveau prépa et prolongements",icon:"↗"}].filter(l=>TOPICS.some(t=>t.category===activeReviewCategory&&reviewLevelMatches(t,l.name)));}
 function renderReviewStart(){
  activeReviewMode=null;reviewQueue=[];reviewIndex=0;reviewFlipped=false;
  $("#reviewThemes").hidden=!!activeReviewCategory;
@@ -576,7 +582,7 @@ function renderReviewStart(){
  if(!activeReviewCategory)return;
  if(!activeReviewLevel){
   $("#reviewLevelList").innerHTML='<div class="course-level-intro"><b>Choisis ton niveau d’études</b><span>'+esc(activeReviewCategory)+'</span></div>'+reviewLevelOptions().map(l=>{
-   const count=TOPICS.filter(t=>t.category===activeReviewCategory&&courseLevelOf(t)===l.name).length;
+   const count=TOPICS.filter(t=>t.category===activeReviewCategory&&reviewLevelMatches(t,l.name)).length;
    return '<button type="button" class="course-theme-card course-level-card" data-review-level="'+l.name+'"><span class="course-theme-symbol">'+l.icon+'</span><span><b>'+l.name+'</b><small>'+l.desc+'</small></span><i>'+count+' notions →</i></button>';
   }).join("");
   $$("#reviewLevelList [data-review-level]").forEach(b=>b.onclick=()=>{activeReviewLevel=b.dataset.reviewLevel;renderReviewStart();animateContent($("#reviewModeList"));});
@@ -822,7 +828,7 @@ async function sendChat(){
   const requestHeaders={"Content-Type":"application/json"};const authToken=window.Maths2Account?.accessToken;if(authToken)requestHeaders.Authorization="Bearer "+authToken;
   const exerciseContext=["exercise","proof_review_exercise"].includes(contextAtSend?.type)?contextAtSend:null;
   const reviewInstructions=contextAtSend?.type==="intelligent_exam"?"\n\nLe sujet doit être original, cohérent, autonome, sans ambiguïté et de longueur compatible avec 2 pages maximum. Ne donne pas le corrigé.":contextAtSend?.type==="colle"?"\n\nLe sujet doit être conforme à une colle de CPGE Sup/Spé : hypothèses explicites, questions progressives, une question de cours à démontrer, un exercice principal et une relance, sans corrigé.":contextAtSend?.type==="colle_correction"?"\n\nÉvalue la maîtrise des définitions, la rigueur, la qualité des justifications et la progression orale. Signale la première erreur et les trois axes de progrès.":"";
-  const requestText=modes[activeMode]+(contextAtSend?"\n\nContexte pédagogique : "+JSON.stringify(contextAtSend)+". Adapte ton explication à ce cours ou à cet exercice, ainsi qu’au niveau indiqué.":"")+reviewInstructions+"\n\nConsignes de rigueur : annoncer les hypothèses avant chaque théorème ; vérifier toutes les hypothèses ; distinguer implication et équivalence ; justifier chaque calcul ; ne jamais inventer un résultat. Adapter le vocabulaire au niveau Terminale, L1, L2, Sup ou Spé indiqué par l’étudiant. En cas d’incertitude, le signaler."+(["tutor","concept"].includes(activeMode)&&!isolatedRequest(contextAtSend)?tutorRules(contextAtSend,outgoing):"")+(["tutor","concept"].includes(activeMode)&&!isolated?"":TUTOR.languageRule(aiLanguage()))+"\n\nDemande de l’étudiant : "+outgoing;
+  const requestText=modes[activeMode]+(contextAtSend?"\n\nContexte pédagogique : "+JSON.stringify(contextAtSend)+". Adapte ton explication à ce cours ou à cet exercice, ainsi qu’au niveau indiqué.":"")+reviewInstructions+"\n\nConsignes de rigueur : annoncer les hypothèses avant chaque théorème ; vérifier toutes les hypothèses ; distinguer implication et équivalence ; justifier chaque calcul ; ne jamais inventer un résultat. Adapter le vocabulaire au niveau Seconde, Première, Terminale, L1, Sup ou Spé indiqué par l’étudiant. En cas d’incertitude, le signaler."+(["tutor","concept"].includes(activeMode)&&!isolatedRequest(contextAtSend)?tutorRules(contextAtSend,outgoing):"")+(["tutor","concept"].includes(activeMode)&&!isolated?"":TUTOR.languageRule(aiLanguage()))+"\n\nDemande de l’étudiant : "+outgoing;
   const failed=problem=>Object.assign(new Error(problem.title),{problem});
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
   let res,raw;
@@ -1277,6 +1283,7 @@ function init(){
  window.addEventListener("storage",event=>{if(event.key===STORE.KEY){reloadState();toast("Progression mise à jour depuis un autre onglet.");}});
  document.addEventListener("maths2:state-replaced",()=>reloadState());
  if(loaded.problem)toast(loaded.problem==="unreadable"?"Ta sauvegarde locale était illisible : une copie a été mise de côté sur cet appareil.":"Le stockage de ce navigateur pose problème : exporte régulièrement tes données.");
+  $("#appSplash")?.classList.add("done");
  if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{});}
 }
 // Délégation globale pour les cartes Analyse / Algèbre.
@@ -1286,7 +1293,7 @@ document.addEventListener("click",event=>{
  const trackCard=event.target.closest("#exerciseTrackPicker [data-ex-track]");
  if(trackCard){activeExerciseTrack=trackCard.dataset.exTrack;activeExerciseCategory=null;activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage="categories";renderExercises();animateContent($("#exerciseThemes"));return;}
  const categoryCard=event.target.closest("#exerciseThemes [data-ex-category]");
- if(categoryCard){activeExerciseCategory=categoryCard.dataset.exCategory;activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage=activeExerciseLevel==="Terminale"?"browser":"actions";renderExercises();animateContent(activeExerciseStage==="browser"?$("#exerciseTopicsView"):$("#exerciseStudyActions"));return;}
+ if(categoryCard){activeExerciseCategory=categoryCard.dataset.exCategory;activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage=LYCEE_LEVELS.includes(activeExerciseLevel)?"browser":"actions";renderExercises();animateContent(activeExerciseStage==="browser"?$("#exerciseTopicsView"):$("#exerciseStudyActions"));return;}
  const directExam=event.target.closest("#exerciseThemes [data-ex-open-exams]");
  if(directExam){openStudySubview("exams");return;}
  const studyBackLevels=event.target.closest("[data-ex-back-levels]");

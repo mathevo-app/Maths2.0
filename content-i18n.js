@@ -24,7 +24,8 @@
     for (const exercise of exercises) {
       if (exercise.questionFr === undefined) { exercise.questionFr = exercise.question; exercise.titleFr = exercise.title; }
       const row = rows.get(exercise.id);
-      exercise.question = row ? row.question : exercise.questionFr;
+      // Les exercices générés portent eux-mêmes leurs énoncés traduits.
+      exercise.question = row ? row.question : exercise.i18n?.[language] || exercise.questionFr;
       const generated = language !== "fr" && WORD[language] ? GENERATED.exec(exercise.titleFr) : null;
       exercise.title = generated
         ? translate(generated[1]) + " — " + translate(generated[2]) + " · " + WORD[language] + " " + generated[3]

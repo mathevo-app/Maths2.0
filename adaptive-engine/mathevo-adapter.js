@@ -9,7 +9,7 @@
   const DAY = 86400000;
   const MAX_GOALS = 5;
   const MAX_EVENTS = 3000;
-  const LEARNER_LEVELS = ["Terminale", "L1", "L2", "Sup", "Spé"];
+  const LEARNER_LEVELS = ["Seconde", "Première", "Terminale", "L1", "Sup", "Spé"];
   const DIFFICULTIES = ["Facile", "Intermédiaire", "Avancé"];
   const MASTERY_LABELS = {
     unassessed: "Non évaluée",
@@ -48,11 +48,12 @@
 
   function scopeForLevel(topics, level) {
     const wanted = {
+      Seconde: ["Seconde"],
+      "Première": ["Première"],
       Terminale: ["Terminale", "Lycée"],
       L1: ["L1"],
-      L2: ["L2"],
       Sup: ["L1", "Prépa"],
-      "Spé": ["L2", "Prépa"]
+      "Spé": ["Spé", "Prépa"]
     }[level];
     return topics.filter(t => !wanted || wanted.includes(t.level)).map(t => t.id);
   }

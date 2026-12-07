@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 
 const root = path.resolve(__dirname, "..");
 const context = vm.createContext({ window: {}, console });
-for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js"]) {
+for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js"]) {
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 }
 
@@ -47,7 +47,8 @@ for (const t of topics) {
 for (const t of topics) {
   assert.ok(exercises.some(e => e.topic === t.id), "Aucun exercice associé à la notion : " + t.id);
 }
-assert.ok(exercises.filter(e => e.level === "L2").length >= 5, "Le parcours L2 doit proposer au moins cinq exercices.");
+assert.ok(exercises.filter(e => e.level === "Spé").length >= 30, "Le parcours Spé doit proposer au moins trente exercices.");
+for (const level of ["Seconde", "Première"]) assert.ok(exercises.filter(e => e.level === level).length >= 40, level + " : exercices insuffisants.");
 assert.ok(topics.some(t => t.level === "Prépa") && exercises.some(e => topics.find(t => t.id === e.topic)?.level === "Prépa"), "Le parcours approfondissement doit contenir cours et exercices.");
 
 for (const e of exercises) {
