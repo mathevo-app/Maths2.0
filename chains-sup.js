@@ -115,4 +115,138 @@ A :: p :: Pas uniformément continue :: Montrer que $x\mapsto x^2$ n'est pas uni
 A :: d :: Fermé dans un compact :: Montrer qu'une partie fermée d'un compact est compacte. :: Extrayez dans le compact. :: Utilisez la fermeture. :: Une suite de $F\subset K$ admet une sous-suite convergeant vers $x\in K$. ;; $F$ étant fermé, $x\in F$.
 A :: d :: Compacts emboîtés :: Soit $(K_n)$ une suite décroissante de compacts non vides. Montrer que leur intersection est non vide. :: Choisissez un point dans chacun. :: Extrayez. :: On prend $x_n\in K_n\subset K_0$ et une sous-suite convergeant vers $x$. ;; Pour tout $p$, les termes finissent dans $K_p$, fermé : $x\in K_p$. ;; Donc $x$ est dans l'intersection.
 `, ["m4-68"]);
+fill("vector-spaces", R`
+I :: s :: Un sous-espace de polynômes :: Soit $F=\{P\in\mathbb R_2[X]\mid P(1)=0\}$. Montrer que $F$ est un sous-espace vectoriel, en donner une base et un supplémentaire. :: Évaluation en 1. :: Factorisez par X − 1. :: $F$ contient le polynôme nul et est stable par combinaison linéaire. ;; $P\in F$ équivaut à $P=(X-1)(aX+b)$ : base $\big(X-1,\,X(X-1)\big)$. ;; Les constantes forment un supplémentaire : elles ne sont nulles en $1$ que si elles sont nulles, et les dimensions s'ajoutent à $3$.
+F :: p :: Demi-droite :: $\{x\in\mathbb R\mid x\ge0\}$ est-il un sous-espace vectoriel de $\mathbb R$ ? :: Multipliez par −1. :: Stabilité. :: $1$ y appartient mais pas $-1$. ;; Non.
+F :: c :: Le vecteur nul :: L'ensemble $\{(x,y)\mid y=x+1\}$ est-il un sous-espace vectoriel ? :: Testez (0,0). :: Condition nécessaire. :: $(0,0)$ ne vérifie pas $0=1$. ;; Non : c'est une droite affine.
+F :: a :: Droite engendrée :: Décrire $\operatorname{Vect}\big((1,2)\big)$ par une équation. :: Multiples de (1,2). :: y en fonction de x. :: Les vecteurs sont $(t,2t)$. ;; La droite $y=2x$.
+F :: c :: Contenu obligatoire :: Quel vecteur appartient à tout sous-espace vectoriel ? :: Multipliez par 0. :: Définition. :: Si $v\in F$, alors $0\cdot v\in F$. ;; Le vecteur nul.
+I :: p :: Réunion de deux droites :: La réunion des deux axes de $\mathbb R^2$ est-elle un sous-espace ? :: Additionnez un vecteur de chaque axe. :: (1,0) + (0,1). :: $(1,1)$ n'est sur aucun axe. ;; La réunion n'est pas stable par somme.
+I :: d :: Fonctions paires :: Montrer que les fonctions paires de $\mathbb R$ dans $\mathbb R$ forment un sous-espace vectoriel. :: Combinaison linéaire. :: Évaluez en −x. :: La fonction nulle est paire. ;; $(\lambda f+g)(-x)=\lambda f(x)+g(x)$ : la combinaison est paire.
+I :: m :: Formule de Grassmann :: $F$ et $G$ sont deux plans distincts de $\mathbb R^3$ passant par $0$. Quelle est la dimension de $F\cap G$ ? :: dim(F+G). :: F + G est tout l'espace. :: $F+G=\mathbb R^3$ car les plans sont distincts. ;; $\dim(F\cap G)=2+2-3=1$.
+I :: a :: Matrices symétriques :: Donner une base et la dimension des matrices symétriques d'ordre $2$. :: Trois coefficients libres. :: Écrivez la forme générale. :: Une telle matrice est $\begin{pmatrix}a&b\\b&c\end{pmatrix}$. ;; La dimension est $3$.
+A :: d :: Intersection :: Démontrer que l'intersection de deux sous-espaces vectoriels en est un. :: Zéro et stabilité. :: Appartenance aux deux. :: $0$ appartient aux deux. ;; Si $u,v$ sont dans l'intersection, $\lambda u+v$ appartient à $F$ et à $G$.
+A :: d :: Quand la réunion convient :: Démontrer que $F\cup G$ est un sous-espace si et seulement si $F\subset G$ ou $G\subset F$. :: Sens direct par l'absurde. :: Somme de deux vecteurs exclus. :: Le sens réciproque est immédiat. Sinon, soient $u\in F\setminus G$ et $v\in G\setminus F$. ;; Si $u+v\in F$ alors $v\in F$ ; si $u+v\in G$ alors $u\in G$ : contradiction, donc $F\cup G$ n'est pas stable.
+A :: d :: Symétriques et antisymétriques :: Montrer que $\mathcal M_n(\mathbb R)$ est somme directe des matrices symétriques et antisymétriques. :: Analyse et synthèse. :: Utilisez la transposée. :: Si $M=S+A$, alors $M^{\top}=S-A$, d'où $S=\dfrac{M+M^{\top}}2$ et $A=\dfrac{M-M^{\top}}2$. ;; Ces matrices conviennent : existence et unicité, donc somme directe.
+A :: d :: Liberté de deux exponentielles :: Montrer que $x\mapsto e^x$ et $x\mapsto e^{2x}$ forment une famille libre. :: Supposez une combinaison nulle. :: Évaluez ou dérivez. :: $ae^x+be^{2x}=0$ pour tout $x$ ; en divisant par $e^x$ : $a+be^x=0$. ;; La fonction $a+be^x$ n'est constante nulle que si $b=0$, puis $a=0$.
+`, ["m4-37"]);
+
+fill("basis", R`
+I :: s :: Base et coordonnées dans R³ :: Montrer que $\big((1,1,1),(1,1,0),(1,0,0)\big)$ est une base de $\mathbb R^3$ et donner les coordonnées de $(3,2,1)$. :: Résolvez le système en a, b, c. :: Commencez par la dernière coordonnée. :: $a(1,1,1)+b(1,1,0)+c(1,0,0)=(x,y,z)$ donne $a=z$, $b=y-z$, $c=x-y$ : solution unique. ;; La famille est donc une base. ;; Pour $(3,2,1)$ : coordonnées $(1,1,1)$.
+F :: c :: Dimension des polynômes :: Quelle est la dimension de $\mathbb R_3[X]$ ? :: Base canonique. :: Comptez les monômes. :: Base $(1,X,X^2,X^3)$. ;; $4$.
+F :: c :: Dimension des matrices :: Dimension de $\mathcal M_{2,3}(\mathbb R)$ ? :: Matrices élémentaires. :: Lignes fois colonnes. :: Il y a une matrice élémentaire par coefficient. ;; $6$.
+F :: c :: Trop de vecteurs :: Quatre vecteurs de $\mathbb R^3$ peuvent-ils être libres ? :: Dimension. :: Théorème. :: Une famille libre a au plus $\dim E$ vecteurs. ;; Non.
+I :: m :: Calculer un rang :: Rang de la famille $\big((1,2,3),(2,4,6),(1,0,1)\big)$ ? :: Cherchez une relation. :: Les deux premiers. :: Le deuxième est le double du premier. ;; Les premier et troisième sont libres : rang $2$.
+I :: a :: Compléter une famille :: Compléter $(1,1,0)$ en une base de $\mathbb R^3$. :: Ajoutez des vecteurs canoniques. :: Vérifiez la liberté. :: On ajoute $(0,1,0)$ et $(0,0,1)$. ;; La famille obtenue est libre à trois vecteurs : c'est une base.
+I :: a :: Coordonnées dans une base :: Coordonnées de $(2,3)$ dans la base $\big((1,0),(1,1)\big)$. :: Système 2×2. :: Seconde coordonnée d'abord. :: $a+b=2$ et $b=3$. ;; $(-1,3)$.
+I :: m :: Hyperplan de R⁴ :: Base et dimension de $\{(x,y,z,t)\mid x+y+z+t=0\}$. :: Exprimez t. :: Trois paramètres. :: $t=-x-y-z$. ;; Base $\big((1,0,0,-1),(0,1,0,-1),(0,0,1,-1)\big)$, dimension $3$.
+I :: a :: Trace nulle :: Dimension des matrices $2\times2$ de trace nulle. :: d = −a. :: Trois paramètres. :: La forme générale est $\begin{pmatrix}a&b\\c&-a\end{pmatrix}$. ;; Dimension $3$.
+I :: a :: Polynômes nuls en 0 :: Base de $\{P\in\mathbb R_2[X]\mid P(0)=0\}$. :: Terme constant nul. :: Monômes restants. :: $P=aX+bX^2$. ;; Base $(X,X^2)$, dimension $2$.
+A :: d :: Égalité par la dimension :: Soit $F\subset E$ avec $\dim F=\dim E$ finie. Montrer que $F=E$. :: Prenez une base de F. :: Elle est libre dans E. :: Une base de $F$ est une famille libre de $E$ à $\dim E$ éléments. ;; C'est donc une base de $E$, d'où $E=F$.
+A :: d :: Degrés échelonnés :: Montrer qu'une famille de polynômes non nuls de degrés deux à deux distincts est libre. :: Regardez le plus haut degré. :: Son coefficient doit être nul. :: Dans une combinaison nulle à coefficients non tous nuls, le terme de plus haut degré ne peut être compensé. ;; Contradiction : tous les coefficients sont nuls.
+A :: s :: Base de Lagrange :: On pose $L_0=\dfrac{(X-1)(X-2)}2$, $L_1=-X(X-2)$, $L_2=\dfrac{X(X-1)}2$. Montrer que c'est une base de $\mathbb R_2[X]$. :: Évaluez en 0, 1, 2. :: L_i vaut 1 en i et 0 ailleurs. :: Si $\sum a_iL_i=0$, l'évaluation en $j$ donne $a_j=0$. ;; Famille libre de trois éléments en dimension $3$ : c'est une base.
+A :: s :: Matrice de passage :: Donner la matrice de passage de la base canonique à $\big((1,1),(1,-1)\big)$ et son inverse. :: Les nouveaux vecteurs en colonnes. :: P² = 2I. :: $P=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$. ;; $P^2=2I$, donc $P^{-1}=\dfrac12P$.
+`);
+
+fill("linear-maps", R`
+I :: s :: Noyau, image et théorème du rang :: Soit $f(x,y,z)=(x-y,\,y-z,\,z-x)$. Déterminer $\ker f$ et $\operatorname{Im}f$, puis vérifier le théorème du rang. :: Résolvez f = 0. :: La somme des coordonnées de l'image. :: $\ker f$ : $x=y=z$, soit $\operatorname{Vect}(1,1,1)$. ;; Les images vérifient $a+b+c=0$ ; le rang vaut $2$, donc l'image est ce plan. ;; $1+2=3$.
+F :: p :: Translation :: $f(x)=x+1$ est-elle linéaire de $\mathbb R$ dans $\mathbb R$ ? :: f(0). :: Condition nécessaire. :: $f(0)=1\neq0$. ;; Non : elle est affine.
+F :: c :: Image du vecteur nul :: Que vaut $f(0)$ pour $f$ linéaire ? :: 0 = 0·v. :: Homogénéité. :: $f(0\cdot v)=0\cdot f(v)$. ;; $f(0)=0$.
+F :: a :: Matrice d'une application :: Matrice de $f(x,y)=(x+y,\,x-y)$ dans la base canonique. :: Images des vecteurs de base. :: En colonnes. :: $f(1,0)=(1,1)$ et $f(0,1)=(1,-1)$. ;; $\begin{pmatrix}1&1\\1&-1\end{pmatrix}$.
+F :: a :: Dérivation :: Montrer que $P\mapsto P'$ est un endomorphisme de $\mathbb R_n[X]$. :: Linéarité et stabilité. :: Le degré baisse. :: $(\lambda P+Q)'=\lambda P'+Q'$. ;; Le degré n'augmente pas : c'est un endomorphisme.
+F :: a :: Noyau de la dérivation :: Quel est le noyau de $P\mapsto P'$ ? :: Dérivée nulle. :: Sur ℝ. :: $P'=0$. ;; Les polynômes constants.
+F :: a :: Composer :: Pour $f(x,y)=(2x,2y)$, calculer $f\circ f$. :: Appliquez deux fois. :: Facteur 4. :: $f(f(x,y))=f(2x,2y)$. ;; $(4x,4y)$.
+I :: a :: Image d'une application de rang 1 :: Image de $f(x,y)=(x+y,\,2x+2y)$ ? :: Factorisez. :: Direction fixe. :: $f(x,y)=(x+y)(1,2)$. ;; $\operatorname{Vect}(1,2)$.
+I :: m :: Forme linéaire trace :: Dimension du noyau de la trace sur $\mathcal M_2(\mathbb R)$ ? :: Théorème du rang. :: Le rang vaut 1. :: La trace est une forme linéaire non nulle, de rang $1$. ;; $\dim\ker=4-1=3$.
+I :: s :: Inverser une application :: Montrer que $f(x,y)=(x+2y,\,3x+5y)$ est bijective et donner $f^{-1}$. :: Déterminant. :: Résolvez f(x,y) = (a,b). :: Le déterminant vaut $-1\neq0$. ;; $f^{-1}(a,b)=(-5a+2b,\,3a-b)$.
+I :: s :: Rang sur des polynômes :: Soit $f(P)=P-XP'$ sur $\mathbb R_2[X]$. Donner noyau et rang. :: Images de 1, X, X². :: f(X) = 0. :: $f(1)=1$, $f(X)=0$, $f(X^2)=-X^2$. ;; $\ker f=\operatorname{Vect}(X)$ et le rang vaut $2$.
+I :: a :: Une projection :: Soit $p(x,y)=(x-y,\,0)$. Montrer que $p\circ p=p$ et préciser noyau et image. :: Calculez p(p(v)). :: Quels vecteurs sont annulés ? :: $p(x-y,0)=(x-y,0)$. ;; Noyau : la droite $y=x$ ; image : l'axe des abscisses.
+I :: a :: Symétrie associée :: Avec ce projecteur $p$, calculer $s=2p-\mathrm{Id}$ et $s\circ s$. :: Développez (2p − Id)². :: p² = p. :: $s(x,y)=(x-2y,\,-y)$. ;; $s^2=4p^2-4p+\mathrm{Id}=\mathrm{Id}$ : c'est une symétrie.
+A :: d :: Noyaux itérés :: Montrer que $\ker f\subset\ker f^2$, avec égalité si et seulement si $\ker f\cap\operatorname{Im}f=\{0\}$. :: Prenez y = f(x). :: Les deux sens. :: Si $f(x)=0$ alors $f^2(x)=0$. ;; $y\in\ker f\cap\operatorname{Im}f$ s'écrit $y=f(x)$ avec $x\in\ker f^2$ ; $y=0$ équivaut à $x\in\ker f$.
+A :: d :: Injective et familles libres :: Montrer qu'une application linéaire injective transforme une famille libre en famille libre. :: Combinaison nulle des images. :: Noyau réduit à 0. :: Si $\sum a_if(e_i)=0$ alors $f\left(\sum a_ie_i\right)=0$. ;; Par injectivité $\sum a_ie_i=0$, donc tous les $a_i$ sont nuls.
+I :: m :: Application définie sur une base :: $f$ linéaire de $\mathbb R^2$ vérifie $f(1,0)=(2,1)$ et $f(0,1)=(-1,3)$. Calculer $f(4,2)$. :: Décomposez (4,2) sur la base. :: Utilisez la linéarité. :: $(4,2)=4(1,0)+2(0,1)$. ;; $f(4,2)=4(2,1)+2(-1,3)=(6,10)$.
+`);
+
+fill("matrices", R`
+I :: s :: Inverser une matrice d'ordre 3 :: Soit $A=\begin{pmatrix}1&1&0\\0&1&1\\1&0&1\end{pmatrix}$. Calculer $\det A$, puis $A^{-1}$ et vérifier. :: Développez selon la première ligne. :: Résolvez AX = Y. :: $\det A=1\times1-1\times(0-1)=2$. ;; En résolvant le système : $A^{-1}=\dfrac12\begin{pmatrix}1&-1&1\\1&1&-1\\-1&1&1\end{pmatrix}$. ;; Le produit $AA^{-1}$ redonne l'identité.
+F :: a :: Transposée :: Transposer $\begin{pmatrix}1&2&3\\4&5&6\end{pmatrix}$. :: Lignes en colonnes. :: Taille 3×2. :: Chaque ligne devient une colonne. ;; $\begin{pmatrix}1&4\\2&5\\3&6\end{pmatrix}$.
+F :: a :: Trace :: Trace de $\begin{pmatrix}2&7\\1&-5\end{pmatrix}$ ? :: Diagonale. :: Somme. :: $2+(-5)$. ;; $-3$.
+F :: c :: Taille d'un produit :: Taille de $AB$ si $A$ est $2\times3$ et $B$ est $3\times4$ ? :: Dimensions intérieures. :: Dimensions extérieures. :: Les $3$ coïncident. ;; $2\times4$.
+F :: a :: Déterminant triangulaire :: Déterminant d'une matrice triangulaire de diagonale $1,2,3$ ? :: Produit diagonal. :: Théorème. :: $1\times2\times3$. ;; $6$.
+I :: a :: Sarrus :: Calculer $\det\begin{pmatrix}2&0&1\\1&3&0\\0&1&1\end{pmatrix}$. :: Développez la première ligne. :: Un zéro aide. :: $2\times(3\times1-0)+1\times(1\times1-3\times0)$. ;; $7$.
+I :: p :: Homogénéité du déterminant :: Pour $A$ d'ordre $3$, que vaut $\det(2A)$ ? :: Chaque colonne est multipliée. :: Multilinéarité. :: Les trois colonnes sont multipliées par $2$. ;; $8\det A$, et non $2\det A$.
+I :: p :: Identité remarquable matricielle :: A-t-on toujours $(A+B)^2=A^2+2AB+B^2$ ? :: Développez sans commuter. :: Quand AB = BA. :: $(A+B)^2=A^2+AB+BA+B^2$. ;; La formule exige $AB=BA$.
+I :: d :: Inverse avec un nilpotent :: Si $N^3=0$, montrer que $I-N$ est inversible. :: Somme géométrique. :: Développez le produit. :: $(I-N)(I+N+N^2)=I-N^3$. ;; Cela vaut $I$ : $(I-N)^{-1}=I+N+N^2$.
+I :: d :: Déterminant de l'inverse :: Exprimer $\det(A^{-1})$ en fonction de $\det A$. :: det(AB). :: AA⁻¹ = I. :: $\det A\det(A^{-1})=\det I=1$. ;; $\det(A^{-1})=\dfrac1{\det A}$.
+A :: d :: Trace d'un produit :: Démontrer que $\operatorname{tr}(AB)=\operatorname{tr}(BA)$. :: Écrivez les coefficients. :: Échangez les sommes. :: $\operatorname{tr}(AB)=\sum_i\sum_ka_{ik}b_{ki}$. ;; En échangeant les sommes on obtient $\sum_k\sum_ib_{ki}a_{ik}=\operatorname{tr}(BA)$.
+A :: d :: Un commutateur impossible :: Montrer qu'il n'existe pas $A,B\in\mathcal M_n(\mathbb R)$ avec $AB-BA=I_n$. :: Prenez la trace. :: tr(AB) = tr(BA). :: La trace du premier membre est nulle. ;; Celle de $I_n$ vaut $n\neq0$ : impossible.
+A :: s :: Commutant d'une diagonale :: Déterminer les matrices qui commutent avec $\operatorname{diag}(1,2)$. :: Comparez les coefficients. :: Les hors diagonale. :: Avec $M=\begin{pmatrix}a&b\\c&d\end{pmatrix}$, $DM=MD$ impose $b=2b$ et $2c=c$. ;; $b=c=0$ : ce sont les matrices diagonales.
+A :: d :: Vandermonde d'ordre 3 :: Montrer que le déterminant de lignes $(1,a,a^2)$, $(1,b,b^2)$, $(1,c,c^2)$ vaut $(b-a)(c-a)(c-b)$. :: Soustrayez la première ligne. :: Factorisez. :: Après $L_2-L_1$ et $L_3-L_1$, on factorise $b-a$ et $c-a$. ;; Il reste $\det\begin{pmatrix}1&b+a\\1&c+a\end{pmatrix}=c-b$.
+I :: m :: Puissance d'une matrice nilpotente :: Calculer $N^2$ et $N^3$ pour $N=\begin{pmatrix}0&1&0\\0&0&1\\0&0&0\end{pmatrix}$. :: Multipliez ligne par colonne. :: Les 1 se décalent. :: $N^2$ a un unique $1$, en haut à droite. ;; $N^3=0$ : la matrice est nilpotente.
+`, ["f34-matrices-0"]);
+
+fill("eigenvalues", R`
+I :: s :: Diagonaliser et calculer les puissances :: Soit $A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$. Diagonaliser $A$ puis exprimer $A^n$. :: Polynôme caractéristique. :: A^n = P D^n P⁻¹. :: $\chi_A=\lambda^2-7\lambda+10$ : valeurs propres $2$ et $5$, vecteurs $(1,-2)$ et $(1,1)$. ;; $P=\begin{pmatrix}1&1\\-2&1\end{pmatrix}$, $P^{-1}=\dfrac13\begin{pmatrix}1&-1\\2&1\end{pmatrix}$. ;; $A^n=\dfrac13\begin{pmatrix}2^n+2\cdot5^n&5^n-2^n\\2\cdot5^n-2^{n+1}&2^{n+1}+5^n\end{pmatrix}$.
+F :: c :: Matrice triangulaire :: Valeurs propres de $\begin{pmatrix}1&5\\0&7\end{pmatrix}$ ? :: Diagonale. :: Triangulaire. :: Le polynôme caractéristique est $(\lambda-1)(\lambda-7)$. ;; $1$ et $7$.
+F :: c :: Trace et déterminant :: Une matrice $2\times2$ a pour valeurs propres $1$ et $4$. Donner trace et déterminant. :: Somme et produit. :: Racines du polynôme. :: La trace est la somme, le déterminant le produit. ;; Trace $5$, déterminant $4$.
+F :: c :: Valeur propre nulle :: Que signifie que $0$ est valeur propre de $A$ ? :: Noyau. :: Inversibilité. :: Il existe $X\neq0$ avec $AX=0$. ;; $A$ n'est pas inversible.
+F :: c :: L'identité :: Valeurs et vecteurs propres de $I_n$ ? :: IX = X. :: Tous les vecteurs. :: $IX=X$ pour tout $X$. ;; Seule valeur propre $1$, tout vecteur non nul est propre.
+F :: a :: Polynôme caractéristique :: Polynôme caractéristique de $\begin{pmatrix}0&1\\1&0\end{pmatrix}$. :: det(λI − A). :: Différence de carrés. :: $\lambda^2-1$. ;; Valeurs propres $\pm1$.
+I :: c :: Rotation sans valeur propre réelle :: La rotation d'angle $\pi/2$ a-t-elle des valeurs propres réelles ? complexes ? :: λ² + 1. :: Racines. :: $\chi=\lambda^2+1$. ;; Aucune réelle ; $\pm i$ sur $\mathbb C$.
+I :: d :: Valeurs propres de A² :: Si $AX=\lambda X$ avec $X\neq0$, que dire de $A^2$ ? :: Appliquez A deux fois. :: Linéarité. :: $A^2X=A(\lambda X)=\lambda^2X$. ;; $\lambda^2$ est valeur propre de $A^2$.
+I :: a :: Diagonaliser une symétrique :: Diagonaliser $\begin{pmatrix}3&1\\1&3\end{pmatrix}$. :: Somme des lignes. :: Vecteurs (1,1) et (1,−1). :: $(1,1)$ est propre pour $4$, $(1,-1)$ pour $2$. ;; $D=\operatorname{diag}(4,2)$ dans cette base.
+I :: d :: Projecteur :: Quelles valeurs propres peut avoir $p$ tel que $p^2=p$ ? :: Appliquez à un vecteur propre. :: λ² = λ. :: $\lambda^2X=\lambda X$ avec $X\neq0$. ;; $\lambda\in\{0,1\}$.
+A :: d :: Liberté des vecteurs propres :: Montrer que deux vecteurs propres associés à des valeurs propres distinctes sont libres. :: Combinaison nulle puis appliquez f. :: Éliminez un terme. :: De $au+bv=0$ on tire $a\lambda u+b\mu v=0$. ;; En retranchant $\lambda$ fois la première : $b(\mu-\lambda)v=0$, donc $b=0$ puis $a=0$.
+A :: d :: AB et BA :: Montrer que $AB$ et $BA$ ont les mêmes valeurs propres non nulles. :: Partez de ABX = λX. :: Appliquez B. :: $BA(BX)=B(ABX)=\lambda BX$. ;; $BX\neq0$, sinon $\lambda X=0$ : $\lambda$ est valeur propre de $BA$.
+A :: s :: Fibonacci :: Soit $F_0=0$, $F_1=1$, $F_{n+2}=F_{n+1}+F_n$. Exprimer $F_n$ à l'aide des racines de $r^2=r+1$. :: Valeurs propres de la matrice compagnon. :: Conditions initiales. :: Les racines sont $\varphi=\dfrac{1+\sqrt5}2$ et $\psi=\dfrac{1-\sqrt5}2$, et $F_n=a\varphi^n+b\psi^n$. ;; $F_0=0$ et $F_1=1$ donnent $F_n=\dfrac{\varphi^n-\psi^n}{\sqrt5}$.
+`);
+
+fill("polynomials", R`
+I :: s :: Factoriser sur R et sur C :: Factoriser $X^4-1$ sur $\mathbb R$ puis sur $\mathbb C$. :: Différence de carrés. :: X² + 1 sur ℂ. :: $X^4-1=(X^2-1)(X^2+1)$. ;; Sur $\mathbb R$ : $(X-1)(X+1)(X^2+1)$, le dernier étant irréductible. ;; Sur $\mathbb C$ : $(X-1)(X+1)(X-i)(X+i)$.
+F :: c :: Degré d'un produit :: $\deg P=3$ et $\deg Q=4$. Degré de $PQ$ ? :: Ajoutez. :: Coefficients dominants. :: Les degrés s'ajoutent. ;; $7$.
+F :: c :: Sans racine réelle :: $X^2+1$ a-t-il une racine réelle ? :: Signe. :: Un carré est positif. :: $x^2+1\ge1$. ;; Non.
+F :: a :: Polynôme dérivé :: Dériver $X^3-3X$. :: Terme à terme. :: Puissances. :: $3X^2-3$. ;; $3(X-1)(X+1)$.
+I :: m :: Racine multiple :: Multiplicité de $1$ dans $X^3-3X+2$ ? :: Testez P et P'. :: Puis P''. :: $P(1)=0$ et $P'(1)=0$, mais $P''(1)=6\neq0$. ;; Multiplicité $2$.
+I :: a :: Reste sans diviser :: Reste de la division de $X^{10}$ par $X-1$. :: P(1). :: Théorème du reste. :: Le reste est la valeur en $1$. ;; $1$.
+I :: m :: Diviseur de degré 2 :: Reste de la division de $X^n$ par $(X-1)(X-2)$. :: Reste de la forme aX + b. :: Évaluez en 1 et 2. :: $a+b=1$ et $2a+b=2^n$. ;; $(2^n-1)X+2-2^n$.
+I :: a :: PGCD :: PGCD de $X^2-1$ et $X^2-3X+2$. :: Factorisez. :: Facteur commun. :: $(X-1)(X+1)$ et $(X-1)(X-2)$. ;; $X-1$.
+I :: a :: Relations coefficients-racines :: Somme et produit des racines de $X^3-6X^2+11X-6$. :: Formules de Viète. :: Signes. :: La somme vaut $6$ et le produit $6$. ;; Les racines sont $1,2,3$.
+I :: s :: Interpolation :: Trouver $P$ de degré au plus $2$ avec $P(0)=1$, $P(1)=3$, $P(2)=7$. :: P = aX² + bX + c. :: Système. :: $c=1$, $a+b=2$, $4a+2b=6$. ;; $P=X^2+X+1$.
+I :: m :: Identité de Sophie Germain :: Factoriser $X^4+4$ sur $\mathbb R$. :: Ajoutez et retirez 4X². :: Différence de carrés. :: $X^4+4=(X^2+2)^2-(2X)^2$. ;; $(X^2-2X+2)(X^2+2X+2)$.
+A :: d :: Trop de racines :: Montrer qu'un polynôme ayant une infinité de racines est nul. :: Degré. :: Au plus n racines. :: Un polynôme non nul de degré $n$ a au plus $n$ racines. ;; S'il en a une infinité, il est nul.
+A :: d :: Polynôme périodique :: Montrer que $P(X+1)=P(X)$ impose $P$ constant. :: Considérez P − P(0). :: Racines entières. :: $Q=P-P(0)$ s'annule en tous les entiers. ;; $Q$ a une infinité de racines : $Q=0$.
+A :: s :: Divisibilité par X² + X + 1 :: Montrer que $X^2+X+1$ divise $X^8+X^4+1$. :: Racines j et son conjugué. :: j³ = 1. :: $j^8=j^2$ et $j^4=j$, donc $j^8+j^4+1=0$. ;; Le polynôme étant réel, $\overline j$ est aussi racine : les deux racines simples donnent la divisibilité.
+A :: d :: Racines conjuguées :: Montrer que si $P\in\mathbb R[X]$ et $P(z)=0$, alors $P(\overline z)=0$. :: Conjuguez l'égalité. :: Les coefficients sont réels. :: $\overline{P(z)}=\sum\overline{a_k}\,\overline z^{\,k}=P(\overline z)$. ;; Comme $P(z)=0$, on a $P(\overline z)=0$.
+`, ["f37-polynomials-0"]);
+
+fill("linear-systems", R`
+I :: s :: Pivot de Gauss pas à pas :: Résoudre $x+y+z=3$, $x+2y+3z=6$, $2x-y+z=2$. :: Éliminez x dans les lignes 2 et 3. :: Remontez. :: $L_2-L_1$ : $y+2z=3$. $L_3-2L_1$ : $-3y-z=-4$. ;; Avec $y=3-2z$ : $5z=5$, donc $z=1$. ;; $(x,y,z)=(1,1,1)$.
+F :: c :: Système homogène :: Un système homogène peut-il n'avoir aucune solution ? :: Solution évidente. :: Zéro. :: Le vecteur nul convient toujours. ;; Non.
+F :: a :: Somme et différence :: Résoudre $x+y=2$ et $x-y=0$. :: Ajoutez. :: Puis retranchez. :: $2x=2$. ;; $(1,1)$.
+F :: c :: Équations proportionnelles :: Résoudre $x+y=1$ et $2x+2y=2$. :: Même équation. :: Un paramètre. :: La seconde est le double de la première. ;; $\{(t,1-t),\ t\in\mathbb R\}$.
+I :: a :: Deux équations, trois inconnues :: Résoudre $x+y+z=1$ et $x-y+z=3$. :: Retranchez. :: Un paramètre. :: $2y=-2$, donc $y=-1$ et $x+z=2$. ;; $\{(t,-1,2-t)\}$.
+I :: m :: Condition de compatibilité :: Pour quel $a$ le système $x+y=1$, $y+z=2$, $x-z=a$ a-t-il des solutions ? :: Combinez les deux premières. :: Comparez. :: $L_1-L_2$ donne $x-z=-1$. ;; Compatible si et seulement si $a=-1$.
+I :: a :: Dimension des solutions :: Dimension de l'espace des solutions de $x+y-z=0$, $2x+2y-2z=0$. :: Rang. :: Une seule équation utile. :: Le rang vaut $1$ en dimension $3$. ;; Dimension $2$.
+I :: d :: Formules de Cramer :: Résoudre $ax+by=e$, $cx+dy=f$ lorsque $ad-bc\neq0$. :: Éliminez y. :: Divisez par le déterminant. :: En multipliant et retranchant : $(ad-bc)x=ed-bf$. ;; $x=\dfrac{ed-bf}{ad-bc}$ et $y=\dfrac{af-ec}{ad-bc}$.
+I :: s :: Discussion à un paramètre :: Discuter selon $m$ : $x+my=1$, $mx+y=1$. :: Déterminant 1 − m². :: Traitez m = ±1. :: Si $m\neq\pm1$ : $x=y=\dfrac1{1+m}$. ;; $m=1$ : infinité de solutions ($x+y=1$). ;; $m=-1$ : les équations $x-y=1$ et $y-x=1$ sont incompatibles.
+I :: s :: Parabole par trois points :: Trouver $y=ax^2+bx+c$ passant par $(1,2)$, $(2,3)$, $(3,6)$. :: Trois équations. :: Différences successives. :: $3a+b=1$ et $5a+b=3$. ;; $a=1$, $b=-2$, $c=3$.
+I :: c :: Rang et inconnues :: Un système compatible a $5$ inconnues et un rang $3$. Combien de paramètres ? :: Inconnues moins rang. :: Théorème du rang. :: $5-3$. ;; $2$ paramètres.
+A :: d :: Structure des solutions :: Montrer que les solutions de $AX=B$ sont $X_0+\ker A$ si $X_0$ est une solution. :: Différence de deux solutions. :: Linéarité. :: $AX=B$ équivaut à $A(X-X_0)=0$. ;; Donc $X\in X_0+\ker A$.
+A :: d :: Plus d'inconnues que d'équations :: Montrer qu'un système homogène de $n$ équations à $p>n$ inconnues a une solution non nulle. :: Théorème du rang. :: Le rang est au plus n. :: $\dim\ker A=p-\operatorname{rg}A\ge p-n$. ;; $p-n>0$ : il existe une solution non nulle.
+A :: d :: Inversibilité :: Montrer que $A$ carrée est inversible si et seulement si $AX=B$ a une unique solution pour tout $B$. :: Sens direct puis réciproque. :: Noyau nul. :: Si $A$ est inversible, $X=A^{-1}B$. ;; Réciproquement, l'unicité pour $B=0$ donne $\ker A=\{0\}$, donc $A$ est inversible en dimension finie.
+A :: s :: Système cyclique :: Résoudre $x_1+x_2=1$, $x_2+x_3=2$, $x_3+x_4=3$, $x_4+x_1=2$. :: Vérifiez la compatibilité. :: Paramétrez par x1. :: $L_1+L_3=L_2+L_4=4$ : le système est compatible. ;; $\{(t,\,1-t,\,1+t,\,2-t),\ t\in\mathbb R\}$.
+`, ["f36-linear-systems-0"]);
+
+fill("euclidean", R`
+I :: s :: Projection sur un plan :: Dans $\mathbb R^3$ euclidien, projeter $v=(1,2,6)$ sur le plan $x+y+z=0$ et calculer la distance de $v$ à ce plan. :: Vecteur normal (1,1,1). :: Retirez la composante normale. :: $p(v)=v-\dfrac{\langle v,n\rangle}{\|n\|^2}n=v-3(1,1,1)$. ;; $p(v)=(-2,-1,3)$. ;; La distance est $\|3(1,1,1)\|=3\sqrt3$.
+F :: a :: Norme dans R³ :: Norme de $(1,2,2)$. :: Racine de la somme des carrés. :: 9. :: $\sqrt{1+4+4}$. ;; $3$.
+F :: a :: Orthogonalité dans R³ :: $(1,2,-1)$ et $(3,0,3)$ sont-ils orthogonaux ? :: Produit scalaire. :: Nul ? :: $3+0-3=0$. ;; Oui.
+F :: a :: Normaliser :: Donner le vecteur unitaire positivement colinéaire à $(3,4)$. :: Divisez par la norme. :: Norme 5. :: $\|(3,4)\|=5$. ;; $\left(\dfrac35,\dfrac45\right)$.
+F :: a :: Vérifier Cauchy-Schwarz :: Comparer $|\langle u,v\rangle|$ et $\|u\|\|v\|$ pour $u=(1,0)$, $v=(1,1)$. :: Calculez les deux. :: Inégalité stricte. :: $|\langle u,v\rangle|=1$ et $\|u\|\|v\|=\sqrt2$. ;; $1\le\sqrt2$ : stricte car les vecteurs ne sont pas colinéaires.
+I :: a :: Orthogonal d'une droite :: Déterminer l'orthogonal de $\operatorname{Vect}(1,1,0)$ dans $\mathbb R^3$. :: Produit scalaire nul. :: Deux paramètres. :: $x+y=0$. ;; Le plan de base $\big((1,-1,0),(0,0,1)\big)$.
+I :: d :: Pythagore pour n vecteurs :: Montrer que pour une famille orthogonale, $\left\|\sum u_i\right\|^2=\sum\|u_i\|^2$. :: Développez le produit scalaire. :: Termes croisés nuls. :: $\left\|\sum u_i\right\|^2=\sum_{i,j}\langle u_i,u_j\rangle$. ;; Seuls les termes $i=j$ subsistent.
+I :: d :: Identité du parallélogramme :: Démontrer que $\|u+v\|^2+\|u-v\|^2=2\|u\|^2+2\|v\|^2$. :: Développez. :: Les doubles produits s'opposent. :: $\|u\pm v\|^2=\|u\|^2\pm2\langle u,v\rangle+\|v\|^2$. ;; En additionnant, les termes croisés disparaissent.
+I :: a :: Coordonnées en base orthonormée :: Coordonnées de $(3,1)$ dans la base $\left(\dfrac{(1,1)}{\sqrt2},\dfrac{(1,-1)}{\sqrt2}\right)$. :: Produits scalaires. :: Base orthonormée. :: Les coordonnées sont les produits scalaires avec les vecteurs de base. ;; $\left(2\sqrt2,\ \sqrt2\right)$.
+I :: a :: Distance à une droite :: Distance de $(3,1)$ à $\operatorname{Vect}(1,1)$. :: Projetez. :: Norme de l'écart. :: Le projeté est $(2,2)$. ;; La distance est $\|(1,-1)\|=\sqrt2$.
+`, ["m4-86", "m4-87", "m4-50"]);
 })();

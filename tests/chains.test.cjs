@@ -398,3 +398,29 @@ test("lot 4 : analyse de L1", () => {
   assert.ok(near(Math.pow(sin(0.01) / 0.01, 1e4), exp(-1 / 6), 1e-4));
   assert.ok(near(d(x => Math.pow(x, x), 1.7), (log(1.7) + 1) * Math.pow(1.7, 1.7), 1e-4));
 });
+
+test("lot 5 : algèbre de L1", () => {
+  const product = (A, B) => A.map(row => B[0].map((_, j) => row.reduce((s, v, k) => s + v * B[k][j], 0)));
+  const det3 = m => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+  const A = [[1, 1, 0], [0, 1, 1], [1, 0, 1]];
+  assert.equal(det3(A), 2);
+  assert.deepEqual(product(A, [[1, -1, 1], [1, 1, -1], [-1, 1, 1]]), [[2, 0, 0], [0, 2, 0], [0, 0, 2]]);
+  assert.equal(det3([[2, 0, 1], [1, 3, 0], [0, 1, 1]]), 7);
+  assert.equal(det3([[1, 2, 4], [1, 5, 25], [1, 7, 49]]), (5 - 2) * (7 - 2) * (7 - 5));
+  let M = [[4, 1], [2, 3]];
+  for (let n = 1; n <= 5; n++) {
+    const a = 2 ** n, b = 5 ** n;
+    assert.deepEqual(M, [[(a + 2 * b) / 3, (b - a) / 3], [(2 * b - 2 * a) / 3, (2 * a + b) / 3]]);
+    M = product(M, [[4, 1], [2, 3]]);
+  }
+  const fib = [0, 1];
+  for (let n = 2; n < 15; n++) fib.push(fib[n - 1] + fib[n - 2]);
+  fib.forEach((v, n) => assert.ok(near((((1 + sqrt(5)) / 2) ** n - ((1 - sqrt(5)) / 2) ** n) / sqrt(5), v)));
+  for (const x of [-2, 0.5, 3]) assert.ok(near(x ** 4 + 4, (x * x - 2 * x + 2) * (x * x + 2 * x + 2)));
+  for (const n of range(1, 8)) for (const x of [1, 2]) assert.equal(x ** n, (2 ** n - 1) * x + 2 - 2 ** n);
+  assert.deepEqual([1 + 1 + 1, 1 + 2 + 3, 2 - 1 + 1], [3, 6, 2]);
+  for (const [x, y] of [[1, 2], [2, 3], [3, 6]]) assert.equal(x * x - 2 * x + 3, y);
+  for (const t of [-1, 0, 4]) assert.deepEqual([t + (1 - t), (1 - t) + (1 + t), (1 + t) + (2 - t), (2 - t) + t], [1, 2, 3, 2]);
+  assert.deepEqual([1 - 3, 2 - 3, 6 - 3], [-2, -1, 3]);
+  assert.deepEqual(product([[1, 2], [3, 5]], [[-5, 2], [3, -1]]), [[1, 0], [0, 1]]);
+});
