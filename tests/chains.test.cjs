@@ -424,3 +424,26 @@ test("lot 5 : algèbre de L1", () => {
   assert.deepEqual([1 - 3, 2 - 3, 6 - 3], [-2, -1, 3]);
   assert.deepEqual(product([[1, 2], [3, 5]], [[-5, 2], [3, -1]]), [[1, 0], [0, 1]]);
 });
+
+test("lot 6 : Prépa Spé", () => {
+  const product = (A, B) => A.map(row => B[0].map((_, j) => row.reduce((s, v, k) => s + v * B[k][j], 0)));
+  const J = [[0, 1, 1], [1, 0, 1], [1, 1, 0]];
+  assert.deepEqual(product(J, J), J.map((row, i) => row.map((v, j) => v + (i === j ? 2 : 0))));
+  assert.deepEqual(product([[2, 1], [1, 2]], [[2, 1], [1, 2]]), [[5, 4], [4, 5]]);
+  for (const n of range(0, 8)) assert.equal(3 ** (n + 2) - 2 ** (n + 2), 5 * (3 ** (n + 1) - 2 ** (n + 1)) - 6 * (3 ** n - 2 ** n));
+  assert.deepEqual([2 * 2 - 1 - 3, 2 - 2, 4 - 2 + 1 - 6], [0, 0, -3]);
+  assert.deepEqual(range(0, 11).filter(k => 3 * k % 12 === 0), [0, 4, 8]);
+  assert.deepEqual(range(0, 5).filter(x => 4 * x % 6 === 2), [2, 5]);
+  assert.deepEqual([3, 9, 27, 81].map(v => v % 10), [3, 9, 7, 1]);
+  assert.ok(near(range(1, 60).reduce((s, n) => s + n * n / 2 ** n, 0), 6));
+  assert.ok(near(range(0, 40).reduce((s, n) => s + (2 ** (n + 1) - 1) * 0.2 ** n, 0), 1 / (0.8 * 0.6)));
+  assert.ok(near(range(1, 60).reduce((s, n) => s + 0.5 ** (n - 1) / n, 0), -log(0.5) / 0.5));
+  assert.ok(near(integral(x => 7 * x * (1 - x * x) ** 7, 0, 1), 7 / 16));
+  assert.ok(near(integral(t => t ** 4 * exp(-t), 0, 60), 24));
+  assert.ok(near(integral(t => log(t) / (t * t), 1, 4000, 400000), 1, 1e-2));
+  assert.ok(near(integral(t => 1 / ((1 + t) * (2 + t)), 0, 100000, 400000), log(2), 1e-3));
+  const F = x => integral(t => exp(-t * t) * cos(x * t), 0, 8);
+  assert.ok(near(d(F, 1.3), -1.3 / 2 * F(1.3), 1e-4));
+  assert.ok(near(d(x => integral(t => exp(-x * t) * (t ? sin(t) / t : 1), 0, 60), 1.5), -1 / (1 + 1.5 ** 2), 1e-4));
+  assert.ok(near(Math.hypot(1, 1) ** 2, 2));
+});
