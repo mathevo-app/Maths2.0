@@ -95,4 +95,105 @@ A :: d :: Puissances par récurrence :: Pour $A=\begin{pmatrix}2&1\\0&1\end{pmat
 A :: d :: Sommets de degré impair :: Démontrer que le nombre de sommets de degré impair d'un graphe est pair. :: La somme des degrés est paire. :: Séparez pairs et impairs. :: La somme des degrés vaut deux fois le nombre d'arêtes. ;; La somme des degrés pairs est paire, donc celle des degrés impairs aussi : leur nombre est pair.
 A :: s :: Limite d'une chaîne :: Avec $P=\begin{pmatrix}0{,}5&0{,}5\\0{,}2&0{,}8\end{pmatrix}$, on note $a_n$ la probabilité d'être dans l'état $1$. Montrer que $a_{n+1}=0{,}3a_n+0{,}2$ et en déduire la limite. :: aₙ₊₁ = 0,5aₙ + 0,2(1 − aₙ). :: Suite arithmético-géométrique. :: $a_{n+1}=0{,}5a_n+0{,}2(1-a_n)=0{,}3a_n+0{,}2$. ;; $a_n-\dfrac27$ est géométrique de raison $0{,}3$, donc $a_n\to\dfrac27$.
 `);
+fill("sec-equations", R`
+I :: s :: Inéquation produit avec tableau de signes :: Résoudre $(2x-1)(x+3)\le0$. :: Cherchez où chaque facteur s'annule. :: Dressez le tableau de signes. :: Les facteurs s'annulent en $\tfrac12$ et en $-3$. ;; Le produit est positif à l'extérieur et négatif entre ces deux valeurs. ;; $S=\left[-3,\tfrac12\right]$.
+F :: a :: Équation simple :: Résoudre $5x-7=8$. :: Ajoutez 7. :: Divisez par 5. :: $5x=15$. ;; $S=\{3\}$.
+F :: a :: Parenthèses :: Résoudre $2(x+3)=4x$. :: Développez. :: Regroupez les x. :: $2x+6=4x$, donc $6=2x$. ;; $S=\{3\}$.
+F :: a :: Inéquation immédiate :: Résoudre $x+4\le9$. :: Retranchez 4. :: Le sens ne change pas. :: $x\le5$. ;; $S=]-\infty,5]$.
+F :: c :: Deux solutions :: Résoudre $x^2=25$. :: Deux nombres ont ce carré. :: Pensez au négatif. :: $x=5$ ou $x=-5$. ;; $S=\{-5,5\}$.
+F :: c :: Tester une solution :: Le nombre $2$ est-il solution de $3x-1=5$ ? :: Remplacez x. :: Comparez les deux membres. :: $3\times2-1=5$. ;; Oui.
+I :: a :: Inconnue des deux côtés :: Résoudre $4x-3=2x+7$. :: Regroupez les x à gauche. :: Puis les nombres à droite. :: $2x=10$. ;; $S=\{5\}$.
+I :: p :: Diviser par un négatif :: Résoudre $3-x\ge2x+9$. :: Regroupez les termes. :: Le sens change en divisant par −3. :: $-3x\ge6$. ;; $x\le-2$, soit $S=]-\infty,-2]$.
+I :: m :: Équation avec fractions :: Résoudre $\dfrac{x+1}2-\dfrac x3=1$. :: Multipliez par 6. :: Distribuez le signe moins. :: $3(x+1)-2x=6$. ;; $S=\{3\}$.
+I :: c :: Carré nul :: Résoudre $(x-2)^2=0$. :: Un carré nul. :: Une seule valeur. :: $x-2=0$. ;; $S=\{2\}$.
+I :: a :: Double inégalité :: Résoudre $-1<2x+3\le7$. :: Retranchez 3 partout. :: Divisez par 2. :: $-4<2x\le4$. ;; $S=]-2,2]$.
+I :: s :: Mettre en équation :: Le triple d'un nombre diminué de $5$ est égal à ce nombre augmenté de $9$. Quel est ce nombre ? :: Notez-le x. :: Traduisez la phrase. :: $3x-5=x+9$. ;; Le nombre est $7$.
+I :: p :: Quotient nul :: Résoudre $\dfrac{2x+1}{x-3}=0$. :: Valeur interdite d'abord. :: Seul le numérateur compte. :: Il faut $x\neq3$ et $2x+1=0$. ;; $S=\left\{-\tfrac12\right\}$.
+A :: c :: Inéquation avec un carré :: Résoudre $x^2\le16$. :: Factorisez x² − 16. :: Signe entre les racines. :: $(x-4)(x+4)\le0$. ;; $S=[-4,4]$, et non seulement $x\le4$.
+A :: p :: Inéquation avec l'inverse :: Résoudre $\dfrac1x>2$. :: Ne multipliez pas par x sans connaître son signe. :: Réduisez au même dénominateur. :: $\dfrac{1-2x}{x}>0$. ;; Le quotient est positif entre ses valeurs charnières : $S=\left]0,\tfrac12\right[$.
+A :: m :: Deux carrés égaux :: Résoudre $(x-3)^2=(2x+1)^2$. :: A² = B² équivaut à A = B ou A = −B. :: Deux équations. :: $x-3=2x+1$ donne $x=-4$ ; $x-3=-2x-1$ donne $x=\tfrac23$. ;; $S=\left\{-4,\tfrac23\right\}$.
+A :: s :: Comparer deux tarifs :: Un tarif A coûte $20+0{,}5x$ euros pour $x$ kilomètres, un tarif B coûte $0{,}9x$ euros. À partir de quelle distance A est-il plus avantageux ? :: Écrivez A < B. :: Résolvez. :: $20+0{,}5x<0{,}9x$ équivaut à $20<0{,}4x$. ;; A est plus avantageux au-delà de $50$ km.
+`);
+
+fill("sec-vectors", R`
+I :: s :: Reconnaître un carré :: Soient $A(1,1)$, $B(5,3)$ et $C(3,7)$ dans un repère orthonormé. Trouver $D$ tel que $ABCD$ soit un parallélogramme, puis préciser sa nature. :: Les diagonales ont le même milieu. :: Comparez les longueurs et testez Pythagore. :: Milieu de $[AC]$ : $(2,4)$, d'où $D(-1,5)$. ;; $AB=BC=\sqrt{20}$ : c'est un losange. ;; $AC^2=40=AB^2+BC^2$ : l'angle en $B$ est droit, donc $ABCD$ est un carré.
+F :: a :: Coordonnées et norme :: Avec $A(2,-1)$ et $B(5,3)$, calculer $\overrightarrow{AB}$ et $AB$. :: Extrémité moins origine. :: Pythagore. :: $\overrightarrow{AB}(3,4)$. ;; $AB=5$.
+F :: a :: Somme de vecteurs :: Calculer $u+v$ avec $u(1,2)$ et $v(3,-5)$. :: Coordonnée par coordonnée. :: Attention au signe. :: On additionne les abscisses puis les ordonnées. ;; $(4,-3)$.
+F :: a :: Multiple d'un vecteur :: Donner les coordonnées de $3u$ avec $u(-2,1)$. :: Multipliez chaque coordonnée. :: Par 3. :: $3\times(-2)$ et $3\times1$. ;; $(-6,3)$.
+F :: c :: Point sur une droite :: Le point $M(2,5)$ appartient-il à la droite $y=3x-1$ ? :: Remplacez x. :: Comparez à y. :: $3\times2-1=5$. ;; Oui.
+F :: a :: Coefficient directeur :: Calculer le coefficient directeur de la droite passant par $(0,1)$ et $(2,5)$. :: Différence des y sur différence des x. :: Même ordre. :: $\dfrac{5-1}{2-0}$. ;; $2$.
+I :: m :: Points alignés :: Les points $A(0,0)$, $B(2,3)$ et $C(6,9)$ sont-ils alignés ? :: Deux vecteurs d'origine A. :: Déterminant. :: $\overrightarrow{AB}(2,3)$ et $\overrightarrow{AC}(6,9)$. ;; $\overrightarrow{AC}=3\overrightarrow{AB}$ : ils sont alignés.
+I :: m :: Droites parallèles :: La droite $y=2x+1$ est-elle parallèle à la droite passant par $(1,0)$ et $(3,4)$ ? :: Comparez les pentes. :: Calculez la seconde. :: La seconde pente vaut $\dfrac{4-0}{3-1}=2$. ;; Oui, les pentes sont égales.
+I :: a :: Translation d'un point :: Trouver $B$ tel que $\overrightarrow{AB}=u$ avec $A(1,4)$ et $u(3,-2)$. :: B = A + u. :: Coordonnée par coordonnée. :: $x_B=1+3$ et $y_B=4-2$. ;; $B(4,2)$.
+I :: s :: Intersection de deux droites :: Déterminer le point commun à $y=2x-1$ et $y=-x+5$. :: Égalez les ordonnées. :: Puis calculez y. :: $2x-1=-x+5$ donne $x=2$. ;; Le point est $(2,3)$.
+I :: c :: Triangle isocèle :: Montrer que $A(0,0)$, $B(4,0)$, $C(2,5)$ forment un triangle isocèle. :: Calculez CA et CB. :: Distances. :: $CA=\sqrt{4+25}$ et $CB=\sqrt{4+25}$. ;; $CA=CB=\sqrt{29}$.
+I :: p :: Droite verticale :: Donner une équation de la droite passant par $(3,1)$ et $(3,7)$. :: Les abscisses sont égales. :: Elle n'a pas de coefficient directeur. :: La formule de pente diviserait par zéro. ;; L'équation est $x=3$.
+I :: a :: Pente et point :: Équation de la droite de pente $-2$ passant par $(1,4)$. :: y = −2x + p. :: Trouvez p. :: $4=-2+p$. ;; $y=-2x+6$.
+A :: d :: Droite des milieux :: Dans un triangle $ABC$, $I$ et $J$ sont les milieux de $[AB]$ et $[AC]$. Montrer que $\overrightarrow{IJ}=\dfrac12\overrightarrow{BC}$. :: Décomposez par A. :: Chasles. :: $\overrightarrow{IJ}=\overrightarrow{IA}+\overrightarrow{AJ}=\dfrac12\overrightarrow{BA}+\dfrac12\overrightarrow{AC}$. ;; D'où $\overrightarrow{IJ}=\dfrac12\overrightarrow{BC}$ : les droites sont parallèles.
+A :: m :: Triangle rectangle :: Quelle est la nature du triangle $A(-1,2)$, $B(3,4)$, $C(0,0)$ ? :: Calculez les trois carrés des côtés. :: Réciproque de Pythagore. :: $AB^2=20$, $AC^2=5$, $BC^2=25$. ;; $AB^2+AC^2=BC^2$ : rectangle en $A$.
+A :: s :: Paramètre de colinéarité :: Pour quel $m$ les vecteurs $u(2,m)$ et $v(3,6)$ sont-ils colinéaires ? :: Déterminant nul. :: ad − bc. :: $2\times6-3m=0$. ;; $m=4$.
+A :: s :: Points d'un cercle :: Les points $A(4,5)$ et $B(-2,-3)$ sont-ils sur un même cercle de centre $\Omega(1,1)$ ? :: Comparez les distances au centre. :: Calculez ΩA et ΩB. :: $\Omega A=\sqrt{9+16}=5$ et $\Omega B=\sqrt{9+16}=5$. ;; Oui, sur le cercle de rayon $5$.
+A :: m :: Symétrique d'un point :: Déterminer le symétrique de $A(2,3)$ par rapport à $I(5,1)$. :: I est le milieu. :: Écrivez les formules du milieu. :: $\dfrac{2+x}2=5$ et $\dfrac{3+y}2=1$. ;; Le symétrique est $(8,-1)$.
+`);
+
+fill("sec-functions", R`
+I :: s :: Étude de x² − 4 :: Soit $f(x)=x^2-4$. Calculer $f(-3)$, trouver les antécédents de $5$, puis les zéros et le signe de $f$. :: Un antécédent résout f(x) = 5. :: Factorisez f. :: $f(-3)=5$. ;; $x^2-4=5$ donne $x=-3$ ou $x=3$. ;; $f(x)=(x-2)(x+2)$ : nulle en $\pm2$, négative sur $]-2,2[$, positive ailleurs.
+F :: a :: Calculer une image :: Soit $f(x)=x^2+x$. Calculer $f(-2)$. :: Mettez des parenthèses. :: (−2)² = 4. :: $f(-2)=4-2$. ;; $2$.
+F :: a :: Antécédent d'une affine :: Quel est l'antécédent de $0$ par $x\mapsto2x-6$ ? :: Résolvez f(x) = 0. :: Équation du premier degré. :: $2x-6=0$. ;; $3$.
+F :: c :: Ensemble de définition :: Sur quel ensemble $x\mapsto\sqrt{x-1}$ est-elle définie ? :: La racine exige un nombre positif. :: x − 1 ≥ 0. :: Il faut $x\ge1$. ;; $[1,+\infty[$.
+F :: a :: Fonction inverse :: Quelle est l'image de $4$ par la fonction inverse ? :: 1/x. :: x = 4. :: L'image est $\dfrac14$. ;; $\dfrac14$.
+F :: c :: Comparer des racines :: Comparer $\sqrt5$ et $\sqrt7$ sans calculatrice. :: La racine est croissante. :: 5 < 7. :: La fonction racine carrée est croissante. ;; $\sqrt5<\sqrt7$.
+F :: c :: Signe d'une affine :: Quel est le signe de $5-x$ selon $x$ ? :: Cherchez où elle s'annule. :: La pente est négative. :: Elle s'annule en $5$. ;; Positive avant $5$, négative après.
+I :: c :: Sens de variation :: Donner les variations de $f(x)=-2x+3$ et comparer $f(1{,}1)$ et $f(1{,}2)$. :: Signe de la pente. :: L'ordre est renversé. :: La pente $-2$ est négative : $f$ est décroissante. ;; $f(1{,}1)>f(1{,}2)$.
+I :: m :: Inéquation avec la fonction carré :: Résoudre $x^2<9$. :: Lisez la parabole. :: Entre les deux antécédents de 9. :: Les antécédents de $9$ sont $-3$ et $3$. ;; $S=]-3,3[$.
+I :: a :: Équation avec l'inverse :: Résoudre $\dfrac1x=4$. :: x ≠ 0. :: Prenez l'inverse. :: $x=\dfrac14$. ;; $S=\left\{\tfrac14\right\}$.
+I :: a :: Inéquation avec la racine :: Résoudre $\sqrt x\ge3$. :: x ≥ 0. :: La racine est croissante. :: $\sqrt x\ge\sqrt9$. ;; $S=[9,+\infty[$.
+I :: p :: x ou x² ? :: Pour $x\in[0,1]$, lequel est le plus grand entre $x$ et $x^2$ ? :: Étudiez x − x². :: Factorisez. :: $x-x^2=x(1-x)\ge0$ sur $[0,1]$. ;; $x^2\le x$ : l'ordre s'inverse pour $x>1$.
+I :: s :: Retrouver une fonction affine :: Déterminer $f$ affine avec $f(1)=3$ et $f(4)=9$. :: La pente d'abord. :: Puis l'ordonnée à l'origine. :: $m=\dfrac{9-3}{4-1}=2$. ;; $f(x)=2x+1$.
+I :: s :: Intersection de courbes :: Où la parabole $y=x^2$ coupe-t-elle la droite $y=x+2$ ? :: x² − x − 2 = 0. :: (x+1)(x−2). :: $x^2-x-2=(x+1)(x-2)$. ;; Aux points d'abscisses $-1$ et $2$.
+A :: d :: Une inégalité générale :: Démontrer que $x^2\ge2x-1$ pour tout réel $x$. :: Passez tout d'un côté. :: Reconnaissez un carré. :: $x^2-2x+1=(x-1)^2$. ;; Un carré est positif, d'où l'inégalité.
+A :: s :: Maximum sans dérivée :: Déterminer le maximum de $f(x)=-x^2+4x$. :: Complétez le carré. :: Un carré précédé d'un moins. :: $f(x)=-(x-2)^2+4$. ;; Le maximum est $4$, atteint en $2$.
+A :: d :: Symétrie du cube :: Montrer que $f(x)=x^3$ vérifie $f(-x)=-f(x)$ et l'interpréter. :: Calculez (−x)³. :: Trois facteurs négatifs. :: $(-x)^3=-x^3$. ;; La fonction est impaire : sa courbe est symétrique par rapport à l'origine.
+A :: d :: Décroissance de l'inverse :: Démontrer que $x\mapsto\dfrac1x$ est décroissante sur $]0,+\infty[$. :: Étudiez 1/a − 1/b pour 0 < a < b. :: Même dénominateur. :: $\dfrac1a-\dfrac1b=\dfrac{b-a}{ab}$. ;; Positif car $b>a>0$ : $\dfrac1a>\dfrac1b$.
+`);
+
+fill("sec-probability", R`
+I :: s :: Résumer les notes d'une classe :: Les notes $8,10,12,14$ ont pour effectifs $3,5,8,4$. Calculer la moyenne, la médiane et la fréquence des notes au moins égales à $12$. :: Pondérez par les effectifs. :: Cumulez les effectifs pour la médiane. :: Moyenne : $\dfrac{24+50+96+56}{20}=11{,}3$. ;; Les dixième et onzième notes valent $12$ : la médiane est $12$. ;; Fréquence : $\dfrac{12}{20}=0{,}6$.
+F :: a :: Fréquence :: $7$ élèves sur $28$ viennent à vélo. Quel pourcentage ? :: Quotient. :: Multipliez par 100. :: $\dfrac7{28}=0{,}25$. ;; $25\%$.
+F :: a :: Étendue :: Calculer l'étendue de la série $3;9;15;4$. :: Plus grand moins plus petit. :: 15 et 3. :: $15-3$. ;; $12$.
+F :: a :: Dé à huit faces :: Probabilité d'obtenir un nombre pair avec un dé équilibré à huit faces ? :: Comptez les pairs. :: Équiprobabilité. :: $4$ faces paires sur $8$. ;; $\dfrac12$.
+F :: a :: Contraire :: $P(A)=0{,}85$. Calculer la probabilité de l'événement contraire. :: Somme égale à 1. :: Soustrayez. :: $1-0{,}85$. ;; $0{,}15$.
+F :: a :: Moyenne simple :: Calculer la moyenne de $10;20;30$. :: Somme puis division. :: Trois valeurs. :: $\dfrac{60}3$. ;; $20$.
+I :: m :: Moyenne coefficientée :: Un élève a $12$ (coefficient $3$) et $15$ (coefficient $2$). Quelle est sa moyenne ? :: Pondérez. :: Divisez par la somme des coefficients. :: $\dfrac{36+30}{5}$. ;; $13{,}2$.
+I :: p :: Médiane d'un effectif pair :: Déterminer la médiane de $2;5;7;11$. :: Deux valeurs centrales. :: Faites leur moyenne. :: Les valeurs centrales sont $5$ et $7$. ;; La médiane est $6$.
+I :: c :: Ajouter une constante :: On ajoute $2$ à toutes les valeurs d'une série. Que deviennent la moyenne, la médiane et l'étendue ? :: Testez sur un exemple. :: Les écarts ne changent pas. :: La moyenne et la médiane augmentent de $2$. ;; L'étendue est inchangée.
+I :: a :: Au moins un pile :: Deux lancers d'une pièce équilibrée : probabilité d'au moins un pile ? :: Contraire : deux faces. :: Quatre issues. :: $P(\text{deux faces})=\dfrac14$. ;; $\dfrac34$.
+I :: a :: Réunion :: $P(A)=0{,}6$, $P(B)=0{,}5$, $P(A\cap B)=0{,}2$. Calculer $P(A\cup B)$. :: Formule de la réunion. :: Retirez l'intersection. :: $0{,}6+0{,}5-0{,}2$. ;; $0{,}9$.
+I :: p :: Hausse puis baisse :: Un prix augmente de $20\%$ puis baisse de $20\%$. Revient-il à sa valeur initiale ? :: Multipliez les coefficients. :: 1,2 et 0,8. :: $1{,}2\times0{,}8=0{,}96$. ;; Non : il a baissé de $4\%$.
+I :: s :: Tableau à double entrée :: Dans une classe de $30$ élèves, il y a $18$ filles, dont $6$ portent des lunettes. On choisit un élève : probabilité que ce soit une fille avec des lunettes ? :: Événement « fille et lunettes ». :: Divisez par l'effectif total. :: $6$ élèves sur $30$. ;; $\dfrac15$.
+I :: a :: Somme de deux dés :: Probabilité que la somme de deux dés équilibrés vaille $7$ ? :: Listez les couples. :: Il y en a 36 en tout. :: Six couples donnent $7$. ;; $\dfrac6{36}=\dfrac16$.
+A :: s :: Note nécessaire :: Après quatre devoirs, un élève a $11$ de moyenne. Quelle note au cinquième lui donne $12$ ? :: Raisonnez sur le total. :: 5 × 12. :: Total actuel $44$, total visé $60$. ;; Il faut $16$.
+A :: p :: Vitesse moyenne :: On parcourt $60$ km à $60$ km/h puis $60$ km à $30$ km/h. Quelle est la vitesse moyenne ? :: Distance totale sur durée totale. :: Calculez chaque durée. :: Durées : $1$ h et $2$ h pour $120$ km. ;; $40$ km/h, et non $45$.
+A :: d :: Linéarité de la moyenne :: Démontrer qu'ajouter $a$ à chacune des $n$ valeurs d'une série ajoute $a$ à la moyenne. :: Écrivez la somme. :: Elle augmente de n·a. :: $\dfrac{(x_1+a)+\dots+(x_n+a)}n=\dfrac{x_1+\dots+x_n+na}n$. ;; La moyenne est augmentée de $a$.
+A :: m :: Quartiles :: Pour la série $2;4;5;7;9;10;12;15$, déterminer $Q_1$, $Q_3$ et l'écart interquartile. :: Rang n/4 pour Q1. :: Rang 3n/4 pour Q3. :: $Q_1$ est la valeur de rang $2$ : $4$. $Q_3$ est celle de rang $6$ : $10$. ;; L'écart interquartile vaut $6$.
+A :: s :: Deux tirages avec remise :: On tire deux fois avec remise un jeton numéroté $1$, $2$ ou $3$. Probabilité que la somme dépasse $4$ strictement ? :: Neuf couples. :: Cherchez les sommes 5 et 6. :: Les couples favorables sont $(2,3)$, $(3,2)$, $(3,3)$. ;; $\dfrac39=\dfrac13$.
+`);
+
+fill("sec-numbers", R`
+F :: c :: Décimal ou non :: Le nombre $\dfrac13$ est-il décimal ? :: Son écriture est-elle finie ? :: Divisez. :: $\dfrac13=0{,}333\ldots$ ne s'arrête pas. ;; Il est rationnel mais pas décimal.
+F :: a :: Valeur absolue :: Calculer $|-7|$. :: Distance à zéro. :: Toujours positive. :: La distance de $-7$ à $0$. ;; $7$.
+F :: a :: Écrire un intervalle :: Écrire sous forme d'intervalle les réels $x\ge-2$. :: La borne est incluse. :: Infini toujours ouvert. :: $-2$ est inclus. ;; $[-2,+\infty[$.
+F :: c :: Nombre premier :: Le nombre $91$ est-il premier ? :: Testez 7. :: Jusqu'à √91. :: $91=7\times13$. ;; Non.
+I :: a :: Valeur absolue et encadrement :: Résoudre $|x-5|\le2$. :: Distance à 5. :: Bornes incluses. :: La distance de $x$ à $5$ ne dépasse pas $2$. ;; $S=[3,7]$.
+I :: a :: Distance égale :: Résoudre $|x+1|=4$. :: Distance à −1. :: Deux points. :: $x+1=4$ ou $x+1=-4$. ;; $S=\{-5,3\}$.
+I :: c :: Réunion d'intervalles :: Déterminer $[1,4]\cup[2,6]$. :: Tout ce qui est dans l'un ou l'autre. :: Ils se chevauchent. :: Les intervalles se recouvrent. ;; $[1,6]$.
+I :: m :: Encadrer une racine :: Encadrer $\sqrt2$ à $10^{-2}$ près. :: Comparez des carrés. :: 1,41² et 1,42². :: $1{,}41^2=1{,}9881$ et $1{,}42^2=2{,}0164$. ;; $1{,}41<\sqrt2<1{,}42$.
+I :: a :: Facteurs premiers :: Décomposer $360$ en produit de facteurs premiers. :: Divisez par 2 autant que possible. :: Puis par 3. :: $360=8\times45$. ;; $2^3\times3^2\times5$.
+I :: a :: Fraction irréductible :: Simplifier $\dfrac{84}{126}$. :: Cherchez le plus grand diviseur commun. :: C'est 42. :: $84=2\times42$ et $126=3\times42$. ;; $\dfrac23$.
+I :: m :: Écriture périodique :: Écrire $x=0{,}272727\ldots$ sous forme de fraction. :: Calculez 100x. :: Soustrayez x. :: $100x-x=27$. ;; $x=\dfrac{27}{99}=\dfrac3{11}$.
+A :: d :: Produit d'impairs :: Démontrer que le produit de deux entiers impairs est impair. :: 2k+1 et 2m+1. :: Développez. :: $(2k+1)(2m+1)=4km+2k+2m+1$. ;; De la forme $2N+1$ : impair.
+A :: d :: Somme de multiples :: Démontrer que la somme de deux multiples de $a$ est un multiple de $a$. :: Écrivez ka et ma. :: Factorisez. :: $ka+ma=(k+m)a$. ;; $k+m$ est entier : c'est un multiple de $a$.
+A :: d :: Irrationalité de √2 :: Démontrer que $\sqrt2$ n'est pas rationnel. :: Supposez une fraction irréductible p/q. :: p² pair implique p pair. :: Si $\sqrt2=p/q$ irréductible, $p^2=2q^2$, donc $p$ est pair : $p=2r$. ;; Alors $q^2=2r^2$, donc $q$ est pair : contradiction avec l'irréductibilité.
+A :: d :: Inégalité triangulaire :: Démontrer que $|a+b|\le|a|+|b|$. :: Comparez les carrés. :: ab ≤ |ab|. :: $|a+b|^2=a^2+2ab+b^2\le a^2+2|ab|+b^2=(|a|+|b|)^2$. ;; Les deux membres étant positifs, on prend la racine.
+`);
 })();

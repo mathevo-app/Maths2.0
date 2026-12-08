@@ -341,3 +341,19 @@ test("lot 1 : polynômes, trigonométrie, probabilités, complexes et graphes", 
   let M = [[2, 1], [0, 1]];
   for (let n = 2; n <= 6; n++) { M = product(M, [[2, 1], [0, 1]]); assert.deepEqual(M, [[2 ** n, 2 ** n - 1], [0, 1]]); }
 });
+
+test("lot 2 : Seconde", () => {
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  assert.ok(near(dist([1, 1], [5, 3]), dist([5, 3], [3, 7])) && near(dist([1, 1], [3, 7]) ** 2, 40) && near(dist([5, 3], [-1, 5]) ** 2, 40));
+  assert.deepEqual([(2 * -4 - 1) ** 2 - (-4 - 3) ** 2, 12 - 3 * 4], [32, 0]);
+  assert.ok(near((-4 - 3) ** 2, (2 * -4 + 1) ** 2) && near((2 / 3 - 3) ** 2, (4 / 3 + 1) ** 2));
+  assert.equal(20 + 0.5 * 50, 0.9 * 50);
+  assert.deepEqual([dist([1, 1], [4, 5]), dist([1, 1], [-2, -3])], [5, 5]);
+  const notes = [...Array(3).fill(8), ...Array(5).fill(10), ...Array(8).fill(12), ...Array(4).fill(14)];
+  assert.ok(near(notes.reduce((a, b) => a + b) / notes.length, 11.3));
+  assert.deepEqual([notes[9], notes[10], notes.filter(n => n >= 12).length], [12, 12, 12]);
+  assert.ok(near((36 + 30) / 5, 13.2) && near(120 / 3, 40) && 12 * 5 - 11 * 4 === 16);
+  assert.equal(range(1, 6).flatMap(a => range(1, 6).filter(b => a + b === 7)).length, 6);
+  assert.equal(range(1, 3).flatMap(a => range(1, 3).filter(b => a + b > 4)).length, 3);
+  assert.ok(near(27 / 99, 3 / 11) && 2 ** 3 * 9 * 5 === 360 && gcd(84, 126) === 42);
+});
