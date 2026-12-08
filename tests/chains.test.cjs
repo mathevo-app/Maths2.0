@@ -14,7 +14,7 @@ for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 const { TOPICS, EXERCISES, CHAINS } = context;
 const byId = id => EXERCISES.find(e => e.id === id);
-const COMPLETE = ["exp-arithmetic", "term-complex", "differential-equations", "spe-differential", "term-logarithm", "term-integrals", "pre-quadratic", "sec-calcul"];
+const COMPLETE = ["exp-arithmetic", "term-complex", "differential-equations", "spe-differential", "term-logarithm", "term-integrals", "pre-quadratic", "sec-calcul", "term-sequences", "term-functions", "term-probability", "term-vectors"];
 const RANK = { "Facile": 0, "Intermédiaire": 1, "Avancé": 2 };
 
 test("chaque thème a un exercice type corrigé et un entraînement", () => {
@@ -184,4 +184,67 @@ test("algèbre du lycée et dénombrement", () => {
   assert.deepEqual([3 + 3, 3 * 3], [6, 9]);
   assert.equal((3 - 2) ** 2 + (3 - 3) ** 2 <= 16, true);
   assert.equal(1 + 1 - 2, 0);
+});
+
+test("Terminale : suites et fonctions", () => {
+  const iterate = (f, u0, n) => range(1, n).reduce(u => f(u), u0);
+  for (const n of range(0, 12)) {
+    assert.ok(near(iterate(u => u / 2 + 2, 5, n), 4 + 0.5 ** n));
+    assert.ok(near(iterate(u => u / (1 + u), 1, n), 1 / (n + 1)));
+  }
+  assert.deepEqual(range(1, 3).map(n => iterate(u => 3 * u - 1, 2, n)), [5, 14, 41]);
+  assert.ok(near(iterate(u => sqrt(u + 2), 0, 40), 2));
+  for (const n of range(1, 9)) {
+    assert.equal(range(1, n).reduce((s, k) => s + 2 * k - 1, 0), n * n);
+    assert.ok(near(range(1, n).reduce((s, k) => s + 1 / (k * (k + 1)), 0), 1 - 1 / (n + 1)));
+  }
+  assert.ok(3 * 1.2 ** 20 >= 100 && 3 * 1.2 ** 19 < 100);
+  assert.ok(near(1500 * 1.04 ** 2, 1622.4));
+  const slopes = [
+    [x => x ** 3 - 3 * x * x + 2, x => 3 * x * (x - 2)], [x => (2 * x - 1) / (x + 3), x => 7 / (x + 3) ** 2],
+    [x => (3 * x - 2) ** 5, x => 15 * (3 * x - 2) ** 4], [x => exp(x * x - x), x => (2 * x - 1) * exp(x * x - x)],
+    [x => sqrt(x * x + 1), x => x / sqrt(x * x + 1)], [x => (x - 1) * exp(x), x => x * exp(x)],
+    [x => exp(x) / x, x => exp(x) * (x - 1) / (x * x)], [x => x * (12 - 2 * x) ** 2, x => (12 - 2 * x) * (12 - 6 * x)],
+    [x => x / (x * x + 1), x => (1 - x * x) / (x * x + 1) ** 2]
+  ];
+  slopes.forEach(([f, df], i) => [0.4, 1.3, 2.2].forEach(x => assert.ok(near(d(f, x), df(x), 1e-4), "dérivée " + i)));
+  for (const x of [-1, 0.5, 3]) assert.ok(near(x ** 3 - 3 * x * x + 2 - (-3 * x + 3), (x - 1) ** 3));
+  const g = x => x ** 3 - 3 * x - 1;
+  assert.equal(range(-300, 299).filter(k => g(k / 100) * g((k + 1) / 100) < 0).length, 3);
+});
+
+test("Terminale : probabilités", () => {
+  const choose = (n, k) => range(1, k).reduce((r, i) => r * (n - k + i) / i, 1);
+  const law = (n, p, k) => choose(n, k) * p ** k * (1 - p) ** (n - k);
+  assert.ok(near(0.02 * 0.95 + 0.98 * 0.1, 0.117) && near(0.019 / 0.117, 19 / 117));
+  assert.ok(abs(1 - 0.883 ** 10 - 0.712) < 5e-4);
+  assert.ok(1 - 0.9 ** 29 >= 0.95 && 1 - 0.9 ** 28 < 0.95);
+  assert.ok(abs(law(10, 0.1, 0) + law(10, 0.1, 1) - 0.736) < 5e-4);
+  assert.ok(near(4 / 10 * 3 / 9, 2 / 15) && near(4 / 10 * 3 / 9 + 6 / 10 * 4 / 9, 2 / 5));
+  assert.ok(near(0.4 * 0.05 / 0.032, 0.625));
+  assert.ok(near(1 - 0.8 ** 3, 0.488));
+  const values = range(0, 10).map(k => law(10, 0.3, k));
+  assert.equal(values.indexOf(Math.max(...values)), 3);
+  assert.equal(range(1, 6).flatMap(a => range(1, 6).filter(b => a + b === 7)).length, 6);
+  assert.ok(near(2 * 0.3 + 5 * 0.2, 1.6) && near(20 * 0.3 * 0.7, 4.2));
+});
+
+test("Terminale : géométrie dans l'espace", () => {
+  const dot = (u, v) => u.reduce((s, x, i) => s + x * v[i], 0);
+  const minus = (a, b) => a.map((x, i) => x - b[i]);
+  const norm = u => sqrt(dot(u, u));
+  const A = [1, 0, 0], B = [0, 2, 0], C = [0, 0, 3], n = [6, 3, 2];
+  assert.deepEqual([dot(n, minus(B, A)), dot(n, minus(C, A))], [0, 0]);
+  const H = [36 / 49, 18 / 49, 12 / 49];
+  assert.ok(near(dot(n, H), 6) && near(norm(H), 6 / 7));
+  assert.equal(norm([2, -3, 6]), 7);
+  assert.equal(3 * 1 - 0 + 2 * 1 - 5, 0);
+  assert.ok(near(dot([1, 1, 0], [0, 1, 1]) / 2, 0.5));
+  assert.deepEqual([1 + 1, 2 - 1, 1], [2, 1, 1 + 2 * 0]);
+  assert.equal(dot([1, 1, -1], [1, 2, 3]), 0);
+  for (const t of [-2, 0, 5]) { assert.equal(t + 1 + (2 - t), 3); assert.equal(t - 1 + (2 - t), 1); }
+  assert.equal(dot(minus([3, 1, 2], [2, 2, 2]), [1, 1, 1]), 0);
+  const K = [1 / 3, 7 / 3, 7 / 3];
+  assert.ok(near(dot([2, -1, 2], K), 3) && near(norm(minus([1, 2, 3], K)), 1));
+  assert.deepEqual([dot([-1, 1, 0], [1, 1, 1]), dot([-1, 0, 1], [1, 1, 1])], [0, 0]);
 });
