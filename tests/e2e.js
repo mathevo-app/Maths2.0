@@ -57,8 +57,7 @@
   }
   const only = new URLSearchParams(location.search).get("only");
   async function test(name, fn) {
-    if (only && !name.startsWith(only)) return;
-    const before = errors.length;
+    if (only && !name.startsWith(only)) return;    const before = errors.length;
     try {
       await fn();
       // Avis du navigateur quand une transition visuelle entre deux pages est abandonnée par un rechargement rapide du test.

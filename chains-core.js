@@ -1,0 +1,85 @@
+/* Structure « cours → exercice type corrigé → entraînement en chaîne », et parcours Maths Expertes.
+   Chargé après exercise-families.js. Les fichiers chains-*.js suivants utilisent window.MathEvoContentKit.
+   Ces cours et exercices sont rédigés en français ; relecture par un enseignant : à faire. */
+(() => {
+"use strict";
+const DIFFICULTY = { F: "Facile", I: "Intermédiaire", A: "Avancé" };
+const KINDS = { app: "Application", comp: "Compréhension", dem: "Démonstration", meth: "Choix de méthode", piege: "Piège classique", syn: "Synthèse" };
+window.CHAINS = {};
+
+const topicOf = id => {
+  const found = window.TOPICS.find(t => t.id === id);
+  if (!found) throw new Error("Notion inconnue : " + id);
+  return found;
+};
+const exerciseLevel = t => t.level === "Prépa" || t.level === "Lycée" ? "" : t.level;
+const theorem = ([title, statement, steps]) => ({ title, statement, proof: steps.map(([head, body]) => "**" + head + ".** " + body).join("\n\n") });
+
+/* Crée une notion, ou remplace le cours d'une notion existante (identifiant et exercices conservés). */
+function course(c) {
+  const data = {
+    id: c.id, title: c.title, category: c.category, level: c.level, chapter: c.category + " — " + c.title, summary: c.summary,
+    definitions: c.defs, properties: c.props, theorems: c.theorems.map(theorem), methods: c.methods, commonErrors: c.errors,
+    example: c.example, prerequisites: c.needs || [], lessonSections: c.sections.map(([title, body]) => ({ title, body })),
+    counterExamples: c.counter
+  };
+  const existing = window.TOPICS.find(t => t.id === c.id);
+  if (existing) Object.assign(existing, data);
+  else window.TOPICS.push(data);
+  for (const [front, back] of c.cards || []) window.FLASHCARDS.push({ topic: c.id, front, back });
+  (c.auto || []).forEach(([question, answer], i) => window.AUTOMATISMES.push({ id: "q2-" + c.id + "-" + i, topic: c.id, question, answer }));
+}
+
+/* Approfondit un cours existant sans rien retirer. */
+function extend(id, more) {
+  const t = topicOf(id);
+  t.lessonSections = [...t.lessonSections, ...(more.sections || []).map(([title, body]) => ({ title, body }))];
+  t.definitions = [...t.definitions, ...(more.defs || [])];
+  t.properties = [...t.properties, ...(more.props || [])];
+  t.theorems = [...t.theorems, ...(more.theorems || []).map(theorem)];
+  t.methods = [...t.methods, ...(more.methods || [])];
+  t.commonErrors = [...t.commonErrors, ...(more.errors || [])];
+  t.counterExamples = [...(t.counterExamples || []), ...(more.counter || [])];
+}
+
+/* items : le premier est l'exercice type, les suivants forment la chaîne, dans l'ordre.
+   Chaque élément est soit l'identifiant d'un exercice déjà présent, soit
+   [difficulté, nature, titre, énoncé, indice 1, indice 2, [étapes de la correction], vérification]. */
+function chain(topicId, items) {
+  const t = topicOf(topicId);
+  const ids = items.map((item, i) => {
+    if (typeof item === "string") {
+      const existing = window.EXERCISES.find(e => e.id === item);
+      if (!existing) throw new Error("Exercice inconnu : " + item);
+      return item;
+    }
+    const [d, kind, title, question, hint1, hint2, steps, check] = item;
+    const id = "c-" + topicId + "-" + i;
+    window.EXERCISES.push({
+      id, topic: topicId, category: t.category, level: exerciseLevel(t), difficulty: DIFFICULTY[d], kind: KINDS[kind],
+      title, question, hints: [hint1, hint2], solutionSteps: steps, answer: steps[steps.length - 1],
+      check: check || "Reprends chaque étape et vérifie que ses hypothèses sont bien réunies.", frOnly: true
+    });
+    return id;
+  });
+  window.CHAINS[topicId] = { type: ids[0], items: ids.slice(1) };
+}
+
+window.MathEvoContentKit = Object.freeze({ course, extend, chain });
+
+/* ───────── Parcours Maths Expertes (option de Terminale) ───────── */
+// Les nombres complexes et les formules d'addition relèvent de l'option, pas de la spécialité.
+const EXPERT_TOPICS = ["term-complex", "complex"];
+const EXPERT_EXERCISES = ["adv-trig-equation"];
+for (const id of EXPERT_TOPICS) {
+  const t = topicOf(id);
+  t.level = "Maths Expertes";
+  t.category = "Algèbre";
+}
+topicOf("complex").title = "Complexes : module et argument";
+for (const e of window.EXERCISES) {
+  if (EXPERT_TOPICS.includes(e.topic)) { e.level = "Maths Expertes"; e.category = "Algèbre"; }
+  // Rattaché aux nombres complexes, chapitre où figurent les formules d'addition.
+  else if (EXPERT_EXERCISES.includes(e.id)) { e.topic = "term-complex"; e.level = "Maths Expertes"; e.category = "Algèbre"; }
+}
+})();

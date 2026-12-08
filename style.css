@@ -1015,3 +1015,30 @@ html[data-theme="light"] #appSplash{background:#f4f6fc;color:#17213a}
 
 /* Abonnements : choix avec ou sans engagement. */
 .offer-groups{display:grid;gap:10px;margin:14px 0}.offer-group{border:1px solid #33456a;border-radius:14px;background:#101b30;transition:border-color .2s}.offer-group[open]{border-color:#9b91ff}.offer-group summary{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;list-style:none}.offer-group summary::-webkit-details-marker{display:none}.offer-group summary b{font-size:14px}.offer-group summary small{font-size:11px;opacity:.75}.offer-group summary::after{content:'+';margin-left:auto;font-size:20px;line-height:1;color:#9b91ff}.offer-group[open] summary::after{content:'−'}.offer-body{padding:0 14px 14px}
+
+/* Page d'un thème : cours / exercice type / chaîne. */
+.theme-tabs,.level-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0;padding:5px;border:1px solid #2c3b5c;border-radius:14px;background:#0e182b}
+.level-tabs{grid-column:1/-1;width:100%}
+.theme-tabs button,.level-tabs button{flex:1 1 160px;padding:10px 14px;border:0;border-radius:10px;background:none;color:#b7c3dc;font-weight:700;font-size:13px}
+.theme-tabs button.active,.level-tabs button.active{background:linear-gradient(110deg,#7567e6,#3d9fc6);color:#fff}
+.theme-panel[hidden]{display:none}
+.theme-type,.theme-chain{margin-top:16px;padding:18px;border:1px solid #2c3b5c;border-radius:16px;background:#111c31}
+.theme-type{border-color:#5e55a8}
+.theme-labels{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.theme-solution{margin-top:12px}
+.theme-note{margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px solid #6b5a2c;background:#2a2414;color:#f1d99a;font-size:12px}
+.chain-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}
+.chain-list button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid #293a58;border-radius:11px;background:#152239;color:inherit;text-align:left}
+.chain-list button:hover{border-color:#7b70dd}
+.chain-number{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2b2f57;font-size:12px;font-weight:800}
+.chain-title{flex:1;min-width:0}.chain-title b{display:block;font-size:13px;overflow-wrap:anywhere}.chain-title small{color:#97a6c4;font-size:11px}
+.chain-list i{flex:none;font-style:normal;color:#9ce8c9;font-size:12px}
+.chain-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 14px;padding:10px 12px;border:1px solid #3c4a70;border-radius:12px;background:#131f36}
+.chain-nav-place b{display:block;font-size:13px}.chain-nav-place small{color:#97a6c4;font-size:11px}
+.chain-nav-actions{display:flex;gap:7px;flex-wrap:wrap}.chain-nav-actions .btn{padding:8px 11px;font-size:12px}
+.chain-nav-actions .btn:disabled{opacity:.4;cursor:default}
+@media(max-width:600px){.theme-type,.theme-chain{padding:13px}.chain-list .difficulty{display:none}.chain-nav-actions{width:100%}.chain-nav-actions .btn{flex:1}}
+
+/* Une formule plus large que son cadre se fait défiler au lieu d’être coupée. */
+:is(.solution-box,.question-box,.hint-box) mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+:is(.solution-box,.question-box,.hint-box) mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}

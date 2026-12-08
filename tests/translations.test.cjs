@@ -12,7 +12,7 @@ context.window = context;
 context.self = context;
 vm.createContext(context);
 const load = file => vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
-["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "locales.js", "locales-extra.js"].forEach(load);
+["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "locales.js", "locales-extra.js"].forEach(load);
 const LANGUAGES = ["en", "es", "pt", "de", "it"];
 LANGUAGES.forEach(l => load("content-i18n/" + l + ".js"));
 const exercises = Object.values(context.EXERCISES);
@@ -28,8 +28,9 @@ const formulas = text => (text.match(/\\\([\s\S]*?\\\)|\$[^$]*\$/g) || []).map(f
 for (const language of LANGUAGES) {
   test(language + " : tous les exercices, mêmes formules", () => {
     const rows = api.parse(context.MathEvoContent[language]);
-    assert.equal(rows.size, exercises.filter(e => !e.i18n).length);
-    for (const exercise of exercises) {
+    assert.equal(rows.size, exercises.filter(e => !e.i18n && !e.frOnly).length);
+    // Les exercices des chaînes sont rédigés en français uniquement.
+    for (const exercise of exercises.filter(e => !e.frOnly)) {
       const row = rows.get(exercise.id) || { title: "", question: exercise.i18n?.[language] };
       assert.ok(row.question, exercise.id);
       assert.equal(!row.title, api.GENERATED.test(exercise.title), exercise.id + " : titre");

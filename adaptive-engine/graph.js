@@ -26,7 +26,7 @@
   };
 
   // Rang de chaque niveau : un prérequis essentiel ne doit jamais venir d'un niveau plus avancé.
-  const LEVEL_RANK = { "Seconde": -2, "Première": -1, "Lycée": 0, "Terminale": 0, "L1": 1, "Prépa": 2, "L2": 2, "Spé": 2 };
+  const LEVEL_RANK = { "Seconde": -2, "Première": -1, "Lycée": 0, "Terminale": 0, "Maths Expertes": 0, "L1": 1, "Prépa": 2, "L2": 2, "Spé": 2 };
 
   function enrich(topics) {
     const ids = new Set(topics.map(t => t.id));

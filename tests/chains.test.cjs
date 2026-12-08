@@ -1,0 +1,187 @@
+/* Structure « exercice type + chaîne », parcours Maths Expertes et contrôle indépendant de résultats. */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const { theme } = require("../theme-ui.js");
+
+const root = path.resolve(__dirname, "..");
+const context = {};
+context.window = context;
+vm.createContext(context);
+for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js"])
+  vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
+const { TOPICS, EXERCISES, CHAINS } = context;
+const byId = id => EXERCISES.find(e => e.id === id);
+const COMPLETE = ["exp-arithmetic", "term-complex", "differential-equations", "spe-differential", "term-logarithm", "term-integrals", "pre-quadratic", "sec-calcul"];
+const RANK = { "Facile": 0, "Intermédiaire": 1, "Avancé": 2 };
+
+test("chaque thème a un exercice type corrigé et un entraînement", () => {
+  for (const t of TOPICS) {
+    const data = theme(t, EXERCISES, CHAINS);
+    assert.ok(data && byId(data.type) && data.items.length >= 3, t.id);
+    assert.ok(byId(data.type).solutionSteps.length >= 2, t.id + " : correction de l'exercice type");
+    const sequence = [data.type, ...data.items];
+    assert.equal(new Set(sequence).size, sequence.length, t.id + " : doublon");
+    sequence.forEach(id => assert.equal(byId(id)?.topic, t.id, t.id + " : " + id));
+  }
+});
+
+test("les chaînes complètes ont au moins vingt exercices, sans énoncé répété, du facile au difficile", () => {
+  for (const id of COMPLETE) {
+    const data = CHAINS[id];
+    assert.ok(data.items.length >= 20, id + " : " + data.items.length);
+    const items = data.items.map(byId);
+    assert.equal(new Set(items.map(e => e.question)).size, items.length, id);
+    const ranks = items.map(e => RANK[e.difficulty]);
+    assert.deepEqual(ranks, ranks.slice().sort((a, b) => a - b), id + " : progression");
+    assert.deepEqual([...new Set(ranks)], [0, 1, 2], id);
+  }
+});
+
+test("formules équilibrées, chacune sur une seule ligne", () => {
+  const texts = [];
+  for (const e of EXERCISES.filter(e => e.frOnly)) texts.push([e.id, e.question], [e.id, e.check], ...e.solutionSteps.map(s => [e.id, s]));
+  for (const t of TOPICS) {
+    for (const s of t.lessonSections) texts.push([t.id, s.body]);
+    for (const th of t.theorems) texts.push([t.id, th.statement], ...th.proof.split("\n\n").map(p => [t.id, p]));
+    for (const x of [...t.properties, ...t.methods, ...t.commonErrors, ...(t.counterExamples || []), t.example, ...t.definitions.map(d => d[1])]) texts.push([t.id, x]);
+  }
+  for (const [id, text] of texts) {
+    assert.ok(typeof text === "string" && text.length, id);
+    assert.equal((text.match(/\$/g) || []).length % 2, 0, id + " : " + text);
+    assert.ok(!text.split("$").some((part, i) => i % 2 === 1 && part.includes("\n")) && !/undefined|NaN|\[object/.test(text), id + " : " + text);
+    const braces = text.replace(/\\[{}]/g, "");
+    assert.equal(braces.split("{").length, braces.split("}").length, id + " : accolades " + text);
+  }
+});
+
+test("Maths Expertes est séparé du parcours général de Terminale", () => {
+  const level = e => { const t = TOPICS.find(t => t.id === e.topic); const raw = e.level || t.level; return raw === "Lycée" ? "Terminale" : raw; };
+  const general = EXERCISES.filter(e => level(e) === "Terminale");
+  for (const e of general) {
+    assert.ok(!["term-complex", "complex", "exp-arithmetic", "exp-graphs"].includes(e.topic), e.id);
+    assert.ok(!/\\mathbb\s*C|complexe|\[\d+\]|PGCD|\\equiv/.test(e.question), e.id + " : " + e.question);
+  }
+  assert.ok(general.length >= 100);
+  // Les exercices déplacés sont toujours là, avec leur correction.
+  for (const id of ["term-ex-7", "term-ex-8", "term-ex-16", "x-term-complex-4", "m4-71", "m4-72", "m4-73", "adv-complex-somme", "adv-trig-equation", "x-complex-5", "x-complex-6"]) {
+    assert.equal(level(byId(id)), "Maths Expertes", id);
+    assert.ok(byId(id).solutionSteps.length, id);
+  }
+  assert.deepEqual([...TOPICS.filter(t => t.level === "Maths Expertes").map(t => t.id)].sort(), ["complex", "exp-arithmetic", "exp-graphs", "term-complex"]);
+});
+
+/* Résultats recalculés sans reprendre le raisonnement des corrections. */
+const near = (a, b, tolerance = 1e-5) => Math.abs(a - b) <= tolerance * Math.max(1, Math.abs(a), Math.abs(b));
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const mod = (a, n) => ((a % n) + n) % n;
+const power = (a, k, n) => range(1, k).reduce(r => r * a % n, 1);
+const integral = (f, a, b, n = 4000) => { const h = (b - a) / n; let s = f(a) + f(b); for (let i = 1; i < n; i++) s += f(a + i * h) * (i % 2 ? 4 : 2); return s * h / 3; };
+const d = (f, x, h = 1e-5) => (f(x + h) - f(x - h)) / (2 * h);
+const dd = (f, x, h = 1e-4) => (f(x + h) - 2 * f(x) + f(x - h)) / (h * h);
+const ode = (residual, points = [0.3, 0.7, 1.1]) => points.every(x => Math.abs(residual(x)) < 1e-4);
+const { exp, log, sin, cos, sqrt, PI, E, abs } = Math;
+
+test("arithmétique", () => {
+  assert.equal(gcd(252, 198), 18);
+  for (const k of range(-3, 3)) assert.equal(252 * (8 + 11 * k) + 198 * (-10 - 14 * k), 36);
+  assert.deepEqual([Math.floor(2025 / 37), 2025 % 37, Math.floor(-2025 / 37), mod(-2025, 37)], [54, 27, -55, 10]);
+  assert.deepEqual(range(-200, 200).filter(n => n !== -2 && (n + 9) % (n + 2) === 0), [-9, -3, -1, 5]);
+  assert.equal(power(2, 100, 7), 2);
+  assert.equal(power(7, 2026, 10), 9);
+  assert.deepEqual([gcd(1071, 462), 1071 * 462 / 21], [21, 23562]);
+  assert.equal(13 * 17, 221);
+  assert.deepEqual(range(0, 7).filter(x => x * x % 8 === 1), [1, 3, 5, 7]);
+  assert.deepEqual(range(0, 9).filter(x => mod(6 * x - 4, 10) === 0), [4, 9]);
+  assert.equal(17 * 38 % 43, 1);
+  assert.equal(range(1, 2520).filter(k => 2520 % k === 0).length, 48);
+  assert.deepEqual(range(0, 34).filter(x => x % 5 === 2 && x % 7 === 3), [17]);
+  assert.equal(power(3, 1000, 13), 3);
+  assert.deepEqual(range(1, 30).flatMap(x => range(0, 30).filter(y => x * x - y * y === 45).map(y => [x, y])), [[7, 2], [9, 6], [23, 22]]);
+  assert.deepEqual([power(4, 3, 33), power(31, 7, 33)], [31, 4]);
+});
+
+test("nombres complexes et matrices", () => {
+  const mul = ([a, b], [c, e]) => [a * c - b * e, a * e + b * c];
+  const pow = (z, n) => range(1, n).reduce(r => mul(r, z), [1, 0]);
+  const same = (z, w) => near(z[0], w[0]) && near(z[1], w[1]);
+  assert.ok(same(pow([sqrt(3), 1], 6), [-64, 0]));
+  assert.ok(same(mul([1, 1], [1, -2]), [3, -1]));
+  assert.ok(same(pow([1, 1], 4), [-4, 0]));
+  const c = cos(2 * PI / 5);
+  assert.ok(near(c, (sqrt(5) - 1) / 4));
+  for (const t of [0.4, 1.9]) assert.ok(near(cos(3 * t), 4 * cos(t) ** 3 - 3 * cos(t)));
+  const P = z => { const z2 = mul(z, z), z3 = mul(z2, z); return [z3[0] - 4 * z2[0] + 6 * z[0] - 4, z3[1] - 4 * z2[1] + 6 * z[1]]; };
+  for (const z of [[2, 0], [1, 1], [1, -1]]) assert.ok(same(P(z), [0, 0]));
+  const product = (A, B) => A.map(row => B[0].map((_, j) => row.reduce((s, v, k) => s + v * B[k][j], 0)));
+  assert.deepEqual(product([[1, 2], [0, 1]], [[1, 0], [3, 1]]), [[7, 2], [3, 1]]);
+  assert.deepEqual(product([[0, 1, 1], [1, 0, 1], [1, 1, 0]], [[0, 1, 1], [1, 0, 1], [1, 1, 0]]), [[2, 1, 1], [1, 2, 1], [1, 1, 2]]);
+  assert.ok(near(0.75 * 0.9 + 0.25 * 0.3, 0.75));
+});
+
+test("équations et systèmes différentiels", () => {
+  const first = (y, p, q) => ode(x => d(y, x) + p(x) * y(x) - q(x));
+  assert.ok(first(x => (1 + x * x) * exp(-x * x), x => 2 * x, x => 2 * x * exp(-x * x)));
+  assert.ok(first(x => x - 1 + exp(-x), () => 1, x => x));
+  assert.ok(first(x => (cos(x) + sin(x)) / 2, () => 1, cos));
+  assert.ok(first(x => (sin(x) + 2) / x, x => 1 / x, x => cos(x) / x));
+  assert.ok(first(x => (x + 3) / (1 + x * x), x => 2 * x / (1 + x * x), x => 1 / (1 + x * x)));
+  assert.ok(first(x => exp(2 * x) - 1 + 4 * exp(x), () => -1, x => exp(2 * x) + 1));
+  const second = (y, a, b, f) => ode(x => dd(y, x) + a * d(y, x) + b * y(x) - f(x));
+  assert.ok(second(x => cos(2 * x) + sin(2 * x), 0, 4, () => 0));
+  assert.ok(second(x => x * exp(x), -2, 1, () => 0));
+  assert.ok(second(x => exp(-x) * (cos(2 * x) + sin(2 * x)), 2, 5, () => 0));
+  assert.ok(second(x => -x * exp(x), -3, 2, exp));
+  assert.ok(second(x => x / 2 * sin(x), 0, 1, cos));
+  assert.ok(second(x => cos(x) * log(cos(x)) + x * sin(x), 0, 1, x => 1 / cos(x)));
+  assert.ok(ode(x => x * x * dd(y => y * (2 + 3 * log(y)), x) - x * d(y => y * (2 + 3 * log(y)), x) + x * (2 + 3 * log(x))));
+  assert.ok(ode(x => x * dd(exp, x) - (x + 1) * d(exp, x) + exp(x)));
+  const gauss = x => exp(x * x / 2);
+  assert.ok(ode(x => dd(gauss, x) - x * d(gauss, x) - gauss(x)));
+  const system = (x, y, A) => ode(t => abs(d(x, t) - A[0][0] * x(t) - A[0][1] * y(t)) + abs(d(y, t) - A[1][0] * x(t) - A[1][1] * y(t)));
+  assert.ok(system(t => exp(3 * t) + exp(-t), t => exp(3 * t) - exp(-t), [[1, 2], [2, 1]]));
+  assert.ok(system(t => exp(2 * t) - exp(t), t => exp(2 * t), [[1, 1], [0, 2]]));
+  assert.ok(system(t => exp(t) * cos(2 * t), t => exp(t) * sin(2 * t), [[1, -2], [2, 1]]));
+  const T = t => 20 + 70 * exp(-log(2) / 10 * t);
+  assert.ok(near(T(10), 55) && near(T(20), 37.5));
+});
+
+test("logarithme, intégrales et limites", () => {
+  assert.ok(near(log(8) + log(0.5), 2 * log(2)));
+  assert.ok(near(log(4) + log(1), log(4)));
+  assert.ok(0.8 ** 21 < 0.01 && 0.8 ** 20 >= 0.01);
+  assert.ok(1.03 ** 24 >= 2 && 1.03 ** 23 < 2);
+  assert.ok(near(log(E * E) / (E * E) ** 1, 2 / (E * E)));
+  assert.ok(near(log(sqrt(E)) / E, 1 / (2 * E)));
+  assert.ok(near(integral(x => x * exp(x), 0, 1), 1));
+  assert.ok(near(integral(x => 2 * x / (x * x + 1), 0, 1), log(2)));
+  assert.ok(near(integral(x => x / (x * x + 1) ** 2, 0, 1), 1 / 4));
+  assert.ok(near(integral(x => x * x + 1, 0, 2), 14 / 3));
+  assert.ok(near(integral(log, 1, E), 1));
+  assert.ok(near(integral(x => abs(x ** 3), -1, 1), 1 / 2));
+  assert.ok(near(integral(x => x * sin(x), 0, PI), PI));
+  assert.ok(near(integral(x => x / (1 + x), 0, 1), 1 - log(2)));
+  assert.ok(near(integral(x => x * x * exp(x), 0, 1), E - 2));
+  assert.ok(near(integral(x => exp(x) - x - 1, 0, 1), E - 5 / 2));
+  assert.ok(near(sqrt(1e10 + 1e5) - 1e5, 0.5, 1e-4));
+});
+
+test("algèbre du lycée et dénombrement", () => {
+  for (const x of [-4, -2 / 3]) assert.ok(near((2 * x + 3) ** 2 - (x - 1) ** 2, 0, 1e-9));
+  for (const x of [0.5, 2.3]) {
+    assert.ok(near((x + 1) * (x - 2) + (x + 1) * (3 * x + 5), (x + 1) * (4 * x + 3)));
+    assert.ok(near((2 * x - 1) ** 2 - 16, (2 * x - 5) * (2 * x + 3)));
+    assert.ok(near(2 * x * x - 8 * x + 6, 2 * (x - 2) ** 2 - 2));
+  }
+  for (const n of range(0, 6)) assert.equal(n * (n + 1) * (n + 2) * (n + 3) + 1, (n * n + 3 * n + 1) ** 2);
+  assert.ok(near(sqrt(50) + sqrt(18), 8 * sqrt(2)));
+  for (const x of [-3, -2, 2, 3]) assert.equal(x ** 4 - 13 * x ** 2 + 36, 0);
+  assert.equal(9 - sqrt(9) - 6, 0);
+  assert.equal(range(0, 9999).filter(n => String(n).padStart(4, "0").includes("7")).length, 3439);
+  assert.deepEqual([3 + 3, 3 * 3], [6, 9]);
+  assert.equal((3 - 2) ** 2 + (3 - 3) ** 2 <= 16, true);
+  assert.equal(1 + 1 - 2, 0);
+});
