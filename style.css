@@ -1012,3 +1012,6 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
 html[data-theme="light"] #appSplash{background:#f4f6fc;color:#17213a}
 @keyframes splash-pulse{from{transform:scale(.96);opacity:.75}to{transform:scale(1);opacity:1}}
 @keyframes splash-timeout{to{opacity:0;visibility:hidden}}
+
+/* Abonnements : choix avec ou sans engagement. */
+.offer-groups{display:grid;gap:10px;margin:14px 0}.offer-group{border:1px solid #33456a;border-radius:14px;background:#101b30;transition:border-color .2s}.offer-group[open]{border-color:#9b91ff}.offer-group summary{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;list-style:none}.offer-group summary::-webkit-details-marker{display:none}.offer-group summary b{font-size:14px}.offer-group summary small{font-size:11px;opacity:.75}.offer-group summary::after{content:'+';margin-left:auto;font-size:20px;line-height:1;color:#9b91ff}.offer-group[open] summary::after{content:'−'}.offer-body{padding:0 14px 14px}

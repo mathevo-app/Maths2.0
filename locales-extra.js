@@ -43,6 +43,10 @@ window.MathEvoLocales.push(
 ["Lycée · Classe de seconde","High school · Year 11","Instituto · 4.º de ESO","Secundário · 10.º ano","Oberstufe · Klasse 10","Liceo · Seconda superiore"],
 ["Classe de seconde · Lycée","Year 11 · High school","4.º de ESO · Instituto","10.º ano · Secundário","Klasse 10 · Oberstufe","Seconda superiore · Liceo"],
 ["Espaces vectoriels","Vector spaces","Espacios vectoriales","Espaços vetoriais","Vektorräume","Spazi vettoriali"],
+["Sans engagement","No commitment","Sin compromiso","Sem fidelização","Ohne Bindung","Senza vincolo"],
+["Avec engagement","With commitment","Con compromiso","Com fidelização","Mit Bindung","Con vincolo"],
+["Tu restes libre","Stay flexible","Sigues libre","Ficas livre","Du bleibst flexibel","Resti libero"],
+["Prix réduit","Lower price","Precio reducido","Preço reduzido","Günstiger","Prezzo ridotto"],
 // Page d'accueil
 ["Fais des maths","Make maths","Haz de las mates","Faz da matemática","Mach Mathe","Fai della matematica"],
 ["ton point fort.","your strength.","tu punto fuerte.","o teu ponto forte.","zu deiner Stärke.","il tuo punto forte."],
