@@ -10,11 +10,11 @@ const root = path.resolve(__dirname, "..");
 const context = {};
 context.window = context;
 vm.createContext(context);
-for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js"])
+for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js"])
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 const { TOPICS, EXERCISES, CHAINS } = context;
 const byId = id => EXERCISES.find(e => e.id === id);
-const COMPLETE = ["exp-arithmetic", "term-complex", "differential-equations", "spe-differential", "term-logarithm", "term-integrals", "pre-quadratic", "sec-calcul", "term-sequences", "term-functions", "term-probability", "term-vectors", "term-differential", "term-counting", "term-limits"];
+const COMPLETE = Object.keys(CHAINS).filter(id => CHAINS[id].items.length >= 18);
 const RANK = { "Facile": 0, "Intermédiaire": 1, "Avancé": 2 };
 
 test("chaque thème a un exercice type corrigé et un entraînement", () => {
@@ -316,4 +316,28 @@ test("Terminale : limites", () => {
   assert.ok(near((exp(1e-6) - 1) / 1e-6, 1, 1e-5));
   assert.ok(sqrt(1e10 + 1) - sqrt(1e10) < 1e-4);
   assert.ok(cos(0) - 0 > 0 && cos(1) - 1 < 0);
+});
+
+test("lot 1 : polynômes, trigonométrie, probabilités, complexes et graphes", () => {
+  for (const x of [-1, 0.5, 2]) assert.ok(near(2 * x ** 3 - 3 * x * x - 3 * x + 2, 0, 1e-9));
+  for (const x of [-3, 1.7]) assert.ok(near(x ** 3 + 2 * x * x - 5 * x - 6, (x - 2) * (x + 1) * (x + 3)));
+  for (const x of [-2, 1]) assert.equal(x ** 3 - 3 * x + 2, 0);
+  assert.equal(2 ** 3 - 2 ** 2 - 4, 0);
+  for (const x of [PI / 2, 7 * PI / 6, 11 * PI / 6]) assert.ok(abs(2 * sin(x) ** 2 - sin(x) - 1) < 1e-9);
+  assert.ok(near(cos(2 * PI / 3), -0.5) && near(sin(2 * PI / 3), sqrt(3) / 2));
+  assert.ok(near(sin(PI / 4) + cos(PI / 4), sqrt(2)));
+  assert.ok(near(5 / 8 * 4 / 7, 5 / 14) && near(5 / 8 * 3 / 7 + 3 / 8 * 5 / 7, 15 / 28));
+  assert.ok(near(1 - (5 / 6) ** 4, 671 / 1296) && near((1 / 6) / (1 - 25 / 36), 6 / 11));
+  assert.ok(near(0.7 * 0.9 + 0.3 * 0.98, 0.924) && near(210 / 343, 30 / 49));
+  assert.ok(2 ** 7 >= 100 && 2 ** 6 < 100);
+  assert.ok(near(2 ** 12 * cos(12 * PI / 6), 4096));
+  assert.ok(near(Math.hypot(1 + cos(PI / 3), sin(PI / 3)), sqrt(3)));
+  const product = (A, B) => A.map(row => B[0].map((_, j) => row.reduce((s, v, k) => s + v * B[k][j], 0)));
+  const line = [[0, 1, 0], [1, 0, 1], [0, 1, 0]];
+  assert.deepEqual(product(product(line, line), line), [[0, 2, 0], [2, 0, 2], [0, 2, 0]]);
+  const P = [[0.5, 0.5], [0.2, 0.8]], two = product(product([[1, 0]], P), P)[0];
+  assert.ok(near(two[0], 0.35) && near(two[1], 0.65));
+  assert.ok(near(2 / 7 * 0.5 + 5 / 7 * 0.2, 2 / 7));
+  let M = [[2, 1], [0, 1]];
+  for (let n = 2; n <= 6; n++) { M = product(M, [[2, 1], [0, 1]]); assert.deepEqual(M, [[2 ** n, 2 ** n - 1], [0, 1]]); }
 });

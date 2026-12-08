@@ -77,7 +77,31 @@ function add(topicId, items) {
   data.items = [...data.items, ...added].sort((a, b) => rank(a) - rank(b));
 }
 
-window.MathEvoContentKit = Object.freeze({ course, extend, chain, add });
+/* Écriture compacte, un exercice par ligne :
+   difficulté :: nature :: titre :: énoncé :: indice 1 :: indice 2 :: étape ;; étape */
+const CODES = { a: "app", c: "comp", d: "dem", m: "meth", p: "piege", s: "syn" };
+const rows = text => text.split("\n").map(line => line.trim()).filter(Boolean).map(line => {
+  const part = line.split(" :: ");
+  if (part.length !== 7 || !DIFFICULTY[part[0]] || !CODES[part[1]]) throw new Error("Ligne mal formée : " + line.slice(0, 80));
+  const [d, k, title, question, hint1, hint2, steps] = part;
+  return [d, CODES[k], title, question, hint1, hint2, steps.split(" ;; ")];
+});
+
+/* Complète un thème. La première ligne est l'exercice type ; aux suivantes s'ajoutent les exercices déjà
+   écrits pour ce thème (et une seule variante de chaque famille générée), sauf les doublons écartés. */
+function fill(topicId, text, skip = []) {
+  const parsed = rows(text);
+  if (window.CHAINS[topicId]) return add(topicId, parsed);
+  const t = topicOf(topicId);
+  const reuse = window.EXERCISES.filter(e => e.topic === topicId && !e.frOnly && (!e.i18n || e.id.endsWith("-0")) &&
+    !skip.includes(e.id) && (t.level === "Maths Expertes" || e.level !== "Maths Expertes")).map(e => e.id);
+  const [type, ...written] = parsed.map((item, i) => create(t, "c-" + topicId + "-" + i, item));
+  const order = Object.values(DIFFICULTY);
+  const rank = id => order.indexOf(window.EXERCISES.find(e => e.id === id).difficulty);
+  window.CHAINS[topicId] = { type, items: [...reuse, ...written].sort((a, b) => rank(a) - rank(b)) };
+}
+
+window.MathEvoContentKit = Object.freeze({ course, extend, chain, add, fill });
 
 /* ───────── Parcours Maths Expertes (option de Terminale) ───────── */
 // Les nombres complexes et les formules d'addition relèvent de l'option, pas de la spécialité.
