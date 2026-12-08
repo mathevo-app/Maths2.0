@@ -187,7 +187,8 @@ function go(view,options){
 }
 function renderDashboard(){
  const profile=(()=>{try{return JSON.parse(localStorage.getItem('maths2_profile_v1')||'{}')}catch{return {}}})();
- const firstName=profile.guest===true?'':String(profile.firstName||'').trim();
+ const typed=profile.guest===true?'':String(profile.firstName||'').trim();
+ const firstName=/\p{L}/u.test(typed)?typed:'';
  const greeting=$('#homeGreeting');
  if(greeting)greeting.innerHTML=firstName?'Bonjour '+esc(firstName)+' !<br><em>Prêt(e) à progresser ?</em>':'Bonjour !<br><em>Prêt(e) à progresser ?</em>';
  const pct=Math.round(100*TOPICS.filter(t=>mastered(t.id)).length/TOPICS.length);
