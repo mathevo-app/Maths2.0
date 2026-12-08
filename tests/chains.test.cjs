@@ -248,3 +248,31 @@ test("Terminale : géométrie dans l'espace", () => {
   assert.ok(near(dot([2, -1, 2], K), 3) && near(norm(minus([1, 2, 3], K)), 1));
   assert.deepEqual([dot([-1, 1, 0], [1, 1, 1]), dot([-1, 0, 1], [1, 1, 1])], [0, 0]);
 });
+
+test("Terminale : convexité, variables aléatoires et coplanarité", () => {
+  for (const x of [-2.5, -0.5, 0.5, 3]) {
+    assert.ok(near(dd(y => y ** 4 - 6 * y * y, x), 12 * (x - 1) * (x + 1), 1e-3));
+    assert.ok(near(dd(y => y * exp(-y), x), (x - 2) * exp(-x), 1e-3));
+    assert.ok(exp(x / 2) <= (exp(x) + 1) / 2);
+  }
+  assert.deepEqual([1 - 6, 3 * 4 - 0], [-5, 12]);
+  for (const x of [-0.9, 0.3, 2]) assert.ok((1 + x) ** 5 >= 1 + 5 * x);
+  for (const n of range(1, 60)) assert.ok(range(1, n).reduce((s, k) => s + 1 / sqrt(k), 0) >= sqrt(n) - 1e-9);
+  const sums = range(1, 6).flatMap(a => range(1, 6).map(b => a + b));
+  const mean = sums.reduce((a, b) => a + b, 0) / 36;
+  assert.ok(near(mean, 7) && near(sums.reduce((s, v) => s + (v - mean) ** 2, 0) / 36, 35 / 6));
+  assert.ok(near(25 / 10 ** 2, 0.25) && near(sqrt(4 / 100), 0.2));
+  assert.ok(0.25 / (2000 * 0.05 ** 2) <= 0.05 + 1e-12 && 0.25 / (1999 * 0.05 ** 2) > 0.05);
+  const det = ([a, b, c]) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+  assert.equal(det([[1, 0, 1], [0, 1, 1], [2, 3, 5]]), 0);
+  assert.notEqual(det([[1, 1, 0], [0, 1, 1], [1, 0, 1]]), 0);
+  assert.equal(det([[1, 1, 0], [0, 1, 1], [2, 3, 1]]), 0);
+});
+
+test("les exercices ajoutés à une chaîne ne renumérotent pas les anciens", () => {
+  for (const id of ["term-sequences", "term-functions", "term-probability", "term-vectors"]) {
+    assert.equal(CHAINS[id].type, "c-" + id + "-0");
+    assert.ok(CHAINS[id].items.includes("c-" + id + "-3") && CHAINS[id].items.includes("c-" + id + "-n1"), id);
+    assert.ok(CHAINS[id].items.length >= 23, id);
+  }
+});

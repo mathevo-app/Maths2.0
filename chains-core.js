@@ -42,6 +42,15 @@ function extend(id, more) {
   t.counterExamples = [...(t.counterExamples || []), ...(more.counter || [])];
 }
 
+function create(t, id, [d, kind, title, question, hint1, hint2, steps, check]) {
+  window.EXERCISES.push({
+    id, topic: t.id, category: t.category, level: exerciseLevel(t), difficulty: DIFFICULTY[d], kind: KINDS[kind],
+    title, question, hints: [hint1, hint2], solutionSteps: steps, answer: steps[steps.length - 1],
+    check: check || "Reprends chaque étape et vérifie que ses hypothèses sont bien réunies.", frOnly: true
+  });
+  return id;
+}
+
 /* items : le premier est l'exercice type, les suivants forment la chaîne, dans l'ordre.
    Chaque élément est soit l'identifiant d'un exercice déjà présent, soit
    [difficulté, nature, titre, énoncé, indice 1, indice 2, [étapes de la correction], vérification]. */
@@ -53,19 +62,22 @@ function chain(topicId, items) {
       if (!existing) throw new Error("Exercice inconnu : " + item);
       return item;
     }
-    const [d, kind, title, question, hint1, hint2, steps, check] = item;
-    const id = "c-" + topicId + "-" + i;
-    window.EXERCISES.push({
-      id, topic: topicId, category: t.category, level: exerciseLevel(t), difficulty: DIFFICULTY[d], kind: KINDS[kind],
-      title, question, hints: [hint1, hint2], solutionSteps: steps, answer: steps[steps.length - 1],
-      check: check || "Reprends chaque étape et vérifie que ses hypothèses sont bien réunies.", frOnly: true
-    });
-    return id;
+    return create(t, "c-" + topicId + "-" + i, item);
   });
   window.CHAINS[topicId] = { type: ids[0], items: ids.slice(1) };
 }
 
-window.MathEvoContentKit = Object.freeze({ course, extend, chain });
+/* Complète une chaîne déjà publiée. Les identifiants existants ne changent pas (la progression des élèves
+   y est rattachée) ; les ajouts se placent à la fin de leur niveau de difficulté. */
+function add(topicId, items) {
+  const t = topicOf(topicId), data = window.CHAINS[topicId];
+  const order = Object.values(DIFFICULTY);
+  const rank = id => order.indexOf(window.EXERCISES.find(e => e.id === id).difficulty);
+  const added = items.map((item, i) => create(t, "c-" + topicId + "-n" + (i + 1), item));
+  data.items = [...data.items, ...added].sort((a, b) => rank(a) - rank(b));
+}
+
+window.MathEvoContentKit = Object.freeze({ course, extend, chain, add });
 
 /* ───────── Parcours Maths Expertes (option de Terminale) ───────── */
 // Les nombres complexes et les formules d'addition relèvent de l'option, pas de la spécialité.

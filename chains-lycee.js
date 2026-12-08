@@ -2,7 +2,7 @@
 (() => {
 "use strict";
 const R = String.raw;
-const { course, chain } = window.MathEvoContentKit;
+const { course, extend, chain, add } = window.MathEvoContentKit;
 
 /* ───────── Terminale : logarithme népérien ───────── */
 course({
@@ -392,5 +392,117 @@ chain("term-vectors", [
   ["A", "meth", "Projeté sur une droite", R`Déterminer le projeté orthogonal de $M(3,1,2)$ sur la droite $(t,t,t)$, puis la distance de $M$ à cette droite.`, "H = (t,t,t).", "MH doit être orthogonal à (1,1,1).", [R`$(t-3)+(t-1)+(t-2)=0$ donne $t=2$.`, R`$H(2,2,2)$.`, R`$MH=\sqrt{1+1+0}=\sqrt2$.`]],
   ["A", "syn", "Distance d'un point à un plan", R`Calculer la distance de $M(1,2,3)$ au plan $2x-y+2z-3=0$ en déterminant d'abord le projeté orthogonal.`, "Droite passant par M dirigée par la normale.", "Remplacez dans l'équation du plan.", [R`La droite est $(1+2t,\,2-t,\,3+2t)$.`, R`Dans le plan : $9t+3=0$, donc $t=-\dfrac13$ et $H\left(\dfrac13,\dfrac73,\dfrac73\right)$.`, R`$MH=|t|\times\|(2,-1,2)\|=1$.`]],
   ["A", "dem", "Diagonale d'un cube", R`Dans le cube unité, on pose $B(1,0,0)$, $D(0,1,0)$, $E(0,0,1)$ et $G(1,1,1)$, l'origine étant $A$. Montrer que $(AG)$ est orthogonale au plan $(BDE)$ et déterminer leur point d'intersection.`, "Testez deux vecteurs du plan.", "Le plan a pour équation x + y + z = 1.", [R`$\overrightarrow{BD}=(-1,1,0)$ et $\overrightarrow{BE}=(-1,0,1)$ sont orthogonaux à $\overrightarrow{AG}=(1,1,1)$.`, R`$(AG)$ est donc orthogonale au plan $(BDE)$, d'équation $x+y+z=1$.`, R`Le point $(t,t,t)$ du plan vérifie $3t=1$ : intersection $\left(\dfrac13,\dfrac13,\dfrac13\right)$, au tiers de la diagonale.`]]
+]);
+/* ───────── Compléments des cours de Terminale ───────── */
+extend("term-sequences", {
+  sections: [
+    ["Le raisonnement par récurrence", R`Pour démontrer qu'une propriété est vraie pour tout entier à partir d'un rang, on vérifie qu'elle est vraie à ce rang (initialisation), puis que si elle est vraie au rang $n$, elle l'est au rang $n+1$ (hérédité). Les deux étapes sont indispensables, et l'on conclut en citant le principe de récurrence.`],
+    ["Comparaison et encadrement", R`Quand on ne sait pas calculer directement une limite, on compare la suite à des suites connues. Une minoration par une suite tendant vers $+\infty$ suffit. Un encadrement par deux suites de même limite finie donne cette limite : c'est le théorème des gendarmes.`]
+  ],
+  theorems: [
+    ["Théorème de comparaison", R`Si $u_n\ge v_n$ à partir d'un certain rang et si $v_n\to+\infty$, alors $u_n\to+\infty$.`, [
+      ["Seuil", R`Soit $A$ un réel. À partir d'un certain rang, $v_n>A$.`],
+      ["Conclusion", R`À partir du plus grand des deux rangs, $u_n\ge v_n>A$ : la suite $(u_n)$ tend vers $+\infty$.`]]],
+    ["Théorème des gendarmes", R`Si $v_n\le u_n\le w_n$ à partir d'un certain rang et si $(v_n)$ et $(w_n)$ tendent vers $\ell$, alors $u_n\to\ell$.`, [
+      ["Intervalle", R`Soit $J$ un intervalle ouvert contenant $\ell$. À partir d'un certain rang, $v_n$ et $w_n$ sont dans $J$.`],
+      ["Conclusion", R`Comme $u_n$ est compris entre ces deux nombres de $J$, il est aussi dans $J$ : $u_n\to\ell$.`]]]
+  ],
+  errors: [R`Oublier l'initialisation d'une récurrence.`, R`Conclure par encadrement avec deux limites différentes.`],
+  counter: [R`« $2^n>n^2$ » est vraie pour $n=1$ mais fausse pour $n=3$ : vérifier quelques valeurs ne démontre rien.`]
+});
+
+extend("term-functions", {
+  defs: [
+    ["Fonction convexe", R`$f$ est convexe sur un intervalle $I$ si, pour tous $a,b\in I$ et $t\in[0,1]$, $f(ta+(1-t)b)\le tf(a)+(1-t)f(b)$ : la courbe est sous ses cordes. Elle est concave si $-f$ est convexe.`],
+    ["Point d'inflexion", R`Un point où la courbe traverse sa tangente, la fonction passant de convexe à concave ou inversement.`]
+  ],
+  props: [R`Si $f$ est deux fois dérivable, $f$ est convexe sur $I$ si et seulement si $f''\ge0$ sur $I$.`, R`La fonction exponentielle et la fonction carré sont convexes ; la fonction logarithme est concave.`],
+  sections: [
+    ["Convexité et dérivée seconde", R`La dérivée seconde $f''$ est la dérivée de $f'$. Pour une fonction deux fois dérivable, trois affirmations sont équivalentes : $f$ est convexe, $f'$ est croissante, $f''$ est positive. Géométriquement, la courbe d'une fonction convexe est au-dessus de toutes ses tangentes et en dessous de ses cordes.`],
+    ["Points d'inflexion", R`On cherche les points d'inflexion là où $f''$ s'annule en changeant de signe. L'annulation seule ne suffit pas. On donne les deux coordonnées du point en calculant $f$, et non $f'$ ou $f''$.`],
+    ["Des inégalités par la convexité", R`Écrire que la courbe d'une fonction convexe est au-dessus de sa tangente en un point bien choisi fournit une inégalité valable partout. Comparer avec une corde donne des majorations, par exemple sur le milieu d'un segment.`]
+  ],
+  theorems: [["Courbe convexe et tangentes", R`Si $f''\ge0$ sur $I$ et $a\in I$, alors pour tout $x\in I$ : $f(x)\ge f(a)+f'(a)(x-a)$.`, [
+    ["Fonction écart", R`Posons $g(x)=f(x)-f(a)-f'(a)(x-a)$. Alors $g'(x)=f'(x)-f'(a)$.`],
+    ["Signe", R`$f'$ est croissante car $f''\ge0$ : $g'\le0$ avant $a$ et $g'\ge0$ après.`],
+    ["Conclusion", R`$g$ admet en $a$ son minimum, égal à $g(a)=0$, donc $g\ge0$.`]]]],
+  methods: [R`Pour étudier la convexité : calculer $f''$, étudier son signe, puis lire les points d'inflexion.`],
+  errors: [R`Confondre le signe de $f'$ (variations) et celui de $f''$ (convexité).`],
+  counter: [R`Pour $f(x)=x^4$, $f''(0)=0$ mais il n'y a pas de point d'inflexion : $f''$ ne change pas de signe.`]
+});
+
+extend("term-probability", {
+  defs: [
+    ["Variance et écart type", R`$V(X)=E\big((X-E(X))^2\big)$ et $\sigma(X)=\sqrt{V(X)}$.`],
+    ["Échantillon et moyenne", R`Un échantillon de taille $n$ est une liste de $n$ variables indépendantes $X_1,\dots,X_n$ de même loi. Sa moyenne est $M_n=\dfrac{X_1+\dots+X_n}{n}$.`]
+  ],
+  props: [R`$E(aX+b)=aE(X)+b$ et $V(aX+b)=a^2V(X)$.`, R`$E(X+Y)=E(X)+E(Y)$ pour toutes variables $X$ et $Y$.`, R`Si $X$ et $Y$ sont indépendantes : $V(X+Y)=V(X)+V(Y)$.`, R`Pour un échantillon d'espérance $\mu$ et de variance $V$ : $E(M_n)=\mu$ et $V(M_n)=\dfrac Vn$.`],
+  sections: [
+    ["Sommes de variables aléatoires", R`L'espérance d'une somme est toujours la somme des espérances. Pour la variance, il faut l'indépendance. Une variable binomiale est la somme de $n$ variables de Bernoulli indépendantes, ce qui redonne $np$ et $np(1-p)$ sans calcul compliqué.`],
+    ["Moyenne d'un échantillon", R`En répétant une expérience, la moyenne $M_n$ garde la même espérance, mais sa variance est divisée par $n$ : les résultats se resserrent autour de $\mu$. L'écart type n'est divisé que par $\sqrt n$, il faut donc quatre fois plus d'essais pour le diviser par deux.`],
+    ["Concentration et loi des grands nombres", R`L'inégalité de Bienaymé-Tchebychev majore la probabilité qu'une variable s'écarte de son espérance, quelle que soit sa loi. Appliquée à la moyenne d'un échantillon, elle montre que cette moyenne s'approche de $\mu$ avec une probabilité de plus en plus grande. La majoration est souvent très large : elle garantit, elle n'estime pas.`]
+  ],
+  theorems: [
+    ["Inégalité de Bienaymé-Tchebychev", R`Pour tout $\delta>0$ : $P\big(|X-E(X)|\ge\delta\big)\le\dfrac{V(X)}{\delta^2}$.`, [
+      ["Variable positive", R`Posons $Y=(X-E(X))^2$. C'est une variable positive d'espérance $V(X)$.`],
+      ["Minoration", R`Sur l'événement $|X-E(X)|\ge\delta$, on a $Y\ge\delta^2$. En ne gardant que ces valeurs : $E(Y)\ge\delta^2\,P(|X-E(X)|\ge\delta)$.`],
+      ["Conclusion", R`On divise par $\delta^2>0$.`]]],
+    ["Loi des grands nombres", R`Pour un échantillon d'espérance $\mu$ et de variance $V$, et tout $\delta>0$ : $P\big(|M_n-\mu|\ge\delta\big)\to0$ quand $n\to+\infty$.`, [
+      ["Concentration", R`L'inégalité de Bienaymé-Tchebychev appliquée à $M_n$ donne $P(|M_n-\mu|\ge\delta)\le\dfrac{V}{n\delta^2}$.`],
+      ["Limite", R`Le majorant tend vers $0$ quand $n\to+\infty$, et une probabilité est positive : on conclut par encadrement.`]]]
+  ],
+  methods: [R`Pour une taille d'échantillon, majorer avec Bienaymé-Tchebychev puis résoudre l'inéquation en $n$.`],
+  errors: [R`Additionner des variances sans indépendance.`, R`Additionner des écarts types.`],
+  counter: [R`Si $Y=-X$ avec $V(X)>0$, alors $V(X+Y)=0$, et non $2V(X)$ : $X$ et $Y$ ne sont pas indépendantes.`]
+});
+
+extend("term-vectors", {
+  defs: [
+    ["Combinaison linéaire", R`Un vecteur de la forme $au+bv+cw$, où $a,b,c$ sont des réels.`],
+    ["Vecteurs coplanaires", R`$u,v,w$ sont coplanaires s'il existe des réels $a,b,c$ non tous nuls tels que $au+bv+cw=0$.`],
+    ["Base de l'espace", R`Trois vecteurs non coplanaires : tout vecteur s'écrit alors d'une unique façon comme leur combinaison linéaire.`]
+  ],
+  sections: [
+    ["Vecteurs coplanaires et bases", R`Deux vecteurs non colinéaires dirigent un plan. Un troisième vecteur est coplanaire avec eux s'il s'écrit comme leur combinaison. On résout pour cela un système à deux inconnues avec trois équations : les deux premières donnent les coefficients, la troisième doit être vérifiée.`],
+    ["Points coplanaires", R`Quatre points $A,B,C,D$ sont coplanaires lorsque les vecteurs $\overrightarrow{AB}$, $\overrightarrow{AC}$ et $\overrightarrow{AD}$ le sont. Si $A,B,C$ ne sont pas alignés, il suffit de décomposer $\overrightarrow{AD}$ sur les deux premiers.`]
+  ],
+  theorems: [["Critère de coplanarité", R`Si $u$ et $v$ ne sont pas colinéaires, alors $u,v,w$ sont coplanaires si et seulement s'il existe $a,b$ tels que $w=au+bv$.`, [
+    ["Sens direct", R`Soit $\alpha u+\beta v+\gamma w=0$ avec des coefficients non tous nuls. Si $\gamma=0$, $u$ et $v$ seraient colinéaires ; donc $\gamma\neq0$ et $w=-\dfrac{\alpha}{\gamma}u-\dfrac{\beta}{\gamma}v$.`],
+    ["Réciproque", R`Si $w=au+bv$, alors $au+bv-w=0$ avec le coefficient $-1$ non nul.`]]]],
+  methods: [R`Pour tester la coplanarité, résoudre $w=au+bv$ et contrôler l'équation restante.`],
+  counter: [R`$(1,0,0)$, $(0,1,0)$ et $(0,0,1)$ sont deux à deux non colinéaires, mais ne sont pas coplanaires.`]
+});
+
+/* ───────── Exercices sur ces compléments ───────── */
+add("term-sequences", [
+  ["I", "meth", "Encadrer un sinus", R`Déterminer la limite de $u_n=\dfrac{\sin n}{n}$ pour $n\ge1$.`, "Le sinus est compris entre −1 et 1.", "Utilisez les gendarmes.", [R`$-\dfrac1n\le u_n\le\dfrac1n$.`, R`Les deux bornes tendent vers $0$ : par le théorème des gendarmes, $u_n\to0$.`]],
+  ["I", "meth", "Minorer pour conclure", R`Déterminer la limite de $u_n=n+(-1)^n$.`, "(−1)^n vaut au moins −1.", "Théorème de comparaison.", [R`$u_n\ge n-1$.`, R`$n-1\to+\infty$ : par comparaison, $u_n\to+\infty$, bien que la suite ne soit pas monotone.`]],
+  ["A", "dem", "Une somme qui diverge", R`Soit $S_n=\sum_{k=1}^{n}\dfrac1{\sqrt k}$. Montrer que $S_n\ge\sqrt n$ et en déduire la limite.`, "Chaque terme est au moins égal au dernier.", "Il y a n termes.", [R`Pour $1\le k\le n$ : $\dfrac1{\sqrt k}\ge\dfrac1{\sqrt n}$.`, R`$S_n\ge n\times\dfrac1{\sqrt n}=\sqrt n$.`, R`$\sqrt n\to+\infty$, donc $S_n\to+\infty$.`]]
+]);
+
+add("term-functions", [
+  ["F", "app", "Convexité du cube", R`Étudier la convexité de $f(x)=x^3$ et préciser son point d'inflexion.`, "Calculez f''.", "Cherchez le changement de signe.", [R`$f''(x)=6x$.`, R`$f$ est concave sur $]-\infty,0]$ et convexe sur $[0,+\infty[$ ; l'origine est un point d'inflexion.`]],
+  ["I", "app", "Deux points d'inflexion", R`Étudier la convexité de $f(x)=x^4-6x^2$ et donner les points d'inflexion.`, "Factorisez f''.", "Calculez f en ±1.", [R`$f''(x)=12x^2-12=12(x-1)(x+1)$.`, R`$f$ est convexe sur $]-\infty,-1]$ et sur $[1,+\infty[$, concave sur $[-1,1]$.`, R`Les points d'inflexion sont $(-1,-5)$ et $(1,-5)$.`]],
+  ["I", "syn", "Inflexion avec une exponentielle", R`Étudier la convexité de $f(x)=xe^{-x}$.`, "Dérivez deux fois.", "L'exponentielle est positive.", [R`$f'(x)=(1-x)e^{-x}$ puis $f''(x)=(x-2)e^{-x}$.`, R`$f$ est concave sur $]-\infty,2]$ et convexe sur $[2,+\infty[$.`, R`Le point d'inflexion est $\left(2,\,2e^{-2}\right)$.`]],
+  ["I", "piege", "Dérivée seconde nulle sans inflexion", R`Soit $f(x)=x^4$. La courbe a-t-elle un point d'inflexion en $0$ ?`, "Calculez f''(0).", "Étudiez le signe de part et d'autre.", [R`$f''(x)=12x^2$, nulle en $0$.`, R`$f''$ reste positive : elle ne change pas de signe, il n'y a pas de point d'inflexion.`]],
+  ["A", "dem", "Bernoulli par la convexité", R`Soit $n\ge2$ un entier. Montrer que $(1+x)^n\ge1+nx$ pour tout $x>-1$.`, "Étudiez la convexité de x ↦ (1+x)^n.", "Tangente en 0.", [R`$f(x)=(1+x)^n$ vérifie $f''(x)=n(n-1)(1+x)^{n-2}\ge0$ sur $]-1,+\infty[$ : elle est convexe.`, R`Sa tangente en $0$ est $y=1+nx$.`, R`La courbe est au-dessus de cette tangente : $(1+x)^n\ge1+nx$.`]],
+  ["A", "dem", "Exponentielle et milieu", R`Démontrer que pour tous réels $a,b$ : $e^{\frac{a+b}2}\le\dfrac{e^a+e^b}{2}$.`, "L'exponentielle est convexe.", "Prenez t = 1/2.", [R`La fonction exponentielle est convexe car sa dérivée seconde est positive.`, R`L'inégalité de convexité avec $t=\dfrac12$ donne le résultat.`]]
+]);
+
+add("term-probability", [
+  ["F", "app", "Linéarité de l'espérance", R`On a $E(X)=3$ et $E(Y)=5$. Calculer $E(X+Y)$ et $E(2X-Y)$.`, "L'espérance est linéaire.", "Aucune indépendance n'est nécessaire.", [R`$E(X+Y)=8$.`, R`$E(2X-Y)=2\times3-5=1$.`]],
+  ["F", "app", "Variance et transformation affine", R`On a $V(X)=4$. Calculer $V(3X+2)$ et $\sigma(3X+2)$.`, "La constante ajoutée ne change pas la variance.", "Le coefficient est au carré.", [R`$V(3X+2)=3^2\times4=36$.`, R`$\sigma(3X+2)=6$.`]],
+  ["I", "syn", "Somme de deux dés", R`On lance deux dés équilibrés. Sachant qu'un dé a pour espérance $\dfrac72$ et pour variance $\dfrac{35}{12}$, donner l'espérance et la variance de la somme.`, "Les deux dés sont indépendants.", "Additionnez.", [R`$E(S)=\dfrac72+\dfrac72=7$.`, R`Les dés étant indépendants, $V(S)=\dfrac{35}{12}+\dfrac{35}{12}=\dfrac{35}{6}$.`]],
+  ["I", "app", "Appliquer Bienaymé-Tchebychev", R`$X$ a pour espérance $50$ et pour variance $25$. Minorer $P(40<X<60)$.`, "L'événement contraire est |X − 50| ≥ 10.", "δ = 10.", [R`$P(|X-50|\ge10)\le\dfrac{25}{100}=0{,}25$.`, R`$P(40<X<60)\ge0{,}75$.`]],
+  ["I", "app", "Moyenne d'un échantillon", R`Un échantillon de taille $100$ suit une loi d'espérance $10$ et de variance $4$. Donner l'espérance, la variance et l'écart type de la moyenne $M_{100}$.`, "E(M_n) = μ.", "V(M_n) = V/n.", [R`$E(M_{100})=10$ et $V(M_{100})=\dfrac4{100}=0{,}04$.`, R`$\sigma(M_{100})=0{,}2$.`]],
+  ["I", "piege", "Deux fois la même variable", R`Soit $X$ avec $V(X)=5$. A-t-on $V(X+X)=V(X)+V(X)$ ?`, "X est-elle indépendante d'elle-même ?", "X + X = 2X.", [R`$V(X+X)=V(2X)=4V(X)=20$.`, R`$V(X)+V(X)=10$ : la formule d'addition exige l'indépendance, absente ici.`]],
+  ["A", "syn", "Taille d'échantillon", R`On répète des épreuves de Bernoulli de paramètre $0{,}5$. À partir de quel $n$ l'inégalité de Bienaymé-Tchebychev garantit-elle $P(|M_n-0{,}5|\ge0{,}05)\le0{,}05$ ?`, "V(M_n) = 0,25/n.", "Résolvez en n.", [R`$P(|M_n-0{,}5|\ge0{,}05)\le\dfrac{0{,}25}{n\times0{,}0025}=\dfrac{100}{n}$.`, R`Il suffit que $\dfrac{100}n\le0{,}05$.`, R`La garantie est obtenue à partir de $n=2000$.`]]
+]);
+
+add("term-vectors", [
+  ["F", "app", "Combinaison linéaire", R`Avec $u(1,2,0)$ et $v(0,1,1)$, calculer les coordonnées de $2u-3v$.`, "Multipliez puis soustrayez.", "Coordonnée par coordonnée.", [R`$2u=(2,4,0)$ et $3v=(0,3,3)$.`, R`$2u-3v=(2,1,-3)$.`]],
+  ["I", "meth", "Trois vecteurs coplanaires", R`Les vecteurs $u(1,0,1)$, $v(0,1,1)$ et $w(2,3,5)$ sont-ils coplanaires ?`, "Cherchez w = a u + b v.", "Contrôlez la troisième coordonnée.", [R`Les deux premières coordonnées donnent $a=2$ et $b=3$.`, R`La troisième vaut $2+3=5$ : $w=2u+3v$, les vecteurs sont coplanaires.`]],
+  ["I", "meth", "Former une base", R`Les vecteurs $u(1,1,0)$, $v(0,1,1)$ et $w(1,0,1)$ forment-ils une base de l'espace ?`, "Testez la coplanarité.", "Résolvez w = a u + b v.", [R`$u$ et $v$ ne sont pas colinéaires. $w=au+bv$ impose $a=1$ puis $b=-1$.`, R`La troisième coordonnée donnerait $-1=1$ : impossible.`, R`Les trois vecteurs ne sont pas coplanaires : ils forment une base.`]],
+  ["A", "syn", "Quatre points coplanaires", R`Les points $A(0,0,0)$, $B(1,1,0)$, $C(0,1,1)$ et $D(2,3,1)$ sont-ils coplanaires ?`, "Décomposez AD sur AB et AC.", "Vérifiez les trois coordonnées.", [R`$\overrightarrow{AB}=(1,1,0)$ et $\overrightarrow{AC}=(0,1,1)$ ne sont pas colinéaires.`, R`$\overrightarrow{AD}=(2,3,1)=a\overrightarrow{AB}+b\overrightarrow{AC}$ donne $a=2$, $b=1$, et la troisième coordonnée vaut bien $1$.`, R`Les quatre points sont coplanaires.`]]
 ]);
 })();
