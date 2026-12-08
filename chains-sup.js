@@ -3,7 +3,7 @@
 (() => {
 "use strict";
 const R = String.raw;
-const { fill } = window.MathEvoContentKit;
+const { fill, extend } = window.MathEvoContentKit;
 fill("limits", R`
 I :: s :: Définition, majoration et conclusion :: Montrer que $u_n=\dfrac{n+\sin n}{2n+1}$ converge et déterminer sa limite. :: Devinez la limite avec les termes dominants. :: Majorez l'écart à cette limite. :: $u_n-\dfrac12=\dfrac{2\sin n-1}{2(2n+1)}$. ;; $\left|u_n-\dfrac12\right|\le\dfrac{3}{4n+2}$. ;; Le majorant tend vers $0$ : $u_n\to\dfrac12$.
 F :: a :: Racine contre degré un :: Déterminer la limite de $\dfrac{\sqrt n}{n+1}$. :: Divisez par n. :: 1/√n tend vers 0. :: $\dfrac{\sqrt n}{n+1}\le\dfrac1{\sqrt n}$. ;; La limite est $0$.
@@ -397,4 +397,420 @@ A :: s :: Dériver sous l'intégrale :: Soit $F(x)=\int_0^{+\infty}e^{-t^2}\cos(
 A :: s :: Limite par domination :: Calculer $\lim_{n\to\infty}\int_0^{+\infty}\dfrac{e^{-t}}{1+t/n}dt$. :: Limite simple. :: Majorant e^{−t}. :: L'intégrande tend vers $e^{-t}$ et reste majoré par $e^{-t}$. ;; Par convergence dominée, la limite est $\int_0^{+\infty}e^{-t}dt=1$.
 A :: s :: Une intégrale à paramètre calculable :: Pour $x>0$, montrer que $G(x)=\int_0^{+\infty}e^{-xt}\dfrac{\sin t}tdt$ vérifie $G'(x)=-\dfrac1{1+x^2}$. :: Dérivez sous le signe. :: Partie imaginaire d'une exponentielle. :: Sur $[a,+\infty[$ : $G'(x)=-\int_0^{+\infty}e^{-xt}\sin t\,dt$, dominée par $e^{-at}$. ;; Cette intégrale vaut $\dfrac1{1+x^2}$, d'où le résultat.
 `);
+/* ═════════ Approfondissement des cours de prépa · Sup, analyse ═════════ */
+extend("derivative", {
+  sections: [
+    ["Réciproque, dérivées successives et classes de régularité", R`Si $f$ est continue et strictement monotone sur un intervalle, elle admet une réciproque continue. Celle-ci est dérivable en $f(a)$ dès que $f'(a)\neq0$. Une fonction est de classe $C^n$ lorsqu'elle est $n$ fois dérivable et que sa dérivée $n$-ième est continue. La formule de Leibniz donne la dérivée $n$-ième d'un produit : $(uv)^{(n)}=\sum_{k=0}^{n}\binom nku^{(k)}v^{(n-k)}$.`],
+    ["Stratégies avec les accroissements finis", R`Pour obtenir une inégalité entre $f(a)$ et $f(b)$, on borne $f'$ sur $[a,b]$. Pour étudier une suite $u_{n+1}=f(u_n)$ près d'un point fixe $\ell$, une majoration $|f'|\le k<1$ donne $|u_n-\ell|\le k^n|u_0-\ell|$, à condition que l'intervalle soit stable par $f$. Pour montrer qu'une dérivée s'annule, on cherche deux points de même image et l'on applique Rolle.`],
+    ["Exemple travaillé : une suite contractante", R`Soit $u_{n+1}=\cos u_n$ avec $u_0\in[0,1]$. L'intervalle $[0,1]$ est stable par cosinus et il contient un unique point fixe $\ell$. Sur cet intervalle, $|\cos'|=|\sin|\le\sin1<1$. Par l'inégalité des accroissements finis, $|u_{n+1}-\ell|\le\sin1\cdot|u_n-\ell|$, donc $|u_n-\ell|\le(\sin1)^n|u_0-\ell|$. La suite converge vers $\ell$ et l'on connaît une vitesse de convergence.`],
+    ["Attendus de Sup", R`On attend l'énoncé complet des hypothèses : continuité sur le segment fermé, dérivabilité sur l'intervalle ouvert. On distingue « dérivable » et « de classe $C^1$ ». Le théorème de la limite de la dérivée permet de conclure à la dérivabilité en un point de raccordement sans repasser par le taux d'accroissement.`]
+  ],
+  theorems: [
+    ["Théorème de Rolle", R`Si $f$ est continue sur $[a,b]$, dérivable sur $]a,b[$ et $f(a)=f(b)$, avec $a<b$, il existe $c\in]a,b[$ tel que $f'(c)=0$.`, [
+      ["Cas constant", R`Si $f$ est constante, tout point $c$ de $]a,b[$ convient.`],
+      ["Extremum intérieur", R`Sinon, $f$ atteint ses bornes sur le segment, et l'une d'elles diffère de $f(a)$ : elle est atteinte en un point $c$ intérieur.`],
+      ["Conclusion", R`En un extremum intérieur d'une fonction dérivable, la dérivée est nulle : $f'(c)=0$.`]]],
+    ["Dérivée d'une réciproque", R`Soit $f$ continue strictement monotone sur $I$, dérivable en $a$ avec $f'(a)\neq0$. Alors $f^{-1}$ est dérivable en $b=f(a)$ et $(f^{-1})'(b)=1/f'(a)$.`, [
+      ["Continuité", R`Quand $y\to b$ avec $y\neq b$, la continuité de la réciproque donne $x=f^{-1}(y)\to a$ et $x\neq a$.`],
+      ["Taux d'accroissement", R`$\dfrac{f^{-1}(y)-f^{-1}(b)}{y-b}=\dfrac{x-a}{f(x)-f(a)}$, qui tend vers $1/f'(a)$.`]]]
+  ],
+  methods: [R`Pour prouver une inégalité à une variable, étudier la différence ; à deux variables, penser aux accroissements finis.`],
+  errors: [R`Appliquer Rolle sans vérifier la continuité aux bornes.`],
+  counter: [R`$x\mapsto x^3$ est une bijection dérivable de $\mathbb R$, mais sa réciproque n'est pas dérivable en $0$ car $f'(0)=0$.`]
+});
+
+extend("integrals", {
+  sections: [
+    ["Propriétés qui servent dans les majorations", R`Pour $f$ continue sur $[a,b]$ avec $a\le b$ : $\left|\int_a^bf\right|\le\int_a^b|f|\le(b-a)\sup|f|$. Si $f$ est continue, positive et d'intégrale nulle, alors $f$ est nulle. L'inégalité de Cauchy-Schwarz s'écrit $\left(\int fg\right)^2\le\int f^2\int g^2$.`],
+    ["Choisir une technique de calcul", R`On cherche d'abord une primitive usuelle ou une forme $u'\varphi'(u)$. Un produit polynôme par exponentielle ou trigonométrie appelle une intégration par parties. Une racine du type $\sqrt{1-x^2}$ suggère $x=\sin t$. Une fraction rationnelle se décompose en éléments simples. Après un changement de variable, on modifie les bornes et l'élément différentiel.`],
+    ["Exemple travaillé : intégrales de Wallis", R`Posons $W_n=\int_0^{\pi/2}\sin^nt\,dt$. En écrivant $\sin^{n+2}t=\sin^{n+1}t\,\sin t$ et en intégrant par parties, on obtient $(n+2)W_{n+2}=(n+1)W_n$. Avec $W_0=\pi/2$ et $W_1=1$, tous les termes se calculent. La suite est positive et décroissante, ce qui permet d'encadrer le quotient $W_{n+1}/W_n$ et de montrer qu'il tend vers $1$.`],
+    ["Attendus de Sup", R`On vérifie la continuité avant d'intégrer, la classe $C^1$ avant une intégration par parties ou un changement de variable. Pour une intégrale impropre, on travaille d'abord sur un segment puis on passe à la limite : on n'écrit jamais d'égalité entre intégrales divergentes.`]
+  ],
+  theorems: [
+    ["Convergence des sommes de Riemann", R`Si $f$ est continue sur $[a,b]$, alors $\dfrac{b-a}{n}\sum_{k=1}^{n}f\left(a+k\dfrac{b-a}{n}\right)\to\int_a^bf(t)\,dt$.`, [
+      ["Uniforme continuité", R`Sur le segment, $f$ est uniformément continue : pour $\varepsilon>0$, il existe $\delta$ tel que $|x-y|\le\delta$ implique $|f(x)-f(y)|\le\varepsilon$.`],
+      ["Majoration", R`Dès que $(b-a)/n\le\delta$, l'écart sur chaque sous-intervalle est au plus $\varepsilon(b-a)/n$.`],
+      ["Conclusion", R`En sommant les $n$ écarts, la différence totale est au plus $\varepsilon(b-a)$.`]]],
+    ["Changement de variable", R`Si $\varphi$ est de classe $C^1$ sur $[\alpha,\beta]$ et $f$ continue sur un intervalle contenant $\varphi([\alpha,\beta])$, alors $\int_{\varphi(\alpha)}^{\varphi(\beta)}f=\int_\alpha^\beta f(\varphi(t))\varphi'(t)\,dt$.`, [
+      ["Primitive", R`Soit $F$ une primitive de $f$. La fonction $F\circ\varphi$ est $C^1$, de dérivée $f(\varphi(t))\varphi'(t)$.`],
+      ["Conclusion", R`Les deux membres valent $F(\varphi(\beta))-F(\varphi(\alpha))$.`]]]
+  ],
+  methods: [R`Pour une limite de somme avec $k/n$, reconnaître une somme de Riemann après factorisation de $1/n$.`],
+  errors: [R`Changer de variable sans changer les bornes.`],
+  counter: [R`La fonction nulle sauf en un point a une intégrale nulle sans être nulle : la continuité est nécessaire.`]
+});
+
+extend("series", {
+  sections: [
+    ["Absolue convergence et séries alternées", R`Une série absolument convergente est convergente, et l'on peut alors raisonner sur des termes positifs. La réciproque est fausse. Pour une série alternée dont la valeur absolue du terme décroît vers $0$, la convergence est assurée et le reste est majoré par la valeur absolue du premier terme négligé, avec le même signe.`],
+    ["Arbre de décision", R`On vérifie d'abord que le terme général tend vers $0$. S'il est de signe constant, on cherche un équivalent, puis une comparaison à Riemann ou à une série géométrique. Une factorielle ou une puissance $n$-ième oriente vers d'Alembert. Si le signe varie, on teste la convergence absolue, puis le critère des séries alternées, enfin un développement asymptotique du terme général.`],
+    ["Exemple travaillé : un développement asymptotique", R`Étudions $u_n=\ln\left(1+\dfrac{(-1)^n}{\sqrt n}\right)$ pour $n\ge2$. Un développement donne $u_n=\dfrac{(-1)^n}{\sqrt n}-\dfrac1{2n}+O\left(n^{-3/2}\right)$. Le premier terme est celui d'une série alternée convergente, le dernier d'une série absolument convergente, mais $-1/(2n)$ diverge. La série diverge donc, bien que $u_n$ soit équivalent au terme d'une série convergente.`],
+    ["Attendus de Sup", R`Les critères de comparaison et d'équivalent exigent des termes de signe constant, et il faut le dire. La règle de d'Alembert ne conclut pas lorsque la limite vaut $1$. Pour estimer un reste ou une somme partielle, la comparaison série-intégrale d'une fonction monotone est l'outil de référence.`]
+  ],
+  theorems: [
+    ["Comparaison des séries à termes positifs", R`Si $0\le u_n\le v_n$ à partir d'un certain rang et si $\sum v_n$ converge, alors $\sum u_n$ converge.`, [
+      ["Sommes croissantes", R`Les sommes partielles de $\sum u_n$ croissent car les termes sont positifs.`],
+      ["Majoration", R`Elles sont majorées par une constante plus la somme de $\sum v_n$ : une suite croissante et majorée converge.`]]],
+    ["Critère des séries alternées", R`Si $(a_n)$ décroît et tend vers $0$, alors $\sum(-1)^na_n$ converge.`, [
+      ["Suites extraites", R`Les sommes partielles $S_{2p}$ décroissent et $S_{2p+1}$ croissent, car $(a_n)$ décroît.`],
+      ["Adjacence", R`$S_{2p}-S_{2p+1}=a_{2p+1}\to0$ : les deux suites sont adjacentes, donc $(S_n)$ converge.`]]]
+  ],
+  methods: [R`Pour un terme de signe variable, développer jusqu'à obtenir un reste absolument sommable.`],
+  errors: [R`Utiliser un équivalent pour des termes de signe quelconque.`],
+  counter: [R`Les termes $(-1)^n/\sqrt n$ et $(-1)^n/\sqrt n+1/n$ sont équivalents, mais seule la première série converge.`]
+});
+
+extend("taylor", {
+  sections: [
+    ["Trois formules, trois usages", R`Taylor-Young est locale : elle donne un reste $o((x-a)^n)$ et sert aux limites. Taylor avec reste intégral est une égalité exacte, valable sur tout le segment, pour une fonction $C^{n+1}$. L'inégalité de Taylor-Lagrange en découle et majore l'erreur globalement. On ne remplace pas l'une par l'autre sans vérifier ce que l'on veut démontrer.`],
+    ["Opérations sur les développements", R`On additionne, on multiplie en tronquant à l'ordre voulu, on compose lorsque la fonction intérieure tend vers $0$. Pour un quotient, on met le dénominateur sous la forme $c(1+u)$. On peut primitiver un développement limité, mais pas le dériver sans hypothèse supplémentaire. L'ordre se choisit avant le calcul : il faut aller jusqu'au premier terme qui ne se simplifie pas.`],
+    ["Exemple travaillé : la série de l'exponentielle", R`Pour $x$ réel, toutes les dérivées de $\exp$ sont $\exp$, majorée par $e^{|x|}$ entre $0$ et $x$. L'inégalité de Taylor-Lagrange donne $\left|e^x-\sum_{k=0}^{n}\dfrac{x^k}{k!}\right|\le e^{|x|}\dfrac{|x|^{n+1}}{(n+1)!}$. Le majorant tend vers $0$ quand $n\to+\infty$, donc $e^x=\sum_{k\ge0}x^k/k!$.`],
+    ["Attendus de Sup", R`On écrit le reste, $o(x^n)$ ou $O(x^{n+1})$, à chaque ligne. Pour une position relative, le premier terme non nul après la partie affine donne le signe au voisinage : pair, la courbe reste d'un côté ; impair, elle traverse sa tangente.`]
+  ],
+  theorems: [
+    ["Taylor avec reste intégral", R`Si $f$ est de classe $C^{n+1}$ entre $a$ et $x$ : $f(x)=\sum_{k=0}^{n}\dfrac{f^{(k)}(a)}{k!}(x-a)^k+\int_a^x\dfrac{(x-t)^n}{n!}f^{(n+1)}(t)\,dt$.`, [
+      ["Initialisation", R`Pour $n=0$, c'est $f(x)=f(a)+\int_a^xf'(t)\,dt$.`],
+      ["Hérédité", R`Une intégration par parties sur le reste, avec la primitive $-\dfrac{(x-t)^{n+1}}{(n+1)!}$, fait apparaître le terme suivant.`]]],
+    ["Inégalité de Taylor-Lagrange", R`Si de plus $|f^{(n+1)}|\le M$ entre $a$ et $x$, alors le reste est majoré par $M\dfrac{|x-a|^{n+1}}{(n+1)!}$.`, [
+      ["Majoration", R`On majore la valeur absolue du reste intégral par $M$ fois l'intégrale de $|x-t|^n/n!$.`],
+      ["Calcul", R`Cette intégrale vaut $|x-a|^{n+1}/(n+1)!$, quel que soit l'ordre de $a$ et $x$.`]]]
+  ],
+  methods: [R`Pour une erreur numérique garantie, utiliser Taylor-Lagrange et non Taylor-Young.`],
+  errors: [R`Écrire une égalité sans reste.`],
+  counter: [R`La fonction $e^{-1/x^2}$, prolongée par $0$, a toutes ses dérivées nulles en $0$ sans être nulle : sa série de Taylor ne la représente pas.`]
+});
+
+extend("compactness", {
+  sections: [
+    ["Caractérisations dans R et au-delà", R`Dans $\mathbb R$, et plus généralement dans un espace vectoriel normé de dimension finie, les compacts sont les parties fermées et bornées. La définition générale est séquentielle : toute suite de la partie admet une sous-suite convergeant dans la partie. En dimension infinie, « fermé et borné » ne suffit plus.`],
+    ["Trois usages types", R`La compacité sert à obtenir un extremum (fonction continue sur un compact), une uniformité (théorème de Heine) et une existence par extraction (suite de points approchant une propriété). Une rédaction type : construire une suite, extraire, passer à la limite en utilisant la fermeture et la continuité.`],
+    ["Exemple travaillé : distance atteinte", R`Soit $K$ compact non vide de $\mathbb R^n$ et $a$ un point. La fonction $x\mapsto\|x-a\|$ est continue car $1$-lipschitzienne. Elle atteint donc son minimum sur $K$ : il existe un point de $K$ le plus proche de $a$. Il n'est pas forcément unique : sur un cercle, depuis son centre, tous les points conviennent.`],
+    ["Attendus de Sup et de Spé", R`En Sup, on travaille surtout sur les segments de $\mathbb R$. En Spé, la notion s'étend aux espaces normés de dimension finie : toutes les normes y sont équivalentes, ce qui rend la compacité indépendante de la norme choisie.`]
+  ],
+  theorems: [
+    ["Bolzano-Weierstrass", R`Toute suite réelle bornée admet une sous-suite convergente.`, [
+      ["Dichotomie", R`La suite est dans un segment. On le coupe en deux et l'on garde une moitié contenant une infinité de termes, puis on recommence.`],
+      ["Segments emboîtés", R`Les bornes forment deux suites adjacentes, de limite commune $\ell$.`],
+      ["Extraction", R`On choisit des indices croissants avec $u_{n_k}$ dans le $k$-ième segment : $u_{n_k}\to\ell$.`]]],
+    ["Théorème de Heine", R`Une fonction continue sur un compact y est uniformément continue.`, [
+      ["Absurde", R`Sinon, il existe $\varepsilon>0$ et deux suites avec $|x_n-y_n|\to0$ et $|f(x_n)-f(y_n)|\ge\varepsilon$.`],
+      ["Extraction", R`Une sous-suite de $(x_n)$ converge vers un point $\ell$ du compact, et la sous-suite correspondante de $(y_n)$ aussi.`],
+      ["Contradiction", R`La continuité en $\ell$ force $|f(x_n)-f(y_n)|\to0$ le long de ces indices.`]]]
+  ],
+  methods: [R`Pour montrer qu'une borne inférieure est strictement positive, montrer qu'elle est atteinte.`],
+  errors: [R`Extraire deux sous-suites avec des indices différents puis les comparer.`],
+  counter: [R`$x\mapsto 1/x$ est continue sur $]0,1]$, non compact, et n'y est ni bornée ni uniformément continue.`]
+});
+
+/* ═════════ Sup, algèbre ═════════ */
+extend("vector-spaces", {
+  sections: [
+    ["Sommes et sommes directes", R`La somme $F+G$ est l'ensemble des vecteurs $f+g$ : c'est le plus petit sous-espace contenant $F$ et $G$. Elle est directe lorsque l'écriture est unique, ce qui équivaut à $F\cap G=\{0\}$. $F$ et $G$ sont supplémentaires dans $E$ lorsque la somme est directe et égale à $E$.`],
+    ["Montrer qu'une partie est un sous-espace", R`Trois voies : vérifier le critère (non vide, stable par combinaison linéaire) ; reconnaître un noyau d'application linéaire ; reconnaître un espace engendré. La deuxième et la troisième sont souvent plus rapides et donnent en plus des informations sur la dimension.`],
+    ["Exemple travaillé : analyse-synthèse", R`Montrons que les fonctions de $\mathbb R$ dans $\mathbb R$ sont somme directe des paires et des impaires. Analyse : si $f=p+i$, alors $f(-x)=p(x)-i(x)$, d'où $p(x)=\dfrac{f(x)+f(-x)}2$ et $i(x)=\dfrac{f(x)-f(-x)}2$. Synthèse : ces fonctions sont bien paire et impaire, de somme $f$. L'analyse prouve l'unicité, la synthèse l'existence.`],
+    ["Attendus de Sup", R`On précise le corps de base et l'espace ambiant. Une famille infinie est libre lorsque toute sous-famille finie l'est. On ne parle de dimension qu'après avoir exhibé une base ou une famille génératrice finie.`]
+  ],
+  theorems: [
+    ["Caractérisation de la somme directe", R`La somme $F+G$ est directe si et seulement si $F\cap G=\{0\}$.`, [
+      ["Sens direct", R`Si $x\in F\cap G$, alors $0=0+0=x+(-x)$ : l'unicité impose $x=0$.`],
+      ["Réciproque", R`Si $f+g=f'+g'$, alors $f-f'=g'-g$ appartient à $F\cap G$, donc est nul.`]]],
+    ["Formule de Grassmann", R`Pour $F,G$ sous-espaces de dimension finie : $\dim(F+G)=\dim F+\dim G-\dim(F\cap G)$.`, [
+      ["Application", R`Considérons $\varphi:F\times G\to E$, $(f,g)\mapsto f+g$, linéaire d'image $F+G$.`],
+      ["Noyau", R`Son noyau est formé des couples $(x,-x)$ avec $x\in F\cap G$ : il a la dimension de $F\cap G$.`],
+      ["Rang", R`Le théorème du rang donne l'égalité, car $\dim(F\times G)=\dim F+\dim G$.`]]]
+  ],
+  methods: [R`Pour des supplémentaires en dimension finie : vérifier l'intersection nulle et la somme des dimensions.`],
+  errors: [R`Confondre somme $F+G$ et réunion $F\cup G$.`],
+  counter: [R`Trois droites distinctes du plan ont des intersections deux à deux nulles sans être en somme directe.`]
+});
+
+extend("basis", {
+  sections: [
+    ["Pourquoi la dimension est bien définie", R`Dans un espace engendré par $n$ vecteurs, toute famille libre a au plus $n$ éléments. Deux bases ont donc le même cardinal : c'est la dimension. Dans un espace de dimension $n$, une famille libre de $n$ vecteurs, ou génératrice de $n$ vecteurs, est automatiquement une base.`],
+    ["Changement de base", R`La matrice de passage $P$ de la base $B$ à la base $B'$ a pour colonnes les coordonnées dans $B$ des vecteurs de $B'$. Si $X$ et $X'$ sont les coordonnées d'un même vecteur, $X=PX'$. Le sens de cette formule est la source d'erreurs la plus fréquente : elle exprime les anciennes coordonnées à partir des nouvelles.`],
+    ["Exemple travaillé : rang d'une famille", R`Dans $\mathbb R^4$, soit $v_1=(1,1,0,0)$, $v_2=(0,1,1,0)$, $v_3=(1,2,1,0)$. On remarque $v_3=v_1+v_2$, et $v_1,v_2$ ne sont pas colinéaires : le rang vaut $2$. Pour compléter $(v_1,v_2)$ en une base, on ajoute des vecteurs de la base canonique hors de l'espace déjà engendré, ici $(0,0,1,0)$ puis $(0,0,0,1)$.`],
+    ["Attendus de Sup", R`On sait utiliser les bases adaptées : à un sous-espace, à une somme directe, à un noyau. Beaucoup de démonstrations commencent par « soit une base de $F$, complétée en une base de $E$ ».`]
+  ],
+  theorems: [
+    ["Théorème de la base incomplète", R`En dimension finie, toute famille libre peut être complétée en une base à l'aide de vecteurs d'une famille génératrice donnée.`, [
+      ["Procédé", R`Tant que la famille libre n'engendre pas $E$, un vecteur de la famille génératrice n'est pas dans son espace engendré.`],
+      ["Liberté conservée", R`En l'ajoutant, la famille reste libre.`],
+      ["Arrêt", R`Une famille libre a au plus autant d'éléments que la dimension : le procédé s'arrête, et la famille obtenue engendre $E$.`]]],
+    ["Dimension d'un sous-espace", R`Si $F$ est un sous-espace de $E$ de dimension finie, alors $F$ est de dimension finie, $\dim F\le\dim E$, avec égalité si et seulement si $F=E$.`, [
+      ["Famille maximale", R`Une famille libre de $F$ a au plus $\dim E$ vecteurs : prenons-en une de cardinal maximal. Elle engendre $F$.`],
+      ["Égalité", R`Si $\dim F=\dim E$, cette base de $F$ est une famille libre maximale de $E$, donc une base de $E$.`]]]
+  ],
+  methods: [R`Calculer un rang par pivot sur les vecteurs écrits en colonnes.`],
+  errors: [R`Écrire $X'=PX$ au lieu de $X=PX'$.`],
+  counter: [R`Dans $\mathbb R[X]$, la famille $(X^n)_{n\ge1}$ est libre et infinie sans engendrer les constantes.`]
+});
+
+extend("linear-maps", {
+  sections: [
+    ["Déterminer une application par une base", R`Une application linéaire est entièrement déterminée par les images des vecteurs d'une base, qui peuvent être choisies librement. Ce principe sert à construire des applications : projecteurs, symétries, formes linéaires. Il justifie aussi la représentation matricielle.`],
+    ["Projecteurs, symétries et isomorphismes", R`$p$ est un projecteur si $p^2=p$ : alors $E=\ker p\oplus\operatorname{Im}p$, et $p$ projette sur son image parallèlement à son noyau. $s$ est une symétrie si $s^2=\mathrm{Id}$. Deux espaces de dimension finie sont isomorphes si et seulement s'ils ont la même dimension.`],
+    ["Exemple travaillé : noyaux et images itérés", R`Soit $f$ la dérivation sur $\mathbb R_3[X]$. Les noyaux croissent : $\ker f=\mathbb R_0[X]$, $\ker f^2=\mathbb R_1[X]$, puis $\mathbb R_2[X]$ et enfin tout l'espace. Les images décroissent en sens inverse. Ainsi $f^4=0$ : $f$ est nilpotente d'indice $4$. À chaque étape, le théorème du rang se vérifie.`],
+    ["Attendus de Sup", R`On distingue endomorphisme, isomorphisme, automorphisme et forme linéaire. En dimension infinie, injectif n'équivaut plus à surjectif : il faut toujours citer la dimension finie avant d'utiliser cette équivalence.`]
+  ],
+  theorems: [
+    ["Injectivité et surjectivité en dimension finie", R`Si $\dim E=\dim F$ finie et $f:E\to F$ linéaire, alors $f$ est injective si et seulement si elle est surjective.`, [
+      ["Théorème du rang", R`$\dim E=\dim\ker f+\operatorname{rg}f$.`],
+      ["Équivalences", R`$f$ injective équivaut à $\operatorname{rg}f=\dim E=\dim F$, c'est-à-dire à la surjectivité.`]]],
+    ["Caractérisation des projecteurs", R`Si $p\in\mathcal L(E)$ vérifie $p^2=p$, alors $E=\ker p\oplus\operatorname{Im}p$.`, [
+      ["Décomposition", R`Tout $x$ s'écrit $x=(x-p(x))+p(x)$, avec $p(x-p(x))=p(x)-p^2(x)=0$.`],
+      ["Intersection", R`Si $y=p(z)$ et $p(y)=0$, alors $y=p(z)=p^2(z)=p(y)=0$.`]]]
+  ],
+  methods: [R`Pour déterminer une image, appliquer $f$ à une base puis extraire une base de la famille obtenue.`],
+  errors: [R`Utiliser « injectif donc bijectif » sans dimension finie égale.`],
+  counter: [R`La dérivation sur $\mathbb R[X]$ est surjective mais non injective.`]
+});
+
+extend("matrices", {
+  sections: [
+    ["Rang et matrices équivalentes", R`Le rang d'une matrice est la dimension de l'espace engendré par ses colonnes ; il est égal à celui de ses lignes. Les opérations élémentaires le conservent. Deux matrices de même taille sont équivalentes si et seulement si elles ont le même rang ; deux matrices carrées semblables représentent le même endomorphisme dans deux bases.`],
+    ["Calculer un déterminant efficacement", R`On évite la formule développée au-delà de l'ordre $3$. On crée des zéros par opérations sur les lignes ou les colonnes : ajouter un multiple d'une autre ligne ne change pas le déterminant, échanger deux lignes change son signe, multiplier une ligne par $\lambda$ le multiplie par $\lambda$. On développe ensuite selon la ligne la plus creuse.`],
+    ["Exemple travaillé : un déterminant d'ordre n", R`Soit $M$ la matrice d'ordre $n$ avec $a$ sur la diagonale et $b$ ailleurs. En ajoutant toutes les colonnes à la première, on factorise $a+(n-1)b$. En retranchant la première ligne aux autres, la matrice devient triangulaire, de diagonale $1,a-b,\dots,a-b$. Ainsi $\det M=(a+(n-1)b)(a-b)^{n-1}$.`],
+    ["Attendus de Sup", R`On sait passer d'une matrice à l'application linéaire canoniquement associée et inversement. Trace et déterminant sont invariants par similitude : ils appartiennent à l'endomorphisme et non à la base choisie.`]
+  ],
+  theorems: [
+    ["Déterminant d'un produit", R`Pour $A,B$ carrées d'ordre $n$ : $\det(AB)=\det A\,\det B$.`, [
+      ["Forme alternée", R`À $A$ fixée, l'application qui à des colonnes $c_1,\dots,c_n$ associe $\det(Ac_1,\dots,Ac_n)$ est $n$-linéaire alternée.`],
+      ["Proportionnalité", R`Elle est donc proportionnelle au déterminant : elle vaut $\lambda\det(c_1,\dots,c_n)$.`],
+      ["Constante", R`En prenant la base canonique, $\lambda=\det A$. Avec les colonnes de $B$ on obtient l'égalité.`]]],
+    ["Matrices d'un même endomorphisme", R`Si $M$ et $M'$ représentent $u$ dans les bases $B$ et $B'$, et si $P$ est la matrice de passage de $B$ à $B'$, alors $M'=P^{-1}MP$.`, [
+      ["Coordonnées", R`$X=PX'$ et $Y=PY'$, avec $Y=MX$.`],
+      ["Conclusion", R`$PY'=MPX'$, d'où $Y'=P^{-1}MPX'$ pour tout $X'$.`]]]
+  ],
+  methods: [R`Pour une matrice structurée, chercher une colonne ou une somme de lignes commune avant de développer.`],
+  errors: [R`Écrire $\det(A+B)=\det A+\det B$.`],
+  counter: [R`$I_2$ et la matrice triangulaire supérieure de coefficients tous égaux à $1$ ont même trace et même déterminant sans être semblables.`]
+});
+
+extend("eigenvalues", {
+  sections: [
+    ["Multiplicités", R`La multiplicité algébrique d'une valeur propre est son ordre comme racine du polynôme caractéristique ; la multiplicité géométrique est la dimension du sous-espace propre. On a toujours $1\le\dim E_\lambda\le m_\lambda$. La diagonalisabilité demande un polynôme caractéristique scindé et l'égalité pour chaque valeur propre.`],
+    ["Méthode complète de diagonalisation", R`Calculer $\chi_A$ en exploitant les sommes de lignes constantes ou les zéros ; factoriser ; pour chaque racine résoudre $(A-\lambda I)X=0$ ; compter les dimensions ; former $P$ avec les vecteurs propres en colonnes et $D$ avec les valeurs propres dans le même ordre. On contrôle avec la trace et le déterminant.`],
+    ["Exemple travaillé : système de suites", R`Soit $x_{n+1}=2x_n+y_n$ et $y_{n+1}=x_n+2y_n$. La matrice a pour valeurs propres $3$ et $1$, de vecteurs $(1,1)$ et $(1,-1)$. En posant $s_n=x_n+y_n$ et $d_n=x_n-y_n$, on découple : $s_n=3^ns_0$ et $d_n=d_0$. D'où $x_n=(3^ns_0+d_0)/2$ sans aucun calcul d'inverse.`],
+    ["Attendus de Sup et de Spé", R`En Sup, on diagonalise des matrices de petite taille et l'on interprète le résultat. La Spé ajoute les polynômes annulateurs, le lemme des noyaux et la trigonalisation, traités dans le chapitre de réduction.`]
+  ],
+  theorems: [
+    ["Somme directe des sous-espaces propres", R`Les sous-espaces propres associés à des valeurs propres distinctes sont en somme directe.`, [
+      ["Récurrence", R`Supposons $x_1+\dots+x_k=0$ avec $x_i\in E_{\lambda_i}$, et le résultat vrai pour $k-1$ termes.`],
+      ["Élimination", R`En appliquant $u$ puis en retranchant $\lambda_k$ fois l'égalité : $\sum_{i<k}(\lambda_i-\lambda_k)x_i=0$.`],
+      ["Conclusion", R`Chaque terme est nul et les $\lambda_i-\lambda_k$ ne le sont pas, donc $x_i=0$, puis $x_k=0$.`]]],
+    ["Critère par les dimensions", R`$u$ est diagonalisable si et seulement si la somme des dimensions de ses sous-espaces propres vaut $\dim E$.`, [
+      ["Somme directe", R`La somme des sous-espaces propres est directe, de dimension la somme de leurs dimensions.`],
+      ["Conclusion", R`Elle est égale à $E$ exactement quand il existe une base de vecteurs propres.`]]]
+  ],
+  methods: [R`Une somme de lignes constante $s$ signale la valeur propre $s$ de vecteur $(1,\dots,1)$.`],
+  errors: [R`Placer les valeurs propres de $D$ dans un autre ordre que les colonnes de $P$.`],
+  counter: [R`La matrice $2\times2$ avec $1,1$ puis $0,1$ a une valeur propre double et un sous-espace propre de dimension $1$.`]
+});
+
+extend("polynomials", {
+  sections: [
+    ["Arithmétique des polynômes", R`$\mathbb K[X]$ se comporte comme $\mathbb Z$ : division euclidienne, PGCD par l'algorithme d'Euclide, relation de Bézout, théorème de Gauss. Un polynôme est irréductible s'il n'est pas constant et n'a pas d'autre diviseur que les constantes et ses associés.`],
+    ["Factorisation selon le corps", R`Sur $\mathbb C$, les irréductibles sont de degré $1$ (théorème de d'Alembert-Gauss). Sur $\mathbb R$, ce sont les polynômes de degré $1$ et ceux de degré $2$ à discriminant négatif. On factorise sur $\mathbb R$ en regroupant les racines complexes conjuguées.`],
+    ["Exemple travaillé : factoriser X⁶ − 1", R`Les racines sont les racines sixièmes de l'unité. Sur $\mathbb C$, il y a six facteurs de degré $1$. Sur $\mathbb R$, on garde $X-1$ et $X+1$ et l'on regroupe les paires conjuguées : $X^6-1=(X-1)(X+1)(X^2-X+1)(X^2+X+1)$.`],
+    ["Attendus de Sup", R`On caractérise la multiplicité par les dérivées : $a$ est racine d'ordre exactement $m$ si $P(a)=\dots=P^{(m-1)}(a)=0$ et $P^{(m)}(a)\neq0$. Les relations entre coefficients et racines permettent de calculer des sommes sans connaître les racines.`]
+  ],
+  theorems: [
+    ["Division euclidienne", R`Pour $A,B\in\mathbb K[X]$ avec $B\neq0$, il existe un unique couple $(Q,R)$ tel que $A=BQ+R$ et $\deg R<\deg B$.`, [
+      ["Existence", R`Par récurrence sur $\deg A$ : on retranche à $A$ un multiple de $B$ annulant son terme dominant.`],
+      ["Unicité", R`Si $BQ+R=BQ'+R'$, alors $B(Q-Q')=R'-R$ est de degré strictement inférieur à $\deg B$, donc $Q=Q'$ puis $R=R'$.`]]],
+    ["Nombre de racines", R`Un polynôme non nul de degré $n$ a au plus $n$ racines comptées avec multiplicité.`, [
+      ["Factorisation", R`Chaque racine $a_i$ d'ordre $m_i$ donne un facteur $(X-a_i)^{m_i}$, et ces facteurs sont deux à deux premiers entre eux.`],
+      ["Degrés", R`Leur produit divise $P$, donc la somme des $m_i$ est au plus $n$.`]]]
+  ],
+  methods: [R`Pour montrer une divisibilité, vérifier que les racines du diviseur annulent le polynôme avec la bonne multiplicité.`],
+  errors: [R`Croire qu'un polynôme réel sans racine réelle est irréductible quel que soit son degré.`],
+  counter: [R`$X^4+4$ n'a aucune racine réelle mais se factorise en deux trinômes.`]
+});
+
+extend("linear-systems", {
+  sections: [
+    ["Trois lectures d'un même système", R`Le système $AX=B$ peut se lire comme des équations de lignes (intersection d'hyperplans affines), comme la question $B\in\operatorname{Vect}$ des colonnes de $A$, ou comme la recherche d'un antécédent de $B$ par l'application linéaire associée. Changer de lecture éclaire souvent l'existence des solutions.`],
+    ["Pivot, rang et compatibilité", R`L'échelonnement fait apparaître les pivots. Leur nombre est le rang. Les inconnues sans pivot sont des paramètres libres. Une ligne $0=c$ avec $c\neq0$ signale l'incompatibilité. Avec un paramètre, on ne divise jamais par une expression sans avoir traité séparément les valeurs qui l'annulent.`],
+    ["Exemple travaillé : discussion complète", R`Pour $x+y+z=1$, $x+2y+3z=2$, $x+3y+5z=m$ : les deux dernières lignes moins la première donnent $y+2z=1$ et $2y+4z=m-1$. En retranchant deux fois la première : $0=m-3$. Si $m\neq3$, aucune solution. Si $m=3$, le rang vaut $2$ et les solutions forment la droite $(t,1-2t,t)$.`],
+    ["Attendus de Sup", R`On indique les opérations effectuées, on vérifie qu'elles sont réversibles, et l'on donne l'ensemble des solutions sous une forme paramétrée avec le point particulier et les directions.`]
+  ],
+  theorems: [
+    ["Les opérations élémentaires conservent les solutions", R`Échanger deux équations, multiplier une équation par un scalaire non nul ou lui ajouter un multiple d'une autre ne change pas l'ensemble des solutions.`, [
+      ["Inclusion", R`Toute solution du système initial vérifie les équations transformées.`],
+      ["Réversibilité", R`Chaque opération admet une opération inverse du même type, d'où l'inclusion réciproque.`]]],
+    ["Théorème de Rouché-Fontené (forme utile)", R`Le système $AX=B$ est compatible si et seulement si $\operatorname{rg}A=\operatorname{rg}(A\mid B)$.`, [
+      ["Colonnes", R`$AX=B$ a une solution si et seulement si $B$ est combinaison linéaire des colonnes de $A$.`],
+      ["Rang", R`Cela équivaut à ce que l'ajout de la colonne $B$ n'augmente pas la dimension de l'espace engendré.`]]]
+  ],
+  methods: [R`Choisir de préférence un pivot indépendant du paramètre.`],
+  errors: [R`Diviser par $m-1$ sans traiter le cas $m=1$.`],
+  counter: [R`Un système ayant plus d'équations que d'inconnues peut avoir des solutions : les équations peuvent être redondantes.`]
+});
+
+extend("euclidean", {
+  sections: [
+    ["Bases orthonormées", R`Dans une base orthonormée, les coordonnées d'un vecteur sont ses produits scalaires avec les vecteurs de base, le produit scalaire s'écrit $X^{\top}Y$ et la norme $\sqrt{X^{\top}X}$. Tout espace euclidien en possède, par le procédé de Gram-Schmidt.`],
+    ["Projection et distance", R`Si $(e_1,\dots,e_p)$ est une base orthonormée de $F$, alors $p_F(x)=\sum_i\langle x,e_i\rangle e_i$. La distance de $x$ à $F$ est $\|x-p_F(x)\|$. Pour un hyperplan de vecteur normal $n$, elle vaut $|\langle x,n\rangle|/\|n\|$.`],
+    ["Exemple travaillé : moindres carrés", R`Cherchons la constante $c$ la plus proche des valeurs $1,2,6$. C'est la projection de $(1,2,6)$ sur la droite engendrée par $(1,1,1)$ : $c=\dfrac{1+2+6}{3}=3$. La moyenne est donc la meilleure approximation constante au sens des moindres carrés ; la même idée donne la droite de régression.`],
+    ["Attendus de Sup et de Spé", R`En Sup : produit scalaire, Cauchy-Schwarz, orthonormalisation, projection. La Spé ajoute les endomorphismes symétriques et orthogonaux et le théorème spectral.`]
+  ],
+  theorems: [
+    ["Meilleure approximation", R`Pour $F$ de dimension finie et $x\in E$, le projeté $p_F(x)$ est l'unique point de $F$ à distance minimale de $x$.`, [
+      ["Pythagore", R`Pour $y\in F$ : $x-y=(x-p_F(x))+(p_F(x)-y)$, somme de deux vecteurs orthogonaux.`],
+      ["Minimum", R`$\|x-y\|^2=\|x-p_F(x)\|^2+\|p_F(x)-y\|^2$, minimal si et seulement si $y=p_F(x)$.`]]],
+    ["Procédé de Gram-Schmidt", R`Pour toute famille libre $(v_1,\dots,v_p)$, il existe une famille orthonormée $(e_1,\dots,e_p)$ engendrant les mêmes sous-espaces successifs.`, [
+      ["Construction", R`On pose $w_k=v_k-\sum_{i<k}\langle v_k,e_i\rangle e_i$, orthogonal aux $e_i$ précédents.`],
+      ["Normalisation", R`$w_k\neq0$ car la famille est libre : on pose $e_k=w_k/\|w_k\|$.`]]]
+  ],
+  methods: [R`Orthonormaliser avant d'écrire une projection : la formule simple n'est valable qu'en base orthonormée.`],
+  errors: [R`Projeter avec une base seulement orthogonale sans diviser par les carrés des normes.`],
+  counter: [R`L'application $(x,y)\mapsto x_1y_1-x_2y_2$ est bilinéaire symétrique mais n'est pas un produit scalaire.`]
+});
+
+/* ═════════ Spé ═════════ */
+extend("multivariable", {
+  sections: [
+    ["Différentiabilité et classe C¹", R`L'existence des dérivées partielles ne suffit pas à assurer la continuité. $f$ est différentiable en $a$ s'il existe une forme linéaire $L$ telle que $f(a+h)=f(a)+L(h)+o(\|h\|)$. Si les dérivées partielles existent et sont continues sur un ouvert, $f$ est de classe $C^1$, donc différentiable, et $L(h)=\langle\nabla f(a),h\rangle$.`],
+    ["Classer un point critique", R`En un point critique d'une fonction $C^2$ de deux variables, notons $r,s,t$ les dérivées secondes. Si $rt-s^2>0$ et $r>0$, c'est un minimum local ; si $rt-s^2>0$ et $r<0$, un maximum local ; si $rt-s^2<0$, un point selle. Si $rt-s^2=0$, on ne conclut pas et l'on étudie le signe de $f(a+h)-f(a)$ directement.`],
+    ["Exemple travaillé : extremum sur un compact", R`Cherchons les extremums de $f(x,y)=x^2+y^2-x$ sur le disque $x^2+y^2\le1$. Le disque est compact, ils existent. À l'intérieur, le seul point critique est $(1/2,0)$, de valeur $-1/4$. Sur le bord, $f=1-x$ avec $x\in[-1,1]$, qui varie entre $0$ et $2$. Le minimum est $-1/4$ et le maximum $2$, atteint en $(-1,0)$.`],
+    ["Ce que la Spé attend", R`Vérifier que le domaine est ouvert avant d'annuler le gradient, traiter le bord à part, justifier l'existence d'un extremum global par la compacité ou par le comportement à l'infini. Une condition locale ne donne jamais à elle seule un extremum global.`]
+  ],
+  theorems: [
+    ["Théorème de Schwarz", R`Si $f$ est de classe $C^2$ sur un ouvert de $\mathbb R^2$, alors $\partial_{xy}f=\partial_{yx}f$.`, [
+      ["Double différence", R`Posons $\Delta=f(a+h,b+k)-f(a+h,b)-f(a,b+k)+f(a,b)$ pour $h,k$ non nuls assez petits.`],
+      ["Accroissements finis", R`En les appliquant deux fois dans un ordre puis dans l'autre, $\Delta/(hk)$ égale chacune des dérivées croisées en un point proche de $(a,b)$.`],
+      ["Continuité", R`Quand $h,k\to0$, la continuité des dérivées secondes donne l'égalité en $(a,b)$.`]]],
+    ["Règle de la chaîne", R`Si $f$ est de classe $C^1$ sur un ouvert et $\gamma$ dérivable à valeurs dans cet ouvert, alors $(f\circ\gamma)'(t)=\langle\nabla f(\gamma(t)),\gamma'(t)\rangle$.`, [
+      ["Développement", R`$f(\gamma(t+s))=f(\gamma(t))+\langle\nabla f(\gamma(t)),\gamma(t+s)-\gamma(t)\rangle+o(\|\gamma(t+s)-\gamma(t)\|)$.`],
+      ["Limite", R`On divise par $s$ : $(\gamma(t+s)-\gamma(t))/s\to\gamma'(t)$ et le reste tend vers $0$.`]]]
+  ],
+  methods: [R`Le long d'une ligne de niveau, le gradient est orthogonal à la tangente : c'est ce qui sert pour les extremums sous contrainte.`],
+  errors: [R`Conclure à un minimum parce que la fonction est minimale le long de toutes les droites passant par le point.`],
+  counter: [R`$f(x,y)=(y-x^2)(y-2x^2)$ a en $(0,0)$ un minimum le long de chaque droite, mais ce n'est pas un minimum local.`]
+});
+
+extend("spe-reduction", {
+  sections: [
+    ["Sous-espaces stables", R`$F$ est stable par $u$ si $u(F)\subset F$. Dans une base adaptée, la matrice devient triangulaire par blocs, et le polynôme caractéristique de la restriction divise celui de $u$. Le noyau et l'image de tout polynôme en $u$ sont stables, ainsi que les sous-espaces propres d'un endomorphisme commutant avec $u$.`],
+    ["Stratégie de réduction au concours", R`Chercher d'abord un polynôme annulateur donné par l'énoncé ; sinon calculer $\chi_u$. Si $\chi_u$ n'est pas scindé, on ne trigonalise pas sur ce corps. Pour montrer une diagonalisabilité abstraite, l'annulateur scindé à racines simples est presque toujours le plus rapide. Pour des endomorphismes qui commutent et sont diagonalisables, on cherche une base commune.`],
+    ["Exemple travaillé : matrice de rang 1", R`Soit $A=UV^{\top}$ non nulle. On a $A^2=(V^{\top}U)A=\operatorname{tr}(A)\,A$. Si $\operatorname{tr}A\neq0$, le polynôme $X(X-\operatorname{tr}A)$ est scindé à racines simples : $A$ est diagonalisable. Si $\operatorname{tr}A=0$, $A$ est nilpotente non nulle, donc non diagonalisable.`],
+    ["Ce qui distingue la Spé", R`La Sup diagonalise des matrices explicites. La Spé raisonne sur des endomorphismes abstraits avec les polynômes d'endomorphismes, le lemme des noyaux et les sous-espaces stables.`]
+  ],
+  theorems: [
+    ["Lemme de décomposition des noyaux (deux facteurs)", R`Si $P$ et $Q$ sont premiers entre eux, alors $\ker(PQ)(u)=\ker P(u)\oplus\ker Q(u)$.`, [
+      ["Bézout", R`Il existe $A,B$ avec $AP+BQ=1$, donc pour tout $x$ : $x=(AP)(u)(x)+(BQ)(u)(x)$.`],
+      ["Appartenance", R`Si $x\in\ker(PQ)(u)$, le premier terme est dans $\ker Q(u)$ et le second dans $\ker P(u)$.`],
+      ["Somme directe", R`Si $x$ est dans les deux noyaux, la formule de Bézout donne $x=0$.`]]],
+    ["Trigonalisation", R`$u$ est trigonalisable si et seulement si son polynôme caractéristique est scindé.`, [
+      ["Sens direct", R`Le polynôme caractéristique d'une matrice triangulaire est le produit des $X-t_{ii}$.`],
+      ["Réciproque", R`Par récurrence : une valeur propre donne un vecteur propre, qu'on complète en base ; le bloc restant a un polynôme caractéristique scindé.`]]]
+  ],
+  methods: [R`Pour calculer $A^n$ avec un annulateur, effectuer la division euclidienne de $X^n$ par celui-ci.`],
+  errors: [R`Trigonaliser sur $\mathbb R$ une matrice dont le polynôme caractéristique a des racines non réelles.`],
+  counter: [R`Deux matrices peuvent avoir même polynôme caractéristique sans être semblables : $I_2$ et un bloc de Jordan de valeur propre $1$.`]
+});
+
+extend("spe-symmetric", {
+  sections: [
+    ["Le groupe orthogonal", R`Les matrices orthogonales forment un groupe $O_n(\mathbb R)$ pour le produit ; celles de déterminant $1$ forment le sous-groupe $SO_n(\mathbb R)$. En dimension $2$, $SO_2$ est formé des rotations et le reste des réflexions. En dimension $3$, un élément de $SO_3$ différent de l'identité est une rotation autour d'un axe.`],
+    ["Identifier une isométrie de l'espace", R`Si $\det M=1$, on trouve l'axe en résolvant $MX=X$, puis l'angle avec $\operatorname{tr}M=1+2\cos\theta$ ; le sens se détermine par le produit mixte d'un vecteur de l'axe, d'un vecteur $v$ orthogonal à l'axe et de son image. Si $M$ est de plus symétrique, il s'agit d'un demi-tour.`],
+    ["Exemple travaillé : une permutation", R`La matrice qui envoie $(x,y,z)$ sur $(z,x,y)$ est orthogonale de déterminant $1$. Elle fixe $(1,1,1)$ : c'est l'axe. Sa trace est nulle, donc $1+2\cos\theta=0$ et $\theta=\pm2\pi/3$. C'est cohérent avec $M^3=I$.`],
+    ["Ce que la Spé attend", R`Le théorème spectral ne s'applique qu'aux matrices symétriques réelles, et la diagonalisation se fait avec une matrice de passage orthogonale, de sorte que $P^{-1}=P^{\top}$. On le cite avant de l'utiliser pour des formes quadratiques ou des encadrements.`]
+  ],
+  theorems: [
+    ["Caractérisations d'une isométrie", R`Pour $u$ endomorphisme d'un espace euclidien, il y a équivalence entre : $u$ conserve la norme ; $u$ conserve le produit scalaire ; $u$ envoie une base orthonormée sur une base orthonormée.`, [
+      ["Norme et produit scalaire", R`La formule de polarisation exprime le produit scalaire à partir des normes : conserver les unes conserve l'autre.`],
+      ["Bases", R`Conserver le produit scalaire transforme une base orthonormée en famille orthonormée de même cardinal, donc en base.`],
+      ["Retour", R`Si une base orthonormée est envoyée sur une base orthonormée, la norme calculée par les coordonnées est conservée.`]]],
+    ["Positivité et valeurs propres", R`Une matrice symétrique réelle $A$ vérifie $X^{\top}AX\ge0$ pour tout $X$ si et seulement si ses valeurs propres sont positives.`, [
+      ["Sens direct", R`Pour $AX=\lambda X$ avec $X\neq0$ : $X^{\top}AX=\lambda\|X\|^2\ge0$.`],
+      ["Réciproque", R`En base orthonormée de vecteurs propres, $X^{\top}AX=\sum\lambda_iy_i^2\ge0$.`]]]
+  ],
+  methods: [R`Pour réduire une forme quadratique, diagonaliser sa matrice symétrique en base orthonormée.`],
+  errors: [R`Oublier de normer les vecteurs propres avant d'écrire $P^{-1}=P^{\top}$.`],
+  counter: [R`Des colonnes orthogonales mais non unitaires ne donnent pas une matrice orthogonale.`]
+});
+
+extend("spe-groups", {
+  sections: [
+    ["Groupe symétrique", R`Les permutations de $\{1,\dots,n\}$ forment le groupe $S_n$, non commutatif dès $n\ge3$. Toute permutation se décompose de manière unique, à l'ordre près, en cycles à supports disjoints, et son ordre est le PPCM des longueurs. La signature est un morphisme vers $\{-1,1\}$ qui vaut $-1$ sur les transpositions.`],
+    ["Idéaux et anneau Z/nZ", R`Un idéal est un sous-groupe additif stable par multiplication par tout élément de l'anneau. Ceux de $\mathbb Z$ sont les $n\mathbb Z$, ceux de $\mathbb K[X]$ sont engendrés par un polynôme. Le théorème chinois affirme que si $m$ et $n$ sont premiers entre eux, $\mathbb Z/mn\mathbb Z$ est isomorphe à $\mathbb Z/m\mathbb Z\times\mathbb Z/n\mathbb Z$.`],
+    ["Exemple travaillé : ordre d'une permutation", R`La permutation de $S_5$ égale au produit du cycle $(1\,2\,3)$ par la transposition $(4\,5)$ a des supports disjoints : les deux commutent. Son ordre est le PPCM de $3$ et $2$, soit $6$. Sa signature est $(+1)\times(-1)=-1$.`],
+    ["Ce que la Spé attend", R`Vérifier qu'une application est bien définie sur un quotient avant d'en étudier les propriétés. Distinguer l'ordre d'un groupe et l'ordre d'un élément. Citer la structure utilisée : groupe, anneau ou corps.`]
+  ],
+  theorems: [
+    ["Théorème de Lagrange", R`Dans un groupe fini $G$, le cardinal d'un sous-groupe $H$ divise celui de $G$.`, [
+      ["Classes", R`Les ensembles $gH=\{gh,\ h\in H\}$ recouvrent $G$.`],
+      ["Partition", R`Deux classes qui se rencontrent sont égales.`],
+      ["Cardinaux", R`$h\mapsto gh$ est une bijection de $H$ sur $gH$ : $|G|$ est un multiple de $|H|$.`]]],
+    ["Groupes monogènes", R`Un groupe monogène infini est isomorphe à $\mathbb Z$ ; un groupe cyclique d'ordre $n$ est isomorphe à $\mathbb Z/n\mathbb Z$.`, [
+      ["Morphisme", R`Soit $a$ un générateur et $\varphi:k\mapsto a^k$, morphisme surjectif de $\mathbb Z$ sur $G$.`],
+      ["Noyau", R`C'est un sous-groupe de $\mathbb Z$, donc de la forme $n\mathbb Z$. Si $n=0$, $\varphi$ est un isomorphisme ; sinon il induit un isomorphisme de $\mathbb Z/n\mathbb Z$ sur $G$.`]]]
+  ],
+  methods: [R`Pour l'ordre d'une permutation, décomposer en cycles disjoints puis prendre le PPCM.`],
+  errors: [R`Appliquer la formule du PPCM à des cycles non disjoints.`],
+  counter: [R`La réciproque de Lagrange est fausse : le groupe alterné d'ordre $12$ n'a pas de sous-groupe d'ordre $6$.`]
+});
+
+extend("spe-function-series", {
+  sections: [
+    ["La norme de la convergence uniforme", R`Sur les fonctions bornées sur $I$, $\|f\|_\infty=\sup_I|f|$ est une norme, et la convergence uniforme est la convergence pour cette norme. La convergence normale d'une série est alors sa convergence absolue pour cette norme. Cette lecture relie le chapitre aux espaces vectoriels normés.`],
+    ["Convergence sur tout segment", R`La continuité et la dérivabilité sont des propriétés locales : il suffit d'établir la convergence uniforme sur tout segment inclus dans $I$. On évite ainsi d'exiger une uniformité globale, souvent fausse près des bornes.`],
+    ["Exemple travaillé : la fonction zêta en +∞", R`Pour $x\ge2$, $n^{-x}\le n^{-2}$ : la série $\sum n^{-x}$ converge normalement sur $[2,+\infty[$. On peut donc intervertir limite et somme quand $x\to+\infty$. Le terme $n=1$ vaut $1$, les autres tendent vers $0$ : $\zeta(x)\to1$.`],
+    ["Ce que la Spé attend", R`Chaque théorème d'interversion a ses hypothèses : les citer toutes, avec le mode de convergence et le domaine. Pour réfuter une convergence uniforme, exhiber une suite de points ou une propriété qui n'est pas conservée par la limite.`]
+  ],
+  theorems: [
+    ["Interversion sur un segment", R`Si les $f_n$ sont continues sur $[a,b]$ et si $\sum f_n$ converge uniformément, alors $\int_a^b\sum f_n=\sum\int_a^bf_n$.`, [
+      ["Continuité", R`La somme $S$ est continue comme limite uniforme de sommes partielles continues.`],
+      ["Majoration", R`$\left|\int_a^b(S-S_N)\right|\le(b-a)\|S-S_N\|_\infty\to0$.`]]],
+    ["Dérivation d'une limite", R`Si les $f_n$ sont $C^1$ sur un intervalle $I$, convergent simplement vers $f$ et si les $f_n'$ convergent uniformément vers $g$ sur tout segment, alors $f$ est $C^1$ et $f'=g$.`, [
+      ["Écriture intégrale", R`$f_n(x)=f_n(a)+\int_a^xf_n'(t)\,dt$.`],
+      ["Passage à la limite", R`L'uniformité sur le segment donne $f(x)=f(a)+\int_a^xg(t)\,dt$.`],
+      ["Conclusion", R`$g$ est continue, donc $f$ est de classe $C^1$ de dérivée $g$.`]]]
+  ],
+  methods: [R`Étudier les variations de $x\mapsto|f_n(x)|$ pour calculer exactement son sup.`],
+  errors: [R`Intervertir une limite en une borne infinie sans convergence uniforme au voisinage de cette borne.`],
+  counter: [R`$\sin(n^2x)/n$ converge uniformément vers $0$, mais la suite des dérivées ne converge pas.`]
+});
+
+extend("spe-power-series", {
+  sections: [
+    ["Déterminer un rayon sans d'Alembert", R`On utilise la définition : si $(a_nr^n)$ est bornée, alors $R\ge r$ ; si elle ne tend pas vers $0$, alors $R\le r$. La comparaison des coefficients donne : si $|a_n|\le|b_n|$, alors $R_a\ge R_b$ ; si $a_n\sim b_n$, les rayons sont égaux. Ces règles évitent les quotients lorsque des coefficients sont nuls.`],
+    ["Développer par une équation différentielle", R`Pour une fonction comme $(1+x)^\alpha$, on remarque qu'elle vérifie $(1+x)y'=\alpha y$ avec $y(0)=1$. On cherche une solution développable, on obtient une récurrence, on vérifie que le rayon est non nul, puis l'unicité au problème de Cauchy identifie la somme à la fonction.`],
+    ["Exemple travaillé : le binôme généralisé", R`En reportant $y=\sum a_nx^n$ dans $(1+x)y'=\alpha y$, on trouve $(n+1)a_{n+1}=(\alpha-n)a_n$ avec $a_0=1$. Si $\alpha$ n'est pas un entier naturel, le quotient des modules tend vers $1$ : $R=1$. Ainsi $(1+x)^\alpha=1+\sum_{n\ge1}\dfrac{\alpha(\alpha-1)\cdots(\alpha-n+1)}{n!}x^n$ sur $]-1,1[$.`],
+    ["Ce que la Spé attend", R`Toujours donner le rayon avant de manipuler la série. Au bord du disque, aucun théorème général ne s'applique : on étudie la série numérique, puis éventuellement la continuité par convergence uniforme sur le segment.`]
+  ],
+  theorems: [
+    ["Lemme d'Abel", R`Si la suite $(a_nz_0^n)$ est bornée avec $z_0\neq0$, alors $\sum a_nz^n$ converge absolument pour tout $|z|<|z_0|$.`, [
+      ["Majoration", R`$|a_nz^n|=|a_nz_0^n|\,|z/z_0|^n\le M|z/z_0|^n$.`],
+      ["Comparaison", R`La série géométrique de raison $|z/z_0|<1$ converge, d'où la convergence absolue.`]]],
+    ["Convergence normale sur les disques intérieurs", R`Si $0<r<R$, la série $\sum a_nz^n$ converge normalement sur le disque fermé de rayon $r$.`, [
+      ["Majorant", R`Pour $|z|\le r$ : $|a_nz^n|\le|a_n|r^n$.`],
+      ["Sommabilité", R`Comme $r<R$, la série $\sum|a_n|r^n$ converge : le majorant ne dépend pas de $z$.`]]]
+  ],
+  methods: [R`Pour une fraction rationnelle, décomposer en éléments simples puis développer chaque terme géométriquement.`],
+  errors: [R`Ajouter deux séries entières en annonçant un rayon égal au plus petit : il peut être plus grand en cas de compensation.`],
+  counter: [R`$\sum z^n$ et $\sum(-z^n)$ ont un rayon $1$, mais leur somme est nulle, de rayon infini.`]
+});
+
+extend("spe-integrals", {
+  sections: [
+    ["Le théorème de convergence dominée", R`Si des fonctions continues par morceaux $f_n$ convergent simplement vers $f$ continue par morceaux sur $I$, et s'il existe $\varphi$ intégrable indépendante de $n$ avec $|f_n|\le\varphi$, alors $f$ est intégrable et $\int_If_n\to\int_If$. Ce théorème est admis au programme. L'indépendance de la domination par rapport à $n$ est essentielle.`],
+    ["Choisir une domination", R`On majore indépendamment du paramètre, quitte à travailler sur tout segment $[a,b]$ de paramètres : la continuité et la dérivabilité sont locales. Les majorants usuels sont $e^{-at}$, $t^{-\alpha}$ avec $\alpha>1$ à l'infini, et $t^{-\alpha}$ avec $\alpha<1$ près de $0$.`],
+    ["Exemple travaillé : la fonction Gamma", R`$\Gamma(x)=\int_0^{+\infty}t^{x-1}e^{-t}dt$ converge si et seulement si $x>0$. Sur $[a,b]$ avec $a>0$, l'intégrande est dominée par $t^{a-1}e^{-t}$ si $t\le1$ et par $t^{b-1}e^{-t}$ si $t>1$ : $\Gamma$ est continue. Une intégration par parties donne $\Gamma(x+1)=x\Gamma(x)$.`],
+    ["Ce que la Spé attend", R`Vérifier les hypothèses dans l'ordre : régularité en le paramètre à $t$ fixé, continuité par morceaux en $t$, domination intégrable. Écrire explicitement la fonction dominante.`]
+  ],
+  theorems: [
+    ["Continuité sous le signe intégral", R`Si $x\mapsto f(x,t)$ est continue pour tout $t$, $t\mapsto f(x,t)$ continue par morceaux, et $|f(x,t)|\le\varphi(t)$ avec $\varphi$ intégrable, alors $F(x)=\int_If(x,t)\,dt$ est continue.`, [
+      ["Caractérisation séquentielle", R`Soit $x_n\to x$. Les fonctions $t\mapsto f(x_n,t)$ convergent simplement vers $t\mapsto f(x,t)$.`],
+      ["Domination", R`Elles sont toutes majorées par $\varphi$ : la convergence dominée donne $F(x_n)\to F(x)$.`]]],
+    ["Dérivation sous le signe intégral", R`Si de plus $f$ admet une dérivée partielle $\partial_xf$ continue en $x$, continue par morceaux en $t$, avec $|\partial_xf(x,t)|\le\psi(t)$ intégrable, alors $F$ est $C^1$ et $F'(x)=\int_I\partial_xf(x,t)\,dt$.`, [
+      ["Taux d'accroissement", R`Pour $h\neq0$, $(F(x+h)-F(x))/h$ est l'intégrale de $(f(x+h,t)-f(x,t))/h$.`],
+      ["Domination", R`Par l'inégalité des accroissements finis, ce quotient est majoré par $\psi(t)$ et tend vers $\partial_xf(x,t)$.`],
+      ["Conclusion", R`La convergence dominée donne la formule, et la continuité de $F'$ vient du théorème précédent.`]]]
+  ],
+  methods: [R`Pour une domination sur tout segment, séparer éventuellement l'intégrale en $]0,1]$ et $[1,+\infty[$.`],
+  errors: [R`Dominer par une fonction qui dépend de $n$ ou du paramètre.`],
+  counter: [R`$f_n=1/n$ sur $[0,n]$ et $0$ ensuite converge uniformément vers $0$, mais son intégrale vaut toujours $1$.`]
+});
 })();

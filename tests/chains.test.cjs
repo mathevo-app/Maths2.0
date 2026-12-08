@@ -458,3 +458,23 @@ test("aucune notation brute dans les titres et les indices", () => {
     assert.ok(!/\^\{|_\{|\\[a-zA-Z]+/.test(plain), e.id + " : " + text);
   }
 });
+
+test("les cours de prépa sont approfondis, sans titre répété", () => {
+  const ids = ["derivative", "integrals", "series", "taylor", "compactness", "vector-spaces", "basis", "linear-maps", "matrices", "eigenvalues", "polynomials", "linear-systems", "euclidean", "multivariable", "spe-reduction", "spe-symmetric", "spe-groups", "spe-function-series", "spe-power-series", "spe-integrals"];
+  for (const id of ids) {
+    const topic = TOPICS.find(t => t.id === id);
+    assert.ok(topic.lessonSections.length >= 8 && topic.theorems.length >= 3, id + " : " + topic.lessonSections.length + " sections, " + topic.theorems.length + " théorèmes");
+    for (const titles of [topic.lessonSections.map(s => s.title), topic.theorems.map(x => x.title)]) assert.equal(new Set(titles).size, titles.length, id + " : " + titles.join(" / "));
+  }
+});
+
+test("cours : résultats numériques des exemples travaillés", () => {
+  const det3 = m => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+  const [a, b] = [5, 2];
+  assert.equal(det3([[a, b, b], [b, a, b], [b, b, a]]), (a + 2 * b) * (a - b) ** 2);
+  const wallis = n => integral(x => sin(x) ** n, 0, PI / 2);
+  for (const n of range(0, 5)) assert.ok(near((n + 2) * wallis(n + 2), (n + 1) * wallis(n)));
+  for (const x of [-2, 0.5, 3]) assert.ok(near(x ** 6 - 1, (x - 1) * (x + 1) * (x * x - x + 1) * (x * x + x + 1)));
+  for (const t of [-1, 0, 2]) assert.deepEqual([t + (1 - 2 * t) + t, t + 2 * (1 - 2 * t) + 3 * t, t + 3 * (1 - 2 * t) + 5 * t], [1, 2, 3]);
+  assert.ok(near((-1) ** 2 - -1, 2) && near(0.25 - 0.5, -0.25));
+});
