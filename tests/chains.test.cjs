@@ -374,3 +374,27 @@ test("lot 3 : Première", () => {
   assert.ok(near(3 * 6 / 5 + 4 * 8 / 5, 10) && near(Math.hypot(6 / 5, 8 / 5), 2));
   for (const p of [[0, 0], [4, 0], [0, 6]]) assert.ok(near(Math.hypot(p[0] - 2, p[1] - 3), sqrt(13)));
 });
+
+test("lot 4 : analyse de L1", () => {
+  const factorial = n => range(1, n).reduce((a, b) => a * b, 1);
+  const u = n => range(0, n).reduce((s, k) => s + 1 / factorial(k), 0), v = n => u(n) + 1 / (n * factorial(n));
+  for (const n of range(1, 7)) assert.ok(u(n + 1) > u(n) && v(n + 1) < v(n));
+  assert.ok(near(integral(Math.atan, 0, 1), PI / 4 - log(2) / 2));
+  assert.ok(near(integral(x => abs(x), -1, 2), 5 / 2, 1e-4));
+  assert.ok(near(integral(x => sqrt(1 - x * x), 0, 1, 200000), PI / 4, 1e-4));
+  assert.ok(near(integral(x => x / sqrt(1 + x * x), 0, 1), sqrt(2) - 1));
+  assert.ok(near(integral(x => x * log(x), 1, E), (E * E + 1) / 4));
+  assert.ok(near(integral(x => 1 / ((x + 1) * (x + 2)), 0, 1), log(4 / 3)));
+  assert.ok(near(integral(x => sin(x) ** 2, 0, PI), PI / 2));
+  assert.ok(near(range(1, 4000).reduce((s, n) => s + 1 / (n * (n + 2)), 0), 3 / 4, 1e-3));
+  const rest = n => PI * PI / 6 - range(1, n).reduce((s, k) => s + 1 / (k * k), 0);
+  for (const n of [1, 5, 40]) assert.ok(rest(n) >= 1 / (n + 1) && rest(n) <= 1 / n);
+  const t = 0.05;
+  assert.ok(abs((log(1 + 1e-4) - sin(1e-4)) / 1e-8 + 0.5) < 1e-3);
+  assert.ok(abs(Math.tan(t) - t - t ** 3 / 3) < 1e-6 && abs(log(cos(t)) + t * t / 2 + t ** 4 / 12) < 1e-8);
+  assert.ok(abs(exp(t) * cos(t) - 1 - t) < 1e-4);
+  assert.ok(abs(Math.atan(t) - t + t ** 3 / 3 - t ** 5 / 5) < 1e-9);
+  assert.ok(abs(sqrt(1e6 + 1e3 + 1) - 1000 - 0.5 - 3 / 8000) < 1e-5);
+  assert.ok(near(Math.pow(sin(0.01) / 0.01, 1e4), exp(-1 / 6), 1e-4));
+  assert.ok(near(d(x => Math.pow(x, x), 1.7), (log(1.7) + 1) * Math.pow(1.7, 1.7), 1e-4));
+});
