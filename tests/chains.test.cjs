@@ -500,3 +500,26 @@ test("cours du lycée : résultats numériques des exemples rédigés", () => {
   assert.equal(3 * 4 + 4 * 6 - 36, 0);
   assert.equal(1.5 * 0.5, 0.75);
 });
+
+test("plus aucun cours court : au moins six parties et deux théorèmes par thème, sans titre répété", () => {
+  for (const topic of TOPICS) {
+    assert.ok(topic.lessonSections.length >= 6 && topic.theorems.length >= 2, topic.id + " : " + topic.lessonSections.length + " parties, " + topic.theorems.length + " théorèmes");
+    for (const titles of [topic.lessonSections.map(s => s.title), topic.theorems.map(x => x.title)]) assert.equal(new Set(titles).size, titles.length, topic.id + " : " + titles.join(" / "));
+  }
+});
+
+test("Terminale et Maths Expertes : résultats des exemples rédigés", () => {
+  for (const x of [-1, 2, 3]) assert.equal(x ** 3 - 4 * x * x + x + 6, 0);
+  assert.ok(near(0.05 * 0.96 + 0.95 * 0.02, 0.067) && abs(0.048 / 0.067 - 0.72) < 0.005);
+  assert.ok(100 * 0.9 ** 29 < 5 && 100 * 0.9 ** 28 >= 5);
+  assert.ok(near(integral(x => 2 - x - x * x, -2, 1), 9 / 2));
+  assert.ok(abs(-log(0.2) / 0.2 - 8.05) < 0.005);
+  const choose = (n, k) => range(1, k).reduce((r, i) => r * (n - k + i) / i, 1);
+  assert.deepEqual([choose(12, 4), choose(7, 4), choose(12, 4) - choose(7, 4)], [495, 35, 460]);
+  for (const [a, b] of [[1, 0], [-1, 0], [0, 2], [0, -2]]) {
+    const re = a * a - b * b, im = 2 * a * b;
+    assert.ok(near(re * re - im * im + 3 * re - 4, 0, 1e-9) && near(2 * re * im + 3 * im, 0, 1e-9));
+  }
+  assert.ok(near(Math.hypot(cos(PI / 3) - 1, sin(PI / 3)), 1));
+  assert.ok(near(0.4 * (2 / 3) + 0.4, 2 / 3));
+});

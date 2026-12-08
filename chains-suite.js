@@ -530,4 +530,178 @@ extend("pre-geometry", {
   errors: [R`Lire le centre avec le mauvais signe dans $(x-x_0)^2$.`],
   counter: [R`$x^2+y^2-2x+1=0$ ne définit qu'un point, et non un cercle.`]
 });
+/* ═════════ Derniers cours courts de Terminale ═════════ */
+extend("term-equations", {
+  sections: [
+    ["Polynômes de degré 3 et plus", R`Lorsqu'un réel $a$ annule un polynôme $P$, on peut écrire $P(x)=(x-a)Q(x)$ avec $Q$ de degré inférieur d'une unité. On trouve $Q$ par identification des coefficients. Pour un degré $3$, $Q$ est un trinôme que l'on étudie avec son discriminant. Une racine évidente se cherche parmi $0$, $1$, $-1$, $2$ et $-2$.`],
+    ["Équations qui se ramènent au second degré", R`Une équation bicarrée se résout en posant $X=x^2$, avec $X\ge0$. Une équation contenant $e^x$ se résout avec $X=e^x>0$. Une équation avec quotient demande d'abord d'exclure les valeurs interdites. Dans les trois cas, on rejette les valeurs de $X$ incompatibles avant de revenir à $x$.`],
+    ["Exemple rédigé : une factorisation complète", R`Soit $P(x)=x^3-4x^2+x+6$. On remarque $P(-1)=0$. En écrivant $P(x)=(x+1)(x^2+bx+c)$ et en identifiant, on trouve $b=-5$ et $c=6$. Ainsi $P(x)=(x+1)(x-2)(x-3)$. Les solutions de $P(x)=0$ sont $-1$, $2$ et $3$, et un tableau de signes donne le signe de $P$.`],
+    ["Pour réussir le contrôle", R`Vérifier chaque racine annoncée en la remplaçant, justifier la factorisation en redéveloppant, et ne jamais diviser les deux membres par une expression qui peut s'annuler.`]
+  ],
+  theorems: [
+    ["Factorisation par x − a", R`Si $P$ est un polynôme et $P(a)=0$, il existe un polynôme $Q$ tel que $P(x)=(x-a)Q(x)$.`, [["Différence", R`$P(x)=P(x)-P(a)$ est une combinaison des différences $x^k-a^k$.`], ["Facteur commun", R`Chaque $x^k-a^k$ vaut $(x-a)(x^{k-1}+x^{k-2}a+\dots+a^{k-1})$ : on met $x-a$ en facteur.`]]],
+    ["Somme et produit de deux nombres", R`Deux réels de somme $S$ et de produit $P$ sont les solutions de $x^2-Sx+P=0$.`, [["Développement", R`$(x-u)(x-v)=x^2-(u+v)x+uv$.`], ["Identification", R`Avec $u+v=S$ et $uv=P$, les racines de $x^2-Sx+P$ sont $u$ et $v$.`]]]
+  ],
+  methods: [R`Avant de calculer un discriminant, tester une factorisation évidente.`],
+  errors: [R`Oublier la condition $X\ge0$ après le changement $X=x^2$.`],
+  counter: [R`Un polynôme de degré $4$ sans racine réelle existe : $x^4+1$.`]
+});
+
+extend("trigonometry", {
+  sections: [
+    ["Les fonctions sinus et cosinus", R`Elles sont définies sur $\mathbb R$, $2\pi$-périodiques et à valeurs dans $[-1,1]$. Le cosinus est pair, le sinus impair. Il suffit donc de les étudier sur $[0,\pi]$, puis de compléter par symétrie et périodicité. Leurs dérivées sont $\sin'=\cos$ et $\cos'=-\sin$.`],
+    ["Dériver une composée", R`Pour $a$ et $b$ réels : la dérivée de $\sin(ax+b)$ est $a\cos(ax+b)$, celle de $\cos(ax+b)$ est $-a\sin(ax+b)$. La fonction $x\mapsto\cos(ax+b)$ a pour période $2\pi/|a|$ lorsque $a\neq0$. Ces fonctions modélisent les phénomènes périodiques.`],
+    ["Exemple rédigé : résoudre une inéquation", R`Résolvons $\sin x\ge\dfrac12$ sur $[0,2\pi]$. Sur le cercle, les points d'ordonnée $\dfrac12$ correspondent à $\dfrac\pi6$ et $\dfrac{5\pi}6$. Les points d'ordonnée supérieure forment l'arc situé entre eux. L'ensemble des solutions est $\left[\dfrac\pi6,\dfrac{5\pi}6\right]$.`],
+    ["Pour réussir le contrôle", R`Dessiner le cercle avant de répondre, préciser l'intervalle de résolution, et ne pas oublier la seconde famille de solutions d'une équation en cosinus ou en sinus.`]
+  ],
+  theorems: [
+    ["Résolution de cos x = cos a", R`$\cos x=\cos a$ si et seulement si $x=a+2k\pi$ ou $x=-a+2k\pi$ avec $k\in\mathbb Z$.`, [["Cercle", R`Les points du cercle de même abscisse que celui d'angle $a$ sont ce point et son symétrique par rapport à l'axe des abscisses.`], ["Angles", R`Ils correspondent aux angles $a$ et $-a$, à un nombre entier de tours près.`]]],
+    ["Résolution de sin x = sin a", R`$\sin x=\sin a$ si et seulement si $x=a+2k\pi$ ou $x=\pi-a+2k\pi$ avec $k\in\mathbb Z$.`, [["Cercle", R`Les points de même ordonnée que celui d'angle $a$ sont ce point et son symétrique par rapport à l'axe des ordonnées.`], ["Angles", R`Ils correspondent aux angles $a$ et $\pi-a$, à un multiple de $2\pi$ près.`]]]
+  ],
+  methods: [R`Pour une équation du second degré en $\cos x$, poser $X=\cos x$ et garder les valeurs de $[-1,1]$.`],
+  errors: [R`Écrire $\cos(2x)=2\cos x$.`],
+  counter: [R`$\sin x=2$ n'a aucune solution réelle : le sinus ne dépasse pas $1$.`]
+});
+
+extend("probability", {
+  sections: [
+    ["Tableaux et arbres : deux outils complémentaires", R`Un tableau à double entrée convient lorsque deux caractères sont observés sur la même population ; un arbre convient lorsque les étapes se succèdent. Dans les deux cas, on vérifie que les totaux sont cohérents. Une probabilité conditionnelle se lit en restreignant l'univers à la ligne, à la colonne ou à la branche concernée.`],
+    ["Schéma de Bernoulli", R`Répéter $n$ fois, de manière indépendante, une épreuve à deux issues forme un schéma de Bernoulli. La probabilité d'un chemin comportant $k$ succès vaut $p^k(1-p)^{n-k}$, et le nombre de tels chemins est le coefficient binomial. Le nombre de succès suit alors une loi binomiale.`],
+    ["Exemple rédigé : inverser un conditionnement", R`Un contrôle qualité accepte à tort $4\%$ des pièces défectueuses et rejette à tort $2\%$ des bonnes ; $5\%$ des pièces sont défectueuses. La probabilité d'être rejetée vaut $0{,}05\times0{,}96+0{,}95\times0{,}02=0{,}067$. Parmi les rejetées, la part réellement défectueuse est $0{,}048/0{,}067$, environ $72\%$.`],
+    ["Pour réussir le contrôle", R`Nommer les événements avant tout calcul, distinguer $P_A(B)$ de $P_B(A)$ par une phrase, et interpréter le résultat final dans le contexte.`]
+  ],
+  theorems: [
+    ["Formule de Bayes", R`Si $P(A)>0$ et $P(B)>0$ : $P_B(A)=\dfrac{P(A)\,P_A(B)}{P(B)}$.`, [["Intersection", R`$P(A\cap B)=P(A)\,P_A(B)$.`], ["Conditionnement", R`$P_B(A)=P(A\cap B)/P(B)$.`]]],
+    ["Espérance d'une variable de Bernoulli", R`Si $X$ suit la loi de Bernoulli de paramètre $p$ : $E(X)=p$ et $V(X)=p(1-p)$.`, [["Espérance", R`$E(X)=1\times p+0\times(1-p)=p$.`], ["Variance", R`$E(X^2)=p$ car $X^2=X$, donc $V(X)=p-p^2$.`]]]
+  ],
+  methods: [R`Pour « au moins un », passer par l'événement contraire.`],
+  errors: [R`Supposer des événements indépendants sans que l'énoncé le permette.`],
+  counter: [R`Un test fiable à $98\%$ peut donner une majorité de fausses alertes si la maladie est très rare.`]
+});
+
+extend("term-logarithm", {
+  sections: [
+    ["Étudier une fonction avec ln", R`On commence par le domaine : l'argument du logarithme doit être strictement positif. On dérive avec $(\ln u)'=u'/u$, on réduit au même dénominateur, puis on étudie le signe. Les limites aux bornes du domaine utilisent les croissances comparées.`],
+    ["Exemple rédigé : une inéquation avec une suite", R`À partir de quel rang a-t-on $100\times0{,}9^n<5$ ? On isole la puissance : $0{,}9^n<0{,}05$. Le logarithme est croissant, donc $n\ln0{,}9<\ln0{,}05$. Comme $\ln0{,}9<0$, la division change le sens : $n>\ln0{,}05/\ln0{,}9\approx28{,}4$. Le plus petit rang est $29$.`],
+    ["Pour réussir le contrôle", R`Écrire les conditions d'existence, appliquer les règles algébriques seulement à des nombres positifs, et signaler explicitement le changement de sens quand on divise par un logarithme négatif.`]
+  ],
+  theorems: [
+    ["Logarithme d'un quotient", R`Pour $a,b>0$ : $\ln\dfrac ab=\ln a-\ln b$.`, [["Produit", R`$a=\dfrac ab\times b$, donc $\ln a=\ln\dfrac ab+\ln b$.`], ["Conclusion", R`On isole $\ln\dfrac ab$.`]]],
+    ["Croissance comparée du logarithme", R`$\dfrac{\ln x}{x}\to0$ quand $x\to+\infty$.`, [["Majoration", R`Pour $t>0$, $\ln t\le t-1$. Avec $t=\sqrt x$ : $\ln x=2\ln\sqrt x\le2\sqrt x$.`], ["Encadrement", R`Pour $x\ge1$ : $0\le\dfrac{\ln x}x\le\dfrac2{\sqrt x}$, qui tend vers $0$.`]]]
+  ],
+  methods: [R`Pour comparer des puissances à grands exposants, comparer leurs logarithmes.`],
+  errors: [R`Écrire $\ln a\times\ln b=\ln a+\ln b$.`],
+  counter: [R`$\ln x$ tend vers $+\infty$ bien que sa dérivée tende vers $0$.`]
+});
+
+extend("term-integrals", {
+  sections: [
+    ["Positivité, linéarité et encadrement", R`L'intégrale conserve l'ordre lorsque les bornes sont rangées : si $f\le g$ sur $[a,b]$, alors $\int_a^bf\le\int_a^bg$. On en déduit un encadrement : si $m\le f\le M$, alors $m(b-a)\le\int_a^bf\le M(b-a)$. Ces inégalités donnent des limites de suites d'intégrales.`],
+    ["Exemple rédigé : aire entre deux courbes", R`Calculons l'aire entre $y=4-x^2$ et $y=x+2$. Les courbes se coupent quand $x^2+x-2=0$, soit en $-2$ et $1$. Entre ces valeurs, la parabole est au-dessus. L'aire vaut $\int_{-2}^1(2-x-x^2)\,dx=\dfrac92$ unités d'aire.`],
+    ["Pour réussir le contrôle", R`Justifier la continuité, écrire la primitive entre crochets, contrôler le signe du résultat avec la figure, et donner l'unité d'aire lorsqu'on parle d'aire.`]
+  ],
+  theorems: [
+    ["Primitives d'une même fonction", R`Deux primitives d'une fonction sur un intervalle diffèrent d'une constante.`, [["Différence", R`Si $F'=G'=f$, alors $(F-G)'=0$ sur l'intervalle.`], ["Conclusion", R`Une fonction de dérivée nulle sur un intervalle est constante.`]]],
+    ["Encadrement par les bornes de la fonction", R`Si $m\le f(x)\le M$ sur $[a,b]$ avec $a\le b$, alors $m(b-a)\le\int_a^bf\le M(b-a)$.`, [["Positivité", R`Les fonctions $f-m$ et $M-f$ sont positives, donc d'intégrales positives.`], ["Linéarité", R`L'intégrale d'une constante $c$ vaut $c(b-a)$, d'où les deux inégalités.`]]]
+  ],
+  methods: [R`Avant de calculer une aire, chercher les points d'intersection des courbes.`],
+  errors: [R`Inverser les bornes sans changer le signe.`],
+  counter: [R`Une intégrale positive n'implique pas que la fonction soit positive partout.`]
+});
+
+extend("term-differential", {
+  sections: [
+    ["Modéliser une situation", R`Une phrase comme « la vitesse de variation est proportionnelle à la quantité » se traduit par $y'=ay$ ; « proportionnelle à l'écart avec une valeur » par $y'=a(y-L)$. Le signe de $a$ indique si l'on s'éloigne ou si l'on se rapproche de l'équilibre. On précise les unités et l'instant initial.`],
+    ["Exemple rédigé : un médicament dans le sang", R`La quantité $q$ est éliminée à un taux de $0{,}2$ par heure et vaut $50$ mg au départ : $q'=-0{,}2q$, donc $q(t)=50e^{-0{,}2t}$. Elle descend sous $10$ mg quand $e^{-0{,}2t}<0{,}2$, soit $t>-\ln0{,}2/0{,}2\approx8{,}05$ heures.`],
+    ["Pour réussir le contrôle", R`Vérifier la solution en la dérivant, appliquer la condition initiale à la fin, et répondre à la question concrète avec une phrase et une unité.`]
+  ],
+  theorems: [
+    ["Solutions de y' = ay", R`Les solutions sur $\mathbb R$ sont les fonctions $x\mapsto Ce^{ax}$.`, [["Vérification", R`La dérivée de $Ce^{ax}$ est $aCe^{ax}$.`], ["Toutes les solutions", R`Si $y'=ay$, la fonction $ye^{-ax}$ a une dérivée nulle : elle est constante.`]]],
+    ["Unicité avec condition initiale", R`Pour tous réels $x_0,y_0$, une unique solution de $y'=ay$ vérifie $y(x_0)=y_0$.`, [["Constante", R`$Ce^{ax_0}=y_0$ équivaut à $C=y_0e^{-ax_0}$.`], ["Conclusion", R`La constante est déterminée de façon unique.`]]]
+  ],
+  methods: [R`Repérer l'équilibre avant de résoudre : il donne la limite quand $a<0$.`],
+  errors: [R`Confondre le taux $a$ et le coefficient d'évolution.`],
+  counter: [R`Deux solutions différentes de $y'=ay$ ne prennent jamais la même valeur au même instant.`]
+});
+
+extend("term-counting", {
+  sections: [
+    ["Le triangle de Pascal", R`La relation de Pascal construit les coefficients ligne par ligne : chaque nombre est la somme des deux situés au-dessus. La ligne $n$ donne les coefficients de $(a+b)^n$. Elle est symétrique, commence et finit par $1$, et la somme de ses termes vaut $2^n$.`],
+    ["Reconnaître la situation", R`Tirages successifs avec remise : liste, $n^k$. Successifs sans remise : arrangement, $n(n-1)\cdots(n-k+1)$. Simultanés : combinaison, $\binom nk$. Rangement de tous les objets : permutation, $n!$. Un exemple en petit nombre permet de contrôler la formule choisie.`],
+    ["Exemple rédigé : un comité avec contrainte", R`Parmi $7$ femmes et $5$ hommes, on forme un comité de $4$ personnes avec au moins un homme. Au total $\binom{12}4=495$ comités, dont $\binom74=35$ sans homme. Il y en a donc $460$ avec au moins un homme.`],
+    ["Pour réussir le contrôle", R`Expliquer en une phrase ce que l'on choisit à chaque étape, préciser si l'ordre compte, et vérifier que le résultat est un entier plausible.`]
+  ],
+  theorems: [
+    ["Formule du binôme", R`Pour tous $a,b$ et $n\in\mathbb N$ : $(a+b)^n=\sum_{k=0}^n\dbinom nka^kb^{n-k}$.`, [["Développement", R`En développant les $n$ facteurs, on choisit $a$ ou $b$ dans chacun.`], ["Comptage", R`Le terme $a^kb^{n-k}$ apparaît autant de fois qu'il y a de choix des $k$ facteurs donnant $a$.`]]],
+    ["Nombre de parties d'un ensemble", R`Un ensemble à $n$ éléments possède $2^n$ parties.`, [["Choix", R`Pour former une partie, on décide pour chaque élément s'il y figure.`], ["Produit", R`Il y a deux décisions possibles par élément, soit $2^n$ parties.`]]]
+  ],
+  methods: [R`Quand le comptage direct a trop de cas, compter le contraire.`],
+  errors: [R`Tenir compte de l'ordre dans un tirage simultané, où il n'y en a pas.`],
+  counter: [R`$\binom42=6$, alors que le nombre de listes ordonnées sans répétition vaut $12$.`]
+});
+
+extend("term-limits", {
+  sections: [
+    ["Les opérations et leurs limites", R`La limite d'une somme, d'un produit ou d'un quotient se déduit des limites quand le résultat est déterminé. Pour une composée, si $u(x)\to b$ et $f(y)\to\ell$ quand $y\to b$, alors $f(u(x))\to\ell$. On écrit les deux étapes séparément.`],
+    ["Croissances comparées", R`En $+\infty$, l'exponentielle l'emporte sur toute puissance, et toute puissance sur le logarithme : $e^x/x^n\to+\infty$, $\ln x/x\to0$, $xe^{-x}\to0$. En $0^+$, $x\ln x\to0$. Ces résultats lèvent les formes indéterminées les plus fréquentes.`],
+    ["Exemple rédigé : étude aux bornes", R`Soit $f(x)=(x+1)e^{-x}$. En $-\infty$, $x+1\to-\infty$ et $e^{-x}\to+\infty$ : le produit tend vers $-\infty$. En $+\infty$, on écrit $f(x)=xe^{-x}+e^{-x}$, somme de deux termes tendant vers $0$. La droite $y=0$ est asymptote en $+\infty$.`],
+    ["Pour réussir le contrôle", R`Nommer la forme indéterminée avant de la lever, citer le théorème utilisé, et interpréter graphiquement chaque limite finie ou infinie.`]
+  ],
+  theorems: [
+    ["Comparaison pour les fonctions", R`Si $f\ge g$ au voisinage de $+\infty$ et si $g\to+\infty$, alors $f\to+\infty$.`, [["Seuil", R`Pour tout $A$, il existe un rang à partir duquel $g(x)>A$.`], ["Conclusion", R`Au-delà, $f(x)\ge g(x)>A$ : $f$ tend vers $+\infty$.`]]],
+    ["Exponentielle et identité", R`$\dfrac{e^x}{x}\to+\infty$ quand $x\to+\infty$.`, [["Minoration", R`La fonction $e^x-x^2/2$ a pour dérivée $e^x-x>0$ et vaut $1$ en $0$ : elle est positive pour $x\ge0$.`], ["Conclusion", R`Pour $x>0$, $e^x/x\ge x/2$, qui tend vers $+\infty$.`]]]
+  ],
+  methods: [R`Mettre en facteur le terme qui croît le plus vite.`],
+  errors: [R`Appliquer une règle sur les quotients à la forme $0/0$.`],
+  counter: [R`$\sin x$ n'a pas de limite en $+\infty$ bien qu'elle soit bornée.`]
+});
+
+/* ═════════ Maths Expertes ═════════ */
+extend("term-complex", {
+  sections: [
+    ["Le conjugué et ses règles", R`Pour $z=a+ib$, le conjugué est $\overline z=a-ib$. La conjugaison respecte les opérations : $\overline{z+w}=\overline z+\overline w$ et $\overline{zw}=\overline z\,\overline w$. De plus $z$ est réel si et seulement si $\overline z=z$, imaginaire pur si et seulement si $\overline z=-z$. On a aussi $z\overline z=a^2+b^2$.`],
+    ["Équations polynomiales dans C", R`Un trinôme à coefficients réels de discriminant négatif a deux racines complexes conjuguées $\dfrac{-b\pm i\sqrt{-\Delta}}{2a}$. Pour un degré plus élevé, si $\alpha$ est racine, on factorise par $z-\alpha$. Un polynôme de degré $n$ a au plus $n$ racines.`],
+    ["Exemple rédigé : une équation de degré 4", R`Résolvons $z^4+3z^2-4=0$. Avec $Z=z^2$, on a $Z^2+3Z-4=0$, soit $Z=1$ ou $Z=-4$. De $z^2=1$ on tire $z=\pm1$, de $z^2=-4$ on tire $z=\pm2i$. L'équation a quatre solutions : $1$, $-1$, $2i$ et $-2i$.`],
+    ["Pour réussir le contrôle", R`Mettre le résultat sous la forme demandée, séparer clairement parties réelle et imaginaire, et ne jamais écrire d'inégalité entre deux nombres complexes non réels.`]
+  ],
+  theorems: [
+    ["Racines conjuguées", R`Si $P$ est un polynôme à coefficients réels et $P(\alpha)=0$, alors $P(\overline\alpha)=0$.`, [["Conjugaison", R`En conjuguant $P(\alpha)=0$, et puisque les coefficients sont réels, on obtient $P(\overline\alpha)$.`], ["Conclusion", R`Le conjugué de $0$ est $0$ : $\overline\alpha$ est racine.`]]],
+    ["Produit d'un complexe par son conjugué", R`Pour tout $z\in\mathbb C$ : $z\overline z=|z|^2$.`, [["Calcul", R`$(a+ib)(a-ib)=a^2-(ib)^2=a^2+b^2$.`], ["Module", R`C'est le carré du module de $z$.`]]]
+  ],
+  methods: [R`Pour un quotient, multiplier numérateur et dénominateur par le conjugué du dénominateur.`],
+  errors: [R`Écrire $\sqrt{-4}=2i$ comme si la racine carrée s'étendait aux négatifs.`],
+  counter: [R`Avec des coefficients non réels, les racines ne sont pas conjuguées : $z^2=i$.`]
+});
+
+extend("complex", {
+  sections: [
+    ["Interprétation géométrique", R`Le point $M$ d'affixe $z$ vérifie $OM=|z|$. Pour deux points d'affixes $z_A$ et $z_B$, la distance $AB$ vaut $|z_B-z_A|$, et l'argument de $z_B-z_A$ mesure l'angle du vecteur avec l'axe réel. Les ensembles $|z-z_A|=r$ sont des cercles, les ensembles $|z-z_A|=|z-z_B|$ des médiatrices.`],
+    ["Rotations et alignements", R`Multiplier par $e^{i\theta}$ fait tourner d'un angle $\theta$ autour de l'origine. Le quotient $\dfrac{z_C-z_A}{z_B-z_A}$ renseigne sur le triangle $ABC$ : réel, les points sont alignés ; imaginaire pur, l'angle en $A$ est droit ; de module $1$, le triangle est isocèle en $A$.`],
+    ["Exemple rédigé : un triangle équilatéral", R`Les points d'affixes $0$, $1$ et $e^{i\pi/3}$ forment-ils un triangle équilatéral ? Les distances à l'origine valent $1$. La troisième vaut $|e^{i\pi/3}-1|=\left|-\dfrac12+i\dfrac{\sqrt3}2\right|=1$. Les trois côtés sont égaux : le triangle est équilatéral.`],
+    ["Pour réussir le contrôle", R`Choisir la forme adaptée : algébrique pour les sommes, exponentielle pour les produits et les puissances. Donner un argument à $2\pi$ près et le vérifier sur une figure.`]
+  ],
+  theorems: [
+    ["Argument d'un produit", R`Pour $z,w$ non nuls : $\arg(zw)=\arg z+\arg w$ à $2\pi$ près.`, [["Formes exponentielles", R`$z=re^{i\alpha}$ et $w=se^{i\beta}$.`], ["Produit", R`$zw=rs\,e^{i(\alpha+\beta)}$ avec $rs>0$.`]]],
+    ["Inégalité triangulaire", R`Pour tous complexes $z,w$ : $|z+w|\le|z|+|w|$.`, [["Carré", R`$|z+w|^2=|z|^2+|w|^2+2\operatorname{Re}(z\overline w)$.`], ["Majoration", R`$\operatorname{Re}(z\overline w)\le|z\overline w|=|z||w|$, d'où $|z+w|^2\le(|z|+|w|)^2$.`]]]
+  ],
+  methods: [R`Pour montrer un alignement, vérifier que le quotient des différences d'affixes est réel.`],
+  errors: [R`Écrire $|z+w|=|z|+|w|$.`],
+  counter: [R`$|1+(-1)|=0$ alors que $|1|+|-1|=2$.`]
+});
+
+extend("exp-graphs", {
+  sections: [
+    ["Puissances d'une matrice", R`Les puissances d'une matrice carrée se calculent par récurrence. Elles sont immédiates pour une matrice diagonale. Lorsque $A=aI+N$ avec $N$ nilpotente, la formule du binôme s'applique car $I$ commute avec $N$. Pour une conjecture, on calcule les premiers termes puis on démontre par récurrence.`],
+    ["Suites de matrices colonnes", R`Une relation $U_{n+1}=AU_n+B$ décrit l'évolution simultanée de plusieurs quantités. Si une colonne $C$ vérifie $C=AC+B$, alors $V_n=U_n-C$ satisfait $V_{n+1}=AV_n$, d'où $V_n=A^nV_0$. C'est l'analogue matriciel des suites arithmético-géométriques.`],
+    ["Exemple rédigé : une chaîne à deux états", R`Un client reste chez l'opérateur A avec probabilité $0{,}8$ et passe de B à A avec probabilité $0{,}4$. La part $a_n$ vérifie $a_{n+1}=0{,}8a_n+0{,}4(1-a_n)=0{,}4a_n+0{,}4$. La limite $\ell$ vérifie $\ell=0{,}4\ell+0{,}4$, soit $\ell=2/3$.`],
+    ["Pour réussir le contrôle", R`Indiquer l'ordre des sommets avant d'écrire une matrice d'adjacence, vérifier les dimensions d'un produit, et contrôler que chaque ligne d'une matrice de transition a pour somme $1$.`]
+  ],
+  theorems: [
+    ["Somme des degrés", R`Dans un graphe non orienté, la somme des degrés vaut le double du nombre d'arêtes.`, [["Comptage", R`En additionnant les degrés, on compte les extrémités d'arêtes.`], ["Conclusion", R`Chaque arête a exactement deux extrémités.`]]],
+    ["Inverse d'une matrice 2×2", R`La matrice de lignes $(a,b)$ et $(c,d)$ avec $ad-bc\neq0$ a pour inverse $\dfrac1{ad-bc}$ fois la matrice de lignes $(d,-b)$ et $(-c,a)$.`, [["Produit", R`Le produit de la matrice par celle de lignes $(d,-b)$ et $(-c,a)$ donne $(ad-bc)I_2$.`], ["Conclusion", R`On divise par le déterminant, non nul.`]]]
+  ],
+  methods: [R`Pour une chaîne à deux états, écrire la relation de récurrence sur une seule probabilité.`],
+  errors: [R`Multiplier les matrices coefficient par coefficient.`],
+  counter: [R`Un produit de matrices non nulles peut être nul.`]
+});
 })();
