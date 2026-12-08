@@ -357,3 +357,20 @@ test("lot 2 : Seconde", () => {
   assert.equal(range(1, 3).flatMap(a => range(1, 3).filter(b => a + b > 4)).length, 3);
   assert.ok(near(27 / 99, 3 / 11) && 2 ** 3 * 9 * 5 === 360 && gcd(84, 126) === 42);
 });
+
+test("lot 3 : Première", () => {
+  assert.ok(near(10 + 17 - 14, 4 + 9) && near(Math.acos(7 / sqrt(170)) * 180 / PI, 57.5, 1e-3));
+  let u = 1000;
+  for (let n = 1; n <= 8; n++) { u = 1.05 * u + 50; assert.ok(near(u, 2000 * 1.05 ** n - 1000)); }
+  assert.ok(near(1 + 1 / 2 + 1 / 4 + 1 / 8 + 1 / 16 + 1 / 32, 63 / 32) && near(2000 * 0.9 ** 3, 1458));
+  assert.equal(range(0, 10).reduce((s, n) => s + 3 + 2 * n, 0), 143);
+  const f = x => (x * x + 3) / (x + 1);
+  for (const x of [0, 1.5, 3]) assert.ok(near(d(f, x), (x - 1) * (x + 3) / (x + 1) ** 2, 1e-4));
+  assert.ok(near(2 / sqrt(3) * (4 - 4 / 3), 16 / (3 * sqrt(3))));
+  for (const x of [-1, 0.4, 2]) assert.ok(near(d(t => (2 - t) * exp(t), x), (1 - x) * exp(x), 1e-4));
+  for (const x of [0, 1]) assert.ok(abs(exp(2 * x) - (E + 1) * exp(x) + E) < 1e-9);
+  assert.ok(near(0.3 / 0.4, 0.75) && near(0.006 / 0.017, 6 / 17) && near(0.009 / 0.108, 1 / 12));
+  for (const [x, y] of [[1, 2], [2, 1]]) assert.deepEqual([x + y, x * x + y * y], [3, 5]);
+  assert.ok(near(3 * 6 / 5 + 4 * 8 / 5, 10) && near(Math.hypot(6 / 5, 8 / 5), 2));
+  for (const p of [[0, 0], [4, 0], [0, 6]]) assert.ok(near(Math.hypot(p[0] - 2, p[1] - 3), sqrt(13)));
+});

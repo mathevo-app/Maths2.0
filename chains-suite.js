@@ -196,4 +196,129 @@ A :: d :: Somme de multiples :: Démontrer que la somme de deux multiples de $a$
 A :: d :: Irrationalité de √2 :: Démontrer que $\sqrt2$ n'est pas rationnel. :: Supposez une fraction irréductible p/q. :: p² pair implique p pair. :: Si $\sqrt2=p/q$ irréductible, $p^2=2q^2$, donc $p$ est pair : $p=2r$. ;; Alors $q^2=2r^2$, donc $q$ est pair : contradiction avec l'irréductibilité.
 A :: d :: Inégalité triangulaire :: Démontrer que $|a+b|\le|a|+|b|$. :: Comparez les carrés. :: ab ≤ |ab|. :: $|a+b|^2=a^2+2ab+b^2\le a^2+2|ab|+b^2=(|a|+|b|)^2$. ;; Les deux membres étant positifs, on prend la racine.
 `);
+fill("pre-scalar", R`
+I :: s :: Angles et longueurs d'un triangle :: Soient $A(1,1)$, $B(4,2)$, $C(2,5)$. Calculer $\overrightarrow{AB}\cdot\overrightarrow{AC}$, une valeur approchée de l'angle $\widehat A$, puis contrôler $BC^2$ avec Al-Kashi. :: Utilisez les coordonnées puis les normes. :: cos A = produit scalaire sur produit des normes. :: $\overrightarrow{AB}(3,1)$, $\overrightarrow{AC}(1,4)$ : le produit scalaire vaut $7$. ;; $\cos\widehat A=\dfrac7{\sqrt{10}\sqrt{17}}$, soit $\widehat A\approx57{,}5^\circ$. ;; $BC^2=10+17-2\times7=13$, comme avec les coordonnées.
+F :: a :: Avec les coordonnées :: Calculer $u\cdot v$ avec $u(1,4)$ et $v(2,-1)$. :: xx' + yy'. :: Attention au signe. :: $1\times2+4\times(-1)$. ;; $-2$.
+F :: a :: Norme :: Calculer $\|u\|$ pour $u(5,12)$. :: Racine de u·u. :: 25 + 144. :: $\sqrt{169}$. ;; $13$.
+F :: a :: Avec un angle :: $\|u\|=3$, $\|v\|=4$, angle de $60^\circ$. Calculer $u\cdot v$. :: Formule avec cosinus. :: cos 60° = 1/2. :: $3\times4\times\tfrac12$. ;; $6$.
+F :: c :: Vecteurs orthogonaux :: Que vaut le produit scalaire de deux vecteurs orthogonaux ? :: cos 90°. :: Définition. :: Le cosinus de l'angle droit est nul. ;; Le produit scalaire vaut $0$.
+F :: c :: Carré scalaire :: $\|u\|=7$. Que vaut $u\cdot u$ ? :: L'angle est nul. :: Carré de la norme. :: $u\cdot u=\|u\|^2$. ;; $49$.
+F :: c :: Sens opposés :: $u$ et $v$ sont colinéaires de sens contraires, de normes $2$ et $5$. Calculer $u\cdot v$. :: L'angle vaut 180°. :: cos = −1. :: $2\times5\times(-1)$. ;; $-10$.
+I :: m :: Imposer l'orthogonalité :: Pour quel $x$ les vecteurs $(x,3)$ et $(2,-4)$ sont-ils orthogonaux ? :: Produit scalaire nul. :: Équation en x. :: $2x-12=0$. ;; $x=6$.
+I :: m :: Dans un carré :: $ABCD$ est un carré de côté $4$. Calculer $\overrightarrow{AB}\cdot\overrightarrow{AC}$ et $\overrightarrow{AB}\cdot\overrightarrow{CD}$. :: Projetez C sur (AB). :: Les côtés opposés sont de sens contraires. :: $C$ se projette en $B$ : $\overrightarrow{AB}\cdot\overrightarrow{AC}=16$. ;; $\overrightarrow{CD}=-\overrightarrow{AB}$ : le produit vaut $-16$.
+I :: a :: Développer une norme :: $\|u\|=2$, $\|v\|=3$, $u\cdot v=-1$. Calculer $\|u+v\|^2$. :: Identité remarquable. :: Double produit scalaire. :: $\|u\|^2+2u\cdot v+\|v\|^2$. ;; $4-2+9=11$.
+I :: m :: Retrouver le produit scalaire :: $\|u\|=3$, $\|v\|=5$ et $\|u+v\|=7$. Calculer $u\cdot v$. :: Développez la norme de la somme. :: Isolez le double produit. :: $49=9+2u\cdot v+25$. ;; $u\cdot v=\dfrac{15}2$.
+I :: m :: Angle à partir des côtés :: Un triangle a pour côtés $5$, $7$ et $8$. Quel angle fait face au côté $7$ ? :: Al-Kashi. :: Isolez le cosinus. :: $49=25+64-80\cos\theta$. ;; $\cos\theta=\tfrac12$, soit $60^\circ$.
+I :: a :: Droite perpendiculaire :: Équation de la droite passant par $A(1,2)$ et perpendiculaire à $u(3,1)$. :: u est un vecteur normal. :: AM·u = 0. :: $3(x-1)+(y-2)=0$. ;; $3x+y-5=0$.
+I :: c :: Par projection :: $AB=6$ et le projeté de $C$ sur $(AB)$ est à $4$ de $A$ du côté de $B$. Calculer $\overrightarrow{AB}\cdot\overrightarrow{AC}$. :: Seul le projeté compte. :: Même sens. :: On remplace $C$ par son projeté. ;; $6\times4=24$.
+A :: d :: Théorème de la médiane :: $I$ est le milieu de $[AB]$. Démontrer que $MA^2+MB^2=2MI^2+\dfrac{AB^2}2$. :: Décomposez par I. :: IA = −IB. :: $MA^2+MB^2=\|\overrightarrow{MI}+\overrightarrow{IA}\|^2+\|\overrightarrow{MI}-\overrightarrow{IA}\|^2$. ;; Les doubles produits s'annulent : $2MI^2+2IA^2$, avec $IA=\tfrac{AB}2$.
+A :: d :: Diagonales d'un losange :: Démontrer que les diagonales d'un losange sont perpendiculaires. :: Écrivez les diagonales avec deux côtés. :: Les côtés ont même longueur. :: $(\overrightarrow{AB}+\overrightarrow{AD})\cdot(\overrightarrow{AD}-\overrightarrow{AB})=AD^2-AB^2$. ;; C'est nul car $AB=AD$.
+A :: s :: Lieu de points :: $AB=4$. Déterminer l'ensemble des $M$ tels que $\overrightarrow{MA}\cdot\overrightarrow{MB}=5$. :: Utilisez le milieu I. :: MA·MB = MI² − IA². :: $\overrightarrow{MA}\cdot\overrightarrow{MB}=MI^2-4$. ;; $MI^2=9$ : cercle de centre $I$ et de rayon $3$.
+A :: d :: Pythagore et réciproque :: Démontrer que $\|u+v\|^2=\|u\|^2+\|v\|^2$ si et seulement si $u\perp v$. :: Développez. :: Comparez. :: $\|u+v\|^2=\|u\|^2+2u\cdot v+\|v\|^2$. ;; L'égalité équivaut à $u\cdot v=0$.
+A :: d :: Cercle de diamètre donné :: Démontrer que $M$ est sur le cercle de diamètre $[AB]$ si et seulement si $\overrightarrow{MA}\cdot\overrightarrow{MB}=0$. :: Introduisez le centre. :: Comparez MI et IA. :: Avec $I$ milieu de $[AB]$ : $\overrightarrow{MA}\cdot\overrightarrow{MB}=MI^2-IA^2$. ;; Ce produit est nul si et seulement si $MI=IA$.
+`);
+
+fill("pre-sequences", R`
+I :: s :: Placement avec versement :: $u_0=1000$ et chaque année le capital augmente de $5\%$ puis de $50$ €. Calculer $u_1$, $u_2$ puis $u_n$ à l'aide de $v_n=u_n+1000$. :: Écrivez la relation de récurrence. :: v est géométrique. :: $u_{n+1}=1{,}05u_n+50$, donc $u_1=1100$ et $u_2=1205$. ;; $v_{n+1}=1{,}05v_n$ avec $v_0=2000$. ;; $u_n=2000\times1{,}05^n-1000$.
+F :: a :: Raison négative :: Suite arithmétique, $u_0=2$, $r=-3$. Calculer $u_5$. :: u0 + n r. :: n = 5. :: $2-15$. ;; $-13$.
+F :: a :: Terme géométrique :: Suite géométrique, $u_0=5$, $q=2$. Calculer $u_4$. :: u0 qⁿ. :: 2⁴. :: $5\times16$. ;; $80$.
+F :: c :: Reconnaître (différences) :: La suite $3,7,11,15$ est-elle arithmétique ou géométrique ? :: Différences. :: Constantes ? :: Chaque terme augmente de $4$. ;; Arithmétique de raison $4$.
+F :: c :: Reconnaître (quotients) :: La suite $2,6,18,54$ est-elle arithmétique ou géométrique ? :: Quotients. :: Constants ? :: Chaque terme est multiplié par $3$. ;; Géométrique de raison $3$.
+F :: a :: Formule explicite :: $u_n=n^2+1$. Calculer $u_3$. :: Remplacez n. :: 9 + 1. :: $3^2+1$. ;; $10$.
+F :: a :: Somme des entiers :: Calculer $1+2+\dots+100$. :: n(n+1)/2. :: n = 100. :: $\dfrac{100\times101}2$. ;; $5050$.
+I :: s :: Retrouver raison et premier terme :: Suite arithmétique avec $u_3=7$ et $u_8=22$. Trouver $r$ et $u_0$. :: Cinq raisons d'écart. :: Remontez à u0. :: $5r=15$, donc $r=3$. ;; $u_0=7-9=-2$.
+I :: s :: Géométrique inconnue :: Suite géométrique positive avec $u_2=12$ et $u_5=96$. Trouver $q$ et $u_0$. :: u5 = u2 q³. :: Racine cubique de 8. :: $q^3=8$ donc $q=2$. ;; $u_0=\dfrac{12}4=3$.
+I :: c :: Variations arithmétiques :: Étudier le sens de variation de $u_n=-2n+7$. :: Différence consécutive. :: Signe de la raison. :: $u_{n+1}-u_n=-2$. ;; La suite est décroissante.
+I :: c :: Variations géométriques :: $u_n=4\times0{,}7^n$. Sens de variation ? :: Termes positifs. :: Comparez le quotient à 1. :: $\dfrac{u_{n+1}}{u_n}=0{,}7<1$. ;; La suite est décroissante.
+I :: a :: Somme arithmétique :: $u_0=3$, $r=2$. Calculer $u_0+\dots+u_{10}$. :: 11 termes. :: Moyenne des extrêmes. :: $u_{10}=23$ ; somme $=11\times\dfrac{3+23}2$. ;; $143$.
+I :: a :: Somme géométrique :: Calculer $1+\dfrac12+\dots+\dfrac1{2^5}$. :: (1 − qⁿ⁺¹)/(1 − q). :: Six termes. :: $\dfrac{1-(1/2)^6}{1/2}$. ;; $\dfrac{63}{32}$.
+I :: s :: Dépréciation :: Un objet de $2000$ € perd $10\%$ de sa valeur chaque année. Valeur après $3$ ans ? :: Coefficient 0,9. :: Puissance 3. :: $2000\times0{,}9^3$. ;; $1458$ €.
+A :: c :: Une différence de carrés :: La suite $u_n=(n+1)^2-n^2$ est-elle arithmétique ? :: Développez. :: Simplifiez. :: $u_n=2n+1$. ;; Oui : raison $2$, premier terme $1$.
+A :: d :: Somme des entiers démontrée :: Démontrer que $1+2+\dots+n=\dfrac{n(n+1)}2$. :: Écrivez la somme à l'envers. :: Additionnez les deux écritures. :: $2S=(n+1)+(n+1)+\dots+(n+1)$, avec $n$ termes. ;; $S=\dfrac{n(n+1)}2$.
+A :: d :: Somme géométrique démontrée :: Démontrer que pour $q\neq1$ : $1+q+\dots+q^n=\dfrac{1-q^{n+1}}{1-q}$. :: Calculez S − qS. :: Les termes se simplifient. :: $S-qS=1-q^{n+1}$. ;; On divise par $1-q\neq0$.
+A :: s :: Suite des carrés :: $u_0=0$ et $u_{n+1}=u_n+2n+1$. Exprimer $u_n$. :: Calculez les premiers termes. :: Somme des impairs. :: $u_n=\sum_{k=0}^{n-1}(2k+1)=2\times\dfrac{(n-1)n}2+n$. ;; $u_n=n^2$.
+`);
+
+fill("pre-derivative", R`
+I :: s :: Étude d'un quotient :: Étudier les variations de $f(x)=\dfrac{x^2+3}{x+1}$ sur $]-1,+\infty[$. :: Formule du quotient. :: Factorisez le numérateur de la dérivée. :: $f'(x)=\dfrac{x^2+2x-3}{(x+1)^2}=\dfrac{(x-1)(x+3)}{(x+1)^2}$. ;; Sur $]-1,+\infty[$, le signe est celui de $x-1$. ;; $f$ décroît puis croît, avec un minimum $f(1)=2$.
+F :: a :: Polynôme simple :: Dériver $f(x)=5x^2-3x$. :: (x²)' = 2x. :: Terme à terme. :: $5\times2x-3$. ;; $10x-3$.
+F :: a :: Inverse et identité :: Dériver $f(x)=\dfrac1x+x$. :: (1/x)' = −1/x². :: Ajoutez 1. :: Terme à terme. ;; $1-\dfrac1{x^2}$.
+F :: a :: Racine carrée en un point :: Calculer $f'(4)$ pour $f(x)=\sqrt x$. :: 1/(2√x). :: √4 = 2. :: $f'(x)=\dfrac1{2\sqrt x}$. ;; $f'(4)=\dfrac14$.
+F :: d :: Avec la définition :: Calculer le nombre dérivé de $x\mapsto x^2$ en $3$ avec le taux de variation. :: Calculez ((3+h)² − 9)/h. :: Faites tendre h vers 0. :: $\dfrac{(3+h)^2-9}h=6+h$. ;; La limite est $6$.
+F :: c :: Dérivée d'une constante :: Quelle est la dérivée d'une fonction constante ? :: Taux de variation. :: Il est nul. :: Les variations sont nulles. ;; La dérivée est $0$.
+F :: a :: Produit :: Dériver $f(x)=(3x+1)(x-2)$. :: u'v + uv'. :: Ou développez d'abord. :: $3(x-2)+(3x+1)$. ;; $6x-5$.
+I :: a :: Quotient :: Dériver $f(x)=\dfrac x{x+2}$. :: (u'v − uv')/v². :: v = x + 2. :: $\dfrac{(x+2)-x}{(x+2)^2}$. ;; $\dfrac2{(x+2)^2}$.
+I :: a :: Tangente au cube :: Tangente à $y=x^3$ au point d'abscisse $1$. :: f(1) et f'(1). :: y = f'(a)(x−a) + f(a). :: $f(1)=1$ et $f'(1)=3$. ;; $y=3x-2$.
+I :: c :: Variations du second degré :: Variations de $f(x)=x^2-6x+1$. :: Signe de f'. :: f'(x) = 2x − 6. :: $f'$ est négative avant $3$, positive après. ;; Minimum $f(3)=-8$.
+I :: m :: Tangentes horizontales :: En quels points la courbe de $x^3-12x$ a-t-elle une tangente horizontale ? :: f'(x) = 0. :: 3x² = 12. :: $3x^2-12=0$ donne $x=\pm2$. ;; Aux points $(-2,16)$ et $(2,-16)$.
+I :: m :: Carré d'une affine :: Dériver $f(x)=(2x+1)^2$. :: Produit ou développement. :: Contrôlez. :: $f(x)=4x^2+4x+1$. ;; $f'(x)=8x+4=4(2x+1)$.
+I :: s :: Minimum global :: Déterminer le minimum de $x^2+4x$ sur $\mathbb R$. :: Annulez la dérivée. :: Calculez l'image. :: $f'(x)=2x+4$ s'annule en $-2$ avec changement de signe. ;; Le minimum est $-4$.
+A :: d :: Position d'une parabole :: Montrer que la courbe de $x^2$ est au-dessus de toutes ses tangentes. :: Étudiez la différence. :: Reconnaissez un carré. :: Tangente en $a$ : $y=2ax-a^2$. ;; $x^2-2ax+a^2=(x-a)^2\ge0$.
+A :: s :: Rectangle sous une parabole :: Pour $x\in[0,2]$, maximiser $A(x)=x(4-x^2)$. :: Développez puis dérivez. :: 3x² = 4. :: $A'(x)=4-3x^2$. ;; Maximum en $x=\dfrac2{\sqrt3}$. ;; Il vaut $\dfrac{16}{3\sqrt3}$.
+A :: m :: Imposer une tangente :: Trouver $a,b$ pour que $x^2+ax+b$ ait pour tangente en $0$ la droite $y=2x+1$. :: f(0) et f'(0). :: Identifiez. :: $f(0)=b$ et $f'(0)=a$. ;; $a=2$, $b=1$.
+A :: d :: Dérivée de l'inverse :: Démontrer que la dérivée de $\dfrac1x$ en $a\neq0$ est $-\dfrac1{a^2}$. :: Formez le taux de variation. :: Réduisez au même dénominateur. :: $\dfrac{\frac1{a+h}-\frac1a}h=\dfrac{-1}{a(a+h)}$. ;; Quand $h\to0$, on obtient $-\dfrac1{a^2}$.
+A :: s :: Coût moyen minimal :: Le coût moyen est $M(x)=x+\dfrac{100}x$ pour $x>0$. Quelle production le minimise ? :: Dérivez. :: x² = 100. :: $M'(x)=1-\dfrac{100}{x^2}$, négative avant $10$, positive après. ;; Minimum pour $x=10$, égal à $20$.
+`);
+
+fill("pre-exponential", R`
+I :: s :: Étude de (2 − x)eˣ :: Étudier $f(x)=(2-x)e^x$ : variations, maximum, signe et tangente en $0$. :: Dérivez le produit. :: L'exponentielle est positive. :: $f'(x)=-e^x+(2-x)e^x=(1-x)e^x$. ;; $f$ croît jusqu'à $1$ puis décroît, maximum $f(1)=e$. ;; $f$ a le signe de $2-x$ ; tangente en $0$ : $y=x+2$.
+F :: a :: Produit d'exponentielles :: Simplifier $e^3\times e^{-1}$. :: Ajoutez les exposants. :: 3 − 1. :: $e^{3+(-1)}$. ;; $e^2$.
+F :: a :: Puissance :: Simplifier $(e^x)^2$. :: Multipliez les exposants. :: Règle des puissances. :: $(e^x)^2=e^x\times e^x$. ;; $e^{2x}$.
+F :: a :: Valeurs sur le cercle :: Donner $\cos\pi$ et $\sin\dfrac\pi2$. :: Placez les points. :: Coordonnées. :: $\pi$ correspond au point $(-1,0)$ et $\tfrac\pi2$ à $(0,1)$. ;; $\cos\pi=-1$ et $\sin\tfrac\pi2=1$.
+F :: a :: Radians :: Convertir $60^\circ$ en radians. :: 180° = π. :: Divisez par 3. :: $60=\dfrac{180}3$. ;; $\dfrac\pi3$.
+F :: c :: Équation de base :: Résoudre $e^x=1$. :: e⁰. :: L'exponentielle est strictement croissante. :: $e^x=e^0$. ;; $x=0$.
+I :: m :: Exposant au carré :: Résoudre $e^{x^2}=e^4$. :: Égalez les exposants. :: Deux solutions. :: $x^2=4$. ;; $S=\{-2,2\}$.
+I :: m :: Inéquation exponentielle :: Résoudre $e^{3x-1}\le1$. :: 1 = e⁰. :: Croissance. :: $3x-1\le0$. ;; $x\le\dfrac13$.
+I :: a :: Dériver un produit :: Dériver $xe^x$. :: u'v + uv'. :: Factorisez. :: $e^x+xe^x$. ;; $(1+x)e^x$.
+I :: m :: Simplifier un quotient :: Simplifier $\dfrac{e^{2x}\times e}{e^{x-1}}$. :: Soustrayez les exposants. :: 2x + 1 − (x − 1). :: L'exposant vaut $2x+1-x+1$. ;; $e^{x+2}$.
+I :: c :: Variations de e⁻ˣ :: Étudier les variations de $x\mapsto e^{-x}$. :: Dérivez. :: Signe. :: La dérivée est $-e^{-x}<0$. ;; La fonction est strictement décroissante.
+I :: a :: Cosinus nul :: Résoudre $\cos x=0$ sur $[0,2\pi]$. :: Abscisse nulle. :: Deux points. :: Les points du cercle d'abscisse nulle. ;; $S=\left\{\dfrac\pi2,\dfrac{3\pi}2\right\}$.
+I :: c :: Suite exponentielle :: Montrer que $u_n=e^{2n}$ est géométrique. :: Quotient de deux termes. :: Raison constante. :: $\dfrac{u_{n+1}}{u_n}=e^2$. ;; Raison $e^2$, premier terme $1$.
+I :: p :: Pas de linéarité :: A-t-on $e^{1+2}=e^1+e^2$ ? :: Comparez avec le produit. :: e ≈ 2,7. :: $e^3=e^1\times e^2$, environ $20$, tandis que $e+e^2$ vaut environ $10$. ;; Non.
+A :: m :: Reconnaître un carré :: Montrer que $e^{2x}-2e^x+1\ge0$ et résoudre l'égalité. :: Posez X = eˣ. :: Identité remarquable. :: C'est $(e^x-1)^2\ge0$. ;; Égalité si et seulement si $x=0$.
+A :: m :: Équation en eˣ :: Résoudre $e^{2x}-(e+1)e^x+e=0$. :: Posez X = eˣ. :: Racines 1 et e. :: $(X-1)(X-e)=0$. ;; $S=\{0,1\}$.
+A :: d :: Une minoration :: Démontrer que $e^x>x$ pour tout réel $x$. :: Étudiez eˣ − x. :: Minimum en 0. :: $g'(x)=e^x-1$ : $g$ est minimale en $0$. ;; $g(0)=1>0$, donc $e^x>x$.
+A :: s :: Décroissance modélisée :: $N(t)=500e^{-0{,}1t}$. Étudier ses variations et comparer $N(t+10)$ à $N(t)$. :: Dérivez. :: Factorisez e^{−1}. :: $N'(t)=-50e^{-0{,}1t}<0$. ;; $N(t+10)=N(t)\times e^{-1}$ : tous les dix temps, la quantité est divisée par $e$.
+A :: d :: Demi-tour sur le cercle :: Justifier que $\cos(x+\pi)=-\cos x$ et en déduire que $2\pi$ est une période. :: Symétrie centrale. :: Appliquez deux fois. :: Ajouter $\pi$ envoie le point du cercle sur son symétrique par rapport à $O$. ;; $\cos(x+2\pi)=-\cos(x+\pi)=\cos x$.
+`);
+
+fill("pre-probability", R`
+I :: s :: Deux urnes :: On choisit au hasard l'urne $U_1$ ($3$ rouges, $2$ noires) ou $U_2$ ($1$ rouge, $4$ noires), puis on tire une boule. Probabilité d'une rouge ? Sachant la boule rouge, probabilité qu'elle vienne de $U_1$ ? :: Dressez l'arbre. :: Inversez le conditionnement. :: $P(R)=0{,}5\times0{,}6+0{,}5\times0{,}2=0{,}4$. ;; $P_R(U_1)=\dfrac{0{,}3}{0{,}4}=0{,}75$. ;; Ce nombre diffère de $0{,}5$ : tirer une rouge renseigne sur l'urne.
+F :: a :: Produit le long d'une branche :: $P(A)=0{,}8$ et $P_A(B)=0{,}5$. Calculer $P(A\cap B)$. :: Multipliez. :: Arbre. :: $0{,}8\times0{,}5$. ;; $0{,}4$.
+F :: a :: Retrouver le conditionnement :: $P(A\cap B)=0{,}1$ et $P(A)=0{,}4$. Calculer $P_A(B)$. :: Quotient. :: Par P(A). :: $\dfrac{0{,}1}{0{,}4}$. ;; $0{,}25$.
+F :: a :: Branche complémentaire :: $P_A(B)=0{,}3$. Calculer $P_A(\overline B)$. :: Somme à 1 sur un nœud. :: Soustrayez. :: $1-0{,}3$. ;; $0{,}7$.
+F :: c :: Indépendance :: $P(A)=0{,}5$, $P(B)=0{,}2$, $P(A\cap B)=0{,}1$. $A$ et $B$ sont-ils indépendants ? :: Produit. :: Comparez. :: $0{,}5\times0{,}2=0{,}1$. ;; Oui.
+F :: a :: Espérance d'un dé :: Calculer l'espérance du résultat d'un dé équilibré. :: Moyenne des faces. :: Somme 21. :: $\dfrac{1+2+3+4+5+6}6$. ;; $3{,}5$.
+F :: c :: Loi bien définie :: $X$ prend $1,2,3$ avec les probabilités $0{,}2$, $0{,}5$, $0{,}4$. Est-ce possible ? :: Additionnez. :: La somme doit valoir 1. :: La somme vaut $1{,}1$. ;; Non, ce n'est pas une loi de probabilité.
+I :: s :: Trois fournisseurs :: Trois fournisseurs livrent $50\%$, $30\%$, $20\%$ des pièces avec $1\%$, $2\%$, $3\%$ de défauts. Probabilité qu'une pièce soit défectueuse ? :: Probabilités totales. :: Trois chemins. :: $0{,}5\times0{,}01+0{,}3\times0{,}02+0{,}2\times0{,}03$. ;; $0{,}017$.
+I :: m :: Lire un tableau :: Sur $200$ clients, $80$ achètent en ligne, dont $20$ avec un code promo. Probabilité d'un code promo sachant un achat en ligne ? :: Restreignez l'univers. :: 80 clients. :: $\dfrac{20}{80}$. ;; $0{,}25$.
+I :: a :: Espérance d'un gain algébrique :: $X$ vaut $-2$, $0$, $5$ avec les probabilités $0{,}5$, $0{,}3$, $0{,}2$. Calculer $E(X)$ et interpréter. :: Somme pondérée. :: Que signifie 0 ? :: $-1+0+1=0$. ;; En moyenne, le jeu ne fait ni gagner ni perdre.
+I :: a :: Variance :: $X$ vaut $0$ ou $2$ avec la même probabilité. Calculer $V(X)$. :: Moyenne d'abord. :: Écarts au carré. :: $E(X)=1$. ;; $V(X)=\tfrac12(1)+\tfrac12(1)=1$.
+I :: a :: Deux tirs indépendants :: Un joueur réussit chaque tir à $0{,}7$, indépendamment. Probabilité de deux réussites ? d'au moins une ? :: Produit. :: Contraire. :: Deux réussites : $0{,}49$. ;; Au moins une : $1-0{,}09=0{,}91$.
+I :: c :: A et non B :: $A$ et $B$ sont indépendants, $P(A)=0{,}4$, $P(B)=0{,}3$. Calculer $P(A\cap\overline B)$. :: L'indépendance passe au contraire. :: P(non B) = 0,7. :: $0{,}4\times0{,}7$. ;; $0{,}28$.
+I :: s :: Mise équitable :: On gagne $20$ € avec la probabilité $0{,}1$, rien sinon. Quelle mise rend le jeu équitable ? :: Espérance du gain net nulle. :: 20 × 0,1. :: Le gain brut moyen vaut $2$ €. ;; La mise équitable est $2$ €.
+A :: d :: Indépendance du contraire :: Démontrer que si $A$ et $B$ sont indépendants, alors $A$ et $\overline B$ le sont. :: Décomposez A. :: Factorisez P(A). :: $P(A\cap\overline B)=P(A)-P(A\cap B)=P(A)-P(A)P(B)$. ;; $=P(A)P(\overline B)$.
+A :: s :: Quel fournisseur ? :: Avec les données $50/30/20\%$ de pièces et $1/2/3\%$ de défauts, une pièce est défectueuse : probabilité qu'elle vienne du troisième fournisseur ? :: P(D) = 0,017. :: Probabilité conditionnelle. :: $P(F_3\cap D)=0{,}006$. ;; $\dfrac{0{,}006}{0{,}017}=\dfrac6{17}$.
+A :: s :: Loi sans remise :: On désigne deux délégués parmi $3$ filles et $2$ garçons, l'un après l'autre. $X$ compte les filles : donner sa loi et $E(X)$. :: Arbre sans remise. :: Trois valeurs. :: $P(X=0)=\tfrac25\times\tfrac14=0{,}1$, $P(X=2)=\tfrac35\times\tfrac24=0{,}3$. ;; $P(X=1)=0{,}6$ et $E(X)=1{,}2$.
+A :: p :: Ne pas inverser :: $P(M)=0{,}01$, $P_M(T)=0{,}9$, $P_{\overline M}(T)=0{,}1$. Comparer $P_M(T)$ et $P_T(M)$. :: Calculez P(T). :: Inversez. :: $P(T)=0{,}009+0{,}099=0{,}108$. ;; $P_T(M)=\dfrac{0{,}009}{0{,}108}=\dfrac1{12}$, très différent de $0{,}9$.
+A :: d :: Espérance d'une transformation :: Démontrer que $E(aX+b)=aE(X)+b$. :: Écrivez la somme. :: La somme des probabilités vaut 1. :: $E(aX+b)=\sum(ax_i+b)p_i=a\sum x_ip_i+b\sum p_i$. ;; $=aE(X)+b$.
+`);
+
+fill("pre-geometry", R`
+F :: c :: Lire un vecteur normal :: Donner un vecteur normal à la droite $4x-3y+1=0$. :: Coefficients de x et y. :: Lecture directe. :: Les coefficients sont $4$ et $-3$. ;; $(4,-3)$.
+F :: c :: Point d'un cercle :: Le point $(1,2)$ est-il sur le cercle $(x-1)^2+y^2=4$ ? :: Remplacez. :: Comparez à 4. :: $0+4=4$. ;; Oui.
+F :: c :: Rayon :: Quel est le rayon du cercle $x^2+y^2=49$ ? :: r² = 49. :: Racine positive. :: Le centre est l'origine. ;; $7$.
+F :: a :: Droite par l'origine :: Équation de la droite passant par $O$ de vecteur normal $(1,1)$. :: a x + b y = 0. :: Elle passe par O. :: $1\times x+1\times y=0$. ;; $x+y=0$.
+I :: a :: Perpendiculaire :: Équation de la perpendiculaire à $2x-y+3=0$ passant par $(4,1)$. :: Le vecteur directeur de l'une est normal à l'autre. :: Normal (1,2). :: $(x-4)+2(y-1)=0$. ;; $x+2y-6=0$.
+I :: s :: Droite et cercle :: Déterminer les points communs à $x+y=3$ et $x^2+y^2=5$. :: Remplacez y. :: Second degré. :: $x^2+(3-x)^2=5$ donne $x^2-3x+2=0$. ;; Les points $(1,2)$ et $(2,1)$.
+I :: a :: Médiatrice :: Équation de la médiatrice de $[AB]$ avec $A(0,0)$, $B(4,2)$. :: Passe par le milieu. :: AB est normal. :: Milieu $(2,1)$, normal $(4,2)$. ;; $2x+y-5=0$.
+I :: a :: Cercle par un diamètre :: Centre et rayon du cercle de diamètre $[AB]$, $A(1,1)$, $B(5,3)$. :: Milieu. :: Demi-distance. :: Centre $(3,2)$. ;; $AB=\sqrt{20}$, rayon $\sqrt5$.
+I :: p :: Est-ce un cercle ? :: L'équation $x^2+y^2+2x+5=0$ est-elle celle d'un cercle ? :: Complétez le carré. :: Signe du second membre. :: $(x+1)^2+y^2=-4$. ;; Non : l'ensemble est vide.
+I :: s :: Distance à une droite :: Calculer la distance de $O$ à la droite $3x+4y-10=0$ par projection. :: Droite dirigée par (3,4). :: Cherchez l'intersection. :: $H=(3t,4t)$ avec $25t=10$. ;; $H\left(\tfrac65,\tfrac85\right)$ et $OH=2$.
+I :: c :: Position de deux droites :: Étudier la position de $2x+3y=1$ et $4x+6y=5$. :: Comparez les normales. :: Testez un point. :: Les vecteurs normaux sont proportionnels. ;; $4x+6y=2$ sur la première, jamais $5$ : strictement parallèles.
+A :: s :: Tangente à un cercle :: Équation de la tangente au cercle $x^2+y^2=25$ au point $(3,4)$. :: Elle est perpendiculaire au rayon. :: Normale (3,4). :: $3(x-3)+4(y-4)=0$. ;; $3x+4y=25$.
+A :: s :: Cercle circonscrit :: Centre et rayon du cercle passant par $(0,0)$, $(4,0)$, $(0,6)$. :: Le triangle est rectangle. :: Centre au milieu de l'hypoténuse. :: L'angle en $O$ est droit : l'hypoténuse est un diamètre. ;; Centre $(2,3)$, rayon $\sqrt{13}$.
+A :: c :: Droite extérieure :: La droite $y=x+3$ coupe-t-elle le cercle $x^2+y^2=2$ ? :: Substituez. :: Discriminant. :: $2x^2+6x+7=0$ a pour discriminant $36-56<0$. ;; Non, aucun point commun.
+A :: m :: Sommet d'une parabole :: Déterminer le sommet et l'axe de symétrie de $y=x^2-4x+7$. :: Complétez le carré. :: Lecture. :: $y=(x-2)^2+3$. ;; Sommet $(2,3)$, axe $x=2$.
+`);
 })();
