@@ -42,10 +42,21 @@ function extend(id, more) {
   t.counterExamples = [...(t.counterExamples || []), ...(more.counter || [])];
 }
 
+/* Les titres et les indices sont du texte : hors formules, « e^{2x} » ou « u_n » s'écrivent en exposants et indices. */
+const SUP = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹", "+": "⁺", "−": "⁻", "-": "⁻", n: "ⁿ", x: "ˣ", i: "ⁱ", a: "ᵃ", k: "ᵏ", t: "ᵗ", r: "ʳ", u: "ᵘ", T: "ᵀ", "θ": "ᶿ" };
+const SUB = { 0: "₀", 1: "₁", 2: "₂", 3: "₃", 4: "₄", 5: "₅", 6: "₆", 7: "₇", 8: "₈", 9: "₉", "+": "₊", "−": "₋", n: "ₙ", k: "ₖ", i: "ᵢ" };
+const raise = (mark, table) => (match, braced, single) => {
+  const inner = braced ?? single, chars = [...inner];
+  return chars.every(c => table[c]) ? chars.map(c => table[c]).join("") : mark + "(" + inner + ")";
+};
+const readable = text => String(text).split("$").map((part, i) => i % 2 ? part : part
+  .replace(/\^(?:\{([^}]*)\}|([A-Za-z0-9θ]))/g, raise("^", SUP))
+  .replace(/_(?:\{([^}]*)\}|([0-9nki]))/g, raise("_", SUB))).join("$");
+
 function create(t, id, [d, kind, title, question, hint1, hint2, steps, check]) {
   window.EXERCISES.push({
     id, topic: t.id, category: t.category, level: exerciseLevel(t), difficulty: DIFFICULTY[d], kind: KINDS[kind],
-    title, question, hints: [hint1, hint2], solutionSteps: steps, answer: steps[steps.length - 1],
+    title: readable(title), question, hints: [readable(hint1), readable(hint2)], solutionSteps: steps, answer: steps[steps.length - 1],
     check: check || "Reprends chaque étape et vérifie que ses hypothèses sont bien réunies.", frOnly: true
   });
   return id;

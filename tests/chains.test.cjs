@@ -447,3 +447,14 @@ test("lot 6 : Prépa Spé", () => {
   assert.ok(near(d(x => integral(t => exp(-x * t) * (t ? sin(t) / t : 1), 0, 60), 1.5), -1 / (1 + 1.5 ** 2), 1e-4));
   assert.ok(near(Math.hypot(1, 1) ** 2, 2));
 });
+
+test("les 53 thèmes ont chacun une chaîne d'au moins vingt exercices", () => {
+  for (const topic of TOPICS) assert.ok(CHAINS[topic.id]?.items.length >= 20, topic.id + " : " + CHAINS[topic.id]?.items.length);
+});
+
+test("aucune notation brute dans les titres et les indices", () => {
+  for (const e of EXERCISES.filter(e => e.frOnly)) for (const text of [e.title, ...e.hints]) {
+    const plain = text.split("$").filter((_, i) => i % 2 === 0).join(" ");
+    assert.ok(!/\^\{|_\{|\\[a-zA-Z]+/.test(plain), e.id + " : " + text);
+  }
+});
