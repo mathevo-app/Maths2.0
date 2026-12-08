@@ -14,7 +14,7 @@ for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 const { TOPICS, EXERCISES, CHAINS } = context;
 const byId = id => EXERCISES.find(e => e.id === id);
-const COMPLETE = ["exp-arithmetic", "term-complex", "differential-equations", "spe-differential", "term-logarithm", "term-integrals", "pre-quadratic", "sec-calcul", "term-sequences", "term-functions", "term-probability", "term-vectors"];
+const COMPLETE = ["exp-arithmetic", "term-complex", "differential-equations", "spe-differential", "term-logarithm", "term-integrals", "pre-quadratic", "sec-calcul", "term-sequences", "term-functions", "term-probability", "term-vectors", "term-differential", "term-counting", "term-limits"];
 const RANK = { "Facile": 0, "Intermédiaire": 1, "Avancé": 2 };
 
 test("chaque thème a un exercice type corrigé et un entraînement", () => {
@@ -275,4 +275,45 @@ test("les exercices ajoutés à une chaîne ne renumérotent pas les anciens", (
     assert.ok(CHAINS[id].items.includes("c-" + id + "-3") && CHAINS[id].items.includes("c-" + id + "-n1"), id);
     assert.ok(CHAINS[id].items.length >= 23, id);
   }
+});
+
+test("Terminale : équations différentielles", () => {
+  const solves = (y, rhs) => [0.2, 0.9, 1.6].every(x => near(d(y, x), rhs(x, y(x)), 1e-4));
+  assert.ok(solves(x => x * x + 3 * x + 1, x => 2 * x + 3));
+  assert.ok(solves(x => 3 * exp(2 * x) + 2, (x, y) => 2 * y - 4));
+  assert.ok(solves(x => 6 * exp(x / 3) - 6, (x, y) => (y + 6) / 3));
+  assert.ok(solves(x => 3 * exp((x - 2) / 2), (x, y) => y / 2));
+  assert.ok(solves(x => exp(x) - x - 1, (x, y) => y + x));
+  assert.ok(solves(x => (x + 4) * exp(-2 * x), (x, y) => -2 * y + exp(-2 * x)));
+  assert.ok(solves(x => 20 + 60 * exp(-0.1 * x), (x, y) => -0.1 * (y - 20)));
+  assert.ok(near(2 * exp(log(3)), 6));
+  assert.ok(20 + 60 * exp(-0.1 * 13.9) < 35 && 20 + 60 * exp(-0.1 * 13.8) > 35);
+  assert.ok(abs(log(2) / 0.03 - 23.1) < 0.05);
+});
+
+test("Terminale : dénombrement", () => {
+  const choose = (n, k) => range(1, k).reduce((r, i) => r * (n - k + i) / i, 1);
+  assert.deepEqual([26 ** 3, 7 * 6, choose(7, 3), 10 * 9 * 8], [17576, 42, 35, 720]);
+  assert.equal(choose(6, 3) * choose(5, 2), 200);
+  assert.equal(choose(4, 2) * choose(28, 3), 19656);
+  assert.equal(choose(32, 5) - choose(28, 5), 103096);
+  for (const x of [-1, 0.5, 3]) assert.ok(near((x + 2) ** 4, x ** 4 + 8 * x ** 3 + 24 * x * x + 32 * x + 16));
+  assert.equal(choose(10, 2), 45);
+  assert.equal(choose(6, 3) * 2 ** 3, 160);
+  for (const n of range(1, 8)) {
+    for (const k of range(1, n)) assert.equal(k * choose(n, k), n * choose(n - 1, k - 1));
+    assert.equal(range(0, n).reduce((sum, k) => sum + (-1) ** k * choose(n, k), 0), 0);
+  }
+  const paths = (x, y) => x === 0 || y === 0 ? 1 : paths(x - 1, y) + paths(x, y - 1);
+  assert.equal(paths(4, 3), 35);
+});
+
+test("Terminale : limites", () => {
+  assert.ok(abs((2 * 1e12 + 3) / (1e18 + 1)) < 1e-5);
+  assert.ok(near((2.000001 ** 2 - 4) / 0.000001, 4, 1e-5));
+  assert.ok(near(sqrt(4 + 1e-8), 2));
+  assert.equal((3 / 2) * 2 + 1, 4);
+  assert.ok(near((exp(1e-6) - 1) / 1e-6, 1, 1e-5));
+  assert.ok(sqrt(1e10 + 1) - sqrt(1e10) < 1e-4);
+  assert.ok(cos(0) - 0 > 0 && cos(1) - 1 < 0);
 });
