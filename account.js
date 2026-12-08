@@ -122,6 +122,8 @@
      else message("Compte connecté. La progression reste pour le moment enregistrée sur cet appareil.");
    }else{
      premiumActiveState=false;
+     // Sans session, on est invité : le prénom d'un compte déconnecté n'est plus affiché.
+     if(readProfile().guest===false)saveProfile({guest:true});
      document.dispatchEvent(new CustomEvent("maths2:subscription-updated",{detail:{active:false}}));
      if(form)form.hidden=false;
      if(signed)signed.hidden=true;
