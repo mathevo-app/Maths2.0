@@ -478,3 +478,25 @@ test("cours : résultats numériques des exemples travaillés", () => {
   for (const t of [-1, 0, 2]) assert.deepEqual([t + (1 - 2 * t) + t, t + 2 * (1 - 2 * t) + 3 * t, t + 3 * (1 - 2 * t) + 5 * t], [1, 2, 3]);
   assert.ok(near((-1) ** 2 - -1, 2) && near(0.25 - 0.5, -0.25));
 });
+
+test("les cours de Seconde et de Première sont étoffés, sans titre répété ni notion d'un niveau supérieur", () => {
+  const topics = TOPICS.filter(t => ["Seconde", "Première"].includes(t.level));
+  assert.equal(topics.length, 13);
+  for (const topic of topics) {
+    assert.ok(topic.lessonSections.length >= 7 && topic.theorems.length >= 3, topic.id);
+    for (const titles of [topic.lessonSections.map(s => s.title), topic.theorems.map(x => x.title)]) assert.equal(new Set(titles).size, titles.length, topic.id + " : " + titles.join(" / "));
+    const text = JSON.stringify([topic.lessonSections, topic.theorems, topic.methods, topic.commonErrors, topic.counterExamples]);
+    assert.ok(!/\\\\ln|\\\\int|\\\\lim_\{x\\\\to\\\\infty|primitive|matrice/.test(text), topic.id + " : notion hors niveau");
+  }
+});
+
+test("cours du lycée : résultats numériques des exemples rédigés", () => {
+  assert.equal(2 * (7 + 4) + 3 * 7, 43);
+  for (const x of [5, 9, 11]) assert.ok(x * (40 - 2 * x) <= 200);
+  assert.equal(10 * 20, 200);
+  assert.equal(range(0, 19).reduce((s, n) => s + 5 + 3 * n, 0), 670);
+  assert.deepEqual([9 * 0.1 - 0.9, 81 * 0.1 + 0.9].map(v => Math.round(v * 1e9) / 1e9), [0, 9]);
+  assert.ok(near(cos(5 * PI / 6), -sqrt(3) / 2) && near(sin(5 * PI / 6), 0.5));
+  assert.equal(3 * 4 + 4 * 6 - 36, 0);
+  assert.equal(1.5 * 0.5, 0.75);
+});

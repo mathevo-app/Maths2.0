@@ -3,7 +3,7 @@
 (() => {
 "use strict";
 const R = String.raw;
-const { fill } = window.MathEvoContentKit;
+const { fill, extend } = window.MathEvoContentKit;
 fill("term-equations", R`
 I :: s :: Factoriser un polynôme de degré 3 :: Soit $P(x)=2x^3-3x^2-3x+2$. Vérifier que $-1$ est racine, factoriser $P$, résoudre $P(x)=0$ puis donner le signe de $P$. :: Factorisez par x + 1. :: Étudiez ensuite le trinôme restant. :: $P(-1)=-2-3+3+2=0$. ;; $P(x)=(x+1)(2x^2-5x+2)$, trinôme de racines $\tfrac12$ et $2$. ;; $S=\{-1,\tfrac12,2\}$ ; $P$ est négatif avant $-1$, positif sur $]-1,\tfrac12[$, négatif sur $]\tfrac12,2[$ et positif après $2$.
 F :: a :: Vérifier une racine :: Montrer que $1$ est racine de $x^3-2x^2-x+2$. :: Calculez la valeur en 1. :: Une racine annule le polynôme. :: $1-2-1+2=0$. ;; $1$ est bien racine, et le polynôme se factorise par $x-1$.
@@ -321,4 +321,213 @@ A :: s :: Cercle circonscrit :: Centre et rayon du cercle passant par $(0,0)$, $
 A :: c :: Droite extérieure :: La droite $y=x+3$ coupe-t-elle le cercle $x^2+y^2=2$ ? :: Substituez. :: Discriminant. :: $2x^2+6x+7=0$ a pour discriminant $36-56<0$. ;; Non, aucun point commun.
 A :: m :: Sommet d'une parabole :: Déterminer le sommet et l'axe de symétrie de $y=x^2-4x+7$. :: Complétez le carré. :: Lecture. :: $y=(x-2)^2+3$. ;; Sommet $(2,3)$, axe $x=2$.
 `);
+/* ═════════ Cours de Seconde étoffés ═════════ */
+extend("sec-calcul", {
+  sections: [
+    ["Les puissances et les racines carrées", R`Pour des exposants entiers : $a^m\times a^n=a^{m+n}$, $(a^m)^n=a^{mn}$ et $\dfrac{a^m}{a^n}=a^{m-n}$ si $a\neq0$. Pour $a,b$ positifs : $\sqrt{ab}=\sqrt a\sqrt b$. On simplifie une racine en faisant apparaître un carré : $\sqrt{45}=\sqrt{9\times5}=3\sqrt5$. Il n'existe aucune règle de ce type pour la somme.`],
+    ["Calculer avec des fractions littérales", R`On précise d'abord les valeurs interdites, celles qui annulent un dénominateur. Pour additionner, on réduit au même dénominateur ; pour simplifier, on factorise le numérateur et le dénominateur et l'on ne simplifie que des facteurs, jamais des termes. Un dénominateur contenant une racine se transforme avec la quantité conjuguée.`],
+    ["Exemple rédigé : prouver avec le calcul littéral", R`Montrons que la somme de trois entiers consécutifs est un multiple de $3$. Notons $n$ le premier : les trois entiers sont $n$, $n+1$, $n+2$. Leur somme vaut $3n+3=3(n+1)$. Comme $n+1$ est un entier, la somme est bien un multiple de $3$. Tester quelques valeurs aurait suggéré le résultat sans le démontrer.`],
+    ["Pour réussir le contrôle", R`Savoir reconnaître les trois identités dans les deux sens, justifier une factorisation en la redéveloppant, et choisir la forme adaptée à la question : développée pour calculer l'image de $0$, factorisée pour résoudre une équation égale à zéro.`]
+  ],
+  theorems: [
+    ["Première identité remarquable", R`Pour tous réels $a$ et $b$ : $(a+b)^2=a^2+2ab+b^2$.`, [["Produit", R`$(a+b)^2=(a+b)(a+b)=a^2+ab+ba+b^2$.`], ["Réduction", R`Comme $ab=ba$, on obtient $a^2+2ab+b^2$.`]]],
+    ["Racine carrée d'un produit", R`Pour $a\ge0$ et $b\ge0$ : $\sqrt{ab}=\sqrt a\,\sqrt b$.`, [["Signe", R`$\sqrt a\sqrt b$ est positif.`], ["Carré", R`$(\sqrt a\sqrt b)^2=ab$ : c'est donc le nombre positif dont le carré vaut $ab$.`]]]
+  ],
+  methods: [R`Avant de développer, regarder si une identité remarquable permet d'aller plus vite.`],
+  errors: [R`Simplifier un terme d'une somme dans une fraction.`],
+  counter: [R`$\dfrac{x+2}{2}$ n'est pas égal à $x$ : pour $x=4$, on obtient $3$.`]
+});
+
+extend("sec-equations", {
+  sections: [
+    ["Signe d'une expression affine", R`L'expression $ax+b$, avec $a\neq0$, s'annule en $-b/a$. Elle a le signe de $a$ à droite de cette valeur et le signe contraire à gauche. Ce résultat est la brique de tous les tableaux de signes : on place les valeurs charnières dans l'ordre croissant, une ligne par facteur, puis on applique la règle des signes colonne par colonne.`],
+    ["Les quotients", R`Un quotient est nul quand son numérateur est nul et son dénominateur non nul. Son signe se lit comme celui d'un produit, mais la valeur interdite est marquée d'une double barre et n'appartient jamais à l'ensemble des solutions. On ne multiplie pas les deux membres d'une inéquation par une expression dont le signe est inconnu.`],
+    ["Exemple rédigé : mettre un problème en équation", R`Un billet adulte coûte $4$ € de plus qu'un billet enfant ; deux adultes et trois enfants paient $43$ €. Notons $x$ le prix enfant : l'adulte coûte $x+4$. L'équation est $2(x+4)+3x=43$, soit $5x=35$ et $x=7$. Le billet enfant coûte $7$ €, l'adulte $11$ €. On vérifie : $22+21=43$.`],
+    ["Pour réussir le contrôle", R`Définir l'inconnue par une phrase, conclure avec l'ensemble des solutions, et vérifier une valeur. Pour une inéquation, la réponse est un intervalle ou une réunion d'intervalles : les crochets se justifient par l'inégalité large ou stricte.`]
+  ],
+  theorems: [
+    ["Produit nul", R`Un produit $AB$ est nul si et seulement si $A=0$ ou $B=0$.`, [["Sens direct", R`Si $AB=0$ et $A\neq0$, on divise par $A$ et l'on obtient $B=0$.`], ["Réciproque", R`Si l'un des facteurs est nul, le produit est nul.`]]],
+    ["Signe de ax + b", R`Pour $a\neq0$ et $x_0=-b/a$ : $ax+b$ a le signe de $a$ pour $x>x_0$ et le signe opposé pour $x<x_0$.`, [["Factorisation", R`$ax+b=a(x-x_0)$.`], ["Signe", R`$x-x_0$ est positif à droite de $x_0$ et négatif à gauche : on applique la règle des signes.`]]]
+  ],
+  methods: [R`Pour une inéquation produit ou quotient, tout ramener d'un côté avant le tableau de signes.`],
+  errors: [R`Inclure dans les solutions une valeur qui annule un dénominateur.`],
+  counter: [R`$x^2=9$ n'équivaut pas à $x=3$ : le nombre $-3$ convient aussi.`]
+});
+
+extend("sec-vectors", {
+  sections: [
+    ["La relation de Chasles et le parallélogramme", R`Pour tous points : $\overrightarrow{AB}+\overrightarrow{BC}=\overrightarrow{AC}$. Le quadrilatère $ABCD$ est un parallélogramme exactement lorsque $\overrightarrow{AB}=\overrightarrow{DC}$, ce qui équivaut à des diagonales de même milieu. Un vecteur représente un déplacement, indépendamment du point de départ.`],
+    ["Le déterminant", R`Pour $\vec u(x,y)$ et $\vec v(x',y')$, le déterminant est $xy'-yx'$. Il est nul exactement quand les vecteurs sont colinéaires. Il sert à démontrer un parallélisme, un alignement, ou à trouver la valeur d'un paramètre.`],
+    ["Exemple rédigé : nature d'un triangle", R`Avec $A(0,0)$, $B(4,0)$, $C(2,2)$ dans un repère orthonormé : $AB=4$, $AC=\sqrt8$, $BC=\sqrt8$. Le triangle est isocèle en $C$. De plus $AC^2+BC^2=16=AB^2$ : par la réciproque de Pythagore, il est aussi rectangle en $C$.`],
+    ["Pour réussir le contrôle", R`Écrire la formule avant de remplacer les coordonnées, respecter l'ordre « extrémité moins origine », et conclure par une phrase géométrique. Une figure à main levée permet de détecter un résultat invraisemblable.`]
+  ],
+  theorems: [
+    ["Coordonnées du milieu", R`Dans un repère, le milieu $I$ de $[AB]$ a pour coordonnées les moyennes de celles de $A$ et $B$.`, [["Définition", R`$I$ est le milieu lorsque $\overrightarrow{AI}=\overrightarrow{IB}$.`], ["Coordonnées", R`$x_I-x_A=x_B-x_I$ donne $x_I=(x_A+x_B)/2$, et de même pour l'ordonnée.`]]],
+    ["Distance dans un repère orthonormé", R`$AB=\sqrt{(x_B-x_A)^2+(y_B-y_A)^2}$.`, [["Triangle rectangle", R`Le point $C(x_B,y_A)$ forme avec $A$ et $B$ un triangle rectangle en $C$.`], ["Pythagore", R`$AB^2=AC^2+CB^2$, avec $AC=|x_B-x_A|$ et $CB=|y_B-y_A|$.`]]]
+  ],
+  methods: [R`Pour montrer qu'un quadrilatère est un parallélogramme, comparer deux vecteurs ou les milieux des diagonales.`],
+  errors: [R`Écrire $\overrightarrow{AB}=\overrightarrow{CD}$ au lieu de $\overrightarrow{DC}$ pour le parallélogramme $ABCD$.`],
+  counter: [R`Des diagonales de même longueur ne suffisent pas pour un rectangle : il faut aussi un parallélogramme.`]
+});
+
+extend("sec-functions", {
+  sections: [
+    ["Courbe représentative et lectures graphiques", R`La courbe de $f$ est l'ensemble des points $(x,f(x))$. L'image se lit sur l'axe des ordonnées, les antécédents sur l'axe des abscisses. Résoudre $f(x)=g(x)$ revient à chercher les abscisses des points d'intersection ; résoudre $f(x)<g(x)$, les abscisses où la première courbe est en dessous.`],
+    ["Parité et extremums", R`$f$ est paire si son ensemble de définition est symétrique et $f(-x)=f(x)$ : la courbe est symétrique par rapport à l'axe des ordonnées. Elle est impaire si $f(-x)=-f(x)$ : symétrie par rapport à l'origine. Un maximum est une valeur atteinte et jamais dépassée.`],
+    ["Exemple rédigé : trouver un minimum", R`Soit $f(x)=x^2-4x+7$. On écrit $f(x)=(x-2)^2+3$. Un carré est positif ou nul, donc $f(x)\ge3$ pour tout réel, avec égalité en $x=2$. Le minimum de $f$ est $3$, atteint en $2$. La fonction décroît avant $2$ et croît après.`],
+    ["Pour réussir le contrôle", R`Distinguer « l'image de » et « un antécédent de », préciser sur quel intervalle une variation est affirmée, et accompagner toute lecture graphique du mot « environ » quand la valeur n'est pas exacte.`]
+  ],
+  theorems: [
+    ["Variations d'une fonction affine", R`$x\mapsto mx+p$ est croissante si $m>0$ et décroissante si $m<0$.`, [["Différence", R`Pour $a<b$ : $f(b)-f(a)=m(b-a)$.`], ["Signe", R`$b-a>0$, donc la différence a le signe de $m$.`]]],
+    ["Variations de la fonction inverse", R`La fonction $x\mapsto1/x$ est décroissante sur $]0,+\infty[$.`, [["Différence", R`Pour $0<a<b$ : $\dfrac1b-\dfrac1a=\dfrac{a-b}{ab}$.`], ["Signe", R`Le numérateur est négatif et le dénominateur positif, donc $1/b<1/a$.`]]]
+  ],
+  methods: [R`Pour prouver $f(x)\ge m$, étudier le signe de $f(x)-m$ en le factorisant.`],
+  errors: [R`Lire les antécédents sur l'axe des ordonnées.`],
+  counter: [R`Une fonction peut ne pas être paire ni impaire : $x\mapsto x+1$.`]
+});
+
+extend("sec-probability", {
+  sections: [
+    ["Quartiles et dispersion", R`La série étant rangée par ordre croissant, le premier quartile $Q_1$ est la plus petite valeur telle qu'au moins un quart des données lui soient inférieures ou égales ; $Q_3$ correspond aux trois quarts. L'écart interquartile $Q_3-Q_1$ mesure la dispersion de la moitié centrale, sans être sensible aux valeurs extrêmes.`],
+    ["Pourcentages et évolutions", R`Augmenter de $t\%$ revient à multiplier par $1+t/100$ ; diminuer, par $1-t/100$. Des évolutions successives se composent en multipliant les coefficients, jamais en additionnant les pourcentages. Le taux d'évolution de $V_0$ à $V_1$ vaut $(V_1-V_0)/V_0$.`],
+    ["Exemple rédigé : au moins une fois", R`On lance trois fois une pièce équilibrée. Le contraire de « au moins un pile » est « trois faces ». Il y a $8$ issues équiprobables, dont une seule donne trois faces. La probabilité cherchée est $1-1/8=7/8$. Passer par le contraire évite d'énumérer sept cas.`],
+    ["Pour réussir le contrôle", R`Ranger la série avant toute recherche de médiane ou de quartile, préciser l'univers et l'hypothèse d'équiprobabilité, et vérifier qu'une probabilité est comprise entre $0$ et $1$.`]
+  ],
+  theorems: [
+    ["Probabilité d'une réunion", R`$P(A\cup B)=P(A)+P(B)-P(A\cap B)$.`, [["Comptage", R`En additionnant $P(A)$ et $P(B)$, les issues communes sont comptées deux fois.`], ["Correction", R`On retranche donc une fois $P(A\cap B)$.`]]],
+    ["Deux évolutions successives", R`Deux évolutions de coefficients $c_1$ et $c_2$ équivalent à une évolution de coefficient $c_1c_2$.`, [["Première", R`La valeur devient $c_1V$.`], ["Seconde", R`Elle devient ensuite $c_2(c_1V)=(c_1c_2)V$.`]]]
+  ],
+  methods: [R`Dresser un tableau à double entrée dès que deux caractères sont étudiés.`],
+  errors: [R`Additionner des pourcentages d'évolutions successives.`],
+  counter: [R`Une hausse de $50\%$ suivie d'une baisse de $50\%$ donne une baisse globale de $25\%$.`]
+});
+
+extend("sec-numbers", {
+  sections: [
+    ["Multiples, diviseurs et nombres premiers", R`Un entier $a$ est un multiple de $b$ s'il existe un entier $k$ avec $a=kb$. Un nombre premier a exactement deux diviseurs positifs : $1$ n'est pas premier. Tout entier supérieur à $1$ se décompose en produit de nombres premiers, ce qui permet de rendre une fraction irréductible et de comparer des diviseurs.`],
+    ["Valeurs approchées et encadrements", R`Un encadrement à $10^{-n}$ près donne deux décimaux dont l'écart est $10^{-n}$ entourant le nombre. Une valeur arrondie n'est pas la valeur exacte : on garde les valeurs exactes dans les calculs et l'on arrondit à la fin. La calculatrice affiche toujours un décimal, même pour un irrationnel.`],
+    ["Exemple rédigé : une condition de tolérance", R`Une pièce doit mesurer $25$ mm à $0{,}2$ mm près. La condition s'écrit $|L-25|\le0{,}2$, soit $L\in[24{,}8\,;25{,}2]$. Une pièce de $25{,}15$ mm est acceptée, une pièce de $24{,}7$ mm est refusée.`],
+    ["Pour réussir le contrôle", R`Donner le plus petit ensemble contenant un nombre après l'avoir simplifié, savoir passer de la valeur absolue à l'intervalle et inversement, et rédiger les preuves sur la parité avec les écritures $2k$ et $2k+1$.`]
+  ],
+  theorems: [
+    ["Valeur absolue et intervalle", R`Pour $r\ge0$ : $|x-a|\le r$ si et seulement si $x\in[a-r,a+r]$.`, [["Distance", R`$|x-a|\le r$ signifie que $x-a$ est compris entre $-r$ et $r$.`], ["Encadrement", R`On ajoute $a$ : $a-r\le x\le a+r$.`]]],
+    ["Carré d'un nombre pair", R`Pour un entier $n$, $n^2$ est pair si et seulement si $n$ est pair.`, [["Si n est pair", R`$n=2k$ donne $n^2=2(2k^2)$, pair.`], ["Si n est impair", R`$n=2k+1$ donne $n^2=2(2k^2+2k)+1$, impair.`]]]
+  ],
+  methods: [R`Pour montrer qu'un nombre est multiple de $a$, le mettre sous la forme $a\times$ entier.`],
+  errors: [R`Croire que $1$ est un nombre premier.`],
+  counter: [R`La somme de deux nombres irrationnels peut être rationnelle : $\sqrt2+(-\sqrt2)=0$.`]
+});
+
+/* ═════════ Cours de Première étoffés ═════════ */
+extend("pre-quadratic", {
+  sections: [
+    ["La parabole", R`La courbe de $ax^2+bx+c$ est une parabole de sommet $(\alpha,f(\alpha))$ avec $\alpha=-b/(2a)$, symétrique par rapport à la droite $x=\alpha$. Elle est tournée vers le haut si $a>0$, vers le bas si $a<0$. Le sommet donne donc le minimum ou le maximum.`],
+    ["Choisir la bonne forme", R`La forme développée donne $f(0)=c$ ; la forme canonique donne l'extremum ; la forme factorisée donne les racines et le signe. Une racine évidente comme $1$ ou $-1$ évite le discriminant : l'autre s'obtient avec le produit $c/a$.`],
+    ["Exemple rédigé : un problème d'optimisation", R`On dispose de $40$ m de clôture pour un enclos rectangulaire adossé à un mur. Notons $x$ la largeur : la longueur vaut $40-2x$ et l'aire $A(x)=x(40-2x)=-2(x-10)^2+200$. L'aire est maximale pour $x=10$ m : l'enclos mesure $10$ m sur $20$ m et couvre $200$ m².`],
+    ["Pour réussir le contrôle", R`Vérifier que le coefficient de $x^2$ est non nul avant de calculer $\Delta$, justifier le signe par la règle « du signe de $a$ à l'extérieur des racines », et traiter les équations à paramètre en séparant les cas.`]
+  ],
+  theorems: [
+    ["Forme canonique", R`Pour $a\neq0$ : $ax^2+bx+c=a\left(x+\dfrac b{2a}\right)^2-\dfrac{b^2-4ac}{4a}$.`, [["Mise en facteur", R`$ax^2+bx+c=a\left(x^2+\dfrac ba x\right)+c$.`], ["Compléter le carré", R`$x^2+\dfrac bax=\left(x+\dfrac b{2a}\right)^2-\dfrac{b^2}{4a^2}$, puis on regroupe les constantes.`]]],
+    ["Résolution selon le discriminant", R`L'équation $ax^2+bx+c=0$ a deux solutions si $\Delta>0$, une si $\Delta=0$, aucune réelle si $\Delta<0$.`, [["Réécriture", R`Elle équivaut à $\left(x+\dfrac b{2a}\right)^2=\dfrac{\Delta}{4a^2}$.`], ["Conclusion", R`Un carré vaut un nombre positif de deux façons, zéro d'une seule, et ne vaut jamais un nombre négatif.`]]]
+  ],
+  methods: [R`Pour une inéquation, ramener à zéro d'un côté avant d'étudier le signe.`],
+  errors: [R`Oublier le signe de $a$ dans le tableau de signes.`],
+  counter: [R`$-x^2-1$ n'a pas de racine et reste strictement négatif : l'absence de racine ne signifie pas « positif ».`]
+});
+
+extend("pre-scalar", {
+  sections: [
+    ["Règles de calcul", R`Le produit scalaire est symétrique et se développe comme un produit : $(\vec u+\vec v)\cdot\vec w=\vec u\cdot\vec w+\vec v\cdot\vec w$ et $(k\vec u)\cdot\vec v=k(\vec u\cdot\vec v)$. On en déduit $\|\vec u+\vec v\|^2=\|\vec u\|^2+2\vec u\cdot\vec v+\|\vec v\|^2$.`],
+    ["La projection orthogonale", R`Si $H$ est le projeté de $C$ sur $(AB)$, alors $\overrightarrow{AB}\cdot\overrightarrow{AC}=\overrightarrow{AB}\cdot\overrightarrow{AH}$. Ce nombre vaut $AB\times AH$ si $H$ est du même côté que $B$ par rapport à $A$, et son opposé sinon. C'est la méthode la plus rapide dans les figures usuelles.`],
+    ["Exemple rédigé : un ensemble de points", R`Soit $AB=6$ et $I$ le milieu. Cherchons les points $M$ tels que $\overrightarrow{MA}\cdot\overrightarrow{MB}=16$. Comme $\overrightarrow{MA}\cdot\overrightarrow{MB}=MI^2-IA^2=MI^2-9$, la condition équivaut à $MI^2=25$. L'ensemble est le cercle de centre $I$ et de rayon $5$.`],
+    ["Pour réussir le contrôle", R`Choisir la formule selon les données et le dire, ne pas oublier qu'un produit scalaire peut être négatif, et conclure sur un angle en tenant compte du signe du cosinus.`]
+  ],
+  theorems: [
+    ["Transformation de MA·MB", R`Si $I$ est le milieu de $[AB]$ : $\overrightarrow{MA}\cdot\overrightarrow{MB}=MI^2-\dfrac{AB^2}4$.`, [["Chasles", R`$\overrightarrow{MA}=\overrightarrow{MI}+\overrightarrow{IA}$ et $\overrightarrow{MB}=\overrightarrow{MI}-\overrightarrow{IA}$.`], ["Développement", R`Le produit vaut $MI^2-IA^2$, avec $IA=AB/2$.`]]],
+    ["Orthogonalité et coordonnées", R`En repère orthonormé, $\vec u(x,y)$ et $\vec v(x',y')$ sont orthogonaux si et seulement si $xx'+yy'=0$.`, [["Caractérisation", R`L'orthogonalité équivaut à $\vec u\cdot\vec v=0$.`], ["Coordonnées", R`Dans un repère orthonormé, $\vec u\cdot\vec v=xx'+yy'$.`]]]
+  ],
+  methods: [R`Pour démontrer une perpendicularité sans repère, décomposer les vecteurs avec Chasles puis développer.`],
+  errors: [R`Utiliser $xx'+yy'$ dans un repère non orthonormé.`],
+  counter: [R`$\vec u\cdot\vec v=\vec u\cdot\vec w$ n'implique pas $\vec v=\vec w$.`]
+});
+
+extend("pre-sequences", {
+  sections: [
+    ["Étudier le sens de variation", R`Trois méthodes : étudier le signe de $u_{n+1}-u_n$ ; comparer $u_{n+1}/u_n$ à $1$ lorsque tous les termes sont strictement positifs ; si $u_n=f(n)$, utiliser les variations de $f$ sur $[0,+\infty[$.`],
+    ["Les suites arithmético-géométriques", R`Pour $u_{n+1}=au_n+b$ avec $a\neq1$, on cherche $\ell$ tel que $\ell=a\ell+b$. La suite $v_n=u_n-\ell$ est géométrique de raison $a$ : on en déduit $u_n=\ell+a^n(u_0-\ell)$. Ces suites modélisent un pourcentage d'évolution suivi d'un ajout fixe.`],
+    ["Exemple rédigé : somme de termes", R`Calculons $S=5+8+11+\dots+62$. C'est une suite arithmétique de raison $3$. Le nombre de termes vaut $(62-5)/3+1=20$. La somme est le nombre de termes multiplié par la moyenne des extrêmes : $S=20\times(5+62)/2=670$.`],
+    ["Pour réussir le contrôle", R`Préciser le premier terme et son indice, compter les termes d'une somme, et justifier la nature d'une suite par une égalité vraie pour tout $n$, pas sur les premiers termes seulement.`]
+  ],
+  theorems: [
+    ["Terme général arithmétique", R`Si $u_{n+1}=u_n+r$ pour tout $n$, alors $u_n=u_0+nr$.`, [["Écritures", R`$u_1-u_0=r$, $u_2-u_1=r$, et ainsi de suite jusqu'à $u_n-u_{n-1}=r$.`], ["Somme", R`En additionnant, les termes intermédiaires se simplifient : $u_n-u_0=nr$.`]]],
+    ["Somme des termes d'une suite arithmétique", R`La somme de termes consécutifs vaut le nombre de termes multiplié par la moyenne du premier et du dernier.`, [["Deux ordres", R`On écrit la somme à l'endroit puis à l'envers.`], ["Colonnes", R`Chaque colonne a la même somme, premier plus dernier : le double de la somme vaut ce nombre multiplié par le nombre de termes.`]]]
+  ],
+  methods: [R`Reconnaître une évolution à taux constant comme une suite géométrique.`],
+  errors: [R`Écrire $u_n=u_1+nr$ au lieu de $u_1+(n-1)r$.`],
+  counter: [R`$1,2,4,7$ n'est ni arithmétique ni géométrique, bien que croissante.`]
+});
+
+extend("pre-derivative", {
+  sections: [
+    ["Dérivées usuelles et composées affines", R`À connaître : $(x^n)'=nx^{n-1}$, $(1/x)'=-1/x^2$, $(\sqrt x)'=1/(2\sqrt x)$ pour $x>0$. Pour une composée avec une fonction affine, $\big(g(ax+b)\big)'=a\,g'(ax+b)$. On précise toujours l'ensemble de dérivabilité.`],
+    ["Le plan d'étude d'une fonction", R`Domaine de définition ; calcul de la dérivée ; factorisation ; signe ; tableau de variations avec les valeurs aux points remarquables ; tangentes demandées. Une dérivée non factorisée est rarement exploitable.`],
+    ["Exemple rédigé : une étude complète", R`Soit $f(x)=x+1/x$ sur $]0,+\infty[$. On a $f'(x)=1-1/x^2=(x-1)(x+1)/x^2$. Sur le domaine, le signe est celui de $x-1$. La fonction décroît sur $]0,1]$ puis croît : son minimum est $f(1)=2$. Ainsi $x+1/x\ge2$ pour tout $x>0$.`],
+    ["Pour réussir le contrôle", R`Justifier les variations par le signe de la dérivée sur un intervalle, ne pas confondre $f(a)$ et $f'(a)$, et vérifier qu'une dérivée nulle change bien de signe avant d'annoncer un extremum.`]
+  ],
+  theorems: [
+    ["Dérivée d'une somme", R`Si $u$ et $v$ sont dérivables en $a$, alors $u+v$ l'est et $(u+v)'(a)=u'(a)+v'(a)$.`, [["Taux", R`Le taux de variation de $u+v$ est la somme des taux de $u$ et de $v$.`], ["Limite", R`La limite d'une somme est la somme des limites.`]]],
+    ["Dérivée de la fonction inverse", R`Pour $a\neq0$ : la dérivée de $1/x$ en $a$ vaut $-1/a^2$.`, [["Taux", R`$\dfrac1h\left(\dfrac1{a+h}-\dfrac1a\right)=\dfrac{-1}{a(a+h)}$.`], ["Limite", R`Quand $h\to0$, on obtient $-1/a^2$.`]]]
+  ],
+  methods: [R`Pour une optimisation, traduire en fonction, préciser le domaine, étudier les variations puis répondre dans le contexte.`],
+  errors: [R`Écrire que la dérivée d'un quotient est le quotient des dérivées.`],
+  counter: [R`$\sqrt x$ est définie en $0$ sans y être dérivable.`]
+});
+
+extend("pre-exponential", {
+  sections: [
+    ["Variations et courbe", R`L'exponentielle est strictement positive et strictement croissante. On a $e^0=1$ et $e^1=e\approx2{,}718$. Sa tangente en $0$ est $y=x+1$. On en déduit : $e^a<e^b$ équivaut à $a<b$, ce qui résout équations et inéquations.`],
+    ["Dériver et modéliser", R`La dérivée de $x\mapsto e^{ax+b}$ est $ae^{ax+b}$. Une fonction $t\mapsto Ce^{kt}$ modélise une croissance ($k>0$) ou une décroissance ($k<0$) : sur des durées égales, elle est multipliée par un même facteur. Les valeurs $e^{kn}$ forment une suite géométrique de raison $e^k$.`],
+    ["Exemple rédigé : lire le cercle trigonométrique", R`Cherchons cosinus et sinus de $5\pi/6$. On écrit $5\pi/6=\pi-\pi/6$. Le point est le symétrique, par rapport à l'axe des ordonnées, de celui d'angle $\pi/6$. Donc $\cos(5\pi/6)=-\sqrt3/2$ et $\sin(5\pi/6)=1/2$.`],
+    ["Pour réussir le contrôle", R`Factoriser par une exponentielle pour étudier un signe, car elle ne s'annule jamais. Connaître les valeurs remarquables en $0$, $\pi/6$, $\pi/4$, $\pi/3$ et $\pi/2$, et les retrouver ailleurs par symétrie.`]
+  ],
+  theorems: [
+    ["Stricte positivité", R`Pour tout réel $x$, $e^x>0$.`, [["Carré", R`$e^x=e^{x/2}\times e^{x/2}=(e^{x/2})^2\ge0$.`], ["Non nul", R`$e^x\times e^{-x}=1$, donc $e^x$ n'est jamais nul.`]]],
+    ["Identité trigonométrique", R`Pour tout réel $x$ : $\cos^2x+\sin^2x=1$.`, [["Point du cercle", R`Le point associé à $x$ a pour coordonnées $(\cos x,\sin x)$.`], ["Distance", R`Il est à la distance $1$ de l'origine : la somme des carrés des coordonnées vaut $1$.`]]]
+  ],
+  methods: [R`Pour étudier le signe d'un produit contenant $e^x$, ne regarder que les autres facteurs.`],
+  errors: [R`Croire que $\cos(a+b)=\cos a+\cos b$.`],
+  counter: [R`$e^{x^2}$ n'est pas égal à $(e^x)^2$ : pour $x=3$, les exposants sont $9$ et $6$.`]
+});
+
+extend("pre-probability", {
+  sections: [
+    ["Indépendance et répétitions", R`Deux événements sont indépendants lorsque la réalisation de l'un ne modifie pas la probabilité de l'autre : $P_A(B)=P(B)$ quand $P(A)>0$. Dans un tirage avec remise, les tirages sont indépendants ; sans remise, la composition change et les probabilités des branches aussi.`],
+    ["Espérance, variance et écart type", R`$E(X)=\sum x_ip_i$ est la valeur moyenne attendue. La variance $V(X)=\sum(x_i-E(X))^2p_i$ mesure la dispersion autour de cette moyenne, et l'écart type $\sigma=\sqrt{V(X)}$ s'exprime dans la même unité que $X$. On a $E(aX+b)=aE(X)+b$.`],
+    ["Exemple rédigé : décider d'un jeu", R`On gagne $9$ € avec probabilité $0{,}1$ et l'on perd $1$ € sinon. L'espérance vaut $9\times0{,}1-1\times0{,}9=0$ : le jeu est équitable. La variance vaut $81\times0{,}1+1\times0{,}9=9$ et l'écart type $3$ € : les résultats individuels restent très dispersés.`],
+    ["Pour réussir le contrôle", R`Nommer les événements, dessiner l'arbre complet, écrire la formule avant le calcul et vérifier que la somme des probabilités d'une loi vaut $1$.`]
+  ],
+  theorems: [
+    ["Formule du produit", R`Si $P(A)>0$ : $P(A\cap B)=P(A)\,P_A(B)$.`, [["Définition", R`$P_A(B)=P(A\cap B)/P(A)$.`], ["Produit", R`On multiplie les deux membres par $P(A)$.`]]],
+    ["Linéarité de l'espérance (transformation affine)", R`$E(aX+b)=aE(X)+b$.`, [["Définition", R`$E(aX+b)=\sum(ax_i+b)p_i$.`], ["Séparation", R`Cela vaut $a\sum x_ip_i+b\sum p_i$, avec $\sum p_i=1$.`]]]
+  ],
+  methods: [R`Pour « au moins un », calculer la probabilité du contraire.`],
+  errors: [R`Additionner des probabilités le long d'un chemin au lieu de les multiplier.`],
+  counter: [R`Deux variables de même espérance peuvent avoir des dispersions très différentes.`]
+});
+
+extend("pre-geometry", {
+  sections: [
+    ["Passer d'une description à l'autre", R`Une droite peut être donnée par deux points, un point et un vecteur directeur, un point et un vecteur normal, ou une équation. De $ax+by+c=0$ on lit le vecteur normal $(a,b)$ et le vecteur directeur $(-b,a)$. Si $b\neq0$, l'équation réduite est $y=-\dfrac abx-\dfrac cb$.`],
+    ["Positions relatives", R`Deux droites sont parallèles lorsque leurs vecteurs normaux sont colinéaires, perpendiculaires lorsqu'ils sont orthogonaux. Pour une droite et un cercle, on substitue : le discriminant de l'équation obtenue indique deux points communs, un seul (tangente) ou aucun.`],
+    ["Exemple rédigé : tangente à un cercle", R`Le cercle de centre $\Omega(1,2)$ passe par $A(4,6)$. La tangente en $A$ est perpendiculaire au rayon : $\overrightarrow{\Omega A}(3,4)$ est un vecteur normal. Son équation est $3(x-4)+4(y-6)=0$, soit $3x+4y-36=0$.`],
+    ["Pour réussir le contrôle", R`Vérifier une équation avec les points connus, compléter les carrés proprement, et distinguer le rayon de son carré.`]
+  ],
+  theorems: [
+    ["Équation d'un cercle", R`$M(x,y)$ est sur le cercle de centre $\Omega(x_0,y_0)$ et de rayon $r$ si et seulement si $(x-x_0)^2+(y-y_0)^2=r^2$.`, [["Distance", R`$M$ est sur le cercle quand $\Omega M=r$, soit $\Omega M^2=r^2$ car les deux nombres sont positifs.`], ["Coordonnées", R`$\Omega M^2=(x-x_0)^2+(y-y_0)^2$.`]]],
+    ["Vecteur normal d'une droite", R`La droite $ax+by+c=0$ admet $(a,b)$ pour vecteur normal en repère orthonormé.`, [["Direction", R`$(-b,a)$ dirige la droite.`], ["Orthogonalité", R`$a\times(-b)+b\times a=0$.`]]]
+  ],
+  methods: [R`Pour un projeté orthogonal, paramétrer la perpendiculaire puis chercher l'intersection.`],
+  errors: [R`Lire le centre avec le mauvais signe dans $(x-x_0)^2$.`],
+  counter: [R`$x^2+y^2-2x+1=0$ ne définit qu'un point, et non un cercle.`]
+});
 })();
