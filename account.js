@@ -25,19 +25,23 @@
  const hideWelcome=()=>{if(welcome)welcome.hidden=true};
  const showAccount=()=>{modal.hidden=false;document.getElementById("accountEmail")?.focus()};
  const hideAccount=()=>{modal.hidden=true};
- let client=null,session=null,syncTimer=null,premiumActiveState=false;
+ let client=null,session=null,syncTimer=null,premiumActiveState=false,recovering=false;
  const ready=()=>cfg.accountsEnabled===true&&!!(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase?.createClient);
  const message=t=>{if(status)status.textContent=t};
  const firstNameOf=s=>String(s?.user?.user_metadata?.first_name||s?.user?.user_metadata?.full_name||s?.user?.user_metadata?.name||"").trim()||String(readProfile().firstName||"").trim();
  const STORE=window.MathEvoStore;
  const SYNC_META_KEY="maths2_sync_v1";
  const readSyncMeta=()=>{try{return JSON.parse(localStorage.getItem(SYNC_META_KEY)||"null")}catch{return null}};
+ // Données qui ne quittent jamais l'appareil : photos de sujets et de copies, pages manuscrites, copies en cours.
+ const LOCAL_ONLY=["notes","activeExam","activeColle","examDraft","colleDraft"];
+ const forCloud=state=>{const copy={...state};for(const key of LOCAL_ONLY)delete copy[key];return copy;};
  let syncing=false;
  const runSync=async()=>{
    const userId=session.user.id;
    const loaded=STORE.load(localStorage,()=>({}));
    if(loaded.problem)throw new Error("la sauvegarde locale est illisible");
-   const local=loaded.state;
+   // Les photos (sujets importés, pages manuscrites) restent sur l'appareil : seule la progression est envoyée.
+   const local=forCloud(loaded.state);
    const {data:cloud,error}=await client.from("user_progress").select("state,updated_at").eq("user_id",userId).maybeSingle();
    if(error)throw error;
    const action=STORE.decideSync({local,cloud,meta:readSyncMeta(),userId});
@@ -45,9 +49,11 @@
    if(action==="conflict"){message("Synchronisation suspendue : cet appareil et ton compte contiennent des progressions différentes. Rien n'a été écrasé. Exporte une sauvegarde avant de choisir.");return;}
    if(action==="pull"){
      if(!STORE.backupBeforeReplace(localStorage))throw new Error("copie de secours impossible, rien n'a été remplacé");
-     const saved=STORE.persist(localStorage,cloud.state);
+     const merged={...cloud.state};
+     for(const key of LOCAL_ONLY)if(key in loaded.state)merged[key]=loaded.state[key];
+     const saved=STORE.persist(localStorage,merged);
      if(!saved.ok)throw saved.error;
-     remember(cloud.state,cloud.updated_at);
+     remember(forCloud(merged),cloud.updated_at);
      document.dispatchEvent(new CustomEvent("maths2:state-replaced"));
      message("Progression de ton compte restaurée sur cet appareil.");return;
    }
@@ -132,6 +138,71 @@
      message(ready()?"Connecte-toi pour retrouver ton compte.":"La création de compte n'est pas disponible pour le moment. Le mode invité reste accessible.");
    }
  };
+ const recoveryForm=document.getElementById("accountRecovery");
+ function showRecovery(){
+   showAccount();
+   if(form)form.hidden=true;
+   if(signed)signed.hidden=true;
+   if(recoveryForm)recoveryForm.hidden=false;
+   message("Choisis un nouveau mot de passe pour ton compte.");
+   document.getElementById("recoveryPassword")?.focus();
+ }
+ recoveryForm?.addEventListener("submit",async e=>{
+   e.preventDefault();
+   const first=document.getElementById("recoveryPassword").value,second=document.getElementById("recoveryPasswordAgain").value;
+   if(first.length<8){message("Le mot de passe doit contenir au moins 8 caractères.");return;}
+   if(first!==second){message("Les deux mots de passe ne sont pas identiques.");return;}
+   const button=document.getElementById("recoverySave");if(button)button.disabled=true;
+   const {error}=await client.auth.updateUser({password:first});
+   if(button)button.disabled=false;
+   if(error){message(/same|different/i.test(error.message)?"Choisis un mot de passe différent de l'ancien.":"Le mot de passe n'a pas pu être changé : "+error.message);return;}
+   recovering=false;recoveryForm.hidden=true;recoveryForm.reset();
+   const {data}=await client.auth.getSession();
+   await refresh(data.session);
+   message("Mot de passe changé. Tu es connecté.");
+ });
+ document.getElementById("accountForgot")?.addEventListener("click",async()=>{
+   if(!client){message("Le service de compte n'est pas disponible.");return;}
+   const email=document.getElementById("accountEmail").value.trim();
+   if(!/^\S+@\S+\.\S+$/.test(email)){message("Saisis ton adresse e-mail ci-dessus, puis clique de nouveau sur « Mot de passe oublié ».");document.getElementById("accountEmail")?.focus();return;}
+   const button=document.getElementById("accountForgot");if(button)button.disabled=true;
+   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+   // Même réponse que le compte existe ou non : on ne révèle pas quelles adresses sont inscrites.
+   if(error&&/rate|seconds|too many|limit/i.test(error.message))message("Trop de demandes pour le moment. Réessaie dans quelques minutes.");
+   else if(error)message("L'e-mail n'a pas pu être envoyé. Réessaie plus tard.");
+   else message("Si un compte existe pour cette adresse, un e-mail avec un lien vient d'être envoyé. Pense à regarder tes courriers indésirables.");
+   setTimeout(()=>{if(button)button.disabled=false;},30000);
+ });
+ // Signalement d'une erreur.
+ const reportModal=document.getElementById("reportModal"),reportStatus=document.getElementById("reportStatus");
+ const closeReport=()=>{if(reportModal)reportModal.hidden=true;};
+ document.getElementById("reportOpen")?.addEventListener("click",()=>{
+   if(!reportModal)return;
+   reportModal.hidden=false;
+   if(reportStatus)reportStatus.textContent=session?"":"Connecte-toi à ton compte pour envoyer un signalement.";
+   document.getElementById("reportText")?.focus();
+ });
+ document.getElementById("reportClose")?.addEventListener("click",closeReport);
+ document.getElementById("reportCancel")?.addEventListener("click",closeReport);
+ reportModal?.addEventListener("click",e=>{if(e.target===reportModal)closeReport();});
+ document.getElementById("reportSend")?.addEventListener("click",async()=>{
+   const text=String(document.getElementById("reportText").value||"").trim();
+   if(!session){if(reportStatus)reportStatus.textContent="Connecte-toi à ton compte pour envoyer un signalement.";hideReportThenAccount();return;}
+   if(text.length<5){if(reportStatus)reportStatus.textContent="Décris l'erreur en quelques mots (5 caractères minimum).";return;}
+   const where=(document.getElementById("crumb")?.textContent||"").trim()+" "+location.hash;
+   const button=document.getElementById("reportSend");if(button)button.disabled=true;
+   try{
+     await window.Maths2Account.report(document.getElementById("reportKind").value,"[Page : "+where.trim()+"] "+text);
+     document.getElementById("reportText").value="";
+     if(reportStatus)reportStatus.textContent="Merci, ton signalement est envoyé.";
+     setTimeout(closeReport,1400);
+   }catch(error){if(reportStatus)reportStatus.textContent="Envoi impossible : "+error.message;}
+   finally{if(button)button.disabled=false;}
+ });
+ function hideReportThenAccount(){closeReport();showAccount();message("Connecte-toi pour envoyer ton signalement, puis recommence.");}
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&reportModal&&!reportModal.hidden)closeReport();});
+ // Lien de réinitialisation expiré ou déjà utilisé.
+ if(/error_code=otp_expired|error_description=/.test(location.hash)){setTimeout(()=>{showAccount();message("Ce lien n'est plus valable. Clique sur « Mot de passe oublié » pour en recevoir un nouveau.");},400);}
  open.addEventListener("click",showAccount);
  close?.addEventListener("click",hideAccount);
  modal.addEventListener("click",e=>{if(e.target===modal)hideAccount()});
@@ -252,10 +323,15 @@
    const {error}=await client.auth.updateUser({data:{preferences}});
    if(error)throw error;
  };
- window.Maths2Account={savePreferences,get email(){return session?.user?.email||""},get isPremium(){return premiumActiveState===true},get accessToken(){return session?.access_token||null},sync:syncProgress,scheduleSync:()=>{clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncProgress(),1800)},checkout:async plan=>callWorker("/api/checkout",{plan})};
+ window.Maths2Account={savePreferences,report:(category,text)=>callWorker("/api/feedback",{category,rating:3,message:text}),get email(){return session?.user?.email||""},get isPremium(){return premiumActiveState===true},get accessToken(){return session?.access_token||null},sync:syncProgress,scheduleSync:()=>{clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncProgress(),1800)},checkout:async plan=>callWorker("/api/checkout",{plan})};
  if(ready()){
    client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
-   client.auth.onAuthStateChange((_event,s)=>{refresh(s)});
+   client.auth.onAuthStateChange((event,s)=>{
+     if(event==="PASSWORD_RECOVERY"){recovering=true;showRecovery();}
+     refresh(s);
+   });
+   // Retour à l'application : si un autre appareil a avancé, la progression est mise à jour.
+   document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncProgress();});
    client.auth.getSession().then(async({data})=>{
      await refresh(data.session);
      if(!data.session&&!readProfile().firstName)showWelcome();

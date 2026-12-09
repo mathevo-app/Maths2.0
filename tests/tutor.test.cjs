@@ -131,7 +131,8 @@ test("diagnostic : état par étape, blocage et choix des questions", () => {
   const verdict = S.conclude("eigenvalues", { eigenvector: true, charpoly: "unsure", eigenspace: false, criterion: false });
   assert.equal(verdict.blocking.id, "eigenspace");
   assert.equal(verdict.unsure[0].id, "charpoly");
-  assert.equal(S.checkQuestion([], "probability"), null);
+  assert.equal(S.checkQuestion([], "chapitre-inexistant"), null);
+  assert.ok(S.has("sec-calcul") && S.has("term-limits") && S.has("spe-differential"), "chapitres de tous les niveaux");
   assert.equal(S.find("q:lim-thm-1").chapter, "limits");
 });
 

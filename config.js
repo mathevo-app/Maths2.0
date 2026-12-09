@@ -4,7 +4,7 @@
    Ne jamais placer ici SUPABASE_SERVICE_ROLE_KEY, STRIPE_SECRET_KEY ou un secret webhook. */
 window.MATHS2_CONFIG={
  accountsEnabled:true, // Authentification Supabase activée.
- progressSyncEnabled:false, // Synchronisation cloud en attente de validation SQL/RLS.
+ progressSyncEnabled:true, // Synchronisation de la progression entre appareils (compte connecté).
  supabaseUrl:"https://oppuxvbxojfqalbvchtq.supabase.co",
  supabaseAnonKey:"sb_publishable_MbjibQDvS64A08v5Qy-oww_uK8EFduq",
  workerUrl:"https://mathevo-billing.freitasaguiarfabien.workers.dev"

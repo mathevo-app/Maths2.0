@@ -200,6 +200,22 @@ function renderDashboard(){
  ADAPT_UI.renderCockpit(adaptiveContext());
 }
 /* Les trois questions du tableau de bord : ce que je maîtrise, ce qu'il reste, quoi faire maintenant. */
+/* Progression globale : chaque notion compte selon son niveau (fragile, en cours, acquise, maîtrisée). */
+function masteryRatio(){
+ const weight={unassessed:0,emerging:.2,developing:.5,proficient:.9,secure:1};
+ let total=0;
+ for(const topic of TOPICS){
+  if(adaptiveOn())total+=weight[ADAPT.estimate(state.adaptive,topic.id).level]||0;
+  else total+=mastered(topic.id)?1:(state.attempts[topic.id]?.independent>=1?.4:0);
+ }
+ return TOPICS.length?Math.min(1,total/TOPICS.length):0;
+}
+/* Barre rouge au départ, qui vire à l'orange, au jaune puis au vert franc à mesure que l'élève progresse. */
+function masteryMeter(){
+ const ratio=masteryRatio(),percent=Math.round(ratio*100),hue=Math.round(ratio*130);
+ const width=Math.max(5,percent);
+ return '<div class="mastery-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'" aria-label="Progression globale"><span style="width:'+width+'%;--hue:'+hue+'"></span></div><small class="mastery-caption"><b>'+percent+' %</b> de ta progression globale</small>';
+}
 function renderSummary(){
  const host=$("#homeSummary");if(!host)return;
  const known=TOPICS.filter(t=>mastered(t.id)),due=dueTopics();
@@ -208,7 +224,7 @@ function renderSummary(){
  const names=list=>'<ul>'+list.slice(0,3).map(t=>'<li><button type="button" data-summary-course="'+t.id+'">'+esc(t.title)+'</button></li>').join("")+(list.length>3?'<li class="subtle">et '+(list.length-3)+' autre(s)</li>':'')+'</ul>';
  const card=(key,label,title,body)=>'<article class="panel summary-card" data-summary="'+key+'"><div class="eyebrow">'+label+'</div><h3>'+esc(title)+'</h3>'+body+'</article>';
  const rec=currentRecommendation(),fallback=rec?null:chooseNextTopic();
- host.innerHTML=card("known","CE QUE JE MAÎTRISE",known.length+" notion(s) sur "+TOPICS.length,known.length?names(known):'<p class="subtle">Pas encore : une notion est acquise après deux exercices différents réussis seul.</p>')+
+ host.innerHTML=card("known","CE QUE JE MAÎTRISE",known.length+" notion(s) sur "+TOPICS.length,masteryMeter()+(known.length?names(known):'<p class="subtle">Pas encore : une notion est acquise après deux exercices différents réussis seul.</p>'))+
   card("todo","CE QUE JE DOIS TRAVAILLER",todo.length?todo.length+" notion(s)":"Rien d’urgent",todo.length?names(todo)+'<small>'+fragile.length+' fragile(s) · '+due.length+' révision(s) due(s)</small>':'<p class="subtle">Aucune lacune repérée ni révision due pour le moment.</p>')+
   card("next","MA PROCHAINE ACTION",rec?rec.topic.title:fallback?fallback.title:"Entretenir mes acquis",(rec?'<p>'+esc(rec.questionType+" · "+rec.exercise.difficulty)+'</p><small>Les raisons sont détaillées juste en dessous.</small>':'<p class="subtle">Choisis un exercice pour avancer.</p>')+'<button class="btn primary" type="button" id="summaryStart">Commencer →</button>');
  host.querySelectorAll("[data-summary-course]").forEach(b=>b.onclick=()=>adaptiveContext().openCourse(b.dataset.summaryCourse));
@@ -378,7 +394,7 @@ function renderExercises(){
   themes.innerHTML='<button type="button" class="course-back study-flow-back" data-ex-back-levels>'+backLabel+'</button>'+tabs+'<div class="exercise-level-intro"><b>Choisis un domaine</b><span>'+esc(activeExerciseTrack||activeExerciseLevel)+'</span></div>'+categories.map(c=>{
    const count=EXERCISES.filter(e=>e.category===c.name&&levelMatch(e)).length;
    return '<button type="button" class="course-theme-card exercise-level-card" data-ex-category="'+c.name+'"><span class="course-theme-symbol">'+c.icon+'</span><span><b>'+c.name+'</b><small>'+c.desc+'</small></span><i>'+count+' exercice(s) →</i></button>';
-  }).join("")+(LYCEE_LEVELS.includes(activeExerciseLevel)?'<button type="button" class="course-theme-card exercise-level-card study-exam-entry" data-ex-open-exams><span class="course-theme-symbol">▣</span><span><b>Examens</b><small>Sujets de mathématiques mêlant analyse et algèbre</small></span><i>Accéder aux examens →</i></button>':"");
+  }).join("")+(LYCEE_LEVELS.includes(activeExerciseLevel)?'<button type="button" class="course-theme-card exercise-level-card study-exam-entry" data-ex-open-exams><span class="course-theme-symbol">▣</span><span><b>Examens</b><small>'+(activeExerciseLevel==="Seconde"?"Un sujet de Seconde inédit, créé par l’IA pour ton niveau (Premium)":"Annales du bac et sujets inédits créés par l’IA")+'</small></span><i>Accéder aux examens →</i></button>':"");
   return;
  }
  if(activeExerciseStage==="actions"){
@@ -460,11 +476,39 @@ function renderExerciseBrowser(){
  if(activeExercise&&list.some(e=>e.id===activeExercise))renderExercise(activeExercise);
  else if(!activeExercise)$("#exerciseDetail").innerHTML='<div class="empty-state"><span>⌘</span><h3>Choisis un exercice</h3><p>Les exercices de niveau '+esc(diff.toLowerCase())+' apparaissent ici.</p></div>';
 }
+// Examens : la page s'adapte au niveau (pas de concours au lycée, uniquement un sujet généré par l'IA en Seconde).
+const LYCEE_EXAM_LEVELS=["Seconde","Première","Terminale"];
+function setExamLevels(levels,selected){
+ const select=$("#examLevel");if(!select)return;
+ select.innerHTML=levels.map(l=>"<option>"+esc(l)+"</option>").join("");
+ select.value=levels.includes(selected)?selected:levels[0];
+}
+function configureExamPage(){
+ const level=$("#examLevel")?.value||"L1",lycee=LYCEE_EXAM_LEVELS.includes(level),seconde=level==="Seconde";
+ const show=(selector,on)=>$$(selector).forEach(node=>{node.hidden=!on;});
+ show("#officialSubjects",!seconde);
+ show(".exam-import-panel",!seconde);
+ show("#view-exams [data-exam-kind=concours]",!lycee);
+ show("#view-exams [data-exam-kind=bac]",lycee);
+ const bac=$("#view-exams [data-exam-kind=bac]");
+ if(bac){const name=bac.querySelector("b"),note=bac.querySelector("small");if(name)name.textContent="Bac de maths";if(note)note.textContent="Annales officielles de mathématiques · Éduscol";}
+ const title=$("#officialTitle");if(title)title.textContent=lycee?"Les sujets du bac de mathématiques":"Accéder aux sujets des examens et concours";
+ const intro=$("#examIntro");
+ if(intro)intro.textContent=seconde?"Un sujet inédit de Seconde, créé par l’IA pour ton niveau, puis corrigé avec un barème détaillé (Premium).":lycee?"Travaille sur les annales du bac, importe une épreuve courte ou demande à MathEvo un sujet inédit adapté à ton niveau.":"Travaille sur de vrais sujets, importe une épreuve courte ou demande à MathEvo de créer un sujet inédit adapté à ton niveau.";
+}
+// Programme à respecter dans le sujet généré : jamais de notions d'un autre niveau.
+function examProgramme(level){
+ return ({
+  Seconde:" Programme de Seconde générale uniquement (calcul numérique et algébrique, équations et inéquations, fonctions de référence et variations, vecteurs, géométrie repérée, statistiques et probabilités élémentaires, algorithmique) : aucune dérivée, aucun logarithme, aucune suite géométrique de Première ni de Terminale. Style d'un devoir surveillé de lycée.",
+  Première:" Programme de Première (suites, dérivation, second degré, probabilités conditionnelles, trigonométrie, produit scalaire, exponentielle) : rien de Terminale ni de classe préparatoire. Style d'un devoir de lycée ou d'une épreuve de bac.",
+  Terminale:" Programme de Terminale (limites, continuité, logarithme, intégrales, équations différentielles, dénombrement, probabilités) : rien de classe préparatoire. Style d'un sujet de bac."
+ })[level]||"";
+}
 function openStudySubview(destination){
  const isPrepa=activeExerciseLevel==="Prépa";
  const selectedLevel=isPrepa?(activeExerciseTrack||"Sup"):activeExerciseLevel==="Maths Expertes"?"Terminale":(activeExerciseLevel||"L1");
  if(destination==="exams"){
-  if($("#examLevel"))$("#examLevel").value=selectedLevel;
+  setExamLevels(LYCEE_LEVELS.includes(activeExerciseLevel)?[selectedLevel]:isPrepa?["Sup","Spé"]:["L1"],selectedLevel);
   if($("#examCategory"))$("#examCategory").value=LYCEE_LEVELS.includes(activeExerciseLevel)?"Mixte":(activeExerciseCategory||"Mixte");
   go("exams");
   return;
@@ -548,7 +592,7 @@ function renderDiagnosticPanel(){
  $("#diagnosticFinish").onclick=()=>{const result={};q.querySelectorAll('[data-diagnostic-score][aria-pressed="true"]').forEach(b=>result[b.dataset.diagnosticTopic]=Number(b.dataset.diagnosticScore));state.diagnostic={completedAt:Date.now(),scores:result,version:1};items.forEach(x=>{const value=result[x.topic.id];if(value!==undefined)recordEvidence({topic:x.topic.id,itemId:x.exercise.id,score:value/2,difficulty:x.exercise.difficulty,source:"diagnostic"});});save();renderProgress();toast("Diagnostic enregistré. Tes exercices sont priorisés.")};
  };
 }
-function startIntelligentExam(){chatImage=null;if(!canUsePremiumAI("Les examens blancs intelligents"))return;const level=$("#examLevel")?.value||"L1",category=$("#examCategory")?.value||"Mixte",duration=Number($("#examDuration")?.value||60);const prompt='Crée un examen blanc de mathématiques de niveau '+level+', domaine '+category+', durée '+duration+' minutes. Énonce un sujet original, clair, autonome, cohérent, d’une longueur compatible avec 2 pages maximum, avec plusieurs exercices progressifs et un barème total sur 20. Décris les compétences évaluées. Ne donne pas le corrigé. Adapte les notions au niveau de maîtrise estimé : '+JSON.stringify(adaptiveOn()?Object.fromEntries(ADAPT.overview(state.adaptive,TOPICS).filter(x=>x.mastery.level!=="unassessed").map(x=>[x.topic.id,ADAPT.MASTERY_LABELS[x.mastery.level]])):{})+'.';activeMode="exam";activeTutorContext={type:"intelligent_exam",level,category,duration};$$(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode==="exam"));$("#chatInput").value=prompt;go("tutor");sendChat()}
+function startIntelligentExam(){chatImage=null;if(!canUsePremiumAI("Les examens blancs intelligents"))return;const level=$("#examLevel")?.value||"L1",category=$("#examCategory")?.value||"Mixte",duration=Number($("#examDuration")?.value||60);const prompt='Crée un examen blanc de mathématiques de niveau '+level+', domaine '+category+', durée '+duration+' minutes.'+examProgramme(level)+' Énonce un sujet original, clair, autonome, cohérent, d’une longueur compatible avec 2 pages maximum, avec plusieurs exercices progressifs et un barème total sur 20. Décris les compétences évaluées. Ne donne pas le corrigé. Adapte les notions au niveau de maîtrise estimé : '+JSON.stringify(adaptiveOn()?Object.fromEntries(ADAPT.overview(state.adaptive,TOPICS).filter(x=>x.mastery.level!=="unassessed").map(x=>[x.topic.id,ADAPT.MASTERY_LABELS[x.mastery.level]])):{})+'.';activeMode="exam";activeTutorContext={type:"intelligent_exam",level,category,duration};$$(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode==="exam"));$("#chatInput").value=prompt;go("tutor");sendChat()}
 function submitIntelligentExam(){chatImage=null;if(!canUsePremiumAI("La correction des examens"))return;const answer=$("#examAnswer")?.value.trim()||state.examDraft||"";if(!answer){toast("Rédige ta copie ou joins une photo avant de demander la correction.");return}activeMode="exam";activeTutorContext={type:"intelligent_exam_correction",level:$("#examLevel")?.value||state.activeExam?.level||"L1",category:$("#examCategory")?.value||"Mixte",subject:state.activeExam?.subjectText||state.activeExam?.title||""};$$(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode==="exam"));$("#chatInput").value="Voici ma copie. Corrige-la par rapport au sujet actif : "+(activeTutorContext.subject||"sujet à préciser")+". Donne un barème détaillé sur 20, attribue les points question par question, distingue les erreurs de calcul, de méthode et de rigueur, signale la première erreur qui fait perdre des points, puis donne les corrections et les trois priorités pour progresser.\n\n"+answer;go("tutor");sendChat()}
 function renderPremiumStudyPlan(){
  const host=$("#premiumStudyPlan");if(!host)return;
@@ -1164,6 +1208,7 @@ function setActiveExamSubject(payload){
  save();renderExamView();toast("Sujet prêt dans MathEvo.");
 }
 function renderExamView(){
+ configureExamPage();
  const preview=$("#examSubjectPreview");if(preview){preview.hidden=!state.activeExam;preview.innerHTML=state.activeExam?'<div class="exam-preview-head"><b>'+esc(state.activeExam.title||"Sujet actif")+'</b><small>'+esc(state.activeExam.source==="demo"?"Exemple simulé · aucun appel IA":state.activeExam.source==="ai"?"Sujet généré par IA":(state.activeExam.pageCount||1)+" page(s) importée(s)")+'</small></div>'+(state.activeExam.subjectImage?'<img alt="Sujet importé" src="'+state.activeExam.subjectImage+'">':"")+(state.activeExam.subjectText?'<div class="exam-generated-content">'+richText(state.activeExam.subjectText)+'</div>':"")+(state.activeExam.correction?'<details class="exam-correction"><summary>Voir le bilan et la correction IA</summary><div>'+richText(state.activeExam.correction)+'</div></details>':''):'<p class="subtle">Aucun sujet actif. Importe un sujet ou génère un examen blanc ci-dessus.</p>';if(state.activeExam?.subjectText)typeset(preview);}
  const answer=$("#examAnswer");if(answer)answer.value=state.examDraft||"";
  if($("#examNotebook"))renderNotebook("examNotebook","exam:"+(state.activeExam?.id||"draft"));
@@ -1226,8 +1271,20 @@ function init(){
  sanitizeImportedState();ensureAdaptive();
  initThemePicker();
  $$("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));$$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
- $("#mobileMenu").onclick=()=>{const opening=!$("#sidebar").classList.contains("open");if(opening){$("#sidebar").classList.add("open");$("#sidebarBackdrop").classList.add("visible");document.body.classList.add("sidebar-open");}else closeMobileSidebar();};
+ // Sur ordinateur, le menu se replie pour laisser plus de place au contenu ; le choix est mémorisé.
+ const SIDE_KEY="mathevo_menu_replie",narrow=()=>window.matchMedia("(max-width:800px)").matches;
+ const setCollapsed=value=>{
+  document.body.classList.toggle("sidebar-collapsed",value);
+  const toggle=$("#sidebarToggle");
+  if(toggle){toggle.setAttribute("aria-expanded",String(!value));toggle.setAttribute("aria-label",value?"Afficher le menu":"Masquer le menu");toggle.title=value?"Afficher le menu":"Masquer le menu";}
+  $("#mobileMenu")?.setAttribute("aria-label",value?"Afficher le menu":"Ouvrir le menu");
+  try{localStorage.setItem(SIDE_KEY,value?"1":"0");}catch{}
+ };
+ try{if(localStorage.getItem(SIDE_KEY)==="1")setCollapsed(true);}catch{}
+ $("#sidebarToggle")?.addEventListener("click",()=>{if(narrow())closeMobileSidebar();else setCollapsed(true);});
+ $("#mobileMenu").onclick=()=>{if(!narrow()){setCollapsed(!document.body.classList.contains("sidebar-collapsed"));return;}const opening=!$("#sidebar").classList.contains("open");if(opening){$("#sidebar").classList.add("open");$("#sidebarBackdrop").classList.add("visible");document.body.classList.add("sidebar-open");}else closeMobileSidebar();};
  $("#sidebarBackdrop").onclick=closeMobileSidebar;
+ $("#examLevel")?.addEventListener("change",()=>configureExamPage());
  $$("[data-review-category]").forEach(b=>b.onclick=()=>{activeReviewCategory=b.dataset.reviewCategory;activeReviewLevel=null;renderReviewStart();animateContent($("#reviewTopicsView"));});
  $("#reviewBackThemes").onclick=()=>{activeReviewCategory=null;activeReviewLevel=null;renderReviewStart();};
  $("#reviewBackModes").onclick=()=>renderReviewStart();

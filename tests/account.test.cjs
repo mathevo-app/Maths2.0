@@ -75,6 +75,11 @@ test("données d'un autre compte sur l'appareil : rien n'est envoyé", async () 
   assert.equal(out.writes.length, 0);
 });
 
-test("la synchronisation reste désactivée dans la configuration publiée", () => {
-  assert.match(fs.readFileSync(path.resolve(__dirname, "..", "config.js"), "utf8"), /progressSyncEnabled:false/);
+test("la synchronisation est activée dans la configuration publiée, sans clé secrète", () => {
+  assert.match(fs.readFileSync(path.resolve(__dirname, "..", "config.js"), "utf8"), /progressSyncEnabled:true/);
+  assert.doesNotMatch(fs.readFileSync(path.resolve(__dirname, "..", "config.js"), "utf8"), /service_role|sb_secret|sk_live|sk_test/);
+  // Les photos et pages manuscrites ne quittent pas l'appareil.
+  const source = fs.readFileSync(path.resolve(__dirname, "..", "account.js"), "utf8");
+  assert.ok(source.includes('LOCAL_ONLY=["notes","activeExam"'));
+  assert.ok(source.includes("const local=forCloud(loaded.state)"));
 });

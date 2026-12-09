@@ -39,9 +39,13 @@
       panel("notifications", "Notifications",
         '<p class="subtle">MathEvo n’envoie pas encore de notifications : il n’y a donc rien à régler.</p>') +
       panel("data", "Sauvegarde et données",
-        '<p class="subtle">' + (signed ? "Tes réglages sont enregistrés sur cet appareil et dans ton compte." : "Tes réglages sont enregistrés sur cet appareil.") + ' La progression n’est pas synchronisée entre appareils.</p>' +
+        '<p class="subtle">' + (signed ? "Tes réglages et ta progression sont enregistrés sur cet appareil et dans ton compte : tu les retrouves sur tous tes appareils." : "Tes réglages et ta progression sont enregistrés sur cet appareil. Crée un compte pour les retrouver sur tes autres appareils.") + '</p>' +
         '<p class="setting-status" role="status">' + status + '</p>' +
-        '<div class="setting-actions">' + button("export", "Exporter ma progression") + button("reset", "Réinitialiser ma progression") + '</div>');
+        '<div class="setting-actions">' + button("export", "Exporter ma progression") + button("import", "Importer une sauvegarde") + button("reset", "Réinitialiser ma progression") + '</div>') +
+      panel("privacy", "Vie privée",
+        '<p class="subtle">MathEvo ne demande que le nécessaire : sans compte, tout reste dans ton navigateur et rien n’est envoyé. Avec un compte, ton adresse e-mail, ton prénom, ta progression et tes réglages sont conservés pour te les rendre sur tes appareils.</p>' +
+        '<ul class="privacy-list"><li>Pas de publicité et aucune revente de données.</li><li>Les messages et photos envoyés au tuteur ne sont transmis qu’au moment où tu valides l’envoi.</li><li>Tu peux tout exporter, tout effacer sur cet appareil, ou supprimer ton compte et ses données à tout moment.</li></ul>' +
+        '<div class="setting-actions"><a class="btn ghost" href="privacy.html">Politique de confidentialité</a>' + (signed ? button("deleteaccount", "Supprimer mon compte") : "") + '</div>');
     const email = host.querySelector('[data-setting="account"] [data-no-i18n]');
     if (email) email.textContent = account.email || "";
     host.querySelectorAll('input[type="radio"]').forEach(input => input.onchange = () => change({ [input.name.slice(5)]: input.value }));
@@ -51,6 +55,8 @@
       account: () => $("#accountOpen")?.click(),
       signout: () => { if (confirm("Te déconnecter de ton compte sur cet appareil ?")) $("#accountSignOut")?.click(); },
       export: () => $("#exportData")?.click(),
+      import: () => $("#importData")?.click(),
+      deleteaccount: () => $("#accountDelete")?.click(),
       reset: () => $("#resetData")?.click()
     };
     host.querySelectorAll("[data-action]").forEach(b => b.onclick = actions[b.dataset.action]);

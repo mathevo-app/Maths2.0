@@ -14,7 +14,7 @@ const STORE = require("../store.js");
 
 const root = path.resolve(__dirname, "..");
 const context = vm.createContext({ window: {}, console });
-for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
+for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "review-extra.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 const TOPICS = JSON.parse(JSON.stringify(context.window.TOPICS));
 const EXERCISES = JSON.parse(JSON.stringify(context.window.EXERCISES));
 const NODES = GRAPH.enrich(TOPICS);
@@ -204,8 +204,8 @@ test("sauvegarde : objectifs et durées survivent à l'import, les anciennes don
   assert.equal(STORE.hasContent({ adaptive: { ...A.emptyAdaptive(), goals: { topics: ["limits"], date: "" } } }), true);
 });
 
-test("la synchronisation cloud reste désactivée", () => {
-  assert.match(fs.readFileSync(path.join(root, "config.js"), "utf8"), /progressSyncEnabled:false/);
+test("la synchronisation cloud est activée dans la configuration publique", () => {
+  assert.ok(fs.readFileSync(path.join(root, "config.js"), "utf8").includes("progressSyncEnabled:true"));
 });
 
 test("MathEvo Proof : les critères des lignes fautives deviennent des causes d'erreur du profil", () => {

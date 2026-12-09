@@ -1042,3 +1042,31 @@ html[data-theme="light"] #appSplash{background:#f4f6fc;color:#17213a}
 /* Une formule plus large que son cadre se fait défiler au lieu d’être coupée. */
 :is(.solution-box,.question-box,.hint-box) mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
 :is(.solution-box,.question-box,.hint-box) mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+
+
+/* Menu repliable, signalement d'erreur, mot de passe oublié. */
+.brand-row{display:flex;align-items:flex-start;gap:6px}.brand-row .brand{flex:1;min-width:0}
+.sidebar-toggle{flex:0 0 auto;width:30px;height:30px;margin-top:4px;border-radius:9px;border:1px solid #2a3858;background:rgba(255,255,255,.04);color:#c3cee6;font-size:18px;line-height:1;display:grid;place-items:center;padding:0;transition:background .2s,color .2s}
+.sidebar-toggle:hover,.sidebar-toggle:focus-visible{background:rgba(130,116,255,.22);color:#fff}
+.sidebar,.main{transition:transform .28s ease,margin-left .28s ease}
+.topbar .mobile-menu{transition:opacity .2s}
+@media(min-width:801px){
+ body.sidebar-collapsed .sidebar{transform:translateX(-100%);box-shadow:none;visibility:hidden;transition:transform .28s ease,visibility 0s .28s}
+ body.sidebar-collapsed .main{margin-left:0}
+ body.sidebar-collapsed .topbar .mobile-menu{display:block;margin-right:12px}
+}
+@media(max-width:800px){.sidebar-toggle{display:none}}
+.report-link{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:9px 12px;border-radius:12px;border:1px dashed #33466b;background:transparent;color:#c3cee6;font-size:13px;text-align:left}
+.report-link:hover,.report-link:focus-visible{background:rgba(245,154,100,.12);border-color:#e9a46a;color:#fff}
+.link-btn{display:block;margin:12px 0 0;padding:0;border:0;background:none;color:#a99fff;font-size:13px;text-decoration:underline;cursor:pointer}
+.link-btn:disabled{opacity:.5;cursor:default}
+#reportModal select,#reportModal textarea{width:100%}
+
+/* Éléments masqués selon le niveau (examens) : l'attribut hidden l'emporte sur l'affichage des cartes. */
+.official-subject-links a[hidden],#view-exams .panel[hidden]{display:none!important}
+
+/* Barre de progression globale : du rouge vif au vert franc selon l'avancement. */
+.mastery-meter{height:12px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden;margin:2px 0 6px;box-shadow:inset 0 1px 3px #0006}
+.mastery-meter span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,hsl(0 90% 50%),hsl(var(--hue) 90% 48%));box-shadow:0 0 14px hsl(var(--hue) 95% 55% / .75);transition:width .7s ease,background .7s ease}
+.mastery-caption{display:block;margin-bottom:10px;color:var(--muted)}.mastery-caption b{color:hsl(0 0% 100%)}
+@media(prefers-reduced-motion:reduce){.mastery-meter span{transition:none}}

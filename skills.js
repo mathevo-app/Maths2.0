@@ -295,6 +295,10 @@
     ]
   };
 
+  // Questions des autres niveaux : fichier séparé, chargé avant celui-ci (dans Node, on le charge ici).
+  if (typeof root.MathEvoMoreSkills !== "function" && typeof require === "function") { try { require("./skills-more.js"); } catch (error) { /* fichier absent : questions de base seulement */ } }
+  if (typeof root.MathEvoMoreSkills === "function") Object.assign(CHAPTERS, root.MathEvoMoreSkills(ask));
+
   const chapterIds = Object.keys(CHAPTERS);
   const itemId = question => "q:" + question.id;
   const stepOf = new Map();

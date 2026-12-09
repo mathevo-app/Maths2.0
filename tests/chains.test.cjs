@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, "..");
 const context = {};
 context.window = context;
 vm.createContext(context);
-for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js"])
+for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "review-extra.js"])
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 const { TOPICS, EXERCISES, CHAINS } = context;
 const byId = id => EXERCISES.find(e => e.id === id);
@@ -522,4 +522,36 @@ test("Terminale et Maths Expertes : résultats des exemples rédigés", () => {
   }
   assert.ok(near(Math.hypot(cos(PI / 3) - 1, sin(PI / 3)), 1));
   assert.ok(near(0.4 * (2 / 3) + 0.4, 2 / 3));
+});
+
+test("chaque thème a ses automatismes et ses flashcards, chaque niveau ses questions de compréhension", () => {
+  const { AUTOMATISMES, FLASHCARDS } = context;
+  const skills = require("../skills.js");
+  for (const t of TOPICS) {
+    assert.ok(AUTOMATISMES.filter(q => q.topic === t.id).length >= 7, t.id + " : automatismes");
+    assert.ok(FLASHCARDS.filter(c => c.topic === t.id).length >= 5, t.id + " : flashcards");
+  }
+  const ids = AUTOMATISMES.map(q => q.id);
+  assert.equal(new Set(ids).size, ids.length, "identifiants d'automatismes uniques");
+  for (const level of ["Seconde", "Première", "Terminale", "Maths Expertes", "L1", "Spé"])
+    assert.ok(TOPICS.some(t => t.level === level && skills.has(t.id)), level + " : compréhension");
+  // Chaque question a quatre réponses distinctes dont une seule bonne.
+  for (const chapter of Object.values(skills.CHAPTERS)) for (const step of chapter) for (const q of step.questions) {
+    assert.equal(q.choices.length, 4, q.id);
+    assert.equal(q.choices.filter(c => c.correct).length, 1, q.id);
+    assert.equal(new Set(q.choices.map(c => c.text)).size, 4, q.id);
+  }
+});
+
+test("pas de notions d'un autre niveau dans les révisions de Seconde et de Première", () => {
+  const { AUTOMATISMES, FLASHCARDS } = context;
+  const inLevel = (level, topic) => TOPICS.find(t => t.id === topic)?.level === level;
+  const tooAdvanced = {
+    Seconde: /\\(int|lim|ln|sum|binom|partial)|e\^|\\exp|dérivée|dériver|\\varepsilon|suite géométrique/i,
+    "Première": /\\(int|partial|binom)|\\ln|logarithme|intégrale|\\varepsilon|espace vectoriel/i
+  };
+  for (const level of Object.keys(tooAdvanced)) {
+    const texts = [...AUTOMATISMES.filter(q => inLevel(level, q.topic)).map(q => q.question + " " + q.answer), ...FLASHCARDS.filter(c => inLevel(level, c.topic)).map(c => c.front + " " + c.back)];
+    for (const text of texts) assert.ok(!tooAdvanced[level].test(text), level + " : " + text.slice(0, 70));
+  }
 });

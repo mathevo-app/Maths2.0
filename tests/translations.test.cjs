@@ -12,7 +12,7 @@ context.window = context;
 context.self = context;
 vm.createContext(context);
 const load = file => vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
-["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "locales.js", "locales-extra.js"].forEach(load);
+["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "review-extra.js", "locales.js", "locales-extra.js"].forEach(load);
 const LANGUAGES = ["en", "es", "pt", "de", "it"];
 LANGUAGES.forEach(l => load("content-i18n/" + l + ".js"));
 const exercises = Object.values(context.EXERCISES);
