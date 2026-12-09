@@ -1,6 +1,7 @@
 /* Worker du tuteur MathEvo (shiny-credit-68ac). Version corrigée du code en ligne.
    Secrets : OPENAI_API_KEY, TUTOR_INTERNAL_SECRET. Variables : SUPABASE_URL, SUPABASE_ANON_KEY,
-   ALLOWED_ORIGIN, OPENAI_MODEL (facultatif). Liaison de service : BILLING → mathevo-billing. */
+   ALLOWED_ORIGIN, OPENAI_MODEL (facultatif).
+   Pour tester gratuitement avec Gemini : secret GEMINI_API_KEY + variable AI_PROVIDER=gemini (GEMINI_MODEL facultatif). Liaison de service : BILLING → mathevo-billing. */
 
 const LIMITS = { text: 24000, turn: 6000, history: 24000, turns: 10, image: 8000000, body: 9000000 };
 
@@ -109,7 +110,9 @@ export default {
 
     let reservedFor = null;
     try {
-      if (!env.OPENAI_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.BILLING) throw new Error("Configuration du tuteur incomplète.");
+      const provider = (env.AI_PROVIDER || (env.OPENAI_API_KEY ? "openai" : "gemini")).toLowerCase() === "gemini" ? "gemini" : "openai";
+      const aiKey = provider === "gemini" ? env.GEMINI_API_KEY : env.OPENAI_API_KEY;
+      if (!aiKey || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.BILLING) throw new Error("Configuration du tuteur incomplète.");
       const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
       const user = await authenticate(token, env);
       const { mode, text, image, messages } = await readPayload(request);
@@ -126,17 +129,21 @@ export default {
         reservedFor = user.id;
       }
 
-      const content = image ? [{ type: "text", text }, { type: "image_url", image_url: { url: image, detail: "high" } }] : text;
-      const aiResponse = await fetch("https://api.openai.com/v1/chat/completions", {
+      const imagePart = provider === "gemini" ? { url: image } : { url: image, detail: "high" };
+      const content = image ? [{ type: "text", text }, { type: "image_url", image_url: imagePart }] : text;
+      const endpoint = provider === "gemini" ? "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" : "https://api.openai.com/v1/chat/completions";
+      const model = provider === "gemini" ? (env.GEMINI_MODEL || "gemini-2.5-flash") : (env.OPENAI_MODEL || "gpt-4o-mini");
+      const aiResponse = await fetch(endpoint, {
         method: "POST",
-        headers: { Authorization: "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: env.OPENAI_MODEL || "gpt-4o-mini", messages: [{ role: "system", content: systemPrompt(mode) }, ...buildHistory(messages), { role: "user", content }], temperature: 0.4, max_tokens: 1800 }),
+        headers: { Authorization: "Bearer " + aiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ model, messages: [{ role: "system", content: systemPrompt(mode) }, ...buildHistory(messages), { role: "user", content }], temperature: 0.4, max_tokens: 1800 }),
         signal: AbortSignal.timeout(75000)
       });
       const result = await aiResponse.json().catch(() => null);
+      const err = Array.isArray(result) ? result[0]?.error : result?.error;
       if (!aiResponse.ok) {
-        const code = String(result?.error?.code || "") + " " + String(result?.error?.type || "");
-        console.error("OpenAI", aiResponse.status, code, result?.error?.message);
+        const code = String(err?.code || "") + " " + String(err?.type || "") + " " + String(err?.status || "");
+        console.error(provider, aiResponse.status, code, err?.message);
         if (/insufficient_quota|billing/i.test(code)) throw new Refusal(503, "Les crédits du service IA de MathEvo sont épuisés.", { code: "service_credits" });
         if (aiResponse.status === 429) throw new Refusal(429, "Le service IA est très sollicité. Réessaie dans une minute.");
         throw new Refusal(502, "Le fournisseur d'IA a renvoyé une erreur.");
