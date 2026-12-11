@@ -3,9 +3,9 @@
 ## Présentation
 MathEvo est une application web progressive (PWA) en français pour apprendre, pratiquer et visualiser les mathématiques du lycée à l'université.
 
-- La racine du site (\`index.html\`) présente le produit.
+- La racine du site (`index.html`) renvoie directement vers l'application.
 - \`app.html\` ouvre directement l'espace de travail.
-- \`landing.html\` est la copie de la page de présentation.
+- `landing.html` renvoie aussi vers l'application (anciens liens).
 - Le manifeste PWA ouvre l'espace de travail lorsqu'un utilisateur lance l'application installée.
 
 ## Contenu pédagogique actuel
