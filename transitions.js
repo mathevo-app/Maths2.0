@@ -4,7 +4,7 @@
   "use strict";
   const TRIGGER = "button,summary,.btn,[role=button],a[href^='#']";
   // Le laboratoire se redessine en continu et MathJax insère ses formules après coup.
-  const INSIDE = "#view-visuals .lab-stage,mjx-container,canvas,svg,.toast,.chat-message-content";
+  const INSIDE = "#intro,#intro *,#view-visuals .lab-stage,mjx-container,canvas,svg,.toast,.chat-message-content";
   const IGNORE = INSIDE + ",.course-page";
   let until = 0;
   document.addEventListener("click", event => { if (event.target.closest?.(TRIGGER)) until = performance.now() + 500; }, true);

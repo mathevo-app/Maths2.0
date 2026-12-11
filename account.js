@@ -21,7 +21,8 @@
    return next;
  };
  const setWelcomeMessage=t=>{if(welcomeStatus)welcomeStatus.textContent=t};
- const showWelcome=()=>{if(welcome)welcome.hidden=false};
+ // L'accueil guidé remplace cette fenêtre ; elle ne sert que s'il n'a pas pu se charger.
+ const showWelcome=()=>{if(window.MathEvoIntro)return;if(welcome)welcome.hidden=false};
  const hideWelcome=()=>{if(welcome)welcome.hidden=true};
  const showAccount=()=>{modal.hidden=false;document.getElementById("accountEmail")?.focus()};
  const hideAccount=()=>{modal.hidden=true};

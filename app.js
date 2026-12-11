@@ -86,6 +86,11 @@ function markAssisted(id,kind){
  if(kind==="hint")a.hints++;else a.solution=true;
  state.assist[id]=a;persistStudyState();
 }
+// Accès offert à l'accueil guidé (onboarding.js) : enregistrer le niveau et ouvrir un exercice conseillé.
+window.MathEvoApp=Object.freeze({
+ setLevel:level=>{if(!ADAPT.LEARNER_LEVELS.includes(level))return;adaptiveContext().updateAdaptive({level});renderDashboard();},
+ openExercise:id=>adaptiveContext().openExercise(id)
+});
 const adaptiveContext=()=>({
  topics:TOPICS,esc,richText,typeset,toast,go,
  getAdaptive:()=>state.adaptive,
@@ -187,10 +192,11 @@ function go(view,options){
 }
 function renderDashboard(){
  const profile=(()=>{try{return JSON.parse(localStorage.getItem('maths2_profile_v1')||'{}')}catch{return {}}})();
- const typed=profile.guest===true?'':String(profile.firstName||'').trim();
+ const typed=String(profile.firstName||'').trim();
+ const hour=new Date().getHours(),hello=hour>=18||hour<5?'Bonsoir':'Bonjour';
  const firstName=/\p{L}/u.test(typed)?typed:'';
  const greeting=$('#homeGreeting');
- if(greeting)greeting.innerHTML=firstName?'Bonjour '+esc(firstName)+' !<br><em>Prêt(e) à progresser ?</em>':'Bonjour !<br><em>Prêt(e) à progresser ?</em>';
+ if(greeting)greeting.innerHTML=hello+(firstName?' '+esc(firstName):'')+' !<br><em>Prêt(e) à progresser ?</em>';
  const pct=Math.round(100*TOPICS.filter(t=>mastered(t.id)).length/TOPICS.length);
  $("#streak").textContent=state.streak;renderSummary();
  $("#todayLabel").textContent=new Intl.DateTimeFormat(window.MathEvoPrefs.get().language,{weekday:"long",day:"numeric",month:"long"}).format(new Date());
