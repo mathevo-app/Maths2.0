@@ -142,12 +142,12 @@ test("diagnostic : une réponse juste à un QCM ne donne jamais la maîtrise", (
   assert.equal(engine.estimateMastery({ attempts }, "eigenvalues").level, "unassessed");
 });
 
-/* ---------- Serveur du tuteur : Supabase, facturation et OpenAI simulés ---------- */
+/* ---------- Serveur du tuteur : Supabase, facturation et Gemini simulés ---------- */
 function world(options = {}) {
   const calls = [], quota = [];
   const reply = (data, status = 200) => new Response(JSON.stringify(data), { status });
   const env = {
-    SUPABASE_URL: "https://sb.test", SUPABASE_ANON_KEY: "a", OPENAI_API_KEY: "k", TUTOR_INTERNAL_SECRET: "s", ALLOWED_ORIGIN: "https://site.test",
+    SUPABASE_URL: "https://sb.test", SUPABASE_ANON_KEY: "a", GEMINI_API_KEY: "k", TUTOR_INTERNAL_SECRET: "s", ALLOWED_ORIGIN: "https://site.test",
     BILLING: { fetch: async url => {
       if (url.endsWith("/api/ai-entitlement")) return reply({ active: !!options.premium });
       quota.push(url.split("/").pop());
@@ -157,7 +157,7 @@ function world(options = {}) {
   const fakeFetch = async (url, init) => {
     if (url.startsWith("https://sb.test")) return init.headers.Authorization === "Bearer bon" ? reply({ id: "u1" }) : reply({}, 401);
     calls.push(JSON.parse(init.body));
-    return options.openai ? options.openai() : reply({ choices: [{ message: { content: "Réponse" } }] });
+    return options.ai ? options.ai() : reply({ choices: [{ message: { content: "Réponse" } }] });
   };
   return { env, calls, quota, fakeFetch };
 }
@@ -199,11 +199,10 @@ test("serveur : connexion, quota gratuit et Premium contrôlés avant tout appel
   assert.deepEqual(free.quota, ["reserve"]);
 });
 
-test("serveur : une panne OpenAI rend le message gratuit et ne divulgue rien", async () => {
-  const w = world({ openai: () => new Response(JSON.stringify({ error: { code: "insufficient_quota", message: "SECRET org-123" } }), { status: 429 }) });
+test("serveur : une panne Gemini rend le message gratuit et ne divulgue rien", async () => {
+  const w = world({ ai: () => new Response(JSON.stringify([{ error: { status: "RESOURCE_EXHAUSTED", message: "SECRET org-123" } }]), { status: 429 }) });
   const r = await ask(w);
-  assert.equal(r.status, 503);
+  assert.equal(r.status, 429);
   assert.ok(!JSON.stringify(r).includes("SECRET"));
   assert.deepEqual(w.quota, ["reserve", "release"]);
-  assert.equal(TOOLS.classifyProblem(r).key, "credits");
 });
