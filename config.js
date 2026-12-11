@@ -7,5 +7,5 @@ window.MATHS2_CONFIG={
  progressSyncEnabled:true, // Synchronisation de la progression entre appareils (compte connecté).
  supabaseUrl:"https://oppuxvbxojfqalbvchtq.supabase.co",
  supabaseAnonKey:"sb_publishable_MbjibQDvS64A08v5Qy-oww_uK8EFduq",
- workerUrl:"https://mathevo-billing.freitasaguiarfabien.workers.dev"
+ workerUrl:"https://mathevo-billing.mathevoapp.workers.dev"
 };

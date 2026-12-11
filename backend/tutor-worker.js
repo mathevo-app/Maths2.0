@@ -7,7 +7,7 @@ const LIMITS = { text: 24000, turn: 6000, history: 24000, turns: 10, image: 8000
 function cors(env) {
   return {
     // Sans configuration, seul le site MathEvo est autorisé.
-    "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "https://mathevo.freitasaguiarfabien.workers.dev",
+    "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "https://mathevo.mathevoapp.workers.dev",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
     "Vary": "Origin"
