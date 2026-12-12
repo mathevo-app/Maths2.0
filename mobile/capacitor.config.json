@@ -1,0 +1,12 @@
+{
+  "appId": "fr.mathevo.app",
+  "appName": "MathEvo",
+  "webDir": "www",
+  "backgroundColor": "#0b1020",
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true },
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#0b1020" },
+    "LocalNotifications": { "presentationOptions": ["banner", "sound", "list"] }
+  }
+}

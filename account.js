@@ -39,7 +39,7 @@
    document.querySelector?.('[data-plan="monthly_flex"]')?.classList.toggle("has-trial",on);
    document.querySelectorAll("[data-trial-label]").forEach(button=>{button.dataset.defaultLabel=button.dataset.defaultLabel||button.textContent;button.textContent=on?button.dataset.trialLabel:button.dataset.defaultLabel;});
  };
- const openOffers=()=>{showAccount();decorateOffers();const offers=document.querySelector?.(".subscription-preview");setTimeout(()=>offers?.scrollIntoView?.({block:"start",behavior:"smooth"}),60);};
+ const openOffers=()=>{if(window.MATHEVO_STORE_BUILD)return;showAccount();decorateOffers();const offers=document.querySelector?.(".subscription-preview");setTimeout(()=>offers?.scrollIntoView?.({block:"start",behavior:"smooth"}),60);};
  const firstNameOf=s=>String(s?.user?.user_metadata?.first_name||s?.user?.user_metadata?.full_name||s?.user?.user_metadata?.name||"").trim()||String(readProfile().firstName||"").trim();
  const STORE=window.MathEvoStore;
  const SYNC_META_KEY="maths2_sync_v1";
@@ -113,7 +113,8 @@
        try{subscription=await callWorker("/api/subscription");}
        catch(error){subscriptionError=error;}
      }
-     const premiumActive=subscription?.active===true;
+     // Version App Store : rien n'y est vendu, donc aucun accès Premium n'y est ouvert.
+     const premiumActive=subscription?.active===true&&window.MATHEVO_STORE_BUILD!==true;
      // Un ancien Worker ne renvoie pas « manageable » : on se fie alors au statut.
      const hasSubscription=premiumActive||subscription?.manageable===true||["past_due","unpaid","incomplete","paused"].includes(subscription?.status);
      const paymentIssue=hasSubscription&&["past_due","unpaid","incomplete","paused"].includes(subscription?.status);
@@ -182,7 +183,7 @@
    const email=document.getElementById("accountEmail").value.trim();
    if(!/^\S+@\S+\.\S+$/.test(email)){message("Saisis ton adresse e-mail ci-dessus, puis clique de nouveau sur « Mot de passe oublié ».");document.getElementById("accountEmail")?.focus();return;}
    const button=document.getElementById("accountForgot");if(button)button.disabled=true;
-   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.MATHEVO_STORE_BUILD?"https://mathevo.mathevoapp.workers.dev/app":location.origin+location.pathname});
    // Même réponse que le compte existe ou non : on ne révèle pas quelles adresses sont inscrites.
    if(error&&/rate|seconds|too many|limit/i.test(error.message))message("Trop de demandes pour le moment. Réessaie dans quelques minutes.");
    else if(error)message("L'e-mail n'a pas pu être envoyé. Réessaie plus tard.");

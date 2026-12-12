@@ -30,7 +30,7 @@
         button("background", "Choisir le fond")) +
       panel("language", "Langue",
         '<label class="setting-select">Langue de l’interface<select id="prefLanguage" data-no-i18n>' + languages + '</select></label>' +
-        '<p class="subtle">Le tuteur IA et les textes générés utilisent aussi cette langue, sauf si tu en demandes une autre.</p>' +
+        (window.MATHEVO_STORE_BUILD ? "" : '<p class="subtle">Le tuteur IA et les textes générés utilisent aussi cette langue, sauf si tu en demandes une autre.</p>') +
         (P.get().language === "fr" ? "" : '<p class="setting-note">Les titres et énoncés des exercices sont traduits. Les cours, indices, corrections, flashcards et l’intérieur du laboratoire restent en français.</p>')) +
       panel("account", "Compte",
         (signed
@@ -44,7 +44,7 @@
         '<div class="setting-actions">' + button("export", "Exporter ma progression") + button("import", "Importer une sauvegarde") + button("reset", "Réinitialiser ma progression") + '</div>') +
       panel("privacy", "Vie privée",
         '<p class="subtle">MathEvo ne demande que le nécessaire : sans compte, tout reste dans ton navigateur et rien n’est envoyé. Avec un compte, ton adresse e-mail, ton prénom, ta progression et tes réglages sont conservés pour te les rendre sur tes appareils.</p>' +
-        '<ul class="privacy-list"><li>Pas de publicité et aucune revente de données.</li><li>Les messages et photos envoyés au tuteur ne sont transmis qu’au moment où tu valides l’envoi.</li><li>Tu peux tout exporter, tout effacer sur cet appareil, ou supprimer ton compte et ses données à tout moment.</li></ul>' +
+        '<ul class="privacy-list"><li>Pas de publicité et aucune revente de données.</li>' + (window.MATHEVO_STORE_BUILD ? "" : "<li>Les messages et photos envoyés au tuteur ne sont transmis qu’au moment où tu valides l’envoi.</li>") + '<li>Tu peux tout exporter, tout effacer sur cet appareil, ou supprimer ton compte et ses données à tout moment.</li></ul>' +
         '<div class="setting-actions"><a class="btn ghost" href="privacy.html">Politique de confidentialité</a>' + (signed ? button("deleteaccount", "Supprimer mon compte") : "") + '</div>');
     const email = host.querySelector('[data-setting="account"] [data-no-i18n]');
     if (email) email.textContent = account.email || "";

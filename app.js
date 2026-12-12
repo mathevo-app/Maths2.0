@@ -3,6 +3,8 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const DEMO_TUTOR = new URLSearchParams(window.location.search).get("demoTutor")==="1";
 const KEY="maths4_studio_v1";
+// Version distribuée par l'App Store (dossier mobile/) : sans achat ni fonction d'IA.
+const STORE_BUILD=window.MATHEVO_STORE_BUILD===true;
 const ADAPT=window.MathEvoAdapter,ADAPT_UI=window.MathEvoAdaptiveUI,PROOF=window.MathEvoProof;
 const {esc,typeset,typesetExercise,richText,lessonText,proofMarkup,exerciseRichText}=window.MathEvoRender;
 const blank=()=>({mastered:[],solved:[],attempts:{},reviews:{},cardReviews:{},drafts:{},notes:{},proofReviews:[],proofPriorities:{},activeExam:null,activeColle:null,colleDraft:"",diagnostic:null,examDraft:"",sessions:0,reviewCount:0,lastDay:"",streak:0,colleCursor:0,adaptive:null,assist:{},prefs:{aiLanguage:"auto"}});
@@ -196,6 +198,7 @@ function syncLevel(){
  const level=myLevel(),select=$("#navLevel"),colles=$("#navColles");
  if(select&&select.value!==level)select.value=level;
  if(colles)colles.hidden=!!level&&level!=="Sup"&&level!=="Spé";
+ document.documentElement.dataset.level=level;
  if(navLevel===level)return;
  const first=navLevel===null;navLevel=level;
  if(first)return;
@@ -245,6 +248,7 @@ const VIEWS=["home","courses","exercises","exams","colles","tutor","visuals","pr
 const viewFromHash=()=>{const hash=location.hash.slice(1),name=hash==="animations"?"visuals":hash;return VIEWS.includes(name)&&document.getElementById("view-"+name)?name:null;};
 function go(view,options){
  flushPending();
+ if(STORE_BUILD&&(view==="tutor"||view==="colles"))view="home";
  if(options?.history!==false&&viewFromHash()!==view)history[options?.replace?"replaceState":"pushState"]({view},"",location.pathname+location.search+"#"+view);
  $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));
  $$(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
@@ -473,7 +477,7 @@ function renderExercises(){
   themes.innerHTML='<button type="button" class="course-back study-flow-back" data-ex-back-levels>'+backLabel+'</button>'+tabs+'<div class="exercise-level-intro"><b>Choisis un domaine</b><span>'+esc(activeExerciseTrack||activeExerciseLevel)+'</span></div>'+categories.map(c=>{
    const count=EXERCISES.filter(e=>e.category===c.name&&levelMatch(e)).length;
    return '<button type="button" class="course-theme-card exercise-level-card" data-ex-category="'+c.name+'"><span class="course-theme-symbol">'+c.icon+'</span><span><b>'+c.name+'</b><small>'+c.desc+'</small></span><i>'+count+' exercice(s) →</i></button>';
-  }).join("")+'<button type="button" class="course-theme-card exercise-level-card study-exam-entry" data-ex-open-exams><span class="course-theme-symbol">▣</span><span><b>Examens</b><small>'+(activeExerciseLevel==="Seconde"?"Un sujet de Seconde inédit, créé par l’IA pour ton niveau (Premium)":LYCEE_LEVELS.includes(activeExerciseLevel)?"Annales du bac et sujets inédits créés par l’IA":"Annales, sujets importés et examens blancs")+'</small></span><i>Accéder aux examens →</i></button>'+(activeExerciseLevel==="Prépa"?'<button type="button" class="course-theme-card exercise-level-card study-action-card" data-ex-open-colles><span class="course-theme-symbol teacher-board-icon"><svg viewBox="0 0 48 48" role="img" aria-label="Professeur devant un tableau"><rect x="4" y="5" width="40" height="27" rx="3"></rect><path d="M9 12h16M9 17h11M9 22h7M4 36h40"></path><circle cx="34" cy="14" r="4"></circle><path d="M34 19v12m0-7-7 5m7-5 5 4m-5 3-5 8m5-8 6 8M27 29l-5-7"></path></svg></span><span><b>Colles</b><small>Préparer un oral au tableau et s\'entraîner avec un sujet</small></span><i>Explorer →</i></button>':"");
+  }).join("")+(STORE_BUILD&&activeExerciseLevel==="Seconde"?"":'<button type="button" class="course-theme-card exercise-level-card study-exam-entry" data-ex-open-exams><span class="course-theme-symbol">▣</span><span><b>Examens</b><small>'+(STORE_BUILD?"Annales officielles et sujets importés":activeExerciseLevel==="Seconde"?"Un sujet de Seconde inédit, créé par l’IA pour ton niveau (Premium)":LYCEE_LEVELS.includes(activeExerciseLevel)?"Annales du bac et sujets inédits créés par l’IA":"Annales, sujets importés et examens blancs")+'</small></span><i>Accéder aux examens →</i></button>')+(activeExerciseLevel==="Prépa"&&!STORE_BUILD?'<button type="button" class="course-theme-card exercise-level-card study-action-card" data-ex-open-colles><span class="course-theme-symbol teacher-board-icon"><svg viewBox="0 0 48 48" role="img" aria-label="Professeur devant un tableau"><rect x="4" y="5" width="40" height="27" rx="3"></rect><path d="M9 12h16M9 17h11M9 22h7M4 36h40"></path><circle cx="34" cy="14" r="4"></circle><path d="M34 19v12m0-7-7 5m7-5 5 4m-5 3-5 8m5-8 6 8M27 29l-5-7"></path></svg></span><span><b>Colles</b><small>Préparer un oral au tableau et s\'entraîner avec un sujet</small></span><i>Explorer →</i></button>':"");
   return;
  }
  if(activeExerciseStage==="browser"){
@@ -515,7 +519,9 @@ function renderExerciseBrowser(){
    {name:"Avancé",desc:"Résoudre des problèmes plus exigeants et approfondir",icon:"Ⅲ"}
   ];
   const levelTopicIds=[...new Set(inCategory.filter(matchesStudyLevel).map(e=>e.topic))],knownScores=levelTopicIds.map(id=>topicDiagnosticScore(id)).filter(v=>v!==null),average=knownScores.length?knownScores.reduce((a,b)=>a+b,0)/knownScores.length:null,recommended=average===null?"Facile":average<.4?"Facile":average<.78?"Intermédiaire":"Avancé";
-  levelList.innerHTML='<div class="exercise-level-intro"><b>Choisis la difficulté</b><span>'+esc(activeExerciseTrack||activeExerciseLevel)+' · '+esc(activeExerciseCategory)+'</span></div><div class="adaptive-recommendation">✦ Niveau conseillé selon tes résultats : <b>'+recommended+'</b>. Il évoluera avec tes progrès.</div>'+levels.map(l=>{
+  // Une difficulté sans exercice n'est pas proposée dans la version App Store.
+  const shown=STORE_BUILD?levels.filter(l=>inCategory.some(e=>matchesStudyLevel(e)&&e.difficulty===l.name)):levels;
+  levelList.innerHTML='<div class="exercise-level-intro"><b>Choisis la difficulté</b><span>'+esc(activeExerciseTrack||activeExerciseLevel)+' · '+esc(activeExerciseCategory)+'</span></div><div class="adaptive-recommendation">✦ Niveau conseillé selon tes résultats : <b>'+recommended+'</b>. Il évoluera avec tes progrès.</div>'+shown.map(l=>{
    const count=inCategory.filter(e=>matchesStudyLevel(e)&&e.difficulty===l.name).length;
    return '<button type="button" class="course-theme-card exercise-level-card" data-ex-diff="'+l.name+'"><span class="course-theme-symbol">'+l.icon+'</span><span><b>'+l.name+'</b><small>'+l.desc+'</small></span><i>'+count+' exercices →</i></button>';
   }).join("");
@@ -562,6 +568,7 @@ function configureExamPage(){
  if(bac){const name=bac.querySelector("b"),note=bac.querySelector("small");if(name)name.textContent="Bac de maths";if(note)note.textContent="Annales officielles de mathématiques · Éduscol";}
  const title=$("#officialTitle");if(title)title.textContent=lycee?"Les sujets du bac de mathématiques":"Accéder aux sujets des examens et concours";
  const intro=$("#examIntro");
+ if(intro&&STORE_BUILD){intro.textContent="Travaille sur les annales officielles, importe un sujet et rédige ta copie.";return;}
  if(intro)intro.textContent=seconde?"Un sujet inédit de Seconde, créé par l’IA pour ton niveau, puis corrigé avec un barème détaillé (Premium).":lycee?"Travaille sur les annales du bac, importe une épreuve courte ou demande à MathEvo un sujet inédit adapté à ton niveau.":"Travaille sur de vrais sujets, importe une épreuve courte ou demande à MathEvo de créer un sujet inédit adapté à ton niveau.";
 }
 // Programme à respecter dans le sujet généré : jamais de notions d'un autre niveau.

@@ -1,0 +1,79 @@
+name: Application iPhone
+
+# Compile la version App Store sur un Mac de GitHub (aucun Mac nécessaire).
+# L'envoi chez Apple se lance à la main, une fois les quatre secrets ajoutés (voir mobile/APP_STORE.md).
+on:
+  push:
+    branches: [main, ios-app]
+    paths: ["mobile/**", "app.html", "app.js", "account.js", "settings.js", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+    inputs:
+      envoyer:
+        description: "Envoyer la version à App Store Connect (TestFlight)"
+        type: boolean
+        default: false
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Construire le contenu de l'application
+        run: npm ci && npm run sync
+
+      - name: Compiler pour le simulateur
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build -quiet
+
+      - name: Lancer l'application dans un iPhone simulé
+        run: |
+          DEVICE=$(xcrun simctl list devices available | grep -E 'iPhone .*Pro Max' | head -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}')
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE"
+          xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$DEVICE" fr.mathevo.app
+          sleep 25
+          xcrun simctl spawn "$DEVICE" launchctl list | grep -q fr.mathevo.app
+          xcrun simctl io "$DEVICE" screenshot capture-iphone.png
+          echo "::notice title=Simulateur::L'application reste ouverte 25 secondes après son lancement."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capture-iphone
+          path: mobile/capture-iphone.png
+
+      - name: Envoyer à App Store Connect
+        if: github.event_name == 'workflow_dispatch' && inputs.envoyer
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          for name in TEAM KEY_ID ISSUER KEY_P8; do
+            if [ -z "${!name}" ]; then echo "::error::Secret manquant : $name (voir mobile/APP_STORE.md)"; exit 1; fi
+          done
+          KEY="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
+          printf '%s\n' "$KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/App.xcarchive "${AUTH[@]}" DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive -quiet
+          cat > build/export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/export.plist -exportPath build/export "${AUTH[@]}"
+          rm -f "$KEY"

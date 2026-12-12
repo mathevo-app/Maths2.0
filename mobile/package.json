@@ -1,0 +1,26 @@
+{
+  "name": "mathevo-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Version iPhone et iPad de MathEvo (Capacitor).",
+  "scripts": {
+    "build": "node build-web.cjs",
+    "sync": "node build-web.cjs && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
+    "@fontsource/inter": "^5.3.2",
+    "@supabase/supabase-js": "^2.120.0",
+    "mathjax": "^3.2.2",
+    "pdfjs-dist": "^3.11.174"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "sharp": "^0.35.6"
+  }
+}
