@@ -41,7 +41,7 @@
    document.querySelector?.('[data-plan="monthly_flex"]')?.classList.toggle("has-trial",on);
    document.querySelectorAll("[data-trial-label]").forEach(button=>{button.dataset.defaultLabel=button.dataset.defaultLabel||button.textContent;button.textContent=on?button.dataset.trialLabel:button.dataset.defaultLabel;});
  };
- const openOffers=()=>{if(window.MATHEVO_STORE_BUILD)return;showAccount();decorateOffers();const offers=document.querySelector?.(".subscription-preview");setTimeout(()=>offers?.scrollIntoView?.({block:"start",behavior:"smooth"}),60);};
+ const openOffers=()=>{if(window.MATHEVO_STORE_BUILD)return;if(!salesOpen){showPreview();return;}showAccount();decorateOffers();const offers=document.querySelector?.(".subscription-preview");setTimeout(()=>offers?.scrollIntoView?.({block:"start",behavior:"smooth"}),60);};
  const firstNameOf=s=>String(s?.user?.user_metadata?.first_name||s?.user?.user_metadata?.full_name||s?.user?.user_metadata?.name||"").trim()||String(readProfile().firstName||"").trim();
  const STORE=window.MathEvoStore;
  const SYNC_META_KEY="maths2_sync_v1";
@@ -192,6 +192,8 @@
    else message("Si un compte existe pour cette adresse, un e-mail avec un lien vient d'être envoyé. Pense à regarder tes courriers indésirables.");
    setTimeout(()=>{if(button)button.disabled=false;},30000);
  });
+ // Vente fermée : les offres renvoient vers la page d'aperçu.
+ function showPreview(){const close=document.getElementById("accountClose");close?.click();location.hash="premium";}
  // Signalement d'une erreur.
  const reportModal=document.getElementById("reportModal"),reportStatus=document.getElementById("reportStatus");
  const closeReport=()=>{if(reportModal)reportModal.hidden=true;};
@@ -297,7 +299,8 @@
  window.addEventListener?.("pageshow",event=>{if(event.persisted&&checkoutPending){checkoutPending=false;if(session)refresh(session);}});
  if(!salesOpen){
    const soon=document.createElement?.("button"),groups=document.querySelector?.(".subscription-preview .offer-groups");
-   if(soon&&groups){soon.type="button";soon.className="btn primary sales-soon";soon.disabled=true;soon.textContent="Bientôt disponible";groups.replaceWith(soon);}
+   if(soon&&groups){soon.type="button";soon.className="btn primary sales-soon";soon.disabled=true;soon.textContent="Bientôt disponible";groups.replaceWith(soon);
+     const look=document.createElement("button");look.type="button";look.className="btn ghost sales-soon";look.textContent="Voir l’aperçu Premium";look.onclick=showPreview;soon.after?.(look);}
    const note=document.querySelector?.(".subscription-preview > .subscription-note");
    if(note)note.textContent="L'abonnement Premium n'est pas encore ouvert à la vente.";
  }

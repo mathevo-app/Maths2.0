@@ -54,6 +54,8 @@ replace("app.html", "</head>", '  <link rel="stylesheet" href="native.css">\n</h
 replace("app.html", "<option>Avancé</option>", "");
 // Apple refuse les versions d'essai : aucune mention de bêta dans l'application.
 replace("app.html", "BÊTA TEST", "TON AVIS");
+replace("app.html", /<script defer src="premium-preview\.js[^>]*><\/script>/, "");
+fs.rmSync(path.join(out, "premium-preview.js"));
 write("native-flag.js", 'window.MATHEVO_STORE_BUILD=true;document.documentElement.classList.add("store-build");\n');
 replace("app.js", /https:\/\/cdn\.jsdelivr\.net\/npm\/pdfjs-dist@[0-9.]+\/build\/pdf\.worker\.min\.js/g, "vendor/pdf.worker.min.js");
 

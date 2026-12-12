@@ -5,6 +5,7 @@ const DEMO_TUTOR = new URLSearchParams(window.location.search).get("demoTutor")=
 const KEY="maths4_studio_v1";
 // Version distribuée par l'App Store (dossier mobile/) : sans achat ni fonction d'IA.
 const STORE_BUILD=window.MATHEVO_STORE_BUILD===true;
+const showPremium=()=>window.MATHS2_CONFIG?.salesEnabled===false?go("premium"):$("#accountOpen")?.click();
 const ADAPT=window.MathEvoAdapter,ADAPT_UI=window.MathEvoAdaptiveUI,PROOF=window.MathEvoProof;
 const {esc,typeset,typesetExercise,richText,lessonText,proofMarkup,exerciseRichText}=window.MathEvoRender;
 const blank=()=>({mastered:[],solved:[],attempts:{},reviews:{},cardReviews:{},drafts:{},notes:{},proofReviews:[],proofPriorities:{},activeExam:null,activeColle:null,colleDraft:"",diagnostic:null,examDraft:"",sessions:0,reviewCount:0,lastDay:"",streak:0,colleCursor:0,adaptive:null,assist:{},prefs:{aiLanguage:"auto"}});
@@ -173,7 +174,7 @@ function closeMobileSidebar(){const sidebar=$("#sidebar"),backdrop=$("#sidebarBa
 /* Menu : le niveau choisi en haut suit l'élève dans chaque rubrique, et le fil d'Ariane dit où il est. */
 const myLevel=()=>state.adaptive?.level||"";
 const ALL_EXAM_LEVELS=["L1","Seconde","Première","Terminale","Sup","Spé"];
-const VIEW_NAMES={home:"Accueil",courses:"Cours",exercises:"Exercices",exams:"Examens",colles:"Colles",tutor:"Tuteur IA",visuals:"Laboratoire visuel",presentation:"Découvrir MathEvo",review:"Révisions",progress:"Ma progression",settings:"Paramètres"};
+const VIEW_NAMES={home:"Accueil",courses:"Cours",exercises:"Exercices",exams:"Examens",colles:"Colles",tutor:"Tuteur IA",visuals:"Laboratoire visuel",presentation:"Découvrir MathEvo",review:"Révisions",progress:"Ma progression",premium:"Aperçu Premium",settings:"Paramètres"};
 let navLevel=null,browseLevels=false,pendingDomain=null;
 const currentView=()=>document.querySelector(".view.active")?.id.replace("view-","")||"home";
 function applyExerciseLevel(){
@@ -243,12 +244,12 @@ function openExerciseDomain(category){
  else{pendingDomain=category;activeExerciseStage=activeExerciseLevel?"track":"levels";}
  go("exercises");
 }
-const VIEWS=["home","courses","exercises","exams","colles","tutor","visuals","presentation","review","progress","settings"];
+const VIEWS=["premium","home","courses","exercises","exams","colles","tutor","visuals","presentation","review","progress","settings"];
 // Les anciens liens vers la page « Animations » mènent au labo, où se trouvent maintenant les vidéos.
 const viewFromHash=()=>{const hash=location.hash.slice(1),name=hash==="animations"?"visuals":hash;return VIEWS.includes(name)&&document.getElementById("view-"+name)?name:null;};
 function go(view,options){
  flushPending();
- if(STORE_BUILD&&(view==="tutor"||view==="colles"))view="home";
+ if(STORE_BUILD&&(view==="tutor"||view==="colles"||view==="premium"))view="home";
  if(options?.history!==false&&viewFromHash()!==view)history[options?.replace?"replaceState":"pushState"]({view},"",location.pathname+location.search+"#"+view);
  $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));
  $$(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
@@ -258,6 +259,7 @@ function go(view,options){
  if(view==="exams")renderExamView();
  if(view==="colles")renderColleView();
  if(view==="progress")renderProgress();
+ if(view==="premium")window.MathEvoPremiumPreview?.show();
  if(view==="tutor"){renderTutorGate();renderTutorContext();}
  if(view==="visuals")LAB.show();else LAB.pause();
  $$("video").forEach(video=>{if(!video.closest("#view-"+view))video.pause();});
@@ -535,7 +537,7 @@ function renderExerciseBrowser(){
   $("#exerciseTopicHeading").textContent=activeExerciseCategory+" · "+(activeExerciseTrack||activeExerciseLevel)+" · Avancé";
   $("#exerciseList").innerHTML='<div class="empty-state"><span>✦</span><h3>Collections avancées réservées à Premium</h3><p>Débloque les exercices les plus exigeants et les collections approfondies avec MathEvo Premium.</p><button class="btn primary" id="premiumUnlock" type="button">Découvrir Premium</button></div>';
   $("#exerciseDetail").innerHTML='<div class="empty-state"><h3>Approfondis tes méthodes</h3><p>Les exercices avancés sont inclus dans l’offre Premium.</p></div>';
-  $("#premiumUnlock").onclick=()=>$("#accountOpen")?.click();
+  $("#premiumUnlock").onclick=showPremium;
   return;
  }
  levelList.hidden=true;detail.hidden=false;topicsView.classList.add("exercise-level-selected");
@@ -673,7 +675,7 @@ function renderPremiumStudyPlan(){
  const host=$("#premiumStudyPlan");if(!host)return;
  if(window.Maths2Account?.isPremium!==true){
   host.innerHTML='<div class="premium-study-locked"><span>✦</span><div><b>Ton diagnostic pédagogique approfondi</b><p>Premium analyse tes tentatives, repère les notions fragiles et te propose les prochaines priorités de travail.</p></div><button class="btn primary" id="premiumStudyUnlock" type="button">Découvrir Premium</button></div>';
-  $("#premiumStudyUnlock")?.addEventListener("click",()=>$("#accountOpen")?.click());
+  $("#premiumStudyUnlock")?.addEventListener("click",showPremium);
   return;
  }
  // Mêmes données que le tableau de bord : le profil adaptatif.
