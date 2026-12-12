@@ -5,6 +5,7 @@
    STRIPE_PRICE_MONTHLY (5,99 €, engagement 12 mois), STRIPE_PRICE_MONTHLY_FLEX (6,99 €, sans engagement),
    STRIPE_PRICE_ANNUAL (49,99 €/an, reconduit), STRIPE_PRICE_ANNUAL_FLEX (59,99 €, un an sans reconduction),
    TUTOR_INTERNAL_SECRET, APP_URL, ALLOWED_ORIGIN.
+   Facultatif : RESEND_API_KEY (secret) et REPORT_EMAIL, pour recevoir un e-mail à chaque signalement.
    ALLOW_TEST_MODE="true" uniquement pendant les essais : sans elle, une clé Stripe de test n'accorde rien.
 */
 // Statuts pour lesquels un abonnement existe déjà : un second achat provoquerait un double débit.
@@ -147,6 +148,15 @@ async function verifyStripe(request,secret,body){
  // Comparaison à durée constante.
  return signatures.some(signature=>{if(signature.length!==hex.length)return false;let difference=0;for(let i=0;i<hex.length;i++)difference|=signature.charCodeAt(i)^hex.charCodeAt(i);return difference===0;});
 }
+// Alerte e-mail à chaque signalement. Sans RESEND_API_KEY et REPORT_EMAIL, rien n'est envoyé.
+// Un échec d'envoi ne fait pas échouer le signalement : il est déjà enregistré.
+async function notifyReport(env,category,message){
+ if(!env.RESEND_API_KEY||!env.REPORT_EMAIL)return;
+ try{
+  const r=await fetch("https://api.resend.com/emails",{method:"POST",signal:AbortSignal.timeout(5000),headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:"MathEvo <onboarding@resend.dev>",to:[env.REPORT_EMAIL],subject:"MathEvo : signalement ("+category+")",text:message+"\n\nTous les signalements : Supabase > Table Editor > beta_feedback."})});
+  if(!r.ok)console.error("Alerte de signalement refusée (HTTP "+r.status+").");
+ }catch(e){console.error("Alerte de signalement impossible :",e);}
+}
 export default {
  async fetch(request,env){
   if(request.method==="OPTIONS")return new Response(null,{headers:cors(env)});
@@ -260,6 +270,7 @@ export default {
     const data=await readJson(request);
     if(!["bug","cours","exercice","visualisation","idee","autre"].includes(data.category)||typeof data.message!=="string"||data.message.trim().length<5||data.message.length>4000)throw new PublicError("Retour incomplet ou invalide.");
     await db(env,"beta_feedback",{method:"POST",body:JSON.stringify({user_id:user.id,category:data.category,rating:Math.min(5,Math.max(1,Number(data.rating)||3)),message:data.message.trim()})});
+    await notifyReport(env,data.category,data.message.trim());
     return json({ok:true},200,env);
    }
    // Quota des messages gratuits du tuteur : routes réservées au serveur du tuteur.

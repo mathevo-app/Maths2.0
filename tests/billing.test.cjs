@@ -192,3 +192,28 @@ test("essai gratuit : 7 jours sur le mensuel sans engagement, une seule fois, ja
   assert.equal((await again.call("/api/checkout", { token: "u1", body: { plan: "monthly_flex", trial: true } })).status, 409);
   assert.ok(!again.sent.some(s => s.path === "/v1/checkout/sessions"), "aucune page de paiement ouverte");
 });
+
+test("signalement : un e-mail part seulement si l'alerte est configurée, et son échec ne bloque rien", async () => {
+  const worker = (await import("data:text/javascript," + encodeURIComponent(source + "\n//mail" + Math.random()))).default;
+  const run = async (extra, mailStatus = 200) => {
+    const mails = [], real = globalThis.fetch, log = console.error;
+    globalThis.fetch = async (url, init = {}) => {
+      const u = new URL(url);
+      if (u.host === "api.resend.com") { mails.push(JSON.parse(init.body)); return new Response("{}", { status: mailStatus }); }
+      if (u.pathname === "/auth/v1/user") return new Response(JSON.stringify({ id: "u-mail" }));
+      return new Response("[{}]");
+    };
+    console.error = () => {};
+    try {
+      const response = await worker.fetch(new Request("https://w.test/api/feedback", { method: "POST", headers: { Authorization: "Bearer t" }, body: JSON.stringify({ category: "bug", rating: 3, message: "Erreur de signe" }) }), { ...env, ...extra });
+      return { status: response.status, mails };
+    } finally { globalThis.fetch = real; console.error = log; }
+  };
+  const alert = { RESEND_API_KEY: "re_test", REPORT_EMAIL: "dev@test.invalid" };
+  assert.equal((await run({})).mails.length, 0);
+  const sent = await run(alert);
+  assert.equal(sent.status, 200);
+  assert.deepEqual(sent.mails[0].to, ["dev@test.invalid"]);
+  assert.ok(sent.mails[0].text.includes("Erreur de signe"));
+  assert.equal((await run(alert, 403)).status, 200);
+});
