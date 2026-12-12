@@ -42,7 +42,7 @@
     draw(P, s) {
       const d = s.u[0] * s.v[1] - s.u[1] * s.v[0], dimension = Math.abs(d) > 1e-9 ? 2 : M.norm(s.u) + M.norm(s.v) > 1e-9 ? 1 : 0;
       P.axes();
-      if (s.span && dimension === 2) lattice(P, [s.u[0], s.v[0], s.u[1], s.v[1]], "rgba(85,214,168,.22)", 6);
+      if (s.span && dimension === 2) lattice(P, [s.u[0], s.v[0], s.u[1], s.v[1]], "rgba(61,255,169,.22)", 6);
       if (s.span && dimension === 1) through(P, M.norm(s.u) > 1e-9 ? s.u : s.v, { color: C.green, width: 3 });
       const au = [s.alpha * s.u[0], s.alpha * s.u[1]], w = [au[0] + s.beta * s.v[0], au[1] + s.beta * s.v[1]];
       P.line([0, 0], au, { color: C.blue, width: 2, dash: [5, 4] }); P.line(au, w, { color: C.amber, width: 2, dash: [5, 4] });
@@ -75,8 +75,8 @@
     draw(P, s) {
       const m = blend(s.A, s.t);
       P.axes();
-      if (s.grid) lattice(P, m, "rgba(108,178,255,.28)");
-      P.polygon([[0, 0], M.apply(m, [1, 0]), M.apply(m, [1, 1]), M.apply(m, [0, 1])], { fill: "rgba(85,214,168,.28)", color: C.green, width: 1.5 });
+      if (s.grid) lattice(P, m, "rgba(56,214,255,.28)");
+      P.polygon([[0, 0], M.apply(m, [1, 0]), M.apply(m, [1, 1]), M.apply(m, [0, 1])], { fill: "rgba(61,255,169,.28)", color: C.green, width: 1.5 });
       P.arrow([0, 0], [m[0], m[2]], { color: C.blue, label: "A e₁" }); P.arrow([0, 0], [m[1], m[3]], { color: C.amber, label: "A e₂" });
       P.arrow([0, 0], s.x, { color: C.muted, label: "x", dash: [5, 4] }); P.arrow([0, 0], M.apply(m, s.x), { color: C.white, label: "Ax" });
       if (s.second) P.arrow([0, 0], M.apply(M.multiply(s.A, s.A), s.x), { color: C.violet, label: "A²x" });
@@ -112,7 +112,7 @@
     draw(P, s) {
       const base = [s.v[0] + s.shear * s.u[0], s.v[1] + s.shear * s.u[1]], u = s.swap ? base : s.u, v = s.swap ? s.u : base, d = u[0] * v[1] - u[1] * v[0];
       P.axes();
-      P.polygon([[0, 0], u, [u[0] + v[0], u[1] + v[1]], v], { fill: d >= 0 ? "rgba(85,214,168,.25)" : "rgba(179,162,255,.28)", color: d >= 0 ? C.green : C.violet, width: 1.5 });
+      P.polygon([[0, 0], u, [u[0] + v[0], u[1] + v[1]], v], { fill: d >= 0 ? "rgba(61,255,169,.25)" : "rgba(182,125,255,.28)", color: d >= 0 ? C.green : C.violet, width: 1.5 });
       if (s.steps) { const p = M.project(v, u); if (p) { P.line(v, p.vector, { color: C.red, width: 2, dash: [5, 4] }); P.line([0, 0], p.vector, { color: C.red, width: 1, dash: [2, 4] }); } }
       P.arrow([0, 0], u, { color: C.blue, label: s.swap ? "v′" : "u" }); P.arrow([0, 0], v, { color: C.amber, label: s.swap ? "u" : "v′" });
     },
@@ -142,8 +142,8 @@
       const k = M.kernelImage(s.A);
       P.axes();
       const direction = k.kernel[0] ? M.unit(k.kernel[0]) : [0, 0], moved = [s.x[0] + s.slide * direction[0], s.x[1] + s.slide * direction[1]];
-      if (s.showImage) { if (k.rank === 1) through(P, k.image[0], { color: C.amber, width: 4 }); else if (k.rank === 2) lattice(P, s.A, "rgba(244,189,98,.18)"); else P.point([0, 0], { color: C.amber, r: 9 }); }
-      if (s.showKernel) { if (k.rank === 1) through(P, k.kernel[0], { color: C.violet, width: 3 }); else if (k.rank === 0) { const b = P.bounds(); P.polygon([[b.xmin, b.ymin], [b.xmax, b.ymin], [b.xmax, b.ymax], [b.xmin, b.ymax]], { fill: "rgba(179,162,255,.16)" }); } else P.point([0, 0], { color: C.violet, r: 8 }); }
+      if (s.showImage) { if (k.rank === 1) through(P, k.image[0], { color: C.amber, width: 4 }); else if (k.rank === 2) lattice(P, s.A, "rgba(255,194,71,.18)"); else P.point([0, 0], { color: C.amber, r: 9 }); }
+      if (s.showKernel) { if (k.rank === 1) through(P, k.kernel[0], { color: C.violet, width: 3 }); else if (k.rank === 0) { const b = P.bounds(); P.polygon([[b.xmin, b.ymin], [b.xmax, b.ymin], [b.xmax, b.ymax], [b.xmin, b.ymax]], { fill: "rgba(182,125,255,.16)" }); } else P.point([0, 0], { color: C.violet, r: 8 }); }
       if (k.rank === 1 && Math.abs(s.slide) > 0) P.line(s.x, moved, { color: C.violet, width: 2, dash: [5, 4] });
       P.arrow([0, 0], moved, { color: C.blue, label: "x" }); P.arrow([0, 0], M.apply(s.A, moved), { color: C.white, label: "Ax" });
     },
@@ -179,8 +179,8 @@
       const e = M.eigen(s.A), t = s.angle * Math.PI / 180, v = [Math.cos(t) * 1.5, Math.sin(t) * 1.5], w = M.apply(s.A, v);
       P.axes();
       const circle = Array.from({ length: 121 }, (_, i) => [1.5 * Math.cos(i * Math.PI / 60), 1.5 * Math.sin(i * Math.PI / 60)]);
-      P.polyline(circle, { color: "rgba(108,178,255,.5)", width: 1.4 });
-      if (s.ellipse) P.polyline(circle.map(p => M.apply(s.A, p)), { color: "rgba(244,189,98,.65)", width: 1.6 });
+      P.polyline(circle, { color: "rgba(56,214,255,.5)", width: 1.4 });
+      if (s.ellipse) P.polyline(circle.map(p => M.apply(s.A, p)), { color: "rgba(255,194,71,.65)", width: 1.6 });
       if (s.lines) { if (e.kind === "scalar") P.polyline(circle, { color: C.green, width: 3 }); else for (const direction of e.vectors) through(P, direction, { color: C.green, width: 2, dash: [7, 4] }); }
       const hit = aligned(s.A, v);
       if (hit) through(P, v, { color: C.green, width: 3 });
@@ -209,8 +209,8 @@
     draw(P, s) {
       const chi = l => l * l - M.trace(s.A) * l + M.det(s.A), shifted = [s.A[0] - s.lambda, s.A[1], s.A[2], s.A[3] - s.lambda];
       if (s.mode === "plane") {
-        P.axes(); lattice(P, shifted, "rgba(108,178,255,.28)");
-        P.polygon([[0, 0], M.apply(shifted, [1, 0]), M.apply(shifted, [1, 1]), M.apply(shifted, [0, 1])], { fill: "rgba(85,214,168,.3)", color: C.green });
+        P.axes(); lattice(P, shifted, "rgba(56,214,255,.28)");
+        P.polygon([[0, 0], M.apply(shifted, [1, 0]), M.apply(shifted, [1, 1]), M.apply(shifted, [0, 1])], { fill: "rgba(61,255,169,.3)", color: C.green });
         return;
       }
       P.axes({ xLabel: "λ", yLabel: "χ(λ)" }); P.fn(chi, { color: C.violet, width: 3 });
@@ -242,8 +242,8 @@
     draw(P, s) {
       const { v1, v2, P: matrix, coords } = basisData(s);
       P.axes();
-      if (s.which !== "new") lattice(P, [1, 0, 0, 1], "rgba(108,178,255,.2)");
-      if (s.which !== "canonical" && coords) lattice(P, matrix, "rgba(179,162,255,.3)");
+      if (s.which !== "new") lattice(P, [1, 0, 0, 1], "rgba(56,214,255,.2)");
+      if (s.which !== "canonical" && coords) lattice(P, matrix, "rgba(182,125,255,.3)");
       if (s.path && coords) { const first = [coords[0] * v1[0], coords[0] * v1[1]]; P.line([0, 0], first, { color: C.violet, width: 2.5, dash: [6, 4] }); P.line(first, s.x, { color: C.green, width: 2.5, dash: [6, 4] }); }
       P.arrow([0, 0], v1, { color: C.violet, label: "v₁" }); P.arrow([0, 0], v2, { color: C.green, label: "v₂" }); P.arrow([0, 0], s.x, { color: C.amber, label: "x" });
     },
@@ -287,10 +287,10 @@
     draw(P, s) {
       const data = stages(s.A);
       P.axes();
-      if (!data) { lattice(P, s.A, "rgba(255,130,148,.25)"); P.arrow([0, 0], s.x, { color: C.blue, label: "x" }); P.arrow([0, 0], M.apply(s.A, s.x), { color: C.red, label: "Ax" }); return; }
+      if (!data) { lattice(P, s.A, "rgba(255,92,141,.25)"); P.arrow([0, 0], s.x, { color: C.blue, label: "x" }); P.arrow([0, 0], M.apply(s.A, s.x), { color: C.red, label: "Ax" }); return; }
       const index = Math.min(2, Math.floor(s.step)), t = Math.min(1, s.step - index), from = data.chain[index], to = data.chain[index + 1];
       const m = from.map((value, i) => value + (to[i] - value) * t), point = M.apply(m, s.x);
-      lattice(P, m, "rgba(108,178,255,.24)");
+      lattice(P, m, "rgba(56,214,255,.24)");
       for (const column of [[data.P[0], data.P[2]], [data.P[1], data.P[3]]]) through(P, M.apply(m, column), { color: C.green, width: 2, dash: [7, 4] });
       P.arrow([0, 0], s.x, { color: C.muted, label: "x", dash: [5, 4] }); P.arrow([0, 0], point, { color: C.amber, label: s.step >= 3 ? "Ax" : "image" });
       if (s.power > 1) P.arrow([0, 0], M.apply(M.matrixPower(s.A, s.power), s.x), { color: C.violet, label: "Aᵏx" });
@@ -323,7 +323,7 @@
     draw(P, s) {
       const p = M.project(s.v, s.u);
       P.axes();
-      if (p) { through(P, s.u, { color: "rgba(108,178,255,.5)", width: 1.4 }); P.line(s.v, p.vector, { color: C.green, width: 3 }); P.arrow([0, 0], p.vector, { color: C.green, label: "p(v)" }); }
+      if (p) { through(P, s.u, { color: "rgba(56,214,255,.5)", width: 1.4 }); P.line(s.v, p.vector, { color: C.green, width: 3 }); P.arrow([0, 0], p.vector, { color: C.green, label: "p(v)" }); }
       if (s.compare && p) { const q = [s.s * s.u[0], s.s * s.u[1]]; P.line(s.v, q, { color: C.red, width: 2, dash: [5, 4] }); P.point(q, { color: C.red }); }
       if (s.angle && M.norm(s.u) > 0 && M.norm(s.v) > 0) {
         const a = Math.atan2(s.u[1], s.u[0]); let difference = Math.atan2(s.v[1], s.v[0]) - a; difference = Math.atan2(Math.sin(difference), Math.cos(difference));
@@ -357,7 +357,7 @@
     draw(P, s) {
       const g = M.gramSchmidt(s.v1, s.v2);
       P.axes();
-      if (s.circle) P.polyline(Array.from({ length: 121 }, (_, i) => [Math.cos(i * Math.PI / 60), Math.sin(i * Math.PI / 60)]), { color: "rgba(195,208,232,.4)", width: 1.2 });
+      if (s.circle) P.polyline(Array.from({ length: 121 }, (_, i) => [Math.cos(i * Math.PI / 60), Math.sin(i * Math.PI / 60)]), { color: "rgba(176,196,255,.4)", width: 1.2 });
       P.arrow([0, 0], s.v1, { color: C.blue, label: "v₁" }); P.arrow([0, 0], s.v2, { color: C.amber, label: "v₂" });
       if (s.step >= 1 && g.e1) P.arrow([0, 0], g.e1, { color: C.white, label: "e₁" });
       if (s.step >= 2 && g.projection) { P.arrow([0, 0], g.projection, { color: C.violet, label: "projection" }); P.line(g.projection, s.v2, { color: C.green, width: 2, dash: [5, 4] }); P.arrow([0, 0], g.w2, { color: C.green, label: "w₂" }); }

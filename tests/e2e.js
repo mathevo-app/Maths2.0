@@ -454,7 +454,7 @@
     await test("labo : précision du tracé et valeurs affichées", async () => {
       await openLab();
       const colored = (x, y, rgb) => { const [px, py] = lab.plot.screen(x, y), ratio = lab.canvas.width / lab.plot.size().width, r = Math.ceil(3 * ratio); const data = lab.canvas.getContext("2d").getImageData(Math.round(px * ratio) - r, Math.round(py * ratio) - r, 2 * r + 1, 2 * r + 1).data; for (let k = 0; k < data.length; k += 4) if (Math.abs(data[k] - rgb[0]) < 45 && Math.abs(data[k + 1] - rgb[1]) < 45 && Math.abs(data[k + 2] - rgb[2]) < 45) return true; return false; };
-      const blue = [108, 178, 255];
+      const blue = [56, 214, 255];
       lab.open("derivative"); lab.set("tangent", false); lab.set("h", 0); lab.set("a", -2);
       for (const x of [-1.3, -0.6, 0.9, 1.7]) check(colored(x, x * x, blue), "x² absent en " + x);
       check(!colored(1.7, 1.7 * 1.7 + 0.5, blue), "tracé trop épais");

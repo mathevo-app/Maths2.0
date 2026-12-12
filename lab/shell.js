@@ -3,10 +3,13 @@
   "use strict";
   const registry = [];
   const register = experience => registry.push(experience);
+  // Réglages utilisés seulement pour les vignettes : un instant parlant de chaque expérience.
+  const PREVIEWS = { sequence: { rank: 9 }, integral: { n: 12 }, taylor: { order: 7 }, fourier: { n: 8 }, diagonalization: { step: 2 }, schmidt: { step: 3 }, complex3d: { omega: 2 } };
+  const stillness = () => root.document.documentElement.dataset.motion === "off" || root.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   function create({ host, esc, typeset }) {
     const { Plot2D, Plot3D, format } = root.MathEvoPlot;
-    let current = null, state = null, plot = null, canvas = null, frame = 0, formulaTimer = 0, animation = null, category = "Analyse", observer = null, lastWidth = 0;
+    let current = null, state = null, plot = null, canvas = null, frame = 0, formulaTimer = 0, animation = null, category = "Analyse", observer = null, lastWidth = 0, intro = null, thumbs = null;
     const $ = selector => host.querySelector(selector);
 
     const defaults = experience => {
@@ -21,7 +24,8 @@
       registry.filter(e => e.category === category).forEach(e => { if (!chapters.has(e.chapter)) chapters.set(e.chapter, []); chapters.get(e.chapter).push(e); });
       host.innerHTML = '<div class="lab-tabs" role="tablist">' + ["Analyse", "Algèbre"].map(name => '<button type="button" role="tab" aria-selected="' + (name === category) + '" class="lab-tab' + (name === category ? " active" : "") + '" data-lab-category="' + name + '">' + name + ' <small>' + registry.filter(e => e.category === name).length + '</small></button>').join("") + '</div>' +
         '<input type="search" class="lab-search" placeholder="Rechercher une expérience…" aria-label="Rechercher une expérience">' +
-        '<div class="lab-catalogue">' + [...chapters].map(([chapter, list]) => '<section class="lab-chapter"><h3>' + esc(chapter) + '</h3><div class="lab-cards">' + list.map(e => '<button type="button" class="lab-card" data-lab-open="' + e.id + '"><b>' + esc(e.title) + '</b><small>' + esc(e.desc) + '</small><i>' + esc(e.level) + (e.three ? " · 3D" : "") + '</i></button>').join("") + '</div></section>').join("") + '</div>';
+        '<div class="lab-catalogue">' + [...chapters].map(([chapter, list]) => '<section class="lab-chapter"><h3>' + esc(chapter) + '</h3><div class="lab-cards">' + list.map(e => '<button type="button" class="lab-card" data-lab-open="' + e.id + '"><span class="lab-thumb-wrap" aria-hidden="true"><canvas class="lab-thumb" data-thumb="' + e.id + '"></canvas></span><b>' + esc(e.title) + '</b><small>' + esc(e.desc) + '</small><i>' + esc(e.level) + (e.three ? " · 3D" : "") + '</i></button>').join("") + '</div></section>').join("") + '</div>';
+      paintThumbs();
       host.querySelectorAll("[data-lab-category]").forEach(b => b.onclick = () => { category = b.dataset.labCategory; catalogue(); });
       host.querySelectorAll("[data-lab-open]").forEach(b => b.onclick = () => open(b.dataset.labOpen));
       $(".lab-search").oninput = event => {
@@ -29,6 +33,27 @@
         host.querySelectorAll(".lab-card").forEach(card => { card.hidden = !!wanted && !card.textContent.toLowerCase().includes(wanted); });
         host.querySelectorAll(".lab-chapter").forEach(section => { section.hidden = ![...section.querySelectorAll(".lab-card")].some(card => !card.hidden); });
       };
+    }
+
+    // Vignette : la vraie expérience dessinée en petit, sans texte ni gestes.
+    function paintThumb(target) {
+      const experience = registry.find(e => e.id === target.dataset.thumb);
+      if (!experience || !target.isConnected) return;
+      try {
+        const preview = Object.assign(defaults(experience), PREVIEWS[experience.id]);
+        const small = (experience.three ? Plot3D : Plot2D)(target, { changed() {}, handles: () => [] }, { thumb: true });
+        if (!experience.three) small.setView(experience.view(preview));
+        small.begin(); experience.draw(small, preview); small.destroy();
+        target.style.cursor = ""; target.style.touchAction = "";
+      } catch (error) { console.warn("Vignette du labo :", experience.id, error); }
+    }
+    // Seules les vignettes proches de l'écran sont dessinées.
+    function paintThumbs() {
+      thumbs?.disconnect(); thumbs = null;
+      const targets = [...host.querySelectorAll("canvas.lab-thumb")];
+      if (!root.IntersectionObserver) { targets.forEach(paintThumb); return; }
+      thumbs = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { thumbs.unobserve(entry.target); paintThumb(entry.target); } }), { rootMargin: "200px" });
+      targets.forEach(target => thumbs.observe(target));
     }
 
     function controlHtml(c) {
@@ -64,12 +89,21 @@
       frame = 0;
       if (!current || !canvas.isConnected) return;
       const started = performance.now();
+      if (intro) {
+        intro.start ??= started;
+        const progress = Math.min(1, (started - intro.start) / 1100);
+        plot.setReveal(1 - Math.pow(1 - progress, 3));
+        if (progress === 1) intro = null;
+      }
       plot.begin();
       current.draw(plot, state);
+      plot.finish();
       if (!current.three) handles().forEach(h => plot.handle(h));
       api.lastDrawTime = performance.now() - started;
       canvas.dataset.draws = String(Number(canvas.dataset.draws || 0) + 1);
+      if (intro && !frame) frame = requestAnimationFrame(draw);
     }
+    function endIntro() { intro = null; plot?.setReveal(1); }
 
     // Les formules sont recomposées au plus toutes les 120 ms pendant un geste ou une animation.
     function renderInfo() {
@@ -94,10 +128,11 @@
       if (fromHandle !== false) syncControls(skip);
     }
     // Rendu immédiat, aussi utilisé par les tests (le navigateur suspend les images d'un onglet masqué).
-    function flush() { if (frame) cancelAnimationFrame(frame); clearTimeout(formulaTimer); frame = 0; formulaTimer = 0; syncControls(); draw(); renderInfo(); }
+    function flush() { endIntro(); if (frame) cancelAnimationFrame(frame); clearTimeout(formulaTimer); frame = 0; formulaTimer = 0; syncControls(); draw(); renderInfo(); }
 
     function set(key, value, source) {
       const control = current.controls.find(c => c.key === key);
+      endIntro();
       state[key] = value;
       if (control?.onChange) control.onChange(state);
       if (control?.resetView) applyView();
@@ -182,6 +217,9 @@
       // La page peut être redimensionnée ou pivotée : le graphique suit la largeur disponible.
       if (root.ResizeObserver) { lastWidth = 0; observer = new ResizeObserver(() => { const width = canvas.parentElement.clientWidth; if (width && width !== lastWidth) { lastWidth = width; refresh(false); } }); observer.observe(canvas.parentElement); }
       flush();
+      // L'apparition part à la prochaine image ; un réglage ou un geste affiche aussitôt le résultat.
+      if (!stillness()) { intro = { start: null }; if (!frame) frame = requestAnimationFrame(draw); }
+      canvas.addEventListener("pointerdown", endIntro);
       return true;
     }
 
@@ -198,6 +236,7 @@
       if (frame) cancelAnimationFrame(frame);
       clearTimeout(formulaTimer); frame = 0; formulaTimer = 0;
       observer?.disconnect(); observer = null;
+      thumbs?.disconnect(); thumbs = null; intro = null;
       plot?.destroy(); plot = null; current = null; state = null;
       host.querySelector("video")?.pause();
     }
