@@ -607,5 +607,8 @@ window.MathEvoLocales.push(
 ["Ma progression","My progress","Mi progreso","O meu progresso","Mein Fortschritt","I miei progressi"],
 ["Prépa Sup","Prépa, year 1","Prépa, 1.er año","Prépa, 1.º ano","Prépa, 1. Jahr","Prépa, 1º anno"],
 ["Prépa Spé","Prépa, year 2","Prépa, 2.º año","Prépa, 2.º ano","Prépa, 2. Jahr","Prépa, 2º anno"],
-["Menu principal","Main menu","Menú principal","Menu principal","Hauptmenü","Menu principale"]
+["Menu principal","Main menu","Menú principal","Menu principal","Hauptmenü","Menu principale"],
+["Bientôt disponible","Coming soon","Próximamente","Em breve","Bald verfügbar","Prossimamente"],
+["L'abonnement Premium n'est pas encore ouvert à la vente.","The Premium subscription is not on sale yet.","La suscripción Premium todavía no está a la venta.","A assinatura Premium ainda não está à venda.","Das Premium-Abo ist noch nicht erhältlich.","L'abbonamento Premium non è ancora in vendita."],
+["L'abonnement Premium sera bientôt disponible.","The Premium subscription is coming soon.","La suscripción Premium estará disponible pronto.","A assinatura Premium estará disponível em breve.","Das Premium-Abo ist bald verfügbar.","L'abbonamento Premium sarà presto disponibile."]
 );

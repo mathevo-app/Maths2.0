@@ -2,6 +2,8 @@
 (() => {
  "use strict";
  const cfg=window.MATHS2_CONFIG||{};
+ // Tant que la vente n'est pas ouverte, aucun achat ni essai ne peut être lancé depuis l'application.
+ const salesOpen=cfg.salesEnabled!==false;
  const modal=document.getElementById("accountModal");
  const status=document.getElementById("accountStatus");
  const form=document.getElementById("accountForm");
@@ -32,7 +34,7 @@
  // Les messages d'abonnement s'affichent près des boutons : en haut de la fenêtre, ils passaient inaperçus.
  const planMessage=t=>{const note=document.getElementById("planNote");message(t);if(!note)return;note.textContent=t;note.hidden=!t;if(t)note.scrollIntoView?.({block:"nearest",behavior:"smooth"});};
  let trialDays=0,trialEligible=null,subscriptionState={hasSubscription:false,paymentIssue:false};
- const trialAvailable=()=>trialDays>0&&premiumActiveState!==true&&trialEligible!==false&&!subscriptionState.hasSubscription;
+ const trialAvailable=()=>salesOpen&&trialDays>0&&premiumActiveState!==true&&trialEligible!==false&&!subscriptionState.hasSubscription;
  const decorateOffers=()=>{
    const on=trialAvailable();
    const banner=document.getElementById("trialBanner");if(banner)banner.hidden=!on;
@@ -273,6 +275,7 @@
  // Un seul paiement en préparation à la fois : les boutons sont bloqués jusqu'à la redirection ou l'erreur.
  let checkoutPending=false;
  const startCheckout=async plan=>{
+   if(!salesOpen){planMessage("L'abonnement Premium sera bientôt disponible.");return;}
    if(!session){message("Connecte-toi ou crée un compte ci-dessus pour choisir ton abonnement.");const email=document.getElementById("accountEmail");email?.scrollIntoView({block:"center"});email?.focus();return;}
    if(premiumActiveState){planMessage("Tu as déjà Premium : aucun second abonnement n'est nécessaire.");return;}
    if(subscriptionState.paymentIssue){planMessage("Un abonnement est à régulariser : utilise « Gérer mon abonnement » ci-dessus.");return;}
@@ -292,6 +295,12 @@
  };
  // Retour arrière depuis Stripe (page restaurée du cache) : on rend la main à l'élève.
  window.addEventListener?.("pageshow",event=>{if(event.persisted&&checkoutPending){checkoutPending=false;if(session)refresh(session);}});
+ if(!salesOpen){
+   const soon=document.createElement?.("button"),groups=document.querySelector?.(".subscription-preview .offer-groups");
+   if(soon&&groups){soon.type="button";soon.className="btn primary sales-soon";soon.disabled=true;soon.textContent="Bientôt disponible";groups.replaceWith(soon);}
+   const note=document.querySelector?.(".subscription-preview > .subscription-note");
+   if(note)note.textContent="L'abonnement Premium n'est pas encore ouvert à la vente.";
+ }
  document.querySelectorAll("[data-plan]").forEach(button=>button.addEventListener("click",()=>startCheckout(button.dataset.plan)));
  document.getElementById("accountDelete")?.addEventListener("click",async()=>{
    if(!confirm("Supprimer définitivement ton compte, ta progression en ligne et tes données ? Cette action est irréversible."))return;

@@ -7,5 +7,6 @@ window.MATHS2_CONFIG={
  progressSyncEnabled:true, // Synchronisation de la progression entre appareils (compte connecté).
  supabaseUrl:"https://oppuxvbxojfqalbvchtq.supabase.co",
  supabaseAnonKey:"sb_publishable_MbjibQDvS64A08v5Qy-oww_uK8EFduq",
+ salesEnabled:false, // Vente fermée : « Bientôt disponible » à la place des boutons d'achat. Passer à true pour l'ouvrir.
  workerUrl:"https://mathevo-billing.mathevoapp.workers.dev"
 };

@@ -222,3 +222,4 @@ html[data-motion="off"] #view-visuals .lab-canvas-wrap{animation:none}
 #view-visuals .lab-guide{background:linear-gradient(150deg,rgba(139,107,255,.16),rgba(56,214,255,.05)),var(--panel);border-color:rgba(139,107,255,.35)}
 /* En thème clair, la page entière est inversée : les scènes restent sur fond nuit. */
 html[data-theme="light"] :is(.lab-canvas,.lab-thumb){filter:invert(1) hue-rotate(180deg)}
+.subscription-card .sales-soon{width:100%;margin-top:14px;cursor:default}
