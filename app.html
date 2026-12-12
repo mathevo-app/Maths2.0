@@ -15,8 +15,9 @@
   <link rel="icon" href="assets/icon-192.png?v=3" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
   <script src="prefs.js?v=20261204-t1"></script>
-  <link rel="stylesheet" href="style.css?v=20261209-b2">
+  <link rel="stylesheet" href="style.css?v=20261212-a1">
   <link rel="stylesheet" href="onboarding.css?v=20261211-a1">
+  <link rel="stylesheet" href="design.css?v=20261212-a1">
   <script>window.MATHS4_AI_ENDPOINT="https://shiny-credit-68ac.mathevoapp.workers.dev/api/tutor";</script>
   <script>
 window.MathJax = {
@@ -75,7 +76,7 @@ window.__mathJaxReady = new Promise(resolve => {
     <header class="topbar">
       <button class="mobile-menu" id="mobileMenu">☰</button>
       <div class="breadcrumb"><span>MathEvo</span><i>/</i><b id="crumb">Vue d'ensemble</b></div>
-      <div class="top-actions"><button class="icon-btn" id="themeOpen" type="button" title="Personnaliser le fond" aria-label="Personnaliser le fond">◐ Fond</button><button class="account-button" id="accountOpen" type="button">Mon compte</button><span class="streak">✦ <b id="streak">0</b> jour</span><span class="data-controls" hidden><button type="button" id="exportData" tabindex="-1">Exporter</button><input type="file" id="importData" accept="application/json,.json" tabindex="-1"><button type="button" id="resetData" tabindex="-1">Réinitialiser</button></span></div>
+      <div class="top-actions"><button class="icon-btn" id="themeOpen" type="button" title="Personnaliser le fond" aria-label="Personnaliser le fond">◐ Fond</button><button class="icon-btn report-top" type="button" data-report="bug" title="Signaler une erreur" aria-label="Signaler une erreur">⚑</button><button class="account-button" id="accountOpen" type="button">Mon compte</button><span class="streak">✦ <b id="streak">0</b> jour</span><span class="data-controls" hidden><button type="button" id="exportData" tabindex="-1">Exporter</button><input type="file" id="importData" accept="application/json,.json" tabindex="-1"><button type="button" id="resetData" tabindex="-1">Réinitialiser</button></span></div>
     </header>
 
     <section class="view active" id="view-home">
@@ -177,7 +178,7 @@ window.__mathJaxReady = new Promise(resolve => {
     </section>
     <section class="view" id="view-tutor">
       <div class="page-intro"><div class="eyebrow">ASSISTANT PÉDAGOGIQUE</div><h1>Le tuteur IA</h1><p>Il ne fait pas le travail à ta place : il t'aide à construire le raisonnement.</p></div>
-      <div class="tutor-layout"><div class="panel tutor-panel"><div class="tutor-header"><div class="tutor-avatar">✳</div><div><b>MathEvo Tutor</b><small>Il peut se tromper : vérifie</small></div><button class="text-btn" id="clearChat">Nouvelle discussion</button></div><div class="mode-tabs" id="tutorModes"><button class="mode active" data-mode="tutor">Tuteur guidé</button><button class="mode" data-mode="concept">Expliquer une notion</button><button class="mode" data-mode="exam">Mode examen</button><button class="mode" data-mode="proof_review">Analyser ma preuve</button></div><div class="tutor-gate" id="tutorGate" hidden></div><div class="tutor-context" id="tutorContext" hidden></div><div class="chat" id="chat"><div class="chat-welcome"><span>✳</span><h3>Sur quoi travailles-tu ?</h3><p>Décris ton blocage, colle une démonstration ou joins une photo de ta copie.</p></div></div><div class="chat-composer" id="chatComposer"><div class="tutor-ladder"><button type="button" class="btn ghost" id="tutorHint">Indice plus précis</button><button type="button" class="btn ghost" id="tutorSolution">Voir la solution complète</button><span class="subtle" id="tutorHintState" role="status"></span><label class="tutor-language">Explications en <select id="tutorLanguage"><option value="auto">Langue de l’interface</option><option value="fr" data-no-i18n>Français</option><option value="en" data-no-i18n>English</option><option value="es" data-no-i18n>Español</option><option value="pt" data-no-i18n>Português</option><option value="de" data-no-i18n>Deutsch</option><option value="it" data-no-i18n>Italiano</option></select></label></div><div class="chat-attachment-row"><label class="upload-btn" for="tutorImage"><span class="attach-icon">＋</span> Joindre une photo ou un sujet PDF (2 pages max)</label><input type="file" id="tutorImage" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf" hidden><span id="uploadName" class="subtle">Aucune image jointe</span></div><div class="chat-compose"><textarea id="chatInput" rows="2" placeholder="Pose ta question, partage ton raisonnement…"></textarea><button class="send-button" id="sendChat" type="button" aria-label="Envoyer le message" title="Envoyer"><span>↑</span></button></div><div class="compose-footer"><span>↵ Envoyer</span><span>⇧ + ↵ pour aller à la ligne</span></div></div><div class="status-line" id="tutorStatus" aria-live="polite">Le tuteur IA est prêt à t'accompagner.</div></div><aside class="panel tutor-tips"><div class="eyebrow">POUR MIEUX APPRENDRE</div><h3>Comment utiliser le tuteur ?</h3><div class="tip"><b>01</b><p>Montre ce que tu as déjà essayé, même si ce n'est pas terminé.</p></div><div class="tip"><b>02</b><p>Demande un indice précis plutôt que la solution complète.</p></div><div class="tip"><b>03</b><p>Vérifie chaque étape et reformule le résultat avec tes mots.</p></div><div class="privacy-note">◎ La progression reste sur cet appareil. Si tu utilises le tuteur IA, tes messages et pièces jointes sont transmis au Worker pour traitement. <a href="privacy.html">Voir la politique de confidentialité</a>.</div></aside></div>
+      <div class="tutor-layout"><div class="panel tutor-panel"><div class="tutor-header"><div class="tutor-avatar">✳</div><div><b>MathEvo Tutor</b><small>Il peut se tromper : vérifie</small></div><button class="text-btn" id="clearChat">Nouvelle discussion</button></div><div class="mode-tabs" id="tutorModes"><button class="mode active" data-mode="tutor">Tuteur guidé</button><button class="mode" data-mode="concept">Expliquer une notion</button><button class="mode" data-mode="exam">Mode examen</button><button class="mode" data-mode="proof_review">Analyser ma preuve</button></div><div class="tutor-gate" id="tutorGate" hidden></div><div class="tutor-context" id="tutorContext" hidden></div><div class="chat" id="chat"><div class="chat-welcome"><span>✳</span><h3>Sur quoi travailles-tu ?</h3><p>Décris ton blocage, colle une démonstration ou joins une photo de ta copie.</p></div></div><div class="chat-composer" id="chatComposer"><div class="tutor-ladder"><button type="button" class="btn ghost" id="tutorHint">Indice plus précis</button><button type="button" class="btn ghost" id="tutorSolution">Voir la solution complète</button><span class="subtle" id="tutorHintState" role="status"></span><label class="tutor-language">Explications en <select id="tutorLanguage"><option value="auto">Langue de l’interface</option><option value="fr" data-no-i18n>Français</option><option value="en" data-no-i18n>English</option><option value="es" data-no-i18n>Español</option><option value="pt" data-no-i18n>Português</option><option value="de" data-no-i18n>Deutsch</option><option value="it" data-no-i18n>Italiano</option></select></label></div><div class="chat-attachment-row"><label class="upload-btn" for="tutorImage"><span class="attach-icon">＋</span> Joindre une photo ou un sujet PDF (2 pages max)</label><input type="file" id="tutorImage" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf" hidden><span id="uploadName" class="subtle">Aucune image jointe</span></div><div class="chat-compose"><textarea id="chatInput" rows="2" placeholder="Pose ta question, partage ton raisonnement…"></textarea><button class="send-button" id="sendChat" type="button" aria-label="Envoyer le message" title="Envoyer"><span>↑</span></button></div><div class="compose-footer"><span>↵ Envoyer</span><span>⇧ + ↵ pour aller à la ligne</span></div></div><div class="status-line" id="tutorStatus" aria-live="polite">Le tuteur IA est prêt à t'accompagner.</div></div><aside class="panel tutor-tips"><div class="eyebrow">POUR MIEUX APPRENDRE</div><h3>Comment utiliser le tuteur ?</h3><div class="tip"><b>01</b><p>Montre ce que tu as déjà essayé, même si ce n'est pas terminé.</p></div><div class="tip"><b>02</b><p>Demande un indice précis plutôt que la solution complète.</p></div><div class="tip"><b>03</b><p>Vérifie chaque étape et reformule le résultat avec tes mots.</p></div><div class="privacy-note">◎ Si tu utilises le tuteur IA, tes messages et pièces jointes sont transmis à Google (API Gemini) pour produire la réponse. <a href="privacy.html">Voir la politique de confidentialité</a>.</div></aside></div>
     </section>
 
     <section class="view" id="view-settings">
@@ -270,12 +271,14 @@ window.__mathJaxReady = new Promise(resolve => {
       <div class="subscription-grid">
         <article class="subscription-card">
           <span class="subscription-kicker">POUR COMMENCER</span><h4>Gratuit</h4><div class="subscription-price">0 € <small>/ toujours</small></div>
-          <ul><li>Cours et fiches</li><li>Exercices faciles et intermédiaires, corrigés</li><li>Diagnostic des blocages et parcours adaptatif</li><li>Révisions, laboratoire visuel et vidéos</li><li>Progression sur cet appareil</li></ul>
+          <ul><li>Cours et fiches</li><li>Exercices faciles et intermédiaires, corrigés</li><li>Diagnostic des blocages et parcours adaptatif</li><li>Révisions, laboratoire visuel et vidéos</li><li>Progression synchronisée avec un compte</li></ul>
           <span class="subscription-current">Inclus pour tous</span>
         </article>
         <article class="subscription-card premium">
           <span class="subscription-kicker">OFFRE PREMIUM</span><h4>Premium</h4><div class="subscription-price"><small>dès</small> 5,99 € <small>/ mois</small></div>
-          <ul><li>Tout le contenu gratuit</li><li>Exercices avancés avec corrections</li><li>MathEvo Proof : analyse ligne par ligne d’une démonstration (bêta)</li><li>Examens blancs et colles préparés avec l’IA (bêta)</li><li>Correction de sujets PDF et de copies photographiées par l’IA</li></ul><p class="subscription-note">Les fonctions IA dépendent de la disponibilité du service et peuvent se tromper.</p>
+          <ul><li>Tout le contenu gratuit</li><li>Tuteur IA guidé</li><li>Exercices avancés avec corrections</li><li>MathEvo Proof : analyse ligne par ligne d’une démonstration (bêta)</li><li>Examens blancs et colles préparés avec l’IA (bêta)</li><li>Correction de sujets PDF et de copies photographiées par l’IA</li></ul><p class="subscription-note">Les fonctions IA dépendent de la disponibilité du service et peuvent se tromper.</p>
+          <div class="trial-banner" id="trialBanner" hidden><b>✨ 7 jours gratuits</b><p>Sur le mensuel sans engagement, puis 6,99 € par mois. La carte est demandée ; résilie avant la fin de l’essai pour ne rien payer.</p><button class="btn primary" type="button" id="trialStart">Commencer mon essai gratuit</button></div>
+          <p class="plan-note" id="planNote" role="status" hidden></p>
           <div class="offer-groups"><details class="offer-group" name="offer"><summary><b>Sans engagement</b><small>Tu restes libre</small></summary><div class="offer-body"><div class="plan-list"><button class="btn secondary plan-btn" type="button" data-plan="monthly_flex" disabled><b>Mensuel sans engagement · 6,99 €/mois</b><small>Résiliable à tout moment</small></button><button class="btn secondary plan-btn" type="button" data-plan="annual_flex" disabled><b>Annuel sans engagement · 59,99 €</b><small>Un an d’accès, sans reconduction</small></button></div></div></details><details class="offer-group" name="offer"><summary><b>Avec engagement</b><small>Prix réduit</small></summary><div class="offer-body"><div class="plan-list"><button class="btn primary plan-btn" type="button" data-plan="monthly_commit" disabled><b>Mensuel avec engagement · 5,99 €/mois</b><small>12 mois minimum, soit 71,88 € au total</small></button><button class="btn primary plan-btn" type="button" data-plan="annual_commit" disabled><b>Annuel avec engagement · 49,99 €/an</b><small>Reconduit chaque année jusqu’à résiliation</small></button></div></div></details></div>
         </article>
       </div>
@@ -319,7 +322,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="store.js?v=20261201-p5"></script>
   <script defer src="lab/math.js?v=20261203-t1"></script>
   <script defer src="tutor.js?v=20261204-s1"></script>
-  <script defer src="tutor-tools.js?v=20261203-t1"></script>
+  <script defer src="tutor-tools.js?v=20261212-a1"></script>
   <script defer src="skills-more.js?v=20261209-a1"></script>
   <script defer src="skills.js?v=20261203-t1"></script>
   <script defer src="skills-ui.js?v=20261203-t1"></script>
@@ -328,7 +331,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="videos.js?v=20261202-v1"></script>
   <script defer src="course-pages.js?v=20261204-t4"></script>
   <script defer src="lab-loader.js?v=20261203-t1"></script>
-  <script defer src="locales.js?v=20261204-t1"></script>
+  <script defer src="locales.js?v=20261212-a1"></script>
   <script defer src="locales-extra.js?v=20261208-c1"></script>
   <script defer src="i18n.js?v=20261204-t1"></script>
   <script defer src="content-i18n/en.js?v=20261204-t3"></script>
@@ -337,12 +340,13 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="content-i18n/de.js?v=20261204-t3"></script>
   <script defer src="content-i18n/it.js?v=20261204-t3"></script>
   <script defer src="content-i18n.js?v=20261207-n1"></script>
-  <script defer src="app.js?v=20261211-a1"></script>
+  <script defer src="app.js?v=20261212-a1"></script>
   <script defer src="onboarding.js?v=20261211-a1"></script>
-  <script defer src="account.js?v=20261211-a1"></script>
+  <script defer src="account.js?v=20261212-a1"></script>
   <script defer src="transitions.js?v=20261211-a1"></script>
   <script defer src="settings.js?v=20261204-t1"></script>
   <script defer src="math-bg.js?v=20261208-s2"></script>
+  <script defer src="ui-polish.js?v=20261212-a1"></script>
 
 <div class="theme-modal-backdrop" id="themeModal" hidden>
   <section class="theme-modal" role="dialog" aria-modal="true" aria-labelledby="themeTitle">

@@ -176,3 +176,19 @@ test("sécurité des pages : MathJax sûr, PDF sans exécution, scripts externes
   for (const call of read("app.js").match(/getDocument\(\{[^}]*\}\)/g)) assert.ok(call.includes("isEvalSupported:false"));
   for (const tag of read("app.html").match(/<script[^>]+src="https:[^>]+>/g)) assert.ok(tag.includes("integrity="), tag);
 });
+
+test("essai gratuit : 7 jours sur le mensuel sans engagement, une seule fois, jamais de débit à la place", async () => {
+  const first = await world();
+  const ok = await first.call("/api/checkout", { token: "u1", body: { plan: "monthly_flex", trial: true } });
+  assert.equal(ok.trialDays, 7);
+  assert.equal(first.sent.at(-1).body["subscription_data[trial_period_days]"], "7");
+  // Une autre formule, ou un essai non demandé, ne donne aucun jour gratuit.
+  for (const body of [{ plan: "annual_commit", trial: true }, { plan: "monthly_flex" }]) {
+    const w = await world();
+    assert.equal((await w.call("/api/checkout", { token: "u1", body })).trialDays, 0, JSON.stringify(body));
+    assert.equal(w.sent.at(-1).body["subscription_data[trial_period_days]"], undefined);
+  }
+  const again = await world({}, { subscriptions: [{ status: "canceled" }] });
+  assert.equal((await again.call("/api/checkout", { token: "u1", body: { plan: "monthly_flex", trial: true } })).status, 409);
+  assert.ok(!again.sent.some(s => s.path === "/v1/checkout/sessions"), "aucune page de paiement ouverte");
+});

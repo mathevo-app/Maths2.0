@@ -29,6 +29,17 @@
  let client=null,session=null,syncTimer=null,premiumActiveState=false,recovering=false;
  const ready=()=>cfg.accountsEnabled===true&&!!(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase?.createClient);
  const message=t=>{if(status)status.textContent=t};
+ // Les messages d'abonnement s'affichent près des boutons : en haut de la fenêtre, ils passaient inaperçus.
+ const planMessage=t=>{const note=document.getElementById("planNote");message(t);if(!note)return;note.textContent=t;note.hidden=!t;if(t)note.scrollIntoView?.({block:"nearest",behavior:"smooth"});};
+ let trialDays=0,trialEligible=null,subscriptionState={hasSubscription:false,paymentIssue:false};
+ const trialAvailable=()=>trialDays>0&&premiumActiveState!==true&&trialEligible!==false&&!subscriptionState.hasSubscription;
+ const decorateOffers=()=>{
+   const on=trialAvailable();
+   const banner=document.getElementById("trialBanner");if(banner)banner.hidden=!on;
+   document.querySelector?.('[data-plan="monthly_flex"]')?.classList.toggle("has-trial",on);
+   document.querySelectorAll("[data-trial-label]").forEach(button=>{button.dataset.defaultLabel=button.dataset.defaultLabel||button.textContent;button.textContent=on?button.dataset.trialLabel:button.dataset.defaultLabel;});
+ };
+ const openOffers=()=>{showAccount();decorateOffers();const offers=document.querySelector?.(".subscription-preview");setTimeout(()=>offers?.scrollIntoView?.({block:"start",behavior:"smooth"}),60);};
  const firstNameOf=s=>String(s?.user?.user_metadata?.first_name||s?.user?.user_metadata?.full_name||s?.user?.user_metadata?.name||"").trim()||String(readProfile().firstName||"").trim();
  const STORE=window.MathEvoStore;
  const SYNC_META_KEY="maths2_sync_v1";
@@ -107,6 +118,9 @@
      const hasSubscription=premiumActive||subscription?.manageable===true||["past_due","unpaid","incomplete","paused"].includes(subscription?.status);
      const paymentIssue=hasSubscription&&["past_due","unpaid","incomplete","paused"].includes(subscription?.status);
      premiumActiveState=premiumActive;
+     trialEligible=subscription?subscription.trialEligible===true:false;
+     subscriptionState={hasSubscription,paymentIssue};
+     decorateOffers();
      document.dispatchEvent(new CustomEvent("maths2:subscription-updated",{detail:{active:premiumActive}}));
      const planStatus=document.getElementById("accountPlanStatus");
      if(planStatus){
@@ -118,7 +132,8 @@
        else planStatus.textContent="Offre gratuite · aucun abonnement actif";
      }
      // Le Worker vérifie lui-même les abonnements déjà actifs lors du checkout. Une panne ponctuelle de lecture du statut ne doit pas bloquer le bouton d'achat.
-     upgradeButtons.forEach(button=>{button.disabled=!billingReady||premiumActive||paymentIssue;});
+     // Les boutons restent cliquables : un clic explique pourquoi aucun second achat n'est proposé.
+     upgradeButtons.forEach(button=>{button.disabled=!billingReady;});
      if(manage){manage.disabled=!billingReady||!(hasSubscription||subscription?.manageable);manage.textContent=hasSubscription||subscription?.manageable?"Gérer mon abonnement":"Aucun abonnement actif";}
      const cancel=document.getElementById("accountCancelPlan");if(cancel)cancel.hidden=!(billingReady&&hasSubscription);
      if(feedback)feedback.disabled=!billingReady;
@@ -128,7 +143,7 @@
      else if(subscriptionError)message("Compte connecté. Impossible de vérifier le statut Premium pour le moment.");
      else message("Compte connecté. La progression reste pour le moment enregistrée sur cet appareil.");
    }else{
-     premiumActiveState=false;
+     premiumActiveState=false;trialEligible=null;subscriptionState={hasSubscription:false,paymentIssue:false};decorateOffers();
      // Sans session, on est invité : le prénom d'un compte déconnecté n'est plus affiché.
      if(readProfile().guest===false)saveProfile({guest:true});
      document.dispatchEvent(new CustomEvent("maths2:subscription-updated",{detail:{active:false}}));
@@ -258,6 +273,9 @@
  let checkoutPending=false;
  const startCheckout=async plan=>{
    if(!session){message("Connecte-toi ou crée un compte ci-dessus pour choisir ton abonnement.");const email=document.getElementById("accountEmail");email?.scrollIntoView({block:"center"});email?.focus();return;}
+   if(premiumActiveState){planMessage("Tu as déjà Premium : aucun second abonnement n'est nécessaire.");return;}
+   if(subscriptionState.paymentIssue){planMessage("Un abonnement est à régulariser : utilise « Gérer mon abonnement » ci-dessus.");return;}
+   const trial=plan==="monthly_flex"&&trialAvailable();
    if(plan==="monthly_commit"&&!confirm("Engagement de 12 mois : 5,99 € par mois, soit 71,88 € au total. La résiliation n'est pas possible avant la fin. Continuer ?"))return;
    if(checkoutPending)return;
    checkoutPending=true;
@@ -265,8 +283,10 @@
    const previous=buttons.map(button=>button.disabled);
    buttons.forEach(button=>{button.disabled=true;});
    let redirecting=false;
-   try{message("Préparation du paiement sécurisé…");const data=await callWorker("/api/checkout",{plan});if(data.url){redirecting=true;location.href=data.url;}else message("Stripe n'a pas retourné de lien de paiement.");}
-   catch(e){message(e.message);}
+   try{planMessage("Préparation du paiement sécurisé…");const data=await callWorker("/api/checkout",{plan,trial});
+     if(trial&&data.trialDays!==7)planMessage("L'essai gratuit n'a pas pu être appliqué. Aucun paiement n'a été lancé.");
+     else if(data.url){redirecting=true;location.href=data.url;}else planMessage("Stripe n'a pas retourné de lien de paiement.");}
+   catch(e){planMessage(e.message);}
    finally{if(!redirecting){checkoutPending=false;buttons.forEach((button,i)=>{button.disabled=previous[i];});}}
  };
  // Retour arrière depuis Stripe (page restaurée du cache) : on rend la main à l'élève.
@@ -324,7 +344,20 @@
    const {error}=await client.auth.updateUser({data:{preferences}});
    if(error)throw error;
  };
- window.Maths2Account={savePreferences,report:(category,text)=>callWorker("/api/feedback",{category,rating:3,message:text}),get email(){return session?.user?.email||""},get isPremium(){return premiumActiveState===true},get accessToken(){return session?.access_token||null},sync:syncProgress,scheduleSync:()=>{clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncProgress(),1800)},checkout:async plan=>callWorker("/api/checkout",{plan})};
+ // Annonce de l'essai seulement si le serveur de paiement sait l'appliquer.
+ if(cfg.workerUrl&&typeof fetch==="function")Promise.resolve(fetch(cfg.workerUrl.replace(/\/$/,"")+"/api/offers")).then(res=>res.ok?res.json():null).then(data=>{trialDays=data?.trialDays===7?7:0;decorateOffers();}).catch(()=>{});
+ document.getElementById("trialStart")?.addEventListener("click",()=>startCheckout("monthly_flex"));
+ // Boutons « Découvrir Premium » et « Signaler une erreur » placés dans les pages.
+ document.addEventListener("click",e=>{
+   if(e.target.closest?.("[data-offers]")){openOffers();return;}
+   const report=e.target.closest?.("[data-report]");
+   if(!report||!reportModal)return;
+   const kind=document.getElementById("reportKind"),text=document.getElementById("reportText");
+   if(kind)kind.value=report.dataset.report||"autre";
+   if(text&&report.dataset.about)text.value="[À propos de : "+report.dataset.about+"] ";
+   document.getElementById("reportOpen")?.click();
+ });
+ window.Maths2Account={openOffers,decorateOffers,savePreferences,report:(category,text)=>callWorker("/api/feedback",{category,rating:3,message:text}),get email(){return session?.user?.email||""},get isPremium(){return premiumActiveState===true},get accessToken(){return session?.access_token||null},sync:syncProgress,scheduleSync:()=>{clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncProgress(),1800)},checkout:async plan=>callWorker("/api/checkout",{plan})};
  if(ready()){
    client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
    client.auth.onAuthStateChange((event,s)=>{

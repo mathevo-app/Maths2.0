@@ -20,6 +20,8 @@ const testBlocked=env=>/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY||"")&&env.ALL
 // Formule choisie dans l'application → variable contenant son tarif Stripe.
 const PLANS={monthly_flex:"STRIPE_PRICE_MONTHLY_FLEX",monthly_commit:"STRIPE_PRICE_MONTHLY",annual_flex:"STRIPE_PRICE_ANNUAL_FLEX",annual_commit:"STRIPE_PRICE_ANNUAL"};
 const COMMITMENT_MONTHS=12;
+// Essai gratuit : une seule formule, sans engagement, et seulement pour un premier abonnement.
+const TRIAL_DAYS=7,TRIAL_PLAN="monthly_flex";
 const knownPrices=env=>Object.values(PLANS).map(name=>env[name]).filter(Boolean);
 // Premium = statut actif ET un de nos deux tarifs ET échéance non dépassée. En cas de doute : refus.
 const entitled=(env,row)=>{
@@ -28,7 +30,7 @@ const entitled=(env,row)=>{
  const end=Date.parse(row.current_period_end);
  return Number.isFinite(end)&&end+GRACE_MS>Date.now();
 };
-const subscriptionRow=async(env,userId)=>(await db(env,"user_subscriptions?select=status,price_id,current_period_end,stripe_customer_id&user_id=eq."+encodeURIComponent(userId)))?.[0];
+const subscriptionRow=async(env,userId)=>(await db(env,"user_subscriptions?select=status,price_id,current_period_end,stripe_customer_id,stripe_subscription_id&user_id=eq."+encodeURIComponent(userId)))?.[0];
 // Erreur dont le message peut être montré à l'utilisateur. Toute autre erreur reste dans les journaux.
 class PublicError extends Error{constructor(message,status=400){super(message);this.status=status;}}
 // Une origine ne contient pas de chemin ; sans configuration, aucune origine n'est autorisée.
@@ -162,6 +164,8 @@ export default {
     }
     return json({received:true},200,env);
    }
+   // Offres en cours, sans donnée personnelle : l'application n'annonce l'essai que si ce serveur l'applique.
+   if(url.pathname==="/api/offers"&&request.method==="GET")return json({trialDays:testBlocked(env)||!env[PLANS[TRIAL_PLAN]]?0:TRIAL_DAYS},200,env);
    if(url.pathname==="/api/checkout"&&request.method==="POST"){
     const user=await userFromRequest(request,env);
     rateLimit("checkout:"+user.id,5);
@@ -171,7 +175,7 @@ export default {
     if(!Object.hasOwn(PLANS,payload.plan))throw new PublicError("Formule invalide. Recharge la page pour voir les formules.");
     const plan=payload.plan,priceId=env[PLANS[plan]];
     if(!priceId)throw new PublicError("Cette formule n'est pas encore disponible.",503);
-    const rows=await db(env,"user_subscriptions?select=stripe_customer_id,status&user_id=eq."+encodeURIComponent(user.id));
+    const rows=await db(env,"user_subscriptions?select=stripe_customer_id,stripe_subscription_id,status&user_id=eq."+encodeURIComponent(user.id));
     let existing=rows?.[0],stale="";
     // Ligne héritée de l'autre mode Stripe : elle ne doit pas bloquer l'achat.
     if(existing?.stripe_customer_id&&!await customerExists(env,existing.stripe_customer_id)){stale="-"+existing.stripe_customer_id;existing=null;}
@@ -184,20 +188,24 @@ export default {
     // La base n'est écrite qu'à l'arrivée du webhook : Stripe fait foi pour un paiement qui vient d'avoir lieu.
     const subscriptions=await stripeList(env,"subscriptions",{customer,status:"all",limit:"20"});
     if(subscriptions.some(sub=>OPEN_STATUSES.includes(sub.status)))return alreadyOpen();
+    const wantsTrial=payload.trial===true&&plan===TRIAL_PLAN;
+    const trial=wantsTrial&&!subscriptions.length&&!existing?.stripe_subscription_id;
+    // Jamais de débit immédiat à la place d'un essai demandé.
+    if(wantsTrial&&!trial)return json({error:"L'essai gratuit est réservé à un premier abonnement. Choisis une formule pour t'abonner."},409,env);
     // Une seule page de paiement ouverte : la même formule est réutilisée, une autre est expirée.
     const openSessions=await stripeList(env,"checkout/sessions",{customer,status:"open",limit:"20"});
-    const reusable=openSessions.find(session=>session.metadata?.plan===plan&&session.url);
-    if(reusable)return json({url:reusable.url},200,env);
+    const reusable=openSessions.find(session=>session.metadata?.plan===plan&&(session.metadata?.trial==="1")===trial&&session.url);
+    if(reusable)return json({url:reusable.url,trialDays:trial?TRIAL_DAYS:0},200,env);
     for(const session of openSessions)await stripe(env,"checkout/sessions/"+encodeURIComponent(session.id)+"/expire",{});
     // La clé change après une expiration : sinon, revenir à une formule rendrait la page expirée.
-    const key="mathevo-checkout-"+user.id+"-"+plan+"-"+Math.floor(Date.now()/600000)+(openSessions[0]?"-"+openSessions[0].id:"");
-    const s=await stripe(env,"checkout/sessions",{mode:"subscription",customer, "line_items[0][price]":priceId,"line_items[0][quantity]":"1",success_url:withQuery(env.APP_URL,"payment","success"),cancel_url:withQuery(env.APP_URL,"payment","cancelled"),client_reference_id:user.id,"metadata[supabase_user_id]":user.id,"metadata[plan]":plan,"subscription_data[metadata][supabase_user_id]":user.id,...(plan==="monthly_commit"?{"custom_text[submit][message]":"Engagement de 12 mois : 5,99 € par mois, sans résiliation possible avant la fin."}:plan==="annual_flex"?{"custom_text[submit][message]":"Un an d'accès, sans reconduction."}:{})},key);
-    return json({url:s.url},200,env);
+    const key="mathevo-checkout-"+user.id+"-"+plan+"-"+Math.floor(Date.now()/600000)+(openSessions[0]?"-"+openSessions[0].id:"")+(trial?"-essai":"");
+    const s=await stripe(env,"checkout/sessions",{mode:"subscription",customer, "line_items[0][price]":priceId,"line_items[0][quantity]":"1",success_url:withQuery(env.APP_URL,"payment","success"),cancel_url:withQuery(env.APP_URL,"payment","cancelled"),client_reference_id:user.id,"metadata[supabase_user_id]":user.id,"metadata[plan]":plan,"subscription_data[metadata][supabase_user_id]":user.id,...(trial?{"metadata[trial]":"1","subscription_data[trial_period_days]":String(TRIAL_DAYS),"custom_text[submit][message]":"7 jours gratuits, puis 6,99 € par mois. Résilie depuis MathEvo avant la fin de l'essai pour ne rien payer."}:plan==="monthly_commit"?{"custom_text[submit][message]":"Engagement de 12 mois : 5,99 € par mois, sans résiliation possible avant la fin."}:plan==="annual_flex"?{"custom_text[submit][message]":"Un an d'accès, sans reconduction."}:{})},key);
+    return json({url:s.url,trialDays:trial?TRIAL_DAYS:0},200,env);
    }
    if(url.pathname==="/api/subscription"&&request.method==="POST"){
     const user=await userFromRequest(request,env);
     const row=await subscriptionRow(env,user.id);
-    return json({active:entitled(env,row),status:row?.status||"inactive",currentPeriodEnd:row?.current_period_end||null,manageable:!!row?.stripe_customer_id},200,env);
+    return json({active:entitled(env,row),status:row?.status||"inactive",currentPeriodEnd:row?.current_period_end||null,manageable:!!row?.stripe_customer_id,trialEligible:!row?.stripe_subscription_id},200,env);
    }
    if(url.pathname==="/api/ai-entitlement"&&request.method==="POST"){
     const user=await userFromRequest(request,env);

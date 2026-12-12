@@ -770,10 +770,12 @@ function renderTutorContext(){
 }
 function renderTutorGate(){
  const host=$("#tutorGate");if(!host)return;
- host.hidden=DEMO_TUTOR||!!window.Maths2Account?.accessToken;
- if(host.hidden)return;
- host.innerHTML='<span>Connecte-toi pour envoyer des questions au tuteur. Les cours, exercices, diagnostics et révisions restent accessibles sans compte.</span><button type="button" class="btn ghost">Ouvrir mon compte</button>';
- host.querySelector("button").onclick=()=>$("#accountOpen")?.click();
+ const locked=!DEMO_TUTOR&&!premiumNow();
+ host.hidden=!locked;
+ $("#view-tutor")?.classList.toggle("tutor-locked",locked);
+ if(!locked)return;
+ host.innerHTML='<div class="paywall"><span class="paywall-badge">✦ PREMIUM</span><h3>Débloque le tuteur IA</h3><p>Il t’aide à construire ton raisonnement, corrige tes copies et prépare tes colles.</p><ul><li>Tuteur guidé, question après question</li><li>MathEvo Proof : ta démonstration analysée ligne par ligne</li><li>Sujets d’examen et de colle créés pour toi</li><li>Correction de copies photographiées</li></ul><button type="button" class="btn primary" data-offers data-trial-label="Essayer 7 jours gratuits">Découvrir Premium</button><small>Les cours, exercices, diagnostics et révisions restent gratuits.</small></div>';
+ window.Maths2Account?.decorateOffers?.();
 }
 // Sous la réponse : verdict résultat / raisonnement, contrôles numériques, vérification de compréhension.
 function appendTutorEvidence(node,parsed,context,question,solution){
@@ -853,6 +855,8 @@ async function sendChat(){
  $("#chat .chat-problem")?.remove();
  // Sans connexion, le service refuserait : on le dit avant l'envoi, et le message reste dans la zone de saisie.
  if(!DEMO_TUTOR&&!window.Maths2Account?.accessToken){showTutorProblem(TOOLS.classifyProblem({kind:"auth"}),false);$("#tutorStatus").textContent="Échec du tuteur : connexion nécessaire.";return abandon()}
+ // Toutes les fonctions IA sont réservées à Premium ; le serveur le vérifie aussi.
+ if(!DEMO_TUTOR&&!premiumNow()){showTutorProblem(TOOLS.classifyProblem({kind:"premium"}),false);$("#tutorStatus").textContent="Le tuteur est réservé à Premium.";window.Maths2Account?.openOffers?.();return abandon()}
  const outgoing=text||"Voici ma démarche manuscrite. Peux-tu l'analyser ?";
  const contextAtSend=activeTutorContext,solutionAtSend=tutorWantsSolution,isolated=isolatedRequest(contextAtSend),uploadLabel=$("#uploadName").textContent;
  // Un sujet généré ou une correction ne sert qu'une fois : la question suivante repart d'un tuteur normal.
@@ -944,7 +948,7 @@ async function sendChat(){
 function resizeImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const scale=Math.min(1,1500/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*scale;c.height=img.height*scale;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL("image/jpeg",.8))};img.onerror=reject;img.src=url})}
 function canUsePremiumAI(feature){
  if(DEMO_TUTOR)return true;
- if(window.Maths2Account?.isPremium!==true){$("#accountOpen")?.click();toast("Réservé à Premium : "+feature+".");return false;}
+ if(window.Maths2Account?.isPremium!==true){window.Maths2Account?.openOffers?window.Maths2Account.openOffers():$("#accountOpen")?.click();toast("Réservé à Premium : "+feature+".");return false;}
  if(!window.Maths2Account?.accessToken){$("#accountOpen")?.click();toast("Connecte-toi à ton compte MathEvo pour utiliser l’IA.");return false;}
  return true;
 }

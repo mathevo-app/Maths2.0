@@ -9,7 +9,7 @@
   /* ---------- Erreurs du service ---------- */
   const PROBLEMS = {
     auth: { title: "Connexion nécessaire", message: "Connecte-toi à ton compte MathEvo pour utiliser le tuteur. Ton message est conservé.", action: "account" },
-    premium: { title: "Accès non inclus", message: "Le service indique que cette demande n'est pas incluse dans ton offre. Ton message est conservé.", action: "account" },
+    premium: { title: "Réservé à Premium", message: "Le tuteur IA fait partie de l'offre Premium. Ton message est conservé.", action: "account" },
     credits: { title: "Crédits du service IA épuisés", message: "Le service IA refuse la demande pour une question de crédits ou de quota. Aucun paiement n'est déclenché depuis cet écran. Réessaie plus tard ou signale-le.", action: "retry" },
     rate: { title: "Trop de demandes", message: "Le tuteur reçoit trop de demandes. Attends une minute avant de réessayer.", action: "retry" },
     large: { title: "Message trop volumineux", message: "Raccourcis ton message ou envoie une photo plus petite.", action: null },

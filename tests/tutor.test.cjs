@@ -185,24 +185,23 @@ test("serveur : la discussion précédente est transmise à l'IA, sans identifia
   assert.equal((await ask(w, { text: "x".repeat(15000) })).status, 200, "les consignes longues passent");
 });
 
-test("serveur : connexion, quota gratuit et Premium contrôlés avant tout appel payant", async () => {
+test("serveur : connexion et Premium contrôlés avant tout appel à l'IA", async () => {
   for (const [options, body, token, status] of [
-    [{}, {}, "", 401], [{}, {}, "faux", 401], [{ allowed: false }, {}, "bon", 403],
-    [{}, { mode: "proof_review" }, "bon", 403], [{ premium: true }, { text: "x".repeat(30000) }, "bon", 413],
+    [{ premium: true }, {}, "", 401], [{ premium: true }, {}, "faux", 401], [{}, {}, "bon", 403],
+    [{}, { mode: "proof_review" }, "bon", 403], [{}, { mode: "exam" }, "bon", 403], [{ premium: true }, { text: "x".repeat(30000) }, "bon", 413],
     [{ premium: true }, { image: "https://exemple.invalid/a.png" }, "bon", 400]
   ]) {
     const w = world(options), r = await ask(w, body, token);
     assert.deepEqual([r.status, w.calls.length], [status, 0], JSON.stringify([options, body.mode, token]));
   }
-  const free = world(), r = await ask(free);
-  assert.equal(r.quota.remaining, 17);
-  assert.deepEqual(free.quota, ["reserve"]);
+  const refused = await ask(world());
+  assert.equal(refused.code, "premium");
+  assert.equal(TOOLS.classifyProblem(refused).key, "premium");
 });
 
-test("serveur : une panne Gemini rend le message gratuit et ne divulgue rien", async () => {
-  const w = world({ ai: () => new Response(JSON.stringify([{ error: { status: "RESOURCE_EXHAUSTED", message: "SECRET org-123" } }]), { status: 429 }) });
+test("serveur : une panne Gemini ne divulgue rien", async () => {
+  const w = world({ premium: true, ai: () => new Response(JSON.stringify([{ error: { status: "RESOURCE_EXHAUSTED", message: "SECRET org-123" } }]), { status: 429 }) });
   const r = await ask(w);
   assert.equal(r.status, 429);
   assert.ok(!JSON.stringify(r).includes("SECRET"));
-  assert.deepEqual(w.quota, ["reserve", "release"]);
 });

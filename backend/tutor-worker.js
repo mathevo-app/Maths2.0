@@ -1,6 +1,7 @@
 /* Worker du tuteur MathEvo (shiny-credit-68ac). L'IA est Google Gemini.
    Secrets : GEMINI_API_KEY, TUTOR_INTERNAL_SECRET. Variables : SUPABASE_URL, SUPABASE_ANON_KEY,
-   ALLOWED_ORIGIN, GEMINI_MODEL (facultatif). Liaison de service : BILLING → mathevo-billing. */
+   ALLOWED_ORIGIN, GEMINI_MODEL (facultatif). Liaison de service : BILLING → mathevo-billing.
+   Toutes les fonctions IA sont réservées aux comptes Premium (essai gratuit compris). */
 
 const LIMITS = { text: 24000, turn: 6000, history: 24000, turns: 10, image: 8000000, body: 9000000 };
 
@@ -38,18 +39,6 @@ async function checkPremium(token, env) {
   });
   if (!response.ok) throw new Error("Vérification Premium impossible : HTTP " + response.status);
   return (await response.json()).active === true;
-}
-
-function quotaRequest(path, userId, env) {
-  if (!env.TUTOR_INTERNAL_SECRET) throw new Error("TUTOR_INTERNAL_SECRET manquant.");
-  return env.BILLING.fetch("https://mathevo-billing" + path, {
-    method: "POST", headers: { "Content-Type": "application/json", "X-Tutor-Internal-Secret": env.TUTOR_INTERNAL_SECRET }, body: JSON.stringify({ user_id: userId })
-  });
-}
-
-async function releaseQuota(userId, env) {
-  const response = await quotaRequest("/api/ai-quota/release", userId, env);
-  if (!response.ok) throw new Error("Restitution du quota impossible : HTTP " + response.status);
 }
 
 async function readPayload(request) {
@@ -137,33 +126,20 @@ export default {
     const url = new URL(request.url);
     if (url.pathname !== "/api/tutor" || request.method !== "POST") return json({ error: "Route inconnue." }, 404, env);
 
-    let reservedFor = null;
     try {
       if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.BILLING) throw new Error("Configuration du tuteur incomplète.");
       if (!env.GEMINI_API_KEY) throw new Refusal(503, "La clé Gemini n'est pas encore installée sur le serveur du tuteur (secret GEMINI_API_KEY).");
       const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-      const user = await authenticate(token, env);
+      await authenticate(token, env);
       const { mode, text, image, messages } = await readPayload(request);
 
-      const isPremium = await checkPremium(token, env);
-      let quota = null;
-      if (!isPremium) {
-        // MathEvo Proof fait partie de l'offre Premium.
-        if (mode === "proof_review") throw new Refusal(403, "MathEvo Proof est réservé à Premium.");
-        const response = await quotaRequest("/api/ai-quota/reserve", user.id, env);
-        if (!response.ok) throw new Error("Réservation du quota impossible : HTTP " + response.status);
-        quota = await response.json();
-        if (!quota.allowed) throw new Refusal(403, "Tu as utilisé tes 20 messages gratuits. Passe à MathEvo Premium pour continuer.", { quotaExhausted: true, messagesUsed: 20, remaining: 0 });
-        reservedFor = user.id;
-      }
+      if (!(await checkPremium(token, env))) throw new Refusal(403, "Le tuteur IA est réservé à MathEvo Premium.", { code: "premium" });
 
       const content = image ? [{ type: "text", text }, { type: "image_url", image_url: { url: image } }] : text;
       const reply = await askGemini(env, [{ role: "system", content: systemPrompt(mode) }, ...buildHistory(messages), { role: "user", content }]);
 
-      return json({ reply, quota: isPremium ? null : { messagesUsed: quota.messagesUsed, remaining: quota.remaining } }, 200, env);
+      return json({ reply }, 200, env);
     } catch (error) {
-      // Un échec ne consomme pas de message gratuit.
-      if (reservedFor) await releaseQuota(reservedFor, env).catch(e => console.error(e));
       if (error instanceof Refusal) return json({ error: error.message, ...error.extra }, error.status, env);
       console.error(error);
       return json({ error: "Le tuteur a rencontré une erreur. Réessaie plus tard." }, 500, env);
