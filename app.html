@@ -17,7 +17,7 @@
   <script src="prefs.js?v=20261204-t1"></script>
   <link rel="stylesheet" href="style.css?v=20261212-a1">
   <link rel="stylesheet" href="onboarding.css?v=20261211-a1">
-  <link rel="stylesheet" href="design.css?v=20261212-a1">
+  <link rel="stylesheet" href="design.css?v=20261212-b1">
   <script>window.MATHS4_AI_ENDPOINT="https://shiny-credit-68ac.mathevoapp.workers.dev/api/tutor";</script>
   <script>
 window.MathJax = {
@@ -53,21 +53,40 @@ window.__mathJaxReady = new Promise(resolve => {
 <div class="app-shell">
   <aside class="sidebar" id="sidebar">
     <div class="brand-row"><a class="brand" href="#" data-view="home"><img class="brand-mark" src="assets/icon.svg?v=2" alt="" width="38" height="38"><span><b>MathEvo</b><small>MATHS WORKSPACE</small></span></a><button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Masquer le menu" title="Masquer le menu">‹</button></div>
-    <div class="side-label">ESPACE DE TRAVAIL</div>
-    <nav class="nav">
-      <button class="nav-link" data-view="home"><span>⌂</span> Vue d'ensemble</button>
-      <button class="nav-link" data-view="courses"><span>▤</span> Cours</button>
-      <button class="nav-link" data-view="exercises"><span>⌘</span> Exercices</button>
-      <button class="nav-link" data-view="tutor"><span>✳</span> Tuteur IA</button>
-      <button class="nav-link" data-view="visuals"><span>⌁</span> Laboratoire visuel</button>
+    <div class="nav-level">
+      <label for="navLevel">Mon niveau</label>
+      <select id="navLevel"><option value="">Tous les niveaux</option><option value="Seconde">Seconde</option><option value="Première">Première</option><option value="Terminale">Terminale</option><option value="L1">L1</option><option value="Sup">Prépa Sup</option><option value="Spé">Prépa Spé</option></select>
+    </div>
+    <nav class="nav" aria-label="Menu principal">
+      <button class="nav-link" data-view="home"><span>⌂</span> Accueil</button>
+      <div class="nav-title">Apprendre</div>
+      <div class="nav-group" data-group="courses visuals">
+        <button class="nav-link nav-parent" data-view="courses"><span>▤</span> Cours</button>
+        <div class="nav-sub">
+          <button type="button" class="nav-sublink" data-nav-course="Analyse">Analyse</button>
+          <button type="button" class="nav-sublink" data-nav-course="Algèbre">Algèbre</button>
+          <button type="button" class="nav-link nav-sublink" data-view="visuals">Laboratoire visuel</button>
+        </div>
+      </div>
+      <div class="nav-title">S'entraîner</div>
+      <div class="nav-group" data-group="exercises">
+        <button class="nav-link nav-parent" data-view="exercises"><span>⌘</span> Exercices</button>
+        <div class="nav-sub">
+          <button type="button" class="nav-sublink" data-nav-exercise="Analyse">Analyse</button>
+          <button type="button" class="nav-sublink" data-nav-exercise="Algèbre">Algèbre</button>
+        </div>
+      </div>
       <button class="nav-link" data-view="review"><span>⟳</span> Révisions</button>
-      <button class="nav-link" data-view="progress"><span>▥</span> Progression</button>
-      <button class="nav-link" data-view="settings"><span>⚙</span> Paramètres</button>
+      <div class="nav-title">Se tester</div>
+      <button class="nav-link" data-view="exams"><span>▣</span> Examens</button>
+      <button class="nav-link" data-view="colles" id="navColles"><span>✎</span> Colles</button>
+      <div class="nav-title">Aide et suivi</div>
+      <button class="nav-link" data-view="tutor"><span>✳</span> Tuteur IA</button>
+      <button class="nav-link" data-view="progress"><span>▥</span> Ma progression</button>
     </nav>
     <div class="sidebar-bottom">
-      <div class="focus-card"><div class="focus-icon">✦</div><b>La régularité construit la maîtrise.</b><p>Une séance ciblée vaut mieux qu'une longue session désordonnée.</p></div>
       <button type="button" class="report-link" id="reportOpen"><span aria-hidden="true">⚑</span> Signaler une erreur</button>
-      <button type="button" class="profile" data-go="settings" aria-label="Ouvrir les paramètres"><div class="avatar">M</div><div><b>Mon espace</b><small>Progression locale</small></div><span class="online-dot"></span></button>
+      <button type="button" class="profile" data-go="settings" aria-label="Ouvrir les paramètres"><div class="avatar">M</div><div><b>Mon espace</b><small>Progression locale</small></div><span class="profile-gear" aria-hidden="true">⚙</span></button>
     </div>
   </aside>
   <button type="button" id="sidebarBackdrop" class="sidebar-backdrop" aria-label="Fermer le menu"></button>
@@ -75,7 +94,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <main class="main">
     <header class="topbar">
       <button class="mobile-menu" id="mobileMenu">☰</button>
-      <div class="breadcrumb"><span>MathEvo</span><i>/</i><b id="crumb">Vue d'ensemble</b></div>
+      <div class="breadcrumb"><span>MathEvo</span><i>/</i><b id="crumb">Accueil</b></div>
       <div class="top-actions"><button class="icon-btn" id="themeOpen" type="button" title="Personnaliser le fond" aria-label="Personnaliser le fond">◐ Fond</button><button class="icon-btn report-top" type="button" data-report="bug" title="Signaler une erreur" aria-label="Signaler une erreur">⚑</button><button class="account-button" id="accountOpen" type="button">Mon compte</button><span class="streak">✦ <b id="streak">0</b> jour</span><span class="data-controls" hidden><button type="button" id="exportData" tabindex="-1">Exporter</button><input type="file" id="importData" accept="application/json,.json" tabindex="-1"><button type="button" id="resetData" tabindex="-1">Réinitialiser</button></span></div>
     </header>
 
@@ -116,7 +135,6 @@ window.__mathJaxReady = new Promise(resolve => {
       <div id="exerciseLevelPicker" class="study-flow-list" aria-label="Choix du niveau"></div>
       <div id="exerciseTrackPicker" class="study-flow-list" hidden aria-label="Choix de l'année de prépa"></div>
       <div id="exerciseThemes" class="course-themes" hidden></div>
-      <div id="exerciseStudyActions" class="study-flow-list" hidden></div>
       <div id="exerciseTopicsView" hidden>
         <button class="course-back" id="exerciseBackThemes" type="button">← Retour</button>
         <div class="course-layout"><div class="course-list" id="exerciseTopicList"></div><section id="exerciseWorkspace" hidden>
@@ -128,7 +146,6 @@ window.__mathJaxReady = new Promise(resolve => {
     </section>
 
     <section class="view" id="view-exams">
-      <div class="study-subview-back"><button type="button" class="course-back" data-study-back>← Retour à Exercices</button></div>
       <div class="page-intro"><div class="eyebrow">SUJETS ET ÉVALUATIONS</div><h1>Examens</h1><p id="examIntro">Travaille sur de vrais sujets, importe une épreuve courte ou demande à MathEvo de créer un sujet inédit adapté à ton niveau.</p></div>
       <article class="panel official-subjects" id="officialSubjects">
         <div class="eyebrow">ANNALES ET SUJETS OFFICIELS</div><h3 id="officialTitle">Accéder aux sujets des examens et concours</h3>
@@ -161,7 +178,6 @@ window.__mathJaxReady = new Promise(resolve => {
       <article class="panel exam-notes-panel"><div class="panel-head"><div><div class="eyebrow">CARNET DE TRAVAIL</div><h3>Mes notes sur cet examen</h3></div><span class="subtle">5 pages maximum · local</span></div><div id="examNotebook"></div></article>
     </section>
     <section class="view" id="view-colles">
-      <div class="study-subview-back"><button type="button" class="course-back" data-study-back>← Retour à Exercices</button></div>
       <div class="page-intro"><div class="eyebrow">PRÉPARATION ORALE</div><h1>Colles</h1><p>Entraîne-toi à exposer une définition, démontrer un résultat et résoudre un exercice au tableau avec une rigueur de prépa.</p></div>
       <article class="panel colle-generator">
         <div class="eyebrow">SUJET DE COLLE</div><h3>Une colle structurée, niveau Sup ou Spé</h3>
@@ -332,7 +348,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="course-pages.js?v=20261204-t4"></script>
   <script defer src="lab-loader.js?v=20261203-t1"></script>
   <script defer src="locales.js?v=20261212-a1"></script>
-  <script defer src="locales-extra.js?v=20261208-c1"></script>
+  <script defer src="locales-extra.js?v=20261212-b1"></script>
   <script defer src="i18n.js?v=20261204-t1"></script>
   <script defer src="content-i18n/en.js?v=20261204-t3"></script>
   <script defer src="content-i18n/es.js?v=20261204-t3"></script>
@@ -340,7 +356,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="content-i18n/de.js?v=20261204-t3"></script>
   <script defer src="content-i18n/it.js?v=20261204-t3"></script>
   <script defer src="content-i18n.js?v=20261207-n1"></script>
-  <script defer src="app.js?v=20261212-a1"></script>
+  <script defer src="app.js?v=20261212-b1"></script>
   <script defer src="onboarding.js?v=20261211-a1"></script>
   <script defer src="account.js?v=20261212-a1"></script>
   <script defer src="transitions.js?v=20261211-a1"></script>

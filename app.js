@@ -168,16 +168,86 @@ function animateContent(el){
  el.classList.add("content-enter");
 }
 function closeMobileSidebar(){const sidebar=$("#sidebar"),backdrop=$("#sidebarBackdrop");sidebar?.classList.remove("open");backdrop?.classList.remove("visible");document.body.classList.remove("sidebar-open");}
+/* Menu : le niveau choisi en haut suit l'élève dans chaque rubrique, et le fil d'Ariane dit où il est. */
+const myLevel=()=>state.adaptive?.level||"";
+const ALL_EXAM_LEVELS=["L1","Seconde","Première","Terminale","Sup","Spé"];
+const VIEW_NAMES={home:"Accueil",courses:"Cours",exercises:"Exercices",exams:"Examens",colles:"Colles",tutor:"Tuteur IA",visuals:"Laboratoire visuel",presentation:"Découvrir MathEvo",review:"Révisions",progress:"Ma progression",settings:"Paramètres"};
+let navLevel=null,browseLevels=false,pendingDomain=null;
+const currentView=()=>document.querySelector(".view.active")?.id.replace("view-","")||"home";
+function applyExerciseLevel(){
+ const level=myLevel(),prepa=level==="Sup"||level==="Spé";
+ activeExerciseCategory=null;activeExerciseDifficulty=null;activeExercise=null;
+ activeExerciseLevel=level?(prepa?"Prépa":level):null;activeExerciseTrack=prepa?level:null;
+ activeExerciseStage=level?"categories":"levels";
+}
+function syncNav(){
+ const view=currentView(),parts=[VIEW_NAMES[view]||view];
+ if(view==="courses")parts.push(activeCourseLevel,activeCourseCategory);
+ if(view==="exercises")parts.push(activeExerciseTrack||activeExerciseLevel,activeExerciseCategory,activeExerciseStage==="browser"?activeExerciseDifficulty:null);
+ if(view==="review")parts.push(activeReviewLevel,activeReviewCategory);
+ const crumb=$("#crumb"),text=parts.filter(Boolean).join(" · ");
+ if(crumb&&crumb.dataset.source!==text){crumb.dataset.source=text;crumb.textContent=text;}
+ $$("[data-nav-course]").forEach(b=>b.classList.toggle("active",view==="courses"&&activeCourseCategory===b.dataset.navCourse));
+ $$("[data-nav-exercise]").forEach(b=>b.classList.toggle("active",view==="exercises"&&activeExerciseCategory===b.dataset.navExercise));
+ $$(".nav-group").forEach(g=>g.classList.toggle("open",g.dataset.group.split(" ").includes(view)));
+ $(".sidebar .profile")?.classList.toggle("active",view==="settings");
+}
+function syncLevel(){
+ const level=myLevel(),select=$("#navLevel"),colles=$("#navColles");
+ if(select&&select.value!==level)select.value=level;
+ if(colles)colles.hidden=!!level&&level!=="Sup"&&level!=="Spé";
+ if(navLevel===level)return;
+ const first=navLevel===null;navLevel=level;
+ if(first)return;
+ browseLevels=false;pendingDomain=null;applyExerciseLevel();
+ if(activeCourseCategory){activeCourseLevel=level||null;activeTopic=null;}
+ const view=currentView();
+ if(view==="courses")renderCourses();
+ if(view==="exercises")renderExercises();
+ if(view==="exams"){presetExams();renderExamView();}
+ if(view==="colles"){presetColles();renderColleView();}
+ if(view==="review"){activeReviewLevel=null;presetReview();renderReviewStart();}
+ syncNav();
+}
+function presetExams(){
+ const level=myLevel(),prepa=level==="Sup"||level==="Spé";
+ setExamLevels(!level?ALL_EXAM_LEVELS:prepa?["Sup","Spé"]:[level],level||"L1");
+}
+function presetColles(){const level=myLevel();if((level==="Sup"||level==="Spé")&&$("#colleLevel"))$("#colleLevel").value=level;}
+function presetReview(){
+ if(!activeReviewCategory)return;
+ const level=myLevel(),name=level==="Sup"||level==="Spé"?"Prépa":level;
+ activeReviewLevel=reviewLevelOptions().some(l=>l.name===name)?name:null;
+}
+/* Un clic dans le menu : la rubrique reprend où l'élève l'avait laissée ; un second clic revient à son début. */
+function openMenu(view){
+ const again=currentView()===view;pendingDomain=null;
+ if(again&&view==="courses"){activeCourseCategory=null;activeCourseLevel=null;activeTopic=null;$("#courseSearch").value="";}
+ if(again&&view==="exercises"){browseLevels=false;applyExerciseLevel();}
+ if(view==="exams")presetExams();
+ if(view==="colles")presetColles();
+ go(view);
+}
+function openCourseDomain(category){
+ $("#courseSearch").value="";activeCourseCategory=category;activeCourseLevel=myLevel()||null;activeTopic=null;
+ go("courses");animateContent($("#courseTopicsView"));
+}
+function openExerciseDomain(category){
+ if(myLevel()){browseLevels=false;applyExerciseLevel();}
+ activeExerciseDifficulty=null;activeExercise=null;$("#exerciseSearch").value="";$(".exercise-layout").classList.remove("exercise-open");
+ // Sans niveau connu, on le demande d'abord ; le domaine choisi est retenu.
+ if(activeExerciseLevel&&!(activeExerciseLevel==="Prépa"&&!activeExerciseTrack)){pendingDomain=null;activeExerciseCategory=category;activeExerciseStage="browser";}
+ else{pendingDomain=category;activeExerciseStage=activeExerciseLevel?"track":"levels";}
+ go("exercises");
+}
 const VIEWS=["home","courses","exercises","exams","colles","tutor","visuals","presentation","review","progress","settings"];
 // Les anciens liens vers la page « Animations » mènent au labo, où se trouvent maintenant les vidéos.
 const viewFromHash=()=>{const hash=location.hash.slice(1),name=hash==="animations"?"visuals":hash;return VIEWS.includes(name)&&document.getElementById("view-"+name)?name:null;};
 function go(view,options){
  flushPending();
  if(options?.history!==false&&viewFromHash()!==view)history[options?.replace?"replaceState":"pushState"]({view},"",location.pathname+location.search+"#"+view);
- const studySubview=["exams","colles"].includes(view);
  $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));
- $$(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view||(studySubview&&b.dataset.view==="exercises")));
- $("#crumb").textContent=({home:"Vue d'ensemble",courses:"Cours",exercises:"Exercices",exams:"Exercices · Examens",colles:"Exercices · Colles",tutor:"Tuteur IA",visuals:"Laboratoire visuel",presentation:"Découvrir MathEvo",review:"Révisions",progress:"Progression",settings:"Paramètres"})[view]||view;
+ $$(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  closeMobileSidebar();
  if(view==="courses")renderCourses();
  if(view==="exercises")renderExercises();
@@ -188,9 +258,11 @@ function go(view,options){
  if(view==="visuals")LAB.show();else LAB.pause();
  $$("video").forEach(video=>{if(!video.closest("#view-"+view))video.pause();});
  if(view==="review"){activeReviewCategory=null;activeReviewLevel=null;renderReviewStart();}
+ syncNav();
  window.scrollTo({top:0,behavior:"instant"})
 }
 function renderDashboard(){
+ syncLevel();
  const profile=(()=>{try{return JSON.parse(localStorage.getItem('maths2_profile_v1')||'{}')}catch{return {}}})();
  const typed=String(profile.firstName||'').trim();
  const hour=new Date().getHours(),hello=hour>=18||hour<5?'Bonsoir':'Bonjour';
@@ -356,8 +428,9 @@ function openThemePage(id,tab){const t=topic(id);if(!t)return;go("courses");$("#
 function exerciseLevelOf(e){const t=topic(e.topic);const raw=t?.level==="Prépa"?"Prépa":(e.level||courseLevelOf(t||{}));return raw==="Lycée"?"Terminale":raw;}
 function exerciseTrackMatches(e,track){const level=topic(e.topic)?.level||e.level;if(track==="Sup")return level==="L1"||level==="Prépa";if(track==="Spé")return level==="Spé"||level==="Prépa";return exerciseLevelOf(e)===track;}
 function renderExercises(){
- const levelPicker=$("#exerciseLevelPicker"),trackPicker=$("#exerciseTrackPicker"),themes=$("#exerciseThemes"),actions=$("#exerciseStudyActions"),topicsView=$("#exerciseTopicsView");
- [levelPicker,trackPicker,themes,actions,topicsView].forEach(el=>{if(el)el.hidden=true;});
+ const levelPicker=$("#exerciseLevelPicker"),trackPicker=$("#exerciseTrackPicker"),themes=$("#exerciseThemes"),topicsView=$("#exerciseTopicsView");
+ [levelPicker,trackPicker,themes,topicsView].forEach(el=>{if(el)el.hidden=true;});
+ if(activeExerciseStage==="levels"&&!browseLevels&&!pendingDomain&&myLevel())applyExerciseLevel();
  const topicList=$("#exerciseTopicList"),workspace=$("#exerciseWorkspace");
  if(activeExerciseStage==="levels"){
   levelPicker.hidden=false;
@@ -400,23 +473,12 @@ function renderExercises(){
   themes.innerHTML='<button type="button" class="course-back study-flow-back" data-ex-back-levels>'+backLabel+'</button>'+tabs+'<div class="exercise-level-intro"><b>Choisis un domaine</b><span>'+esc(activeExerciseTrack||activeExerciseLevel)+'</span></div>'+categories.map(c=>{
    const count=EXERCISES.filter(e=>e.category===c.name&&levelMatch(e)).length;
    return '<button type="button" class="course-theme-card exercise-level-card" data-ex-category="'+c.name+'"><span class="course-theme-symbol">'+c.icon+'</span><span><b>'+c.name+'</b><small>'+c.desc+'</small></span><i>'+count+' exercice(s) →</i></button>';
-  }).join("")+(LYCEE_LEVELS.includes(activeExerciseLevel)?'<button type="button" class="course-theme-card exercise-level-card study-exam-entry" data-ex-open-exams><span class="course-theme-symbol">▣</span><span><b>Examens</b><small>'+(activeExerciseLevel==="Seconde"?"Un sujet de Seconde inédit, créé par l’IA pour ton niveau (Premium)":"Annales du bac et sujets inédits créés par l’IA")+'</small></span><i>Accéder aux examens →</i></button>':"");
-  return;
- }
- if(activeExerciseStage==="actions"){
-  actions.hidden=false;
-  const levelLabel=activeExerciseTrack||activeExerciseLevel;
-  const items=[
-   {key:"exercises",title:"Exercices",desc:"Résoudre des problèmes et approfondir les méthodes",icon:"⌘"},
-   {key:"exams",title:"Examens",desc:"Annales, sujets importés et examens blancs",icon:"▣"}
-  ];
-  if(activeExerciseLevel==="Prépa")items.push({key:"colles",title:"Colles",desc:"Préparer un oral au tableau et s'entraîner avec un sujet",teacher:true});
-  actions.innerHTML='<button type="button" class="course-back study-flow-back" data-ex-back-categories>← Retour aux domaines</button><div class="exercise-level-intro"><b>Que souhaites-tu travailler ?</b><span>'+esc(levelLabel)+' · '+esc(activeExerciseCategory)+'</span></div>'+items.map(item=>'<button type="button" class="course-theme-card exercise-level-card study-action-card" data-study-action="'+item.key+'"><span class="course-theme-symbol '+(item.teacher?'teacher-board-icon':'')+'">'+(item.teacher?'<svg viewBox="0 0 48 48" role="img" aria-label="Professeur devant un tableau"><rect x="4" y="5" width="40" height="27" rx="3"></rect><path d="M9 12h16M9 17h11M9 22h7M4 36h40"></path><circle cx="34" cy="14" r="4"></circle><path d="M34 19v12m0-7-7 5m7-5 5 4m-5 3-5 8m5-8 6 8M27 29l-5-7"></path></svg>':item.icon)+'</span><span><b>'+item.title+'</b><small>'+item.desc+'</small></span><i>Ouvrir →</i></button>').join("");
+  }).join("")+'<button type="button" class="course-theme-card exercise-level-card study-exam-entry" data-ex-open-exams><span class="course-theme-symbol">▣</span><span><b>Examens</b><small>'+(activeExerciseLevel==="Seconde"?"Un sujet de Seconde inédit, créé par l’IA pour ton niveau (Premium)":LYCEE_LEVELS.includes(activeExerciseLevel)?"Annales du bac et sujets inédits créés par l’IA":"Annales, sujets importés et examens blancs")+'</small></span><i>Accéder aux examens →</i></button>'+(activeExerciseLevel==="Prépa"?'<button type="button" class="course-theme-card exercise-level-card study-action-card" data-ex-open-colles><span class="course-theme-symbol teacher-board-icon"><svg viewBox="0 0 48 48" role="img" aria-label="Professeur devant un tableau"><rect x="4" y="5" width="40" height="27" rx="3"></rect><path d="M9 12h16M9 17h11M9 22h7M4 36h40"></path><circle cx="34" cy="14" r="4"></circle><path d="M34 19v12m0-7-7 5m7-5 5 4m-5 3-5 8m5-8 6 8M27 29l-5-7"></path></svg></span><span><b>Colles</b><small>Préparer un oral au tableau et s\'entraîner avec un sujet</small></span><i>Explorer →</i></button>':"");
   return;
  }
  if(activeExerciseStage==="browser"){
   topicsView.hidden=false;
-  if($("#exerciseBackThemes"))$("#exerciseBackThemes").textContent="← Retour aux activités";
+  if($("#exerciseBackThemes"))$("#exerciseBackThemes").textContent="← Retour aux domaines";
   renderExerciseBrowser();
   return;
  }
@@ -486,7 +548,7 @@ function renderExerciseBrowser(){
 const LYCEE_EXAM_LEVELS=["Seconde","Première","Terminale"];
 function setExamLevels(levels,selected){
  const select=$("#examLevel");if(!select)return;
- select.innerHTML=levels.map(l=>"<option>"+esc(l)+"</option>").join("");
+ select.innerHTML=levels.map(l=>'<option value="'+esc(l)+'">'+esc(l)+"</option>").join("");
  select.value=levels.includes(selected)?selected:levels[0];
 }
 function configureExamPage(){
@@ -646,6 +708,7 @@ function renderReviewStart(){
  $("#reviewLevelList").hidden=!!activeReviewLevel;
  $("#reviewModeList").hidden=!activeReviewLevel;
  $("#reviewSession").hidden=true;
+ $("#reviewBackThemes").textContent=activeReviewLevel?"← Choisir un niveau":"← Analyse et Algèbre";
  if(!activeReviewCategory)return;
  if(!activeReviewLevel){
   $("#reviewLevelList").innerHTML='<div class="course-level-intro"><b>Choisis ton niveau d’études</b><span>'+esc(activeReviewCategory)+'</span></div>'+reviewLevelOptions().map(l=>{
@@ -1280,7 +1343,12 @@ function init(){
   window.__maths20InitDone=true;
  sanitizeImportedState();ensureAdaptive();
  initThemePicker();
- $$("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));$$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+ $$("[data-view]").forEach(b=>b.addEventListener("click",()=>b.closest(".sidebar")&&!b.closest(".brand-row")?openMenu(b.dataset.view):go(b.dataset.view)));
+ $$("[data-nav-course]").forEach(b=>b.addEventListener("click",()=>openCourseDomain(b.dataset.navCourse)));
+ $$("[data-nav-exercise]").forEach(b=>b.addEventListener("click",()=>openExerciseDomain(b.dataset.navExercise)));
+ $("#navLevel")?.addEventListener("change",event=>adaptiveContext().updateAdaptive({level:event.target.value}));
+ document.addEventListener("click",()=>syncNav());
+ $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
  // Sur ordinateur, le menu se replie pour laisser plus de place au contenu ; le choix est mémorisé.
  const SIDE_KEY="mathevo_menu_replie",narrow=()=>window.matchMedia("(max-width:800px)").matches;
  const setCollapsed=value=>{
@@ -1295,8 +1363,8 @@ function init(){
  $("#mobileMenu").onclick=()=>{if(!narrow()){setCollapsed(!document.body.classList.contains("sidebar-collapsed"));return;}const opening=!$("#sidebar").classList.contains("open");if(opening){$("#sidebar").classList.add("open");$("#sidebarBackdrop").classList.add("visible");document.body.classList.add("sidebar-open");}else closeMobileSidebar();};
  $("#sidebarBackdrop").onclick=closeMobileSidebar;
  $("#examLevel")?.addEventListener("change",()=>configureExamPage());
- $$("[data-review-category]").forEach(b=>b.onclick=()=>{activeReviewCategory=b.dataset.reviewCategory;activeReviewLevel=null;renderReviewStart();animateContent($("#reviewTopicsView"));});
- $("#reviewBackThemes").onclick=()=>{activeReviewCategory=null;activeReviewLevel=null;renderReviewStart();};
+ $$("[data-review-category]").forEach(b=>b.onclick=()=>{activeReviewCategory=b.dataset.reviewCategory;activeReviewLevel=null;presetReview();renderReviewStart();animateContent($("#reviewTopicsView"));});
+ $("#reviewBackThemes").onclick=()=>{if(activeReviewLevel)activeReviewLevel=null;else activeReviewCategory=null;renderReviewStart();};
  $("#reviewBackModes").onclick=()=>renderReviewStart();
  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileSidebar();});
  $("#resetData").onclick=()=>{if(confirm("Effacer toute la progression locale de MathEvo ?")){STORE.backupBeforeReplace(localStorage);state=blank();ensureAdaptive();save();go("home");toast("Progression réinitialisée.")}};
@@ -1322,12 +1390,11 @@ function init(){
   finally{e.target.value=""}
  };
  $("#courseSearch").addEventListener("input",()=>{activeTopic=null;activeCourseLevel=null;renderCourses()});
- $$("#courseThemes [data-course-category]").forEach(b=>b.addEventListener("click",()=>{activeCourseCategory=b.dataset.courseCategory;activeCourseLevel=null;activeTopic=null;renderCourses();animateContent($("#courseTopicsView"))}));
+ $$("#courseThemes [data-course-category]").forEach(b=>b.addEventListener("click",()=>{activeCourseCategory=b.dataset.courseCategory;activeCourseLevel=myLevel()||null;activeTopic=null;renderCourses();animateContent($("#courseTopicsView"))}));
  $("#courseBackThemes").onclick=()=>{if(activeCourseLevel){activeCourseLevel=null;activeTopic=null;renderCourses();animateContent($("#courseList"));}else{activeCourseCategory=null;activeTopic=null;$("#courseSearch").value="";renderCourses();animateContent($("#courseThemes"));}};
- $("#exerciseBackThemes").onclick=()=>{activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage=(activeExerciseLevel==="L1"||activeExerciseLevel==="Prépa")?"actions":"categories";$(".exercise-layout").classList.remove("exercise-open");renderExercises();animateContent(activeExerciseStage==="actions"?$("#exerciseStudyActions"):$("#exerciseThemes"))};
+ $("#exerciseBackThemes").onclick=()=>{activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage="categories";$(".exercise-layout").classList.remove("exercise-open");renderExercises();animateContent($("#exerciseThemes"))};
   // Les catégories sont gérées par délégation globale pour rester actives après les rerendus.
  $("#exerciseTopicBack").onclick=()=>{activeExerciseDifficulty=null;activeExercise=null;$(".exercise-layout").classList.remove("exercise-open");renderExercises();animateContent($("#exerciseTopicList"))};
- $$("[data-study-back]").forEach(b=>b.onclick=()=>{go("exercises");renderExercises();animateContent($("#exerciseLevelPicker"))});
  $("#exerciseSearch").addEventListener("input",renderExercises);
  $("#exerciseDifficulty").addEventListener("change",event=>{activeExerciseDifficulty=event.target.value;activeExercise=null;renderExercises();});
  $("#tutorModes").onclick=e=>{const b=e.target.closest("[data-mode]");if(!b)return;activeMode=b.dataset.mode;$$(".mode").forEach(x=>x.classList.toggle("active",x===b));$("#tutorStatus").textContent="Mode sélectionné : "+b.textContent};
@@ -1373,23 +1440,22 @@ function init(){
 // Délégation globale pour les cartes Analyse / Algèbre.
 document.addEventListener("click",event=>{
  const levelCard=event.target.closest("#exerciseLevelPicker [data-ex-level]");
- if(levelCard){activeExerciseLevel=levelCard.dataset.exLevel;activeExerciseTrack=null;activeExerciseCategory=null;activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage=activeExerciseLevel==="Prépa"?"track":"categories";renderExercises();animateContent(activeExerciseStage==="track"?$("#exerciseTrackPicker"):$("#exerciseThemes"));return;}
+ if(levelCard){activeExerciseLevel=levelCard.dataset.exLevel;activeExerciseTrack=null;activeExerciseCategory=null;activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage=activeExerciseLevel==="Prépa"?"track":"categories";if(pendingDomain&&activeExerciseStage==="categories"){activeExerciseCategory=pendingDomain;activeExerciseStage="browser";pendingDomain=null;}renderExercises();animateContent(activeExerciseStage==="track"?$("#exerciseTrackPicker"):$("#exerciseThemes"));return;}
  const trackCard=event.target.closest("#exerciseTrackPicker [data-ex-track]");
- if(trackCard){activeExerciseTrack=trackCard.dataset.exTrack;activeExerciseCategory=null;activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage="categories";renderExercises();animateContent($("#exerciseThemes"));return;}
+ if(trackCard){activeExerciseTrack=trackCard.dataset.exTrack;activeExerciseCategory=null;activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage="categories";if(pendingDomain&&activeExerciseStage==="categories"){activeExerciseCategory=pendingDomain;activeExerciseStage="browser";pendingDomain=null;}renderExercises();animateContent($("#exerciseThemes"));return;}
  const categoryCard=event.target.closest("#exerciseThemes [data-ex-category]");
- if(categoryCard){activeExerciseCategory=categoryCard.dataset.exCategory;activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage=LYCEE_LEVELS.includes(activeExerciseLevel)?"browser":"actions";renderExercises();animateContent(activeExerciseStage==="browser"?$("#exerciseTopicsView"):$("#exerciseStudyActions"));return;}
+ if(categoryCard){activeExerciseCategory=categoryCard.dataset.exCategory;activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage="browser";renderExercises();animateContent($("#exerciseTopicsView"));return;}
  const levelTab=event.target.closest("#exerciseThemes [data-level-tab]");
  if(levelTab){activeExerciseLevel=levelTab.dataset.levelTab;activeExerciseCategory=null;activeExerciseDifficulty=null;activeExercise=null;renderExercises();animateContent($("#exerciseThemes"));return;}
  const expertTheme=event.target.closest("#exerciseThemes [data-expert-theme]");
  if(expertTheme){openThemePage(expertTheme.dataset.expertTheme,"course");return;}
  const directExam=event.target.closest("#exerciseThemes [data-ex-open-exams]");
  if(directExam){openStudySubview("exams");return;}
+ if(event.target.closest("#exerciseThemes [data-ex-open-colles]")){openStudySubview("colles");return;}
  const studyBackLevels=event.target.closest("[data-ex-back-levels]");
- if(studyBackLevels){if(activeExerciseStage==="categories"&&activeExerciseLevel==="Prépa"){activeExerciseCategory=null;activeExerciseStage="track";}else{activeExerciseLevel=null;activeExerciseTrack=null;activeExerciseCategory=null;activeExerciseStage="levels";}activeExerciseDifficulty=null;activeExercise=null;renderExercises();animateContent(activeExerciseStage==="track"?$("#exerciseTrackPicker"):$("#exerciseLevelPicker"));return;}
+ if(studyBackLevels){if(activeExerciseStage==="categories"&&activeExerciseLevel==="Prépa"){activeExerciseCategory=null;activeExerciseStage="track";}else{activeExerciseLevel=null;activeExerciseTrack=null;activeExerciseCategory=null;activeExerciseStage="levels";browseLevels=true;pendingDomain=null;}activeExerciseDifficulty=null;activeExercise=null;renderExercises();animateContent(activeExerciseStage==="track"?$("#exerciseTrackPicker"):$("#exerciseLevelPicker"));return;}
  const studyBackCategories=event.target.closest("[data-ex-back-categories]");
  if(studyBackCategories){activeExerciseStage="categories";activeExerciseDifficulty=null;activeExercise=null;renderExercises();animateContent($("#exerciseThemes"));return;}
- const studyAction=event.target.closest("#exerciseStudyActions [data-study-action]");
- if(studyAction){const action=studyAction.dataset.studyAction;if(action==="exercises"){activeExerciseStage="browser";activeExerciseDifficulty=null;activeExercise=null;$("#exerciseSearch").value="";renderExercises();animateContent($("#exerciseTopicsView"));}else openStudySubview(action);return;}
 });
 window.MathEvoPrefs.onChange(()=>{if(state.adaptive)renderDashboard();});
  document.addEventListener("maths2:profile-updated",()=>renderDashboard());

@@ -151,3 +151,28 @@ html{scrollbar-color:#3a4675 transparent}
 @keyframes ds-orbit-two{from{transform:rotate(50deg)}to{transform:rotate(-310deg)}}
 
 @media(prefers-reduced-motion:reduce){body::before,.hero *,.btn.primary::after,.subscription-card.premium,.view.active *,.chat-message{animation:none!important}}
+
+/* Menu rangé par rubriques, avec le niveau de l'élève en tête. */
+.sidebar{overflow-y:auto;overscroll-behavior:contain;padding-top:20px;scrollbar-width:thin}
+.sidebar .brand{padding-bottom:16px}
+.sidebar>*{flex-shrink:0}
+.nav-level{margin:0 0 12px;padding:9px 11px;border:1px solid rgba(157,140,255,.3);border-radius:13px;background:rgba(123,97,255,.1)}
+.nav-level label{display:block;font-size:9px;letter-spacing:1.6px;text-transform:uppercase;color:#9aa8cc;margin-bottom:3px}
+.nav-level select{width:100%;border:0;background:transparent;color:#f4f6ff;font-size:14px;font-weight:600;padding:2px 0;cursor:pointer}
+.nav-level select option{background:#111a30;color:#f4f6ff}
+.nav{gap:2px}
+.nav .nav-link{padding:9px 12px}
+.nav .nav-link[hidden]{display:none}
+.nav-title{margin:11px 12px 3px;font-size:9.5px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:#6f7fa6}
+.nav-group{display:grid;gap:2px}
+.nav .nav-parent::before{content:"▸";position:absolute;right:27px;top:50%;transform:translateY(-50%);font-size:11px;color:#6f7fa6}
+.nav-group.open .nav-parent::before{content:"▾"}
+.nav-sub{display:none;gap:1px;margin:0 0 3px 21px;padding-left:10px;border-left:1px solid rgba(157,140,255,.3)}
+.nav-group.open .nav-sub{display:grid}
+.nav-sublink,.nav .nav-link.nav-sublink{display:block;width:100%;border:0;background:transparent;color:#9ba9c3;text-align:left;font-size:12.5px;padding:7px 11px;border-radius:9px}
+.nav-sublink:hover{background:rgba(148,163,220,.09);color:#fff}
+.nav-sublink.active,.nav .nav-link.nav-sublink.active{background:rgba(123,97,255,.24);color:#fff;box-shadow:none}
+.nav .nav-link.nav-sublink.active::after{display:none}
+.sidebar-bottom{padding-top:16px}
+.profile-gear{margin-left:auto;font-size:17px;color:#9aa8cc}
+.sidebar .profile.active .profile-gear{color:var(--cyan)}

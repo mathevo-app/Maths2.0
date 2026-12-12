@@ -595,5 +595,17 @@ window.MathEvoLocales.push(
 ["Voir l’idée en mouvement","See the idea in motion","Ver la idea en movimiento","Ver a ideia em movimento","Die Idee in Bewegung","Guarda l'idea in movimento"],
 ["Pièges à éviter","Pitfalls to avoid","Errores que evitar","Armadilhas a evitar","Fallen vermeiden","Trappole da evitare"],
 ["Réponse","Answer","Respuesta","Resposta","Antwort","Risposta"],
-["Engagement en cours : la résiliation sera possible après les 12 premiers mois. Écris-nous en cas de motif légitime.","Commitment in progress: you can cancel after the first 12 months. Write to us if you have a legitimate reason.","Compromiso en curso: podrás cancelar tras los primeros 12 meses. Escríbenos si tienes un motivo legítimo.","Fidelização em curso: poderás cancelar após os primeiros 12 meses. Escreve-nos se tiveres um motivo legítimo.","Laufende Bindung: Die Kündigung ist nach den ersten 12 Monaten möglich. Schreib uns bei wichtigem Grund.","Vincolo in corso: potrai disdire dopo i primi 12 mesi. Scrivici in caso di motivo legittimo."]
+["Engagement en cours : la résiliation sera possible après les 12 premiers mois. Écris-nous en cas de motif légitime.","Commitment in progress: you can cancel after the first 12 months. Write to us if you have a legitimate reason.","Compromiso en curso: podrás cancelar tras los primeros 12 meses. Escríbenos si tienes un motivo legítimo.","Fidelização em curso: poderás cancelar após os primeiros 12 meses. Escreve-nos se tiveres um motivo legítimo.","Laufende Bindung: Die Kündigung ist nach den ersten 12 Monaten möglich. Schreib uns bei wichtigem Grund.","Vincolo in corso: potrai disdire dopo i primi 12 mesi. Scrivici in caso di motivo legittimo."],
+// Menu rangé par rubriques
+["Accueil","Home","Inicio","Início","Start","Home"],
+["Apprendre","Learn","Aprender","Aprender","Lernen","Imparare"],
+["S'entraîner","Practise","Practicar","Praticar","Üben","Esercitarsi"],
+["Se tester","Test yourself","Ponte a prueba","Testa-te","Teste dich","Mettiti alla prova"],
+["Aide et suivi","Help and tracking","Ayuda y seguimiento","Ajuda e acompanhamento","Hilfe und Fortschritt","Aiuto e progressi"],
+["Examens","Exams","Exámenes","Exames","Prüfungen","Esami"],
+["Colles","Oral exams","Pruebas orales","Provas orais","Mündliche Prüfungen","Interrogazioni orali"],
+["Ma progression","My progress","Mi progreso","O meu progresso","Mein Fortschritt","I miei progressi"],
+["Prépa Sup","Prépa, year 1","Prépa, 1.er año","Prépa, 1.º ano","Prépa, 1. Jahr","Prépa, 1º anno"],
+["Prépa Spé","Prépa, year 2","Prépa, 2.º año","Prépa, 2.º ano","Prépa, 2. Jahr","Prépa, 2º anno"],
+["Menu principal","Main menu","Menú principal","Menu principal","Hauptmenü","Menu principale"]
 );

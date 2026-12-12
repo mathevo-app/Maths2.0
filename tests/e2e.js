@@ -42,7 +42,7 @@
     await nav("home"); q("#dailyStart").click(); await wait(500);
     // Sans profil adaptatif, le bouton ouvre la liste : on choisit alors un exercice comme un élève.
     if (!q("#selfAnswer")) {
-      for (const selector of ["[data-ex-back-levels]", "[data-ex-level='L1']", "[data-ex-category='Analyse']", "[data-study-action='exercises']", "[data-ex-diff='Facile']", "#exerciseList [data-ex]"]) {
+      for (const selector of ["[data-ex-back-levels]", "[data-ex-level='L1']", "[data-ex-category='Analyse']", "[data-ex-diff='Facile']", "#exerciseList [data-ex]"]) {
         q(selector)?.click(); await wait(200);
       }
       await wait(300);
@@ -703,7 +703,6 @@
           q('[data-ex-level="' + level + '"]')?.click(); await wait(120);
           if (track) { q('[data-ex-track="' + track + '"]')?.click(); await wait(120); }
           q('[data-ex-category="' + category + '"]')?.click(); await wait(120);
-          q('[data-study-action="exercises"]')?.click(); await wait(150);
           for (const diff of ["Facile", "Intermédiaire", "Avancé"]) {
             const select = q("#exerciseDifficulty"); const card = q('[data-ex-diff="' + diff + '"]');
             if (card?.offsetParent) card.click(); else { select.value = diff; select.dispatchEvent(new w.Event("change")); }
@@ -733,7 +732,7 @@
       await boot(); await openExercise(); q("#exerciseBack").click(); await wait(200); await boot();
       await nav("exercises");
       for (let n = 0; n < 6 && !q('[data-ex-level="L1"]')?.offsetParent; n++) { qq("[data-ex-back-levels],[data-ex-back-categories],#exerciseBackThemes").find(b => b.offsetParent)?.click(); await wait(150); }
-      q('[data-ex-level="L1"]').click(); await wait(150); q('[data-ex-category="Analyse"]').click(); await wait(150); q('[data-study-action="exercises"]').click(); await wait(200); q('[data-ex-diff="Facile"]').click(); await wait(300);
+      q('[data-ex-level="L1"]').click(); await wait(150); q('[data-ex-category="Analyse"]').click(); await wait(150); q('[data-ex-diff="Facile"]').click(); await wait(300);
       const themes = () => qq("#exerciseList details.exercise-theme"), shown = () => qq("#exerciseList .exercise-item").filter(item => item.checkVisibility()).length;
       check(themes().length > 1 && themes().every(t => !t.open), "thèmes déjà ouverts");
       check(qq("#exerciseList details:not([open])").length === themes().length, "état initial");
