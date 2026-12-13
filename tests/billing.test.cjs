@@ -217,3 +217,11 @@ test("signalement : un e-mail part seulement si l'alerte est configurée, et son
   assert.ok(sent.mails[0].text.includes("Erreur de signe"));
   assert.equal((await run(alert, 403)).status, 200);
 });
+
+test("migration de durcissement : quota IA réservé au serveur, jamais écrit par le navigateur", () => {
+  const sql = fs.readFileSync(path.resolve(__dirname, "..", "backend", "migrations", "2026-12-13-hardening.sql"), "utf8");
+  assert.match(sql, /revoke execute on function public\.reserve_ai_message\(uuid\) from public, anon, authenticated/);
+  assert.match(sql, /revoke execute on function public\.release_ai_message\(uuid\) from public, anon, authenticated/);
+  assert.match(sql, /alter table public\.ai_message_usage enable row level security/);
+  assert.ok(!/grant\s+(insert|update|delete|all)[^;]*user_subscriptions[^;]*(anon|authenticated)/i.test(sql));
+});

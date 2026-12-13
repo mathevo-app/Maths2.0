@@ -35,6 +35,10 @@ Dans Stripe, créer un produit avec deux prix récurrents (mensuel et annuel), r
 
 Avec une clé Stripe de test, `/api/checkout` répond « L'abonnement n'est pas encore ouvert. » et personne n'obtient Premium, sauf si `ALLOW_TEST_MODE="true"`. **N'active jamais cette variable sur le Worker du site public** : les cartes de test sont connues de tous. Fais les essais sur un Worker et un projet Supabase séparés.
 
+Durcissement Supabase (audit du 13/12/2026) : `migrations/2026-12-13-hardening.sql`, à relire et exécuter vous-même dans SQL Editor (non appliqué automatiquement). Il verrouille la table et les fonctions du quota IA (absentes de `schema.sql`), retire les droits inutiles et borne la taille des données écrites par le navigateur.
+
+Tuteur IA : en plus du plafond par instance (30 demandes / 10 min / compte), créer si possible une liaison Cloudflare *Rate Limiting* nommée `TUTOR_LIMITER` sur `tutor-worker.js` : elle s'applique alors à toutes les instances.
+
 ## 3. Synchronisation
 `progressSyncEnabled` doit rester à `false` tant que les points suivants ne sont pas validés : exécution de `schema.sql`, vérification des règles RLS avec deux comptes de test (aucun accès croisé en lecture ni en écriture), essai d'un conflit entre deux appareils. Le client n'écrase jamais une progression différente : il suspend la synchronisation et le signale. La résolution d'un conflit par l'utilisateur n'est pas encore proposée.
 

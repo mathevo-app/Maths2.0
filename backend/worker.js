@@ -101,6 +101,16 @@ async function readSubscription(env,id){
  if(!r.ok||!data||typeof data.status!=="string")throw new Error("Lecture de l'abonnement impossible (HTTP "+r.status+").");
  return data;
 }
+// Abonnements que Stripe rattache à ce compte (les clients sont créés avec l'identifiant Supabase en métadonnée).
+// L'identifiant vient de la session vérifiée, jamais de la requête.
+async function stripeSubscriptionsOfUser(env,userId){
+ const r=await fetch("https://api.stripe.com/v1/customers/search?"+new URLSearchParams({query:"metadata['supabase_user_id']:'"+userId+"'",limit:"10"}),{headers:{Authorization:"Bearer "+env.STRIPE_SECRET_KEY}});
+ const found=await r.json().catch(()=>null);
+ if(!r.ok||!Array.isArray(found?.data))throw new Error("Recherche des clients Stripe impossible (HTTP "+r.status+").");
+ const subs=[];
+ for(const customer of found.data)subs.push(...await stripeList(env,"subscriptions",{customer:customer.id,status:"all",limit:"20"}));
+ return subs;
+}
 // Portail Stripe sans bouton de résiliation, pour la durée de l'engagement. Créé une seule fois.
 async function committedPortal(env){
  const r=await fetch("https://api.stripe.com/v1/billing_portal/configurations?limit=100&active=true",{headers:{Authorization:"Bearer "+env.STRIPE_SECRET_KEY}});
@@ -250,14 +260,20 @@ export default {
     if((await readJson(request)).confirm!=="SUPPRIMER")throw new PublicError("Confirmation manquante.");
     const id=encodeURIComponent(user.id);
     const row=(await db(env,"user_subscriptions?select=stripe_subscription_id,status&user_id=eq."+id))?.[0];
-    if(row?.stripe_subscription_id&&OPEN_STATUSES.includes(row.status)){
-     const sub=await readSubscription(env,row.stripe_subscription_id);
-     // On ne supprime jamais un compte qui continuerait d'être débité.
-     if(OPEN_STATUSES.includes(sub.status)){
-      if(!sub.cancel_at_period_end||underCommitment(env,sub))throw new PublicError("Un abonnement est en cours. Résilie-le d'abord avec « Gérer mon abonnement », ou écris-nous si tu as un engagement.",409);
-      const r=await fetch("https://api.stripe.com/v1/subscriptions/"+encodeURIComponent(row.stripe_subscription_id),{method:"DELETE",headers:{Authorization:"Bearer "+env.STRIPE_SECRET_KEY}});
-      if(!r.ok)throw new Error("Arrêt de l'abonnement impossible (HTTP "+r.status+").");
-     }
+    // Abonnements à examiner : celui de la base, et ceux que Stripe rattache à ce compte même si le webhook n'a pas encore
+    // écrit la ligne (paiement tout juste effectué). Toute lecture impossible interrompt la suppression : jamais de compte
+    // supprimé qui continuerait d'être débité.
+    const toCheck=new Map();
+    if(row?.stripe_subscription_id&&OPEN_STATUSES.includes(row.status))toCheck.set(row.stripe_subscription_id,await readSubscription(env,row.stripe_subscription_id));
+    for(const sub of await stripeSubscriptionsOfUser(env,user.id))toCheck.set(sub.id,sub);
+    for(const sub of toCheck.values()){
+     if(!OPEN_STATUSES.includes(sub.status))continue;
+     if(!sub.cancel_at_period_end||underCommitment(env,sub))throw new PublicError("Un abonnement est en cours. Résilie-le d'abord avec « Gérer mon abonnement », ou écris-nous si tu as un engagement.",409);
+    }
+    for(const [subscriptionId,sub] of toCheck){
+     if(!OPEN_STATUSES.includes(sub.status))continue;
+     const r=await fetch("https://api.stripe.com/v1/subscriptions/"+encodeURIComponent(subscriptionId),{method:"DELETE",headers:{Authorization:"Bearer "+env.STRIPE_SECRET_KEY}});
+     if(!r.ok)throw new Error("Arrêt de l'abonnement impossible (HTTP "+r.status+").");
     }
     for(const table of ["beta_feedback","ai_message_usage","user_progress","user_subscriptions"])await db(env,table+"?user_id=eq."+id,{method:"DELETE"});
     const gone=await fetch(env.SUPABASE_URL+"/auth/v1/admin/users/"+id,{method:"DELETE",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY}});

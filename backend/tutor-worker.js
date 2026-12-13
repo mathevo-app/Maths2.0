@@ -5,6 +5,23 @@
 
 const LIMITS = { text: 24000, turn: 6000, history: 24000, turns: 10, image: 8000000, body: 9000000 };
 
+// Plafond de demandes par compte, y compris Premium : un compte détourné ou un script ne doit pas vider le crédit Gemini.
+// Si une liaison « TUTOR_LIMITER » (Cloudflare Rate Limiting) est configurée, elle fait foi et s'applique à toutes les instances.
+// Sinon, repli sur un compteur propre à chaque instance du Worker : utile, mais contournable en répartissant les requêtes.
+const RATE = { windowMs: 10 * 60 * 1000, max: 30 };
+const hits = new Map();
+async function rateLimit(env, userId) {
+  if (env.TUTOR_LIMITER?.limit) {
+    const { success } = await env.TUTOR_LIMITER.limit({ key: "tutor:" + userId });
+    if (!success) throw new Refusal(429, "Trop de demandes. Réessaie dans quelques minutes.", { code: "rate" });
+    return;
+  }
+  const now = Date.now(), recent = (hits.get(userId) || []).filter(t => now - t < RATE.windowMs);
+  if (recent.length >= RATE.max) { hits.set(userId, recent); throw new Refusal(429, "Trop de demandes. Réessaie dans quelques minutes.", { code: "rate" }); }
+  recent.push(now); hits.set(userId, recent);
+  if (hits.size > 5000) for (const [key, list] of hits) if (now - list[list.length - 1] > RATE.windowMs) hits.delete(key);
+}
+
 function cors(env) {
   return {
     // Sans configuration, seul le site MathEvo est autorisé.
@@ -42,6 +59,8 @@ async function checkPremium(token, env) {
 }
 
 async function readPayload(request) {
+  // Refus avant lecture quand la taille annoncée dépasse déjà la limite.
+  if (Number(request.headers.get("Content-Length") || 0) > LIMITS.body) throw new Refusal(413, "Message ou photo trop volumineux.");
   const raw = await request.text();
   if (raw.length > LIMITS.body) throw new Refusal(413, "Message ou photo trop volumineux.");
   let payload;
@@ -130,7 +149,8 @@ export default {
       if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.BILLING) throw new Error("Configuration du tuteur incomplète.");
       if (!env.GEMINI_API_KEY) throw new Refusal(503, "La clé Gemini n'est pas encore installée sur le serveur du tuteur (secret GEMINI_API_KEY).");
       const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-      await authenticate(token, env);
+      const user = await authenticate(token, env);
+      await rateLimit(env, user.id);
       const { mode, text, image, messages } = await readPayload(request);
 
       if (!(await checkPremium(token, env))) throw new Refusal(403, "Le tuteur IA est réservé à MathEvo Premium.", { code: "premium" });

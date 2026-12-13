@@ -155,7 +155,7 @@ function world(options = {}) {
     } }
   };
   const fakeFetch = async (url, init) => {
-    if (url.startsWith("https://sb.test")) return init.headers.Authorization === "Bearer bon" ? reply({ id: "u1" }) : reply({}, 401);
+    if (url.startsWith("https://sb.test")) return init.headers.Authorization === "Bearer bon" ? reply({ id: "u1" }) : init.headers.Authorization === "Bearer rafale" ? reply({ id: "u-rafale" }) : reply({}, 401);
     calls.push(JSON.parse(init.body));
     return options.ai ? options.ai() : reply({ choices: [{ message: { content: "Réponse" } }] });
   };
@@ -204,4 +204,37 @@ test("serveur : une panne Gemini ne divulgue rien", async () => {
   const r = await ask(w);
   assert.equal(r.status, 429);
   assert.ok(!JSON.stringify(r).includes("SECRET"));
+});
+
+test("serveur : un compte Premium ne peut pas vider le crédit Gemini par rafale", async () => {
+  const w = world({ premium: true });
+  const statuses = [];
+  for (let i = 0; i < 32; i++) statuses.push((await ask(w, {}, "rafale")).status);
+  assert.equal(statuses.filter(code => code === 200).length, 30, "30 demandes par fenêtre de 10 minutes");
+  assert.deepEqual(statuses.slice(-2), [429, 429]);
+  assert.equal(w.calls.length, 30, "les demandes refusées n'atteignent jamais Gemini");
+  // Un autre compte n'est pas pénalisé.
+  assert.equal((await ask(w)).status, 200);
+});
+
+test("serveur : la liaison Cloudflare Rate Limiting, si présente, fait foi", async () => {
+  const w = world({ premium: true });
+  const keys = [];
+  w.env.TUTOR_LIMITER = { limit: async ({ key }) => { keys.push(key); return { success: false }; } };
+  const r = await ask(w);
+  assert.deepEqual([r.status, r.code, w.calls.length], [429, "rate", 0]);
+  assert.deepEqual(keys, ["tutor:u1"]);
+});
+
+test("serveur : une taille annoncée trop grande est refusée avant lecture", async () => {
+  const w = world({ premium: true });
+  const source = fs.readFileSync(path.resolve(__dirname, "..", "backend", "tutor-worker.js"), "utf8");
+  const worker = (await import("data:text/javascript," + encodeURIComponent(source))).default;
+  const real = globalThis.fetch;
+  globalThis.fetch = w.fakeFetch;
+  try {
+    const response = await worker.fetch(new Request("https://w.test/api/tutor", { method: "POST", headers: { Authorization: "Bearer bon", "Content-Length": "99999999" }, body: "{}" }), w.env);
+    assert.equal(response.status, 413);
+    assert.equal(w.calls.length, 0);
+  } finally { globalThis.fetch = real; }
 });

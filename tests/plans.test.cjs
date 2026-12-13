@@ -10,7 +10,7 @@ const env = { SUPABASE_URL: "https://sb.test", SUPABASE_ANON_KEY: "a", SUPABASE_
 const now = () => Math.floor(Date.now() / 1000);
 const subscription = (price, over = {}) => ({ id: "sub_1", status: "active", customer: "cus_1", metadata: { supabase_user_id: "u1" }, start_date: now(), cancel_at_period_end: false, current_period_end: now() + 86400 * 30, items: { data: [{ price: { id: price } }] }, ...over });
 
-async function world({ sub, row, portals = [] } = {}) {
+async function world({ sub, row, portals = [], stripeSubs = [], searchFails = false } = {}) {
   const worker = (await import("data:text/javascript," + encodeURIComponent(source + "\n//" + Math.random()))).default;
   const calls = [];
   const reply = (data, status = 200) => new Response(JSON.stringify(data), { status });
@@ -23,8 +23,10 @@ async function world({ sub, row, portals = [] } = {}) {
       return reply(row ? [row] : []);
     }
     if (method === "GET" && u.pathname === "/v1/billing_portal/configurations") return reply({ data: portals });
+    if (method === "GET" && u.pathname === "/v1/customers/search") return searchFails ? reply({}, 500) : reply({ data: stripeSubs.length ? [{ id: "cus_1" }] : [] });
     if (method === "GET" && u.pathname.startsWith("/v1/customers/")) return reply({ id: "cus_1" });
-    if (method === "GET" && (u.pathname === "/v1/subscriptions" || u.pathname === "/v1/checkout/sessions")) return reply({ data: [] });
+    if (method === "GET" && u.pathname === "/v1/subscriptions") return reply({ data: stripeSubs });
+    if (method === "GET" && u.pathname === "/v1/checkout/sessions") return reply({ data: [] });
     if (method === "GET") return sub ? reply(sub) : reply({}, 404);
     calls.push({ method, path: u.pathname, body: init.body ? Object.fromEntries(new URLSearchParams(init.body)) : null });
     return reply({ id: u.pathname.includes("configurations") ? "bpc_new" : "cus_new", url: "https://stripe.test" });
@@ -118,4 +120,24 @@ test("protections : requêtes trop grosses et rafales refusées", async () => {
   const statuses = [];
   for (let i = 0; i < 7; i++) statuses.push((await w.call("/api/checkout", { plan: "monthly_flex" })).status);
   assert.deepEqual(statuses.slice(-2), [429, 429]);
+});
+
+test("suppression de compte : un abonnement payé mais pas encore enregistré par le webhook bloque aussi la suppression", async () => {
+  // Aucune ligne en base (webhook en retard), mais Stripe connaît un abonnement actif qui se renouvelle.
+  const pending = await world({ stripeSubs: [subscription("price_mf")] });
+  assert.equal((await pending.call("/api/account/delete", { confirm: "SUPPRIMER" })).status, 409);
+  assert.equal(pending.calls.length, 0, "rien n'est supprimé ni résilié");
+  // Même si la base croit l'abonnement terminé alors que Stripe le voit actif.
+  const stale = await world({ row: stored("price_mf", { status: "canceled" }), stripeSubs: [subscription("price_mf")] });
+  assert.equal((await stale.call("/api/account/delete", { confirm: "SUPPRIMER" })).status, 409);
+  assert.equal(stale.calls.length, 0);
+  // Recherche Stripe impossible : on n'efface rien, on ne devine pas.
+  const blind = await world({ searchFails: true });
+  assert.equal((await blind.call("/api/account/delete", { confirm: "SUPPRIMER" })).status, 500);
+  assert.equal(blind.calls.length, 0);
+  // Abonnement déjà programmé pour s'arrêter, sans engagement : il est stoppé puis le compte est supprimé.
+  const ending = await world({ stripeSubs: [subscription("price_af", { cancel_at_period_end: true })] });
+  assert.equal((await ending.call("/api/account/delete", { confirm: "SUPPRIMER" })).status, 200);
+  assert.equal(ending.calls[0].method + " " + ending.calls[0].path, "DELETE /v1/subscriptions/sub_1");
+  assert.equal(ending.calls.at(-1).path, "/auth/v1/admin/users/u1");
 });
