@@ -787,4 +787,12 @@ for (const line of cards.split("\n").filter(l => l.trim())) {
   const [topic, front, back] = line.split("~");
   if (!known.has(front)) { known.add(front); window.FLASHCARDS.push({ topic, front, back }); }
 }
+
+/* Les probabilités forment un domaine à part, ni analyse ni algèbre, à tous les niveaux. */
+const PROBA = new Set(["sec-probability", "pre-probability", "term-probability", "probability"]);
+for (const t of window.TOPICS) if (PROBA.has(t.id)) {
+  t.category = "Probabilités";
+  t.chapter = t.chapter.replace(/^Analyse — /, "Probabilités — ");
+}
+for (const e of window.EXERCISES) if (PROBA.has(e.topic)) e.category = "Probabilités";
 })();

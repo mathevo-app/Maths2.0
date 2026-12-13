@@ -11,7 +11,7 @@ window.MathEvoLocales.push(
 ["Fonctions de référence","Standard functions","Funciones de referencia","Funções de referência","Grundfunktionen","Funzioni elementari"],
 ["Analyse — Fonctions de référence","Analysis — Standard functions","Análisis — Funciones de referencia","Análise — Funções de referência","Analysis — Grundfunktionen","Analisi — Funzioni elementari"],
 ["Statistiques et probabilités","Statistics and probability","Estadística y probabilidad","Estatística e probabilidades","Statistik und Wahrscheinlichkeit","Statistica e probabilità"],
-["Analyse — Statistiques et probabilités","Analysis — Statistics and probability","Análisis — Estadística y probabilidad","Análise — Estatística e probabilidades","Analysis — Statistik und Wahrscheinlichkeit","Analisi — Statistica e probabilità"],
+["Probabilités — Statistiques et probabilités","Probability — Statistics and probability","Probabilidad — Estadística y probabilidad","Probabilidades — Estatística e probabilidades","Wahrscheinlichkeit — Statistik und Wahrscheinlichkeit","Probabilità — Statistica e probabilità"],
 ["Second degré","Quadratics","Segundo grado","Segundo grau","Quadratische Funktionen","Secondo grado"],
 ["Algèbre — Second degré","Algebra — Quadratics","Álgebra — Segundo grado","Álgebra — Segundo grau","Algebra — Quadratische Funktionen","Algebra — Secondo grado"],
 ["Produit scalaire","Dot product","Producto escalar","Produto escalar","Skalarprodukt","Prodotto scalare"],
@@ -23,7 +23,7 @@ window.MathEvoLocales.push(
 ["Exponentielle et trigonométrie","Exponential and trigonometry","Exponencial y trigonometría","Exponencial e trigonometria","Exponentialfunktion und Trigonometrie","Esponenziale e trigonometria"],
 ["Analyse — Exponentielle et trigonométrie","Analysis — Exponential and trigonometry","Análisis — Exponencial y trigonometría","Análise — Exponencial e trigonometria","Analysis — Exponentialfunktion und Trigonometrie","Analisi — Esponenziale e trigonometria"],
 ["Probabilités conditionnelles","Conditional probability","Probabilidad condicionada","Probabilidade condicionada","Bedingte Wahrscheinlichkeit","Probabilità condizionata"],
-["Analyse — Probabilités conditionnelles","Analysis — Conditional probability","Análisis — Probabilidad condicionada","Análise — Probabilidade condicionada","Analysis — Bedingte Wahrscheinlichkeit","Analisi — Probabilità condizionata"],
+["Probabilités — Probabilités conditionnelles","Probability — Conditional probability","Probabilidad — Probabilidad condicionada","Probabilidades — Probabilidade condicionada","Wahrscheinlichkeit — Bedingte Wahrscheinlichkeit","Probabilità — Probabilità condizionata"],
 ["Réduction des endomorphismes","Reduction of endomorphisms","Reducción de endomorfismos","Redução de endomorfismos","Normalformen von Endomorphismen","Riduzione degli endomorfismi"],
 ["Algèbre — Réduction des endomorphismes","Algebra — Reduction of endomorphisms","Álgebra — Reducción de endomorfismos","Álgebra — Redução de endomorfismos","Algebra — Normalformen von Endomorphismen","Algebra — Riduzione degli endomorfismi"],
 ["Endomorphismes symétriques et orthogonaux","Symmetric and orthogonal maps","Endomorfismos simétricos y ortogonales","Endomorfismos simétricos e ortogonais","Symmetrische und orthogonale Abbildungen","Endomorfismi simmetrici e ortogonali"],
@@ -610,5 +610,10 @@ window.MathEvoLocales.push(
 ["Menu principal","Main menu","Menú principal","Menu principal","Hauptmenü","Menu principale"],
 ["Bientôt disponible","Coming soon","Próximamente","Em breve","Bald verfügbar","Prossimamente"],
 ["L'abonnement Premium n'est pas encore ouvert à la vente.","The Premium subscription is not on sale yet.","La suscripción Premium todavía no está a la venta.","A assinatura Premium ainda não está à venda.","Das Premium-Abo ist noch nicht erhältlich.","L'abbonamento Premium non è ancora in vendita."],
-["L'abonnement Premium sera bientôt disponible.","The Premium subscription is coming soon.","La suscripción Premium estará disponible pronto.","A assinatura Premium estará disponível em breve.","Das Premium-Abo ist bald verfügbar.","L'abbonamento Premium sarà presto disponibile."]
+["L'abonnement Premium sera bientôt disponible.","The Premium subscription is coming soon.","La suscripción Premium estará disponible pronto.","A assinatura Premium estará disponível em breve.","Das Premium-Abo ist bald verfügbar.","L'abbonamento Premium sarà presto disponibile."],
+["Statistiques, événements, conditionnement, variables aléatoires, loi binomiale…","Statistics, events, conditioning, random variables, binomial distribution…","Estadística, sucesos, probabilidad condicionada, variables aleatorias, distribución binomial…","Estatística, acontecimentos, probabilidade condicionada, variáveis aleatórias, distribuição binomial…","Statistik, Ereignisse, Bedingung, Zufallsvariablen, Binomialverteilung…","Statistica, eventi, condizionamento, variabili aleatorie, distribuzione binomiale…"],
+["Événements, variables aléatoires, loi binomiale…","Events, random variables, binomial distribution…","Sucesos, variables aleatorias, distribución binomial…","Acontecimentos, variáveis aleatórias, distribuição binomial…","Ereignisse, Zufallsvariablen, Binomialverteilung…","Eventi, variabili aleatorie, distribuzione binomiale…"],
+["6 PAGES MAX.","6 PAGES MAX.","MÁX. 6 PÁGINAS","MÁX. 6 PÁGINAS","MAX. 6 SEITEN","MAX. 6 PAGINE"],
+["Le sujet doit contenir 6 pages maximum.","The paper must be 6 pages at most.","El enunciado debe tener 6 páginas como máximo.","O enunciado deve ter no máximo 6 páginas.","Die Aufgabe darf höchstens 6 Seiten haben.","La traccia deve avere al massimo 6 pagine."],
+["Contenu à venir","Content coming soon","Contenido próximamente","Conteúdo em breve","Inhalte folgen","Contenuti in arrivo"]
 );

@@ -15,9 +15,9 @@
   <link rel="icon" href="assets/icon-192.png?v=3" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
   <script src="prefs.js?v=20261204-t1"></script>
-  <link rel="stylesheet" href="style.css?v=20261212-a1">
+  <link rel="stylesheet" href="style.css?v=20261213-a1">
   <link rel="stylesheet" href="onboarding.css?v=20261211-a1">
-  <link rel="stylesheet" href="design.css?v=20261212-f1">
+  <link rel="stylesheet" href="design.css?v=20261213-a1">
   <script>window.MATHS4_AI_ENDPOINT="https://shiny-credit-68ac.mathevoapp.workers.dev/api/tutor";</script>
   <script>
 window.MathJax = {
@@ -65,6 +65,7 @@ window.__mathJaxReady = new Promise(resolve => {
         <div class="nav-sub">
           <button type="button" class="nav-sublink" data-nav-course="Analyse">Analyse</button>
           <button type="button" class="nav-sublink" data-nav-course="Algèbre">Algèbre</button>
+          <button type="button" class="nav-sublink" data-nav-course="Probabilités">Probabilités</button>
           <button type="button" class="nav-link nav-sublink" data-view="visuals">Laboratoire visuel</button>
         </div>
       </div>
@@ -74,6 +75,7 @@ window.__mathJaxReady = new Promise(resolve => {
         <div class="nav-sub">
           <button type="button" class="nav-sublink" data-nav-exercise="Analyse">Analyse</button>
           <button type="button" class="nav-sublink" data-nav-exercise="Algèbre">Algèbre</button>
+          <button type="button" class="nav-sublink" data-nav-exercise="Probabilités">Probabilités</button>
         </div>
       </div>
       <button class="nav-link" data-view="review"><span>⟳</span> Révisions</button>
@@ -125,9 +127,10 @@ window.__mathJaxReady = new Promise(resolve => {
       <div id="courseThemes" class="course-themes">
         <button class="course-theme-card" data-course-category="Analyse"><span class="course-theme-symbol">∫</span><span><b>Analyse</b><small>Limites, continuité, dérivation, intégration, suites et séries…</small></span><i>→</i></button>
         <button class="course-theme-card" data-course-category="Algèbre"><span class="course-theme-symbol">∑</span><span><b>Algèbre</b><small>Espaces vectoriels, matrices, applications linéaires, complexes…</small></span><i>→</i></button>
+        <button class="course-theme-card" data-course-category="Probabilités"><span class="course-theme-symbol">ℙ</span><span><b>Probabilités</b><small>Statistiques, événements, conditionnement, variables aléatoires, loi binomiale…</small></span><i>→</i></button>
       </div>
       <div id="courseTopicsView" hidden>
-        <button class="course-back" id="courseBackThemes">← Analyse et Algèbre</button>
+        <button class="course-back" id="courseBackThemes">← Retour aux domaines</button>
         <div class="course-layout"><div class="course-list" id="courseList"></div><article class="panel course-detail" id="courseDetail" hidden></article></div>
       </div>
     </section>
@@ -160,14 +163,14 @@ window.__mathJaxReady = new Promise(resolve => {
         </div>
       </article>
       <article class="panel exam-import-panel">
-        <div class="panel-head"><div><div class="eyebrow">IMPORTER UN SUJET</div><h3>Ton sujet, directement dans MathEvo</h3></div><span class="tag">2 PAGES MAX.</span></div>
+        <div class="panel-head"><div><div class="eyebrow">IMPORTER UN SUJET</div><h3>Ton sujet, directement dans MathEvo</h3></div><span class="tag">6 PAGES MAX.</span></div>
         <p class="subtle">Importe un PDF ou une photo. Tu peux aussi coller un lien direct vers un PDF public ; certains sites bloquent l'import automatique, auquel cas télécharge le PDF puis importe-le.</p>
         <div class="exam-import-row"><input id="examSubjectUrl" type="url" placeholder="https://…/sujet.pdf" aria-label="Adresse directe du PDF"><button class="btn ghost" id="importExamUrl" type="button">Importer le lien</button></div>
         <div class="exam-import-row"><label class="btn secondary exam-file-label" for="examSubjectFile">Choisir un PDF ou une photo</label><input id="examSubjectFile" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,.pdf"><span id="examImportStatus" class="subtle">Aucun sujet importé</span></div>
         <div id="examSubjectPreview" class="exam-subject-preview" hidden></div>
       </article>
       <article class="panel ad-result" id="examResult" hidden></article>
-      <article class="panel intelligent-exam-panel"><div class="panel-head"><div><div class="eyebrow">MATHEVO PREMIUM</div><h3>Examens blancs intelligents</h3></div><span class="premium-study-tag">PREMIUM</span></div><p class="subtle">Génère un sujet adapté à ton niveau et à tes lacunes. Rends ensuite ta copie pour obtenir une note sur 20, un barème détaillé et un plan de correction.</p><div class="exam-controls"><label>Niveau<select id="examLevel"><option>L1</option><option>Seconde</option><option>Première</option><option>Terminale</option><option>Sup</option><option>Spé</option></select></label><label>Domaine<select id="examCategory"><option>Mixte</option><option>Analyse</option><option>Algèbre</option></select></label><label>Durée<select id="examDuration"><option value="45">45 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label></div><button class="btn primary" id="startIntelligentExam" type="button">Générer mon examen blanc</button></article>
+      <article class="panel intelligent-exam-panel"><div class="panel-head"><div><div class="eyebrow">MATHEVO PREMIUM</div><h3>Examens blancs intelligents</h3></div><span class="premium-study-tag">PREMIUM</span></div><p class="subtle">Génère un sujet adapté à ton niveau et à tes lacunes. Rends ensuite ta copie pour obtenir une note sur 20, un barème détaillé et un plan de correction.</p><div class="exam-controls"><label>Niveau<select id="examLevel"><option>L1</option><option>Seconde</option><option>Première</option><option>Terminale</option><option>Sup</option><option>Spé</option></select></label><label>Thème<select id="examCategory"><option value="Mixte">Mixte</option><option value="Analyse">Analyse</option><option value="Algèbre">Algèbre</option><option value="Probabilités">Probabilités</option></select></label><label>Durée<select id="examDuration"><option value="45">45 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label></div><button class="btn primary" id="startIntelligentExam" type="button">Générer mon examen blanc</button></article>
       <article class="panel exam-workspace">
         <div class="panel-head"><div><div class="eyebrow">TA COPIE</div><h3>Rédige ta solution</h3></div><span class="subtle">Sauvegarde automatique</span></div>
         <label class="exam-answer-label" for="examAnswer">Réponses et démonstrations</label>
@@ -185,7 +188,7 @@ window.__mathJaxReady = new Promise(resolve => {
         <div class="eyebrow">SUJET DE COLLE</div><h3>Une colle structurée, niveau Sup ou Spé</h3>
         <div class="exam-controls">
           <label>Année<select id="colleLevel"><option>Sup</option><option>Spé</option></select></label>
-          <label>Thème<select id="colleTheme"><option>Mixte</option><option>Analyse</option><option>Algèbre</option><option>Probabilités</option></select></label>
+          <label>Thème<select id="colleTheme"><option value="Mixte">Mixte</option><option value="Analyse">Analyse</option><option value="Algèbre">Algèbre</option><option value="Probabilités">Probabilités</option></select></label>
           <label>Durée<select id="colleDuration"><option value="20">20 min</option><option value="30">30 min</option><option value="40">40 min</option></select></label>
         </div>
         <button class="btn primary" id="generateColle" type="button">Générer une colle</button>
@@ -196,7 +199,7 @@ window.__mathJaxReady = new Promise(resolve => {
     </section>
     <section class="view" id="view-tutor">
       <div class="page-intro"><div class="eyebrow">ASSISTANT PÉDAGOGIQUE</div><h1>Le tuteur IA</h1><p>Il ne fait pas le travail à ta place : il t'aide à construire le raisonnement.</p></div>
-      <div class="tutor-layout"><div class="panel tutor-panel"><div class="tutor-header"><div class="tutor-avatar">✳</div><div><b>MathEvo Tutor</b><small>Il peut se tromper : vérifie</small></div><button class="text-btn" id="clearChat">Nouvelle discussion</button></div><div class="mode-tabs" id="tutorModes"><button class="mode active" data-mode="tutor">Tuteur guidé</button><button class="mode" data-mode="concept">Expliquer une notion</button><button class="mode" data-mode="exam">Mode examen</button><button class="mode" data-mode="proof_review">Analyser ma preuve</button></div><div class="tutor-gate" id="tutorGate" hidden></div><div class="tutor-context" id="tutorContext" hidden></div><div class="chat" id="chat"><div class="chat-welcome"><span>✳</span><h3>Sur quoi travailles-tu ?</h3><p>Décris ton blocage, colle une démonstration ou joins une photo de ta copie.</p></div></div><div class="chat-composer" id="chatComposer"><div class="tutor-ladder"><button type="button" class="btn ghost" id="tutorHint">Indice plus précis</button><button type="button" class="btn ghost" id="tutorSolution">Voir la solution complète</button><span class="subtle" id="tutorHintState" role="status"></span><label class="tutor-language">Explications en <select id="tutorLanguage"><option value="auto">Langue de l’interface</option><option value="fr" data-no-i18n>Français</option><option value="en" data-no-i18n>English</option><option value="es" data-no-i18n>Español</option><option value="pt" data-no-i18n>Português</option><option value="de" data-no-i18n>Deutsch</option><option value="it" data-no-i18n>Italiano</option></select></label></div><div class="chat-attachment-row"><label class="upload-btn" for="tutorImage"><span class="attach-icon">＋</span> Joindre une photo ou un sujet PDF (2 pages max)</label><input type="file" id="tutorImage" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf" hidden><span id="uploadName" class="subtle">Aucune image jointe</span></div><div class="chat-compose"><textarea id="chatInput" rows="2" placeholder="Pose ta question, partage ton raisonnement…"></textarea><button class="send-button" id="sendChat" type="button" aria-label="Envoyer le message" title="Envoyer"><span>↑</span></button></div><div class="compose-footer"><span>↵ Envoyer</span><span>⇧ + ↵ pour aller à la ligne</span></div></div><div class="status-line" id="tutorStatus" aria-live="polite">Le tuteur IA est prêt à t'accompagner.</div></div><aside class="panel tutor-tips"><div class="eyebrow">POUR MIEUX APPRENDRE</div><h3>Comment utiliser le tuteur ?</h3><div class="tip"><b>01</b><p>Montre ce que tu as déjà essayé, même si ce n'est pas terminé.</p></div><div class="tip"><b>02</b><p>Demande un indice précis plutôt que la solution complète.</p></div><div class="tip"><b>03</b><p>Vérifie chaque étape et reformule le résultat avec tes mots.</p></div><div class="privacy-note">◎ Si tu utilises le tuteur IA, tes messages et pièces jointes sont transmis à Google (API Gemini) pour produire la réponse. <a href="privacy.html">Voir la politique de confidentialité</a>.</div></aside></div>
+      <div class="tutor-layout"><div class="panel tutor-panel"><div class="tutor-header"><div class="tutor-avatar">✳</div><div><b>MathEvo Tutor</b><small>Il peut se tromper : vérifie</small></div><button class="text-btn" id="clearChat">Nouvelle discussion</button></div><div class="mode-tabs" id="tutorModes"><button class="mode active" data-mode="tutor">Tuteur guidé</button><button class="mode" data-mode="concept">Expliquer une notion</button><button class="mode" data-mode="exam">Mode examen</button><button class="mode" data-mode="proof_review">Analyser ma preuve</button></div><div class="tutor-gate" id="tutorGate" hidden></div><div class="tutor-context" id="tutorContext" hidden></div><div class="chat" id="chat"><div class="chat-welcome"><span>✳</span><h3>Sur quoi travailles-tu ?</h3><p>Décris ton blocage, colle une démonstration ou joins une photo de ta copie.</p></div></div><div class="chat-composer" id="chatComposer"><div class="tutor-ladder"><button type="button" class="btn ghost" id="tutorHint">Indice plus précis</button><button type="button" class="btn ghost" id="tutorSolution">Voir la solution complète</button><span class="subtle" id="tutorHintState" role="status"></span><label class="tutor-language">Explications en <select id="tutorLanguage"><option value="auto">Langue de l’interface</option><option value="fr" data-no-i18n>Français</option><option value="en" data-no-i18n>English</option><option value="es" data-no-i18n>Español</option><option value="pt" data-no-i18n>Português</option><option value="de" data-no-i18n>Deutsch</option><option value="it" data-no-i18n>Italiano</option></select></label></div><div class="chat-attachment-row"><label class="upload-btn" for="tutorImage"><span class="attach-icon">＋</span> Joindre une photo ou un sujet PDF (6 pages max)</label><input type="file" id="tutorImage" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf" hidden><span id="uploadName" class="subtle">Aucune image jointe</span></div><div class="chat-compose"><textarea id="chatInput" rows="2" placeholder="Pose ta question, partage ton raisonnement…"></textarea><button class="send-button" id="sendChat" type="button" aria-label="Envoyer le message" title="Envoyer"><span>↑</span></button></div><div class="compose-footer"><span>↵ Envoyer</span><span>⇧ + ↵ pour aller à la ligne</span></div></div><div class="status-line" id="tutorStatus" aria-live="polite">Le tuteur IA est prêt à t'accompagner.</div></div><aside class="panel tutor-tips"><div class="eyebrow">POUR MIEUX APPRENDRE</div><h3>Comment utiliser le tuteur ?</h3><div class="tip"><b>01</b><p>Montre ce que tu as déjà essayé, même si ce n'est pas terminé.</p></div><div class="tip"><b>02</b><p>Demande un indice précis plutôt que la solution complète.</p></div><div class="tip"><b>03</b><p>Vérifie chaque étape et reformule le résultat avec tes mots.</p></div><div class="privacy-note">◎ Si tu utilises le tuteur IA, tes messages et pièces jointes sont transmis à Google (API Gemini) pour produire la réponse. <a href="privacy.html">Voir la politique de confidentialité</a>.</div></aside></div>
     </section>
 
     <section class="view" id="view-premium"><div id="premiumRoot" class="pv"></div></section>
@@ -215,9 +218,10 @@ window.__mathJaxReady = new Promise(resolve => {
       <div id="reviewThemes" class="course-themes">
         <button class="course-theme-card" type="button" data-review-category="Analyse"><span class="course-theme-symbol">∫</span><span><b>Analyse</b><small>Limites, continuité, dérivation, intégration, suites et séries…</small></span><i>→</i></button>
         <button class="course-theme-card" type="button" data-review-category="Algèbre"><span class="course-theme-symbol">∑</span><span><b>Algèbre</b><small>Espaces vectoriels, matrices, applications linéaires, complexes…</small></span><i>→</i></button>
+        <button class="course-theme-card" type="button" data-review-category="Probabilités"><span class="course-theme-symbol">ℙ</span><span><b>Probabilités</b><small>Statistiques, événements, conditionnement, variables aléatoires, loi binomiale…</small></span><i>→</i></button>
       </div>
       <div id="reviewTopicsView" hidden>
-        <button class="course-back" id="reviewBackThemes">← Analyse et Algèbre</button>
+        <button class="course-back" id="reviewBackThemes">← Retour aux domaines</button>
         <div class="course-list" id="reviewLevelList"></div>
         <div id="reviewModeList" class="course-themes" hidden></div>
       </div>
@@ -331,7 +335,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="chains-lycee.js?v=20261208-f1"></script>
   <script defer src="chains-suite.js?v=20261208-k1"></script>
   <script defer src="chains-sup.js?v=20261208-h1"></script>
-  <script defer src="review-extra.js?v=20261209-a1"></script>
+  <script defer src="review-extra.js?v=20261213-a1"></script>
   <script defer src="theme-ui.js?v=20261208-c1"></script>
   <script defer src="adaptive-engine/params.js?v=20261201-p5"></script>
   <script defer src="adaptive-engine/graph.js?v=20261208-c1"></script>
@@ -352,8 +356,8 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="course-pages.js?v=20261204-t4"></script>
   <script defer src="lab-loader.js?v=20261212-d1"></script>
   <script defer src="locales.js?v=20261212-a1"></script>
-  <script defer src="locales-extra.js?v=20261212-e1"></script>
-  <script defer src="i18n.js?v=20261204-t1"></script>
+  <script defer src="locales-extra.js?v=20261213-a1"></script>
+  <script defer src="i18n.js?v=20261213-a1"></script>
   <script defer src="content-i18n/en.js?v=20261204-t3"></script>
   <script defer src="content-i18n/es.js?v=20261204-t3"></script>
   <script defer src="content-i18n/pt.js?v=20261204-t3"></script>
@@ -361,12 +365,12 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="content-i18n/it.js?v=20261204-t3"></script>
   <script defer src="content-i18n.js?v=20261207-n1"></script>
   <script defer src="premium-preview.js?v=20261212-f1"></script>
-  <script defer src="app.js?v=20261212-f1"></script>
+  <script defer src="app.js?v=20261213-a1"></script>
   <script defer src="onboarding.js?v=20261211-a1"></script>
   <script defer src="account.js?v=20261212-f1"></script>
   <script defer src="transitions.js?v=20261211-a1"></script>
   <script defer src="settings.js?v=20261212-c1"></script>
-  <script defer src="math-bg.js?v=20261208-s2"></script>
+  <script defer src="math-bg.js?v=20261213-a1"></script>
   <script defer src="ui-polish.js?v=20261212-a1"></script>
 
 <div class="theme-modal-backdrop" id="themeModal" hidden>

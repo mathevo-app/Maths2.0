@@ -204,7 +204,7 @@ function syncLevel(){
  const first=navLevel===null;navLevel=level;
  if(first)return;
  browseLevels=false;pendingDomain=null;applyExerciseLevel();
- if(activeCourseCategory){activeCourseLevel=level||null;activeTopic=null;}
+ if(activeCourseCategory){activeCourseLevel=domainLevel(activeCourseCategory);activeTopic=null;}
  const view=currentView();
  if(view==="courses")renderCourses();
  if(view==="exercises")renderExercises();
@@ -233,14 +233,14 @@ function openMenu(view){
  go(view);
 }
 function openCourseDomain(category){
- $("#courseSearch").value="";activeCourseCategory=category;activeCourseLevel=myLevel()||null;activeTopic=null;
+ $("#courseSearch").value="";activeCourseCategory=category;activeCourseLevel=domainLevel(category);activeTopic=null;
  go("courses");animateContent($("#courseTopicsView"));
 }
 function openExerciseDomain(category){
  if(myLevel()){browseLevels=false;applyExerciseLevel();}
  activeExerciseDifficulty=null;activeExercise=null;$("#exerciseSearch").value="";$(".exercise-layout").classList.remove("exercise-open");
  // Sans niveau connu, on le demande d'abord ; le domaine choisi est retenu.
- if(activeExerciseLevel&&!(activeExerciseLevel==="Prépa"&&!activeExerciseTrack)){pendingDomain=null;activeExerciseCategory=category;activeExerciseStage="browser";}
+ if(activeExerciseLevel&&!(activeExerciseLevel==="Prépa"&&!activeExerciseTrack)){pendingDomain=null;const available=hasExercises(category);activeExerciseCategory=available?category:null;activeExerciseStage=available?"browser":"categories";}
  else{pendingDomain=category;activeExerciseStage=activeExerciseLevel?"track":"levels";}
  go("exercises");
 }
@@ -337,6 +337,17 @@ const LYCEE_LEVELS=["Seconde","Première","Terminale","Maths Expertes"];
 const TERMINALE_TRACKS=["Terminale","Maths Expertes"];
 const THEME=window.MathEvoTheme;
 const isPrepaTopic=t=>["L1","Prépa","Spé"].includes(t.level);
+const DOMAINS=["Analyse","Algèbre","Probabilités"],PROBA="Probabilités";
+const DOMAIN_SYMBOLS={"Analyse":"∫","Algèbre":"∑","Probabilités":"ℙ"};
+// Niveau ouvert en entrant dans un domaine : sans cours de probabilités au niveau de l'élève, on le laisse choisir.
+function domainLevel(category){
+ const level=myLevel();
+ return level&&(category!==PROBA||TOPICS.some(t=>t.category===category&&courseTrackMatches(t,level)))?level:null;
+}
+// Faux seulement quand le domaine n'a encore aucun exercice au niveau choisi.
+function hasExercises(category){
+ return EXERCISES.some(e=>e.category===category&&(activeExerciseLevel==="Prépa"?exerciseTrackMatches(e,activeExerciseTrack):exerciseLevelOf(e)===activeExerciseLevel));
+}
 function renderCourses(){
  const q=$("#courseSearch").value.trim().toLowerCase();
  const themes=$("#courseThemes"),topicsView=$("#courseTopicsView"),listHost=$("#courseList"),detail=$("#courseDetail"),back=$("#courseBackThemes");
@@ -347,16 +358,18 @@ function renderCourses(){
  topicsView.classList.toggle("course-level-selecting",!!activeCourseCategory&&!q&&!activeCourseLevel&&!activeTopic);
  if(!showTopics){activeTopic=null;detail.hidden=true;return;}
  if(activeCourseCategory&&!q&&!activeCourseLevel&&!activeTopic){
-  back.textContent="← Analyse et Algèbre";
+  back.textContent="← Retour aux domaines";
   listHost.innerHTML='<div class="course-level-intro"><b>Choisis ton niveau d\'études</b><span>'+esc(activeCourseCategory)+'</span></div>'+[
    {name:"Seconde",desc:"Lycée · Classe de seconde",icon:"②"},
    {name:"Première",desc:"Lycée · Spécialité mathématiques",icon:"①"},
    {name:"Terminale",desc:"Spécialité et Maths Expertes",icon:"🎓"},
    {name:"L1",desc:"Université · Première année de licence",icon:"∑"},
    {name:"Prépa",desc:"Classes préparatoires · Sup puis Spé",icon:"↗"}
-  ].filter(level=>level.name==="Prépa"||TOPICS.some(t=>t.category===activeCourseCategory&&courseLevelOf(t)===level.name)).map(level=>{
-   const count=level.name==="Prépa"?TOPICS.filter(t=>t.category===activeCourseCategory&&isPrepaTopic(t)).length:TOPICS.filter(t=>t.category===activeCourseCategory&&courseLevelOf(t)===level.name).length;
-   return `<button type="button" class="course-theme-card course-level-card" data-course-level="${level.name}"><span class="course-theme-symbol">${level.icon}</span><span><b>${level.name}</b><small>${level.desc}</small></span><i>${count?count+" notions":"Contenu à venir"} →</i></button>`;
+  ].map(level=>({...level,count:TOPICS.filter(t=>t.category===activeCourseCategory&&(level.name==="Prépa"?isPrepaTopic(t):courseLevelOf(t)===level.name)).length}))
+  // Les probabilités gardent leur case à chaque niveau, même sans cours ; la version App Store ne montre rien de vide.
+  .filter(level=>level.count||(!STORE_BUILD&&(level.name==="Prépa"||activeCourseCategory===PROBA))).map(level=>{
+   const count=level.count;
+   return `<button type="button" class="course-theme-card course-level-card" data-course-level="${level.name}"${count?"":" disabled"}><span class="course-theme-symbol">${level.icon}</span><span><b>${level.name}</b><small>${level.desc}</small></span><i>${count?count+" notions":"Contenu à venir"} →</i></button>`;
   }).join("");
   detail.hidden=true;detail.innerHTML="";
   $$("[data-course-level]").forEach(b=>b.onclick=()=>{activeCourseLevel=b.dataset.courseLevel;activeTopic=null;renderCourses();animateContent(listHost)});
@@ -368,9 +381,9 @@ function renderCourses(){
   $$("[data-course-level]").forEach(b=>b.onclick=()=>{activeCourseLevel=b.dataset.courseLevel;activeTopic=null;renderCourses();animateContent(listHost)});
   detail.hidden=true;detail.innerHTML="";return;
  }
- back.textContent=activeCourseLevel&&!q?"← Choisir un niveau":"← Analyse et Algèbre";
- const filtered=TOPICS.filter(t=>(!q||(t.title+" "+t.summary+" "+(t.chapter||"")).toLowerCase().includes(q))&&(!activeCourseCategory||q||t.category===activeCourseCategory||activeCourseLevel==="Maths Expertes")&&(!activeCourseLevel||q||courseTrackMatches(t,activeCourseLevel)));
- listHost.innerHTML=filtered.map(t=>`<button class="course-item ${activeTopic===t.id?"selected":""}" data-topic="${t.id}"><span class="course-symbol">${t.category==="Analyse"?"∫":"∑"}</span><span><b>${esc(t.title)}</b><small>${esc(t.category)} · ${esc(["Sup","Spé"].includes(activeCourseLevel)?activeCourseLevel:courseLevelOf(t))}</small></span><i>${mastered(t.id)?"✓":"→"}</i></button>`).join("")||'<p class="subtle">Aucune notion disponible à ce niveau pour le moment.</p>';
+ back.textContent=activeCourseLevel&&!q?"← Choisir un niveau":"← Retour aux domaines";
+ const filtered=TOPICS.filter(t=>(!q||(t.title+" "+t.summary+" "+(t.chapter||"")).toLowerCase().includes(q))&&(!activeCourseCategory||q||t.category===activeCourseCategory||(activeCourseLevel==="Maths Expertes"&&activeCourseCategory!==PROBA))&&(!activeCourseLevel||q||courseTrackMatches(t,activeCourseLevel)));
+ listHost.innerHTML=filtered.map(t=>`<button class="course-item ${activeTopic===t.id?"selected":""}" data-topic="${t.id}"><span class="course-symbol">${DOMAIN_SYMBOLS[t.category]||"∑"}</span><span><b>${esc(t.title)}</b><small>${esc(t.category)} · ${esc(["Sup","Spé"].includes(activeCourseLevel)?activeCourseLevel:courseLevelOf(t))}</small></span><i>${mastered(t.id)?"✓":"→"}</i></button>`).join("")||'<p class="subtle">Aucune notion disponible à ce niveau pour le moment.</p>';
  if(TERMINALE_TRACKS.includes(activeCourseLevel)&&!q&&!activeTopic)listHost.insertAdjacentHTML("afterbegin",THEME.levelTabs(activeCourseLevel));
  $$("#courseList [data-topic]").forEach(b=>b.onclick=()=>openTopic(b.dataset.topic));
  $$("#courseList [data-level-tab]").forEach(b=>b.onclick=()=>{activeCourseLevel=b.dataset.levelTab;activeTopic=null;renderCourses();animateContent(listHost)});
@@ -472,13 +485,14 @@ function renderExercises(){
   }
   const categories=[
    {name:"Analyse",icon:"∫",desc:"Suites, limites, fonctions, intégration…"},
-   {name:"Algèbre",icon:"∑",desc:"Matrices, espaces vectoriels, applications…"}
+   {name:"Algèbre",icon:"∑",desc:"Matrices, espaces vectoriels, applications…"},
+   {name:PROBA,icon:"ℙ",desc:"Événements, variables aléatoires, loi binomiale…"}
   ];
   const levelMatch=e=>activeExerciseLevel==="Prépa"?exerciseTrackMatches(e,activeExerciseTrack):exerciseLevelOf(e)===activeExerciseLevel;
   const backLabel=activeExerciseLevel==="Prépa"?"← Retour à Sup / Spé":"← Retour aux niveaux";
-  themes.innerHTML='<button type="button" class="course-back study-flow-back" data-ex-back-levels>'+backLabel+'</button>'+tabs+'<div class="exercise-level-intro"><b>Choisis un domaine</b><span>'+esc(activeExerciseTrack||activeExerciseLevel)+'</span></div>'+categories.map(c=>{
+  themes.innerHTML='<button type="button" class="course-back study-flow-back" data-ex-back-levels>'+backLabel+'</button>'+tabs+'<div class="exercise-level-intro"><b>Choisis un domaine</b><span>'+esc(activeExerciseTrack||activeExerciseLevel)+'</span></div>'+categories.filter(c=>!STORE_BUILD||hasExercises(c.name)).map(c=>{
    const count=EXERCISES.filter(e=>e.category===c.name&&levelMatch(e)).length;
-   return '<button type="button" class="course-theme-card exercise-level-card" data-ex-category="'+c.name+'"><span class="course-theme-symbol">'+c.icon+'</span><span><b>'+c.name+'</b><small>'+c.desc+'</small></span><i>'+count+' exercice(s) →</i></button>';
+   return '<button type="button" class="course-theme-card exercise-level-card" data-ex-category="'+c.name+'"'+(count?'':' disabled')+'><span class="course-theme-symbol">'+c.icon+'</span><span><b>'+c.name+'</b><small>'+c.desc+'</small></span><i>'+(count?count+' exercice(s) →':'Contenu à venir')+'</i></button>';
   }).join("")+(STORE_BUILD&&activeExerciseLevel==="Seconde"?"":'<button type="button" class="course-theme-card exercise-level-card study-exam-entry" data-ex-open-exams><span class="course-theme-symbol">▣</span><span><b>Examens</b><small>'+(STORE_BUILD?"Annales officielles et sujets importés":activeExerciseLevel==="Seconde"?"Un sujet de Seconde inédit, créé par l’IA pour ton niveau (Premium)":LYCEE_LEVELS.includes(activeExerciseLevel)?"Annales du bac et sujets inédits créés par l’IA":"Annales, sujets importés et examens blancs")+'</small></span><i>Accéder aux examens →</i></button>')+(activeExerciseLevel==="Prépa"&&!STORE_BUILD?'<button type="button" class="course-theme-card exercise-level-card study-action-card" data-ex-open-colles><span class="course-theme-symbol teacher-board-icon"><svg viewBox="0 0 48 48" role="img" aria-label="Professeur devant un tableau"><rect x="4" y="5" width="40" height="27" rx="3"></rect><path d="M9 12h16M9 17h11M9 22h7M4 36h40"></path><circle cx="34" cy="14" r="4"></circle><path d="M34 19v12m0-7-7 5m7-5 5 4m-5 3-5 8m5-8 6 8M27 29l-5-7"></path></svg></span><span><b>Colles</b><small>Préparer un oral au tableau et s\'entraîner avec un sujet</small></span><i>Explorer →</i></button>':"");
   return;
  }
@@ -558,9 +572,26 @@ function setExamLevels(levels,selected){
  const select=$("#examLevel");if(!select)return;
  select.innerHTML=levels.map(l=>'<option value="'+esc(l)+'">'+esc(l)+"</option>").join("");
  select.value=levels.includes(selected)?selected:levels[0];
+ fillThemeSelect($("#examCategory"),select.value);
 }
+// En prépa, la liste propose aussi chacun des thèmes des cours de l'année.
+function fillThemeSelect(select,level){
+ if(!select)return;
+ const year=level==="Sup"||level==="Spé"?level:"";
+ if(select.dataset.year===year)return;
+ const previous=select.value,option=name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>';
+ select.innerHTML=["Mixte",...DOMAINS].map(option).join("")+(year?DOMAINS.map(domain=>{
+  const list=TOPICS.filter(t=>t.category===domain&&courseTrackMatches(t,year));
+  return list.length?'<optgroup label="'+esc(domain)+'">'+list.map(t=>option(t.title)).join("")+'</optgroup>':"";
+ }).join(""):"");
+ select.dataset.year=year;
+ select.value=[...select.options].some(o=>o.value===previous)?previous:"Mixte";
+}
+// Un thème précis, par opposition à « Mixte » ou à un domaine entier.
+const isCourseTheme=name=>name!=="Mixte"&&!DOMAINS.includes(name);
 function configureExamPage(){
  const level=$("#examLevel")?.value||"L1",lycee=LYCEE_EXAM_LEVELS.includes(level),seconde=level==="Seconde";
+ fillThemeSelect($("#examCategory"),level);
  const show=(selector,on)=>$$(selector).forEach(node=>{node.hidden=!on;});
  show("#officialSubjects",!seconde);
  show(".exam-import-panel",!seconde);
@@ -592,6 +623,7 @@ function openStudySubview(destination){
  }
  if(destination==="colles"){
   if($("#colleLevel"))$("#colleLevel").value=selectedLevel;
+  fillThemeSelect($("#colleTheme"),selectedLevel);
   if($("#colleTheme"))$("#colleTheme").value=activeExerciseCategory||"Mixte";
   go("colles");
  }
@@ -669,7 +701,7 @@ function renderDiagnosticPanel(){
  $("#diagnosticFinish").onclick=()=>{const result={};q.querySelectorAll('[data-diagnostic-score][aria-pressed="true"]').forEach(b=>result[b.dataset.diagnosticTopic]=Number(b.dataset.diagnosticScore));state.diagnostic={completedAt:Date.now(),scores:result,version:1};items.forEach(x=>{const value=result[x.topic.id];if(value!==undefined)recordEvidence({topic:x.topic.id,itemId:x.exercise.id,score:value/2,difficulty:x.exercise.difficulty,source:"diagnostic"});});save();renderProgress();toast("Diagnostic enregistré. Tes exercices sont priorisés.")};
  };
 }
-function startIntelligentExam(){chatImage=null;if(!canUsePremiumAI("Les examens blancs intelligents"))return;const level=$("#examLevel")?.value||"L1",category=$("#examCategory")?.value||"Mixte",duration=Number($("#examDuration")?.value||60);const prompt='Crée un examen blanc de mathématiques de niveau '+level+', domaine '+category+', durée '+duration+' minutes.'+examProgramme(level)+' Énonce un sujet original, clair, autonome, cohérent, d’une longueur compatible avec 2 pages maximum, avec plusieurs exercices progressifs et un barème total sur 20. Décris les compétences évaluées. Ne donne pas le corrigé. Adapte les notions au niveau de maîtrise estimé : '+JSON.stringify(adaptiveOn()?Object.fromEntries(ADAPT.overview(state.adaptive,TOPICS).filter(x=>x.mastery.level!=="unassessed").map(x=>[x.topic.id,ADAPT.MASTERY_LABELS[x.mastery.level]])):{})+'.';activeMode="exam";activeTutorContext={type:"intelligent_exam",level,category,duration};$$(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode==="exam"));$("#chatInput").value=prompt;go("tutor");sendChat()}
+function startIntelligentExam(){chatImage=null;if(!canUsePremiumAI("Les examens blancs intelligents"))return;const level=$("#examLevel")?.value||"L1",category=$("#examCategory")?.value||"Mixte",duration=Number($("#examDuration")?.value||60);const prompt='Crée un examen blanc de mathématiques de niveau '+level+(isCourseTheme(category)?', portant uniquement sur le thème « '+category+' »':', domaine '+category)+', durée '+duration+' minutes.'+examProgramme(level)+' Énonce un sujet original, clair, autonome, cohérent, d’une longueur compatible avec 2 pages maximum, avec plusieurs exercices progressifs et un barème total sur 20. Décris les compétences évaluées. Ne donne pas le corrigé. Adapte les notions au niveau de maîtrise estimé : '+JSON.stringify(adaptiveOn()?Object.fromEntries(ADAPT.overview(state.adaptive,TOPICS).filter(x=>x.mastery.level!=="unassessed").map(x=>[x.topic.id,ADAPT.MASTERY_LABELS[x.mastery.level]])):{})+'.';activeMode="exam";activeTutorContext={type:"intelligent_exam",level,category,duration};$$(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode==="exam"));$("#chatInput").value=prompt;go("tutor");sendChat()}
 function submitIntelligentExam(){chatImage=null;if(!canUsePremiumAI("La correction des examens"))return;const answer=$("#examAnswer")?.value.trim()||state.examDraft||"";if(!answer){toast("Rédige ta copie ou joins une photo avant de demander la correction.");return}activeMode="exam";activeTutorContext={type:"intelligent_exam_correction",level:$("#examLevel")?.value||state.activeExam?.level||"L1",category:$("#examCategory")?.value||"Mixte",subject:state.activeExam?.subjectText||state.activeExam?.title||""};$$(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode==="exam"));$("#chatInput").value="Voici ma copie. Corrige-la par rapport au sujet actif : "+(activeTutorContext.subject||"sujet à préciser")+". Donne un barème détaillé sur 20, attribue les points question par question, distingue les erreurs de calcul, de méthode et de rigueur, signale la première erreur qui fait perdre des points, puis donne les corrections et les trois priorités pour progresser.\n\n"+answer;go("tutor");sendChat()}
 function renderPremiumStudyPlan(){
  const host=$("#premiumStudyPlan");if(!host)return;
@@ -717,7 +749,7 @@ function renderReviewStart(){
  $("#reviewLevelList").hidden=!!activeReviewLevel;
  $("#reviewModeList").hidden=!activeReviewLevel;
  $("#reviewSession").hidden=true;
- $("#reviewBackThemes").textContent=activeReviewLevel?"← Choisir un niveau":"← Analyse et Algèbre";
+ $("#reviewBackThemes").textContent=activeReviewLevel?"← Choisir un niveau":"← Retour aux domaines";
  if(!activeReviewCategory)return;
  if(!activeReviewLevel){
   $("#reviewLevelList").innerHTML='<div class="course-level-intro"><b>Choisis ton niveau d’études</b><span>'+esc(activeReviewCategory)+'</span></div>'+reviewLevelOptions().map(l=>{
@@ -1207,7 +1239,7 @@ async function sendNotebookToAI(key,record,saveCurrentPage){
   activeTutorContext={type:"exam_photo_correction",level:exam.level||$("#examLevel")?.value||"L1",category:exam.category||"Mixte",subject:exam.subjectText||exam.title||"Sujet non fourni."};
   activeMode="exam";$$(".mode").forEach(button=>button.classList.toggle("active",button.dataset.mode==="exam"));
   $("#chatInput").value="Corrige mes notes manuscrites par rapport au sujet de l’examen actif. Sujet : "+activeTutorContext.subject+".\n\n"+pageSummary+noteText+"\n\nÉvalue les réponses, donne un barème indicatif, signale la première erreur de raisonnement, explique les erreurs de calcul ou de rigueur et donne trois priorités de travail.";
-  if(exam.subjectImage){try{image=image?await combineExamCopyImages(image):exam.subjectImage;}catch(error){toast("Impossible de joindre le sujet à tes notes : "+error.message);return;}}
+  if(exam.subjectImage){try{image=image?await combineExamCopyImages(pages):await subjectSheet();}catch(error){toast("Impossible de joindre le sujet à tes notes : "+error.message);return;}}
  }else if(key.startsWith("colle:")){
   const colle=state.activeColle||{};
   activeTutorContext={type:"colle_correction",level:colle.level||$("#colleLevel")?.value||"Sup",theme:colle.theme||$("#colleTheme")?.value||"Mixte",subject:colle.subject||"Sujet non fourni.",answer:"Voir les notes manuscrites jointes. "+pageSummary+noteText};
@@ -1234,20 +1266,61 @@ function startExerciseProofReview(id){
  proofFlow.start(e,{text:answer,image:photo});
 }
 function makeExamId(){return "exam-"+Date.now();}
-async function combineExamCopyImages(copyImage){
- const subject=state.activeExam?.subjectImage;
- if(!subject)return copyImage;
- const load=data=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=data;});
- const [top,bottom]=await Promise.all([load(subject),load(copyImage)]);
- const width=1400,ratioTop=top.width/top.height,ratioBottom=bottom.width/bottom.height;
- const topH=Math.round(width/ratioTop),bottomH=Math.round(width/ratioBottom),gap=90,scale=Math.min(1,2700/(topH+bottomH+gap));
- const canvas=document.createElement("canvas");canvas.width=Math.round(width*scale);canvas.height=Math.round((topH+bottomH+gap)*scale);
- const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
- ctx.fillStyle="#25324a";ctx.font="bold 34px Arial";ctx.fillText("SUJET",24,45);
- ctx.drawImage(top,0,65*scale,canvas.width,topH*scale);
- const y=(65+topH+25)*scale;ctx.fillStyle="#25324a";ctx.font="bold 34px Arial";ctx.fillText("COPIE DE L’ÉTUDIANT",24,y+34);
- ctx.drawImage(bottom,0,y+50*scale,canvas.width,bottomH*scale);
- return canvas.toDataURL("image/jpeg",.82);
+const MAX_SUBJECT_PAGES=6,PAGE_WIDTH=800;
+function whiteCanvas(width,height){
+ const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(width));canvas.height=Math.max(1,Math.round(height));
+ const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);return canvas;
+}
+const loadImage=data=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("Une image n’a pas pu être lue."));img.src=data;});
+const pageTile=(source,label,sy=0,height=source.height)=>({source,label,sy,width:source.width,height});
+// Chaque page du PDF devient une image de même largeur.
+async function renderPdfPages(file){
+ if(!window.pdfjsLib)throw new Error("Le lecteur PDF n’est pas chargé. Réessaie dans quelques secondes.");
+ window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+ const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+ if(pdf.numPages>MAX_SUBJECT_PAGES)throw new Error("Le sujet doit contenir 6 pages maximum.");
+ const pages=[];
+ for(let n=1;n<=pdf.numPages;n++){
+  const page=await pdf.getPage(n),base=page.getViewport({scale:1}),viewport=page.getViewport({scale:Math.min(PAGE_WIDTH/base.width,1600/base.height)}),canvas=whiteCanvas(viewport.width,viewport.height);
+  await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
+  pages.push(canvas);
+ }
+ return pages;
+}
+// Pages empilées : c'est l'image que l'élève lit et qui est enregistrée.
+function stackPages(pages){
+ const canvas=whiteCanvas(Math.max(...pages.map(p=>p.width)),pages.reduce((sum,p)=>sum+p.height,0)),ctx=canvas.getContext("2d");let y=0;
+ for(const page of pages){ctx.drawImage(page,0,y);y+=page.height;}
+ return canvas.toDataURL("image/jpeg",.65);
+}
+// Planche envoyée à l'IA : les pages côte à côte, pour qu'elles restent lisibles même à six.
+function pageSheet(tiles){
+ const count=tiles.length,columns=count<=1?1:count===2||count===4?2:count<=6?3:4,label=36;
+ const cellHeight=Math.round(PAGE_WIDTH*Math.min(1.42,Math.max(...tiles.map(t=>t.height/t.width))));
+ const canvas=whiteCanvas(columns*PAGE_WIDTH,Math.ceil(count/columns)*(cellHeight+label)),ctx=canvas.getContext("2d");
+ ctx.fillStyle="#25324a";ctx.strokeStyle="#9aa6bd";ctx.font="bold 24px Arial";
+ tiles.forEach((tile,index)=>{
+  const x=(index%columns)*PAGE_WIDTH,y=Math.floor(index/columns)*(cellHeight+label),scale=Math.min(PAGE_WIDTH/tile.width,cellHeight/tile.height);
+  ctx.fillText(tile.label,x+16,y+26);
+  ctx.drawImage(tile.source,0,tile.sy,tile.width,tile.height,x,y+label,tile.width*scale,tile.height*scale);
+  ctx.strokeRect(x,y,PAGE_WIDTH,cellHeight+label);
+ });
+ return canvas.toDataURL("image/jpeg",.75);
+}
+// Le sujet enregistré est redécoupé en pages avant l'envoi.
+function subjectTiles(image){
+ const heights=state.activeExam?.pageHeights||[image.height];let y=0;
+ return heights.map((height,index)=>{const tile=pageTile(image,"SUJET"+(heights.length>1?" · page "+(index+1):""),y,height);y+=height;return tile;});
+}
+async function subjectSheet(){
+ const exam=state.activeExam;
+ return exam?.pageHeights?.length>1?pageSheet(subjectTiles(await loadImage(exam.subjectImage))):exam?.subjectImage||null;
+}
+async function combineExamCopyImages(copy){
+ const subject=state.activeExam?.subjectImage,copies=[].concat(copy);
+ if(!subject)return copies[0];
+ const [top,...answers]=await Promise.all([subject,...copies].map(loadImage));
+ return pageSheet([...subjectTiles(top),...answers.map((img,index)=>pageTile(img,"COPIE DE L’ÉTUDIANT"+(answers.length>1?" · page "+(index+1):"")))]);
 }
 function submitExamPhoto(){
  if(!canUsePremiumAI("La correction d’une copie photographiée"))return;
@@ -1257,7 +1330,7 @@ function submitExamPhoto(){
  Promise.resolve(state.activeExam?.subjectImage?combineExamCopyImages(pendingExamCopyImage):pendingExamCopyImage).then(combined=>{chatImage=combined;go("tutor");sendChat();}).catch(error=>toast("Impossible de préparer les images : "+error.message));
 }
 async function importExamSubjectFile(file){
- try{const parsed=await fileToExamImage(file);setActiveExamSubject({source:"imported",title:file.name,image:parsed.image,pages:parsed.pages});$("#examImportStatus").textContent=file.name+" · "+parsed.pages+" page(s)";}
+ try{const parsed=await fileToExamImage(file);setActiveExamSubject({source:"imported",title:file.name,image:parsed.image,pages:parsed.pages,pageHeights:parsed.pageHeights});$("#examImportStatus").textContent=file.name+" · "+parsed.pages+" page(s)";}
  catch(error){$("#examImportStatus").textContent="Import impossible";toast(error.message||"Impossible de lire ce sujet.");}
 }
 async function importExamSubjectUrl(){
@@ -1269,34 +1342,27 @@ async function importExamSubjectUrl(){
 }
 
 async function fileToExamImage(file){
- if(file.size>10*1024*1024)throw new Error("Fichier limité à 10 Mo.");
- if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf")){
-  if(!window.pdfjsLib)throw new Error("Le lecteur PDF n’est pas chargé. Réessaie dans quelques secondes.");
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
-  const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
-  if(pdf.numPages>2)throw new Error("Le sujet doit contenir 2 pages maximum.");
-  const pages=[],widths=[],heights=[];
-  for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),v=page.getViewport({scale:1.25});pages.push({page,v});widths.push(v.width);heights.push(v.height);}
-  const width=Math.max(...widths),height=heights.reduce((a,b)=>a+b,0),scale=Math.min(1,1800/width,2500/height),canvas=document.createElement("canvas");
-  canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);const ctx=canvas.getContext("2d");let y=0;
-  for(const item of pages){const v=item.page.getViewport({scale:1.25*scale});await item.page.render({canvasContext:ctx,viewport:v,transform:[1,0,0,1,0,y]}).promise;y+=v.height;}
-  return {image:canvas.toDataURL("image/jpeg",.78),pages:pdf.numPages};
- }
+ const isPdf=file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf");
+ // Un PDF n'est pas envoyé tel quel : seules ses pages mises en image le sont, il peut donc être lourd.
+ if(file.size>(isPdf?25:10)*1024*1024)throw new Error(isPdf?"Fichier limité à 25 Mo.":"Fichier limité à 10 Mo.");
+ if(isPdf){const pages=await renderPdfPages(file);return {image:stackPages(pages),pages:pages.length,pageHeights:pages.map(p=>p.height)};}
  return {image:await resizeImage(file),pages:1};
 }
 function setActiveExamSubject(payload){
  state.activeExam={id:makeExamId(),source:payload.source||"imported",title:payload.title||"Sujet importé",subjectImage:payload.image,subjectText:payload.text||"",level:$("#examLevel")?.value||"L1",createdAt:Date.now(),pageCount:payload.pages||1};
+ if(payload.pageHeights)state.activeExam.pageHeights=payload.pageHeights;
  state.examDraft="";const answer=$("#examAnswer");if(answer)answer.value="";
  save();renderExamView();toast("Sujet prêt dans MathEvo.");
 }
 function renderExamView(){
  configureExamPage();
- const preview=$("#examSubjectPreview");if(preview){preview.hidden=!state.activeExam;preview.innerHTML=state.activeExam?'<div class="exam-preview-head"><b>'+esc(state.activeExam.title||"Sujet actif")+'</b><small>'+esc(state.activeExam.source==="demo"?"Exemple simulé · aucun appel IA":state.activeExam.source==="ai"?"Sujet généré par IA":(state.activeExam.pageCount||1)+" page(s) importée(s)")+'</small></div>'+(state.activeExam.subjectImage?'<img alt="Sujet importé" src="'+state.activeExam.subjectImage+'">':"")+(state.activeExam.subjectText?'<div class="exam-generated-content">'+richText(state.activeExam.subjectText)+'</div>':"")+(state.activeExam.correction?'<details class="exam-correction"><summary>Voir le bilan et la correction IA</summary><div>'+richText(state.activeExam.correction)+'</div></details>':''):'<p class="subtle">Aucun sujet actif. Importe un sujet ou génère un examen blanc ci-dessus.</p>';if(state.activeExam?.subjectText)typeset(preview);}
+ const preview=$("#examSubjectPreview");if(preview){preview.hidden=!state.activeExam;preview.innerHTML=state.activeExam?'<div class="exam-preview-head"><b>'+esc(state.activeExam.title||"Sujet actif")+'</b><small>'+esc(state.activeExam.source==="demo"?"Exemple simulé · aucun appel IA":state.activeExam.source==="ai"?"Sujet généré par IA":(state.activeExam.pageCount||1)+" page(s) importée(s)")+'</small></div>'+(state.activeExam.subjectImage?'<div class="exam-subject-pages"><img alt="Sujet importé" src="'+state.activeExam.subjectImage+'"></div>':"")+(state.activeExam.subjectText?'<div class="exam-generated-content">'+richText(state.activeExam.subjectText)+'</div>':"")+(state.activeExam.correction?'<details class="exam-correction"><summary>Voir le bilan et la correction IA</summary><div>'+richText(state.activeExam.correction)+'</div></details>':''):'<p class="subtle">Aucun sujet actif. Importe un sujet ou génère un examen blanc ci-dessus.</p>';if(state.activeExam?.subjectText)typeset(preview);}
  const answer=$("#examAnswer");if(answer)answer.value=state.examDraft||"";
  if($("#examNotebook"))renderNotebook("examNotebook","exam:"+(state.activeExam?.id||"draft"));
  ADAPT_UI.renderResultForm(adaptiveContext(),"examResult","exam",state.activeExam);
 }
 function renderColleView(){
+ fillThemeSelect($("#colleTheme"),$("#colleLevel")?.value);
  const host=$("#colleSubject");if(host){host.hidden=!state.activeColle;host.innerHTML=state.activeColle?'<div class="eyebrow">SUJET DE COLLE · '+esc(state.activeColle.level||"Sup")+(state.activeColle.source==="demo"?" · EXEMPLE SIMULÉ":"")+'</div><div>'+richText(state.activeColle.subject||"")+'</div>'+(state.activeColle.correction?'<details class="exam-correction"><summary>Voir l’analyse</summary><div>'+richText(state.activeColle.correction)+'</div></details>':''):'<p class="subtle">Génère un sujet pour afficher ta prochaine colle.</p>';typeset(host);}
  if($("#colleNotebook"))renderNotebook("colleNotebook","colle:"+(state.activeColle?.id||"draft"));
  if($("#colleAnswer"))$("#colleAnswer").value=state.colleDraft||"";
@@ -1308,7 +1374,7 @@ function startColle(){
  const level=$("#colleLevel").value,theme=$("#colleTheme").value,duration=Number($("#colleDuration").value);
  activeMode="exam";activeTutorContext={type:"colle",level,theme,duration};
  $$(".mode").forEach(button=>button.classList.toggle("active",button.dataset.mode==="exam"));
- $("#chatInput").value="Prépare un sujet de colle de mathématiques niveau "+level+", thème "+theme+", durée "+duration+" minutes. Le sujet doit être irréprochable, avec des énoncés non ambigus, hypothèses explicites, questions progressives, une question de cours à démontrer, un exercice principal et une relance. Donne un barème indicatif, mais ne fournis pas le corrigé. Les questions doivent correspondre à un programme de CPGE et être faisables dans le temps annoncé.";
+ $("#chatInput").value="Prépare un sujet de colle de mathématiques niveau "+level+(isCourseTheme(theme)?", portant uniquement sur le thème « "+theme+" »":", thème "+theme)+", durée "+duration+" minutes. Le sujet doit être irréprochable, avec des énoncés non ambigus, hypothèses explicites, questions progressives, une question de cours à démontrer, un exercice principal et une relance. Donne un barème indicatif, mais ne fournis pas le corrigé. Les questions doivent correspondre à un programme de CPGE et être faisables dans le temps annoncé.";
  go("tutor");sendChat();
 }
 function submitColle(){
@@ -1372,6 +1438,7 @@ function init(){
  $("#mobileMenu").onclick=()=>{if(!narrow()){setCollapsed(!document.body.classList.contains("sidebar-collapsed"));return;}const opening=!$("#sidebar").classList.contains("open");if(opening){$("#sidebar").classList.add("open");$("#sidebarBackdrop").classList.add("visible");document.body.classList.add("sidebar-open");}else closeMobileSidebar();};
  $("#sidebarBackdrop").onclick=closeMobileSidebar;
  $("#examLevel")?.addEventListener("change",()=>configureExamPage());
+ $("#colleLevel")?.addEventListener("change",event=>fillThemeSelect($("#colleTheme"),event.target.value));
  $$("[data-review-category]").forEach(b=>b.onclick=()=>{activeReviewCategory=b.dataset.reviewCategory;activeReviewLevel=null;presetReview();renderReviewStart();animateContent($("#reviewTopicsView"));});
  $("#reviewBackThemes").onclick=()=>{if(activeReviewLevel)activeReviewLevel=null;else activeReviewCategory=null;renderReviewStart();};
  $("#reviewBackModes").onclick=()=>renderReviewStart();
@@ -1399,7 +1466,7 @@ function init(){
   finally{e.target.value=""}
  };
  $("#courseSearch").addEventListener("input",()=>{activeTopic=null;activeCourseLevel=null;renderCourses()});
- $$("#courseThemes [data-course-category]").forEach(b=>b.addEventListener("click",()=>{activeCourseCategory=b.dataset.courseCategory;activeCourseLevel=myLevel()||null;activeTopic=null;renderCourses();animateContent($("#courseTopicsView"))}));
+ $$("#courseThemes [data-course-category]").forEach(b=>b.addEventListener("click",()=>{activeCourseCategory=b.dataset.courseCategory;activeCourseLevel=domainLevel(activeCourseCategory);activeTopic=null;renderCourses();animateContent($("#courseTopicsView"))}));
  $("#courseBackThemes").onclick=()=>{if(activeCourseLevel){activeCourseLevel=null;activeTopic=null;renderCourses();animateContent($("#courseList"));}else{activeCourseCategory=null;activeTopic=null;$("#courseSearch").value="";renderCourses();animateContent($("#courseThemes"));}};
  $("#exerciseBackThemes").onclick=()=>{activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage="categories";$(".exercise-layout").classList.remove("exercise-open");renderExercises();animateContent($("#exerciseThemes"))};
   // Les catégories sont gérées par délégation globale pour rester actives après les rerendus.
@@ -1420,7 +1487,7 @@ function init(){
  $("#tutorHint").onclick=async()=>{const previous=tutorHintLevel;tutorHintLevel=Math.min(TUTOR.MAX_HINT,tutorHintLevel+1);$("#tutorHintState").textContent="Palier d’indice "+tutorHintLevel+" sur "+TUTOR.MAX_HINT;if(!await askTutorStep("Donne-moi un indice un peu plus précis.",false)){tutorHintLevel=previous;$("#tutorHintState").textContent=previous?"Palier d’indice "+previous+" sur "+TUTOR.MAX_HINT:"";}};
  $("#tutorSolution").onclick=()=>{if(confirm("Voir la solution complète ? Essaie d’abord les indices pour apprendre davantage."))askTutorStep("Je voudrais maintenant la solution complète et justifiée.",true);};
  $("#clearChat").onclick=()=>{tutorHintLevel=0;$("#tutorHintState").textContent="";chatHistory=[];activeTutorContext=null;pendingIsolated=null;renderTutorContext();$("#chat").innerHTML='<div class="chat-welcome"><span>✳</span><h3>Nouvelle discussion</h3><p>Sur quoi souhaites-tu travailler ?</p></div>'};
- $("#tutorImage").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>8*1024*1024){toast("Fichier limité à 8 Mo.");e.target.value="";return}try{if(f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf")){if(window.Maths2Account?.isPremium!==true&&!DEMO_TUTOR){$("#accountOpen")?.click();e.target.value="";toast("L’import et la correction de sujets PDF sont réservés à Premium.");return}if(!window.pdfjsLib)throw new Error("Le lecteur PDF n’est pas chargé. Réessaie dans quelques secondes.");window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;if(pdf.numPages>2)throw new Error("Le sujet doit contenir 2 pages maximum.");const pages=[];let totalHeight=0,maxWidth=0;for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),viewport=page.getViewport({scale:1.3});pages.push(page);totalHeight+=viewport.height;maxWidth=Math.max(maxWidth,viewport.width)}const scale=Math.min(1,1800/maxWidth,2600/totalHeight),canvas=document.createElement("canvas");canvas.width=Math.round(maxWidth*scale);canvas.height=Math.round(totalHeight*scale);const ctx=canvas.getContext("2d");let y=0;for(const page of pages){const vp=page.getViewport({scale:1.3*scale});await page.render({canvasContext:ctx,viewport:vp,transform:[1,0,0,1,0,y]}).promise;y+=vp.height}chatImage=canvas.toDataURL("image/jpeg",.78);$("#uploadName").textContent=f.name+" · "+pdf.numPages+" page(s) · prêt";$("#chatInput").value="Analyse ce sujet d’établissement et corrige directement chaque question avec une solution rigoureuse, en indiquant les erreurs classiques et les points de méthode.";activeMode="proof_review";$$(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode==="proof_review"))}else{chatImage=await resizeImage(f);$("#uploadName").textContent=f.name+" · prête"}}catch(err){chatImage=null;$("#uploadName").textContent="Aucun fichier joint";toast(err.message||"Lecture du fichier impossible.");e.target.value=""}};
+ $("#tutorImage").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const isPdf=f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf");if(f.size>(isPdf?25:8)*1024*1024){toast(isPdf?"Fichier limité à 25 Mo.":"Fichier limité à 8 Mo.");e.target.value="";return}try{if(isPdf){if(window.Maths2Account?.isPremium!==true&&!DEMO_TUTOR){$("#accountOpen")?.click();e.target.value="";toast("L’import et la correction de sujets PDF sont réservés à Premium.");return}const pages=await renderPdfPages(f);chatImage=pageSheet(pages.map((page,index)=>pageTile(page,"PAGE "+(index+1))));$("#uploadName").textContent=f.name+" · "+pages.length+" page(s) · prêt";$("#chatInput").value="Analyse ce sujet d’établissement et corrige directement chaque question avec une solution rigoureuse, en indiquant les erreurs classiques et les points de méthode.";activeMode="proof_review";$$(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode==="proof_review"))}else{chatImage=await resizeImage(f);$("#uploadName").textContent=f.name+" · prête"}}catch(err){chatImage=null;$("#uploadName").textContent="Aucun fichier joint";toast(err.message||"Lecture du fichier impossible.");e.target.value=""}};
  if(state.lastDay!==new Date().toDateString()){const yesterday=new Date(Date.now()-86400000).toDateString();state.streak=state.lastDay===yesterday?state.streak+1:1;state.lastDay=new Date().toDateString();save()}
  const language=$("#tutorLanguage");
  if(language){language.value=state.prefs?.aiLanguage||"auto";language.onchange=()=>{state.prefs={...state.prefs,aiLanguage:language.value};persist();};}
@@ -1449,9 +1516,9 @@ function init(){
 // Délégation globale pour les cartes Analyse / Algèbre.
 document.addEventListener("click",event=>{
  const levelCard=event.target.closest("#exerciseLevelPicker [data-ex-level]");
- if(levelCard){activeExerciseLevel=levelCard.dataset.exLevel;activeExerciseTrack=null;activeExerciseCategory=null;activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage=activeExerciseLevel==="Prépa"?"track":"categories";if(pendingDomain&&activeExerciseStage==="categories"){activeExerciseCategory=pendingDomain;activeExerciseStage="browser";pendingDomain=null;}renderExercises();animateContent(activeExerciseStage==="track"?$("#exerciseTrackPicker"):$("#exerciseThemes"));return;}
+ if(levelCard){activeExerciseLevel=levelCard.dataset.exLevel;activeExerciseTrack=null;activeExerciseCategory=null;activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage=activeExerciseLevel==="Prépa"?"track":"categories";if(pendingDomain&&activeExerciseStage==="categories"){if(hasExercises(pendingDomain)){activeExerciseCategory=pendingDomain;activeExerciseStage="browser";}pendingDomain=null;}renderExercises();animateContent(activeExerciseStage==="track"?$("#exerciseTrackPicker"):$("#exerciseThemes"));return;}
  const trackCard=event.target.closest("#exerciseTrackPicker [data-ex-track]");
- if(trackCard){activeExerciseTrack=trackCard.dataset.exTrack;activeExerciseCategory=null;activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage="categories";if(pendingDomain&&activeExerciseStage==="categories"){activeExerciseCategory=pendingDomain;activeExerciseStage="browser";pendingDomain=null;}renderExercises();animateContent($("#exerciseThemes"));return;}
+ if(trackCard){activeExerciseTrack=trackCard.dataset.exTrack;activeExerciseCategory=null;activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage="categories";if(pendingDomain&&activeExerciseStage==="categories"){if(hasExercises(pendingDomain)){activeExerciseCategory=pendingDomain;activeExerciseStage="browser";}pendingDomain=null;}renderExercises();animateContent($("#exerciseThemes"));return;}
  const categoryCard=event.target.closest("#exerciseThemes [data-ex-category]");
  if(categoryCard){activeExerciseCategory=categoryCard.dataset.exCategory;activeExerciseDifficulty=null;activeExercise=null;activeExerciseStage="browser";renderExercises();animateContent($("#exerciseTopicsView"));return;}
  const levelTab=event.target.closest("#exerciseThemes [data-level-tab]");

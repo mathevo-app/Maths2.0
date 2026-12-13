@@ -79,6 +79,8 @@
     if (window.ResizeObserver) new ResizeObserver(measure).observe(host);
     else window.addEventListener("resize", measure);
 
+    // Sur écran tactile il n'y a pas de survol : rien à suivre, donc aucun calcul pendant le défilement.
+    if (window.matchMedia?.("(hover: none)").matches) return;
     let pointer = null, frame = 0;
     const reset = entry => { entry.item.classList.remove("near"); entry.dx = entry.dy = 0; ["--dx", "--dy", "--r", "--k"].forEach(p => entry.item.style.removeProperty(p)); };
     const update = () => {

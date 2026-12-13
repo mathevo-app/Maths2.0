@@ -55,7 +55,7 @@
   if (!root.document || !P || !rows) return;
 
   const index = buildIndex(rows);
-  const ATTRIBUTES = ["placeholder", "title", "aria-label"];
+  const ATTRIBUTES = ["placeholder", "title", "aria-label", "label"];
   const SKIP = "script,style,textarea,code,pre,mjx-container,[data-no-i18n],.chat-message-content,.notebook-text";
   const seen = new WeakMap();
   let language = P.get().language;
