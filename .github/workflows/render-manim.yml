@@ -1,11 +1,7 @@
 name: Render Manim mathematics
 
+# Lancement manuel seulement : les vidéos du dépôt sont rendues et contrôlées avant d'être publiées.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "manim/**"
-      - ".github/workflows/render-manim.yml"
   workflow_dispatch:
 
 permissions:
@@ -33,7 +29,7 @@ jobs:
       - name: Install Manim
         run: python -m pip install --upgrade pip manim
 
-      - name: Render 4K 60 FPS animations and validate outputs
+      - name: Render 1080p 60 FPS animations and validate outputs
         run: |
           set -euo pipefail
           mkdir -p assets/manim
@@ -41,9 +37,9 @@ jobs:
             local source="$1"
             local scene="$2"
             local slug="$3"
-            local video="media/videos/${source}/2160p60/${scene}.mp4"
-            echo "Rendering ${scene} in 4K / 60 FPS"
-            manim -qk --fps 60 --format mp4 "manim/${source}.py" "${scene}"
+            local video="media/videos/${source}/1080p60/${scene}.mp4"
+            echo "Rendering ${scene} in 1080p / 60 FPS"
+            manim -qh --format mp4 "manim/${source}.py" "${scene}"
             test -s "${video}"
             local duration
             duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${video}")
@@ -52,14 +48,15 @@ jobs:
             metadata=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "${video}")
             echo "${slug}: ${metadata}"
             IFS=, read -r width height fps <<< "${metadata}"
-            test "${width}" = "3840"
-            test "${height}" = "2160"
+            test "${width}" = "1920"
+            test "${height}" = "1080"
             test "${fps}" = "60/1"
             size=$(stat -c%s "${video}")
             test "${size}" -lt 125829120
             cp "${video}" "assets/manim/${slug}.mp4"
             test -s "assets/manim/${slug}.mp4"
           }
+          export PYTHONPATH="manim"
           render_and_publish euler EulerHelix euler_helix
           render_and_publish concepts DerivativeTangent derivative_tangent
           render_and_publish concepts FourierSquareWave fourier_square
@@ -67,6 +64,8 @@ jobs:
           render_and_publish concepts EpsilonNConvergence epsilon_n_convergence
           render_and_publish concepts GramSchmidtGeometry gram_schmidt_geometry
           render_and_publish diagonalization DiagonalizationJourney diagonalization_journey
+          render_and_publish college PythagoreAires pythagore_aires
+          render_and_publish college ThalesProportions thales_proportions
 
       - name: Publish rendered videos to Pages source
         run: |
@@ -78,7 +77,7 @@ jobs:
             echo "No video changes."
             exit 0
           fi
-          git commit -m "Publish verified 4K Manim learning animations [skip ci]"
+          git commit -m "Publish verified Manim learning animations [skip ci]"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main

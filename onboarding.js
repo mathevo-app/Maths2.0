@@ -12,6 +12,7 @@
   const shuffle = list => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   const LEVELS = [
+    { id: "3ème", label: "3ème", desc: "Cap sur le brevet", icon: "π", color: "#ff9f6e" },
     { id: "Seconde", label: "Seconde", desc: "Lycée", icon: "x²", color: "#4fe3c1" },
     { id: "Première", label: "Première", desc: "Spécialité maths", icon: "f′", color: "#52c7ff" },
     { id: "Terminale", label: "Terminale", desc: "Cap sur le bac", icon: "ln", color: "#8f9bff" },
@@ -21,7 +22,7 @@
   ];
   const goalsFor = level => [
     { id: "controles", icon: "📝", label: "Réussir mes contrôles", desc: "Ne plus stresser le jour J", color: "#52c7ff" },
-    { id: "examen", icon: "🎯", label: level === "Sup" || level === "Spé" ? "Préparer les concours" : level === "L1" ? "Réussir mes partiels" : "Préparer le bac", desc: "Viser haut, avec méthode", color: "#b98cff" },
+    { id: "examen", icon: "🎯", label: level === "Sup" || level === "Spé" ? "Préparer les concours" : level === "L1" ? "Réussir mes partiels" : level === "3ème" ? "Réussir le brevet" : "Préparer le bac", desc: "Viser haut, avec méthode", color: "#b98cff" },
     { id: "lacunes", icon: "🧩", label: "Combler mes lacunes", desc: "Reprendre les bases, à mon rythme", color: "#4fe3c1" },
     { id: "loin", icon: "🚀", label: "Aller plus loin", desc: "Des défis à ma hauteur", color: "#ff8fd0" }
   ];

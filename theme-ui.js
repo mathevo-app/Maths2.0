@@ -90,7 +90,7 @@
       if (opening && !box.innerHTML) {
         ctx.assisted(type.id);
         box.innerHTML = '<div class="solution-narrative">' + ctx.richText(solutionText(type)) + '</div>' +
-          (type.check ? '<p class="check-note">' + ctx.richText(type.check) + '</p>' : '');
+          (type.check ? '<div class="check-note">' + ctx.richText(type.check) + '</div>' : '');
         ctx.typeset(box);
       }
     };

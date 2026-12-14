@@ -1079,3 +1079,21 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:500}
 button,input,select,textarea{font-family:inherit}
 h1,h2,h3,h4,h5,h6{font-weight:500;letter-spacing:-.01em}
 strong,b{font-weight:600}
+
+/* Flashcards : les deux faces occupent la même case, la carte prend la hauteur de la plus haute. Rien ne déborde. */
+.flashcard,.flashcard-inner{width:100%;min-width:0}
+.flashcard-inner{display:grid;grid-template-columns:minmax(0,1fr)}
+.flashcard-face{position:relative;inset:auto;grid-area:1/1;min-width:0;box-sizing:border-box}
+.flashcard-face strong{display:block;width:100%;min-width:0;overflow-wrap:anywhere}
+.flashcard-face mjx-container{max-width:100%}
+.flashcard-face mjx-container[display="true"]{margin:.5em 0!important}
+.flashcard-face strong mjx-container{display:inline-block;vertical-align:middle}
+.flashcard-face strong mjx-container[display="true"]{display:block}
+@media(max-width:600px){.flashcard-face{padding:22px 14px;gap:12px}.flashcard-face strong{font-size:16px}}
+/* Correction de l'exercice type : mêmes marges des deux côtés et formules centrées. */
+.theme-solution .solution-narrative{padding:16px clamp(14px,4vw,26px)}
+.theme-solution .check-note{margin:0 clamp(14px,4vw,26px) 16px}
+.theme-solution .check-note p{margin:0}
+.solution-box mjx-container[display="true"]{display:block;margin:12px auto!important;text-align:center}
+/* Carnet : on écrit au stylet (ou à la souris) ; les doigts posés sur la feuille n'écrivent pas. */
+.notebook-canvas{touch-action:none;-webkit-touch-callout:none}

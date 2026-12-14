@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, "..");
 const context = {};
 context.window = context;
 vm.createContext(context);
-for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "review-extra.js"])
+for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "brevet-nombres.js", "brevet-fonctions.js", "brevet-geometrie.js", "review-extra.js", "corrections.js"])
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 const { TOPICS, EXERCISES, CHAINS } = context;
 const byId = id => EXERCISES.find(e => e.id === id);
@@ -533,7 +533,7 @@ test("chaque thème a ses automatismes et ses flashcards, chaque niveau ses ques
   }
   const ids = AUTOMATISMES.map(q => q.id);
   assert.equal(new Set(ids).size, ids.length, "identifiants d'automatismes uniques");
-  for (const level of ["Seconde", "Première", "Terminale", "Maths Expertes", "L1", "Spé"])
+  for (const level of ["3ème", "Seconde", "Première", "Terminale", "Maths Expertes", "L1", "Spé"])
     assert.ok(TOPICS.some(t => t.level === level && skills.has(t.id)), level + " : compréhension");
   // Chaque question a quatre réponses distinctes dont une seule bonne.
   for (const chapter of Object.values(skills.CHAPTERS)) for (const step of chapter) for (const q of step.questions) {

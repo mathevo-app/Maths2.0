@@ -627,25 +627,132 @@ extend("polynomials", {
   counter: [R`$X^4+4$ n'a aucune racine réelle mais se factorise en deux trinômes.`]
 });
 
-extend("linear-systems", {
-  sections: [
-    ["Trois lectures d'un même système", R`Le système $AX=B$ peut se lire comme des équations de lignes (intersection d'hyperplans affines), comme la question $B\in\operatorname{Vect}$ des colonnes de $A$, ou comme la recherche d'un antécédent de $B$ par l'application linéaire associée. Changer de lecture éclaire souvent l'existence des solutions.`],
-    ["Pivot, rang et compatibilité", R`L'échelonnement fait apparaître les pivots. Leur nombre est le rang. Les inconnues sans pivot sont des paramètres libres. Une ligne $0=c$ avec $c\neq0$ signale l'incompatibilité. Avec un paramètre, on ne divise jamais par une expression sans avoir traité séparément les valeurs qui l'annulent.`],
-    ["Exemple travaillé : discussion complète", R`Pour $x+y+z=1$, $x+2y+3z=2$, $x+3y+5z=m$ : les deux dernières lignes moins la première donnent $y+2z=1$ et $2y+4z=m-1$. En retranchant deux fois la première : $0=m-3$. Si $m\neq3$, aucune solution. Si $m=3$, le rang vaut $2$ et les solutions forment la droite $(t,1-2t,t)$.`],
-    ["Attendus de Sup", R`On indique les opérations effectuées, on vérifie qu'elles sont réversibles, et l'on donne l'ensemble des solutions sous une forme paramétrée avec le point particulier et les directions.`]
+/* Cours complet : les trois opérations élémentaires (transvection, dilatation, échange), leurs matrices et leur usage. */
+window.MathEvoContentKit.course({
+  id: "linear-systems", title: "Systèmes linéaires", category: "Algèbre", level: "L1",
+  summary: "Résoudre un système par le pivot de Gauss, avec les trois opérations élémentaires : transvection, dilatation et échange.",
+  needs: ["matrices"],
+  defs: [
+    ["Système linéaire", R`Un système de $n$ équations à $p$ inconnues $x_1,\dots,x_p$ à coefficients dans $\mathbb K=\mathbb R$ ou $\mathbb C$ est la donnée des équations $a_{i1}x_1+\dots+a_{ip}x_p=b_i$ pour $1\le i\le n$. Il s'écrit $AX=B$ avec $A\in\mathcal M_{n,p}(\mathbb K)$, $X\in\mathbb K^p$ et $B\in\mathbb K^n$.`],
+    ["Système homogène, système compatible", R`Le système est homogène si $B=0$ ; il est compatible s'il admet au moins une solution. Un système homogène est toujours compatible, puisque $X=0$ convient.`],
+    ["Systèmes équivalents", R`Deux systèmes aux mêmes inconnues sont équivalents s'ils ont exactement le même ensemble de solutions.`],
+    ["Transvection", R`Pour $i\neq j$ et $\lambda\in\mathbb K$, on ajoute à la ligne $i$ le produit de la ligne $j$ par $\lambda$ : $L_i\leftarrow L_i+\lambda L_j$. Seule la ligne $i$ change.`],
+    ["Dilatation", R`Pour $\lambda\in\mathbb K$ avec $\lambda\neq0$, on multiplie la ligne $i$ par $\lambda$ : $L_i\leftarrow\lambda L_i$. La condition $\lambda\neq0$ est indispensable.`],
+    ["Échange", R`Pour $i\neq j$, on permute les lignes $i$ et $j$ : $L_i\leftrightarrow L_j$.`],
+    ["Matrice échelonnée en lignes", R`Les lignes nulles sont en bas et, d'une ligne non nulle à la suivante, le premier coefficient non nul (le pivot) se décale strictement vers la droite.`]
+  ],
+  props: [
+    R`Les trois opérations élémentaires transforment un système en un système équivalent.`,
+    R`Chacune est réversible : $L_i\leftarrow L_i+\lambda L_j$ se défait par $L_i\leftarrow L_i-\lambda L_j$, $L_i\leftarrow\lambda L_i$ par $L_i\leftarrow\frac1\lambda L_i$, et un échange par le même échange.`,
+    R`Sur le déterminant d'une matrice carrée : une transvection ne le change pas, une dilatation le multiplie par $\lambda$, un échange change son signe.`,
+    R`Un système linéaire sur $\mathbb K$ a zéro solution, une seule, ou une infinité.`,
+    R`Si $A$ est carrée et $\det A\neq0$, le système $AX=B$ a une unique solution, pour tout second membre $B$.`,
+    R`Un système compatible de rang $r$ à $p$ inconnues a des solutions décrites par $p-r$ paramètres.`
   ],
   theorems: [
-    ["Les opérations élémentaires conservent les solutions", R`Échanger deux équations, multiplier une équation par un scalaire non nul ou lui ajouter un multiple d'une autre ne change pas l'ensemble des solutions.`, [
-      ["Inclusion", R`Toute solution du système initial vérifie les équations transformées.`],
-      ["Réversibilité", R`Chaque opération admet une opération inverse du même type, d'où l'inclusion réciproque.`]]],
-    ["Théorème de Rouché-Fontené (forme utile)", R`Le système $AX=B$ est compatible si et seulement si $\operatorname{rg}A=\operatorname{rg}(A\mid B)$.`, [
-      ["Colonnes", R`$AX=B$ a une solution si et seulement si $B$ est combinaison linéaire des colonnes de $A$.`],
-      ["Rang", R`Cela équivaut à ce que l'ajout de la colonne $B$ n'augmente pas la dimension de l'espace engendré.`]]]
+    ["Les opérations élémentaires conservent les solutions", R`Si un système s'obtient à partir de $AX=B$ par une suite de transvections, dilatations et échanges, alors les deux systèmes ont le même ensemble de solutions.`, [
+      ["Traduction matricielle", R`Effectuer une opération élémentaire sur les lignes de $A$ et de $B$ revient à multiplier à gauche par une matrice élémentaire $E$ : le système devient $EAX=EB$.`],
+      ["Inclusion directe", R`Si $AX=B$, alors en multipliant par $E$ on obtient $EAX=EB$ : toute solution de l'ancien système est solution du nouveau.`],
+      ["Réciproque", R`La matrice $E$ est inversible, d'inverse élémentaire du même type. Si $EAX=EB$, en multipliant à gauche par $E^{-1}$ on retrouve $AX=B$.`],
+      ["Conclusion", R`Les deux ensembles de solutions sont égaux ; par récurrence, il en va de même après un nombre fini d'opérations.`]]],
+    ["Effet sur le déterminant", R`Soit $A$ carrée. Une transvection laisse $\det A$ inchangé, la dilatation $L_i\leftarrow\lambda L_i$ le multiplie par $\lambda$, un échange de deux lignes le multiplie par $-1$.`, [
+      ["Linéarité", R`Le déterminant est linéaire par rapport à la ligne $i$ : multiplier cette ligne par $\lambda$ multiplie le déterminant par $\lambda$.`],
+      ["Caractère alterné", R`Deux lignes égales donnent un déterminant nul ; on en déduit que l'échange de deux lignes change le signe.`],
+      ["Transvection", R`Par linéarité, le déterminant de la matrice dont la ligne $i$ est $L_i+\lambda L_j$ vaut $\det A+\lambda\det A'$, où $A'$ a la ligne $L_j$ aux places $i$ et $j$. Comme $A'$ a deux lignes égales, $\det A'=0$.`]]],
+    ["Théorème de Rouché-Fontené (forme utile)", R`Le système $AX=B$ est compatible si et seulement si $\operatorname{rg}A=\operatorname{rg}(A\mid B)$. Ses solutions sont alors $X_0+\ker A$, où $X_0$ est une solution particulière.`, [
+      ["Compatibilité", R`$AX=B$ a une solution si et seulement si $B$ est combinaison linéaire des colonnes de $A$, c'est-à-dire si et seulement si l'ajout de la colonne $B$ n'augmente pas le rang.`],
+      ["Forme des solutions", R`Si $AX_0=B$, alors $AX=B$ équivaut à $A(X-X_0)=0$, c'est-à-dire à $X-X_0\in\ker A$.`],
+      ["Nombre de paramètres", R`Par le théorème du rang, $\dim\ker A=p-\operatorname{rg}A$.`]]]
   ],
-  methods: [R`Choisir de préférence un pivot indépendant du paramètre.`],
-  errors: [R`Diviser par $m-1$ sans traiter le cas $m=1$.`],
-  counter: [R`Un système ayant plus d'équations que d'inconnues peut avoir des solutions : les équations peuvent être redondantes.`]
+  sections: [
+    ["Écriture matricielle", R`On range les coefficients dans la matrice $A$, les inconnues dans la colonne $X$ et les seconds membres dans la colonne $B$. Pour résoudre, on travaille sur la matrice augmentée $(A\mid B)$ : chaque opération porte sur la ligne entière, second membre compris.`],
+    ["La transvection : éliminer une inconnue", R`La transvection $L_i\leftarrow L_i+\lambda L_j$, avec $i\neq j$, sert à créer un zéro sous un pivot. Si le pivot de la ligne $j$ est $p\neq0$ et si la ligne $i$ porte le coefficient $a$ dans la même colonne, on prend $\lambda=-\dfrac ap$.
+
+Matriciellement, elle correspond à $T_{ij}(\lambda)=I_n+\lambda E_{ij}$, où $E_{ij}$ a un $1$ en position $(i,j)$ et des $0$ ailleurs. Son inverse est $T_{ij}(-\lambda)$ et son déterminant vaut $1$.
+
+Exemple : sur $x+2y=3$ et $3x+y=4$, l'opération $L_2\leftarrow L_2-3L_1$ donne $-5y=-5$.`],
+    ["La dilatation : normaliser une ligne", R`La dilatation $L_i\leftarrow\lambda L_i$, avec $\lambda\neq0$, sert à rendre un pivot égal à $1$ ou à éviter les fractions.
+
+Elle correspond à la matrice diagonale $D_i(\lambda)$, égale à l'identité sauf le coefficient $(i,i)$ qui vaut $\lambda$. Son inverse est $D_i(1/\lambda)$ et son déterminant vaut $\lambda$.
+
+Pourquoi $\lambda\neq0$ : multiplier une équation par $0$ la remplace par $0=0$, on perd l'information qu'elle portait et de nouvelles solutions apparaissent. Avec un paramètre $m$, multiplier par $m-1$ n'est autorisé que si $m\neq1$.`],
+    ["L'échange : placer un pivot non nul", R`L'échange $L_i\leftrightarrow L_j$ sert lorsque le coefficient à la place du pivot est nul : on amène à cette place une ligne dont le coefficient ne l'est pas. On l'utilise aussi pour choisir un pivot commode, par exemple égal à $1$ et sans paramètre.
+
+Il correspond à la matrice de permutation $P_{ij}$, obtenue en échangeant les lignes $i$ et $j$ de $I_n$. Elle est son propre inverse et son déterminant vaut $-1$.`],
+    ["L'algorithme du pivot de Gauss", R`1. Choisir la première colonne contenant un coefficient non nul ; au besoin, faire un échange pour mettre un pivot non nul en haut.
+
+2. Par des transvections, annuler tous les coefficients situés sous ce pivot.
+
+3. Recommencer sur les lignes suivantes, sans plus toucher à la ligne du pivot.
+
+4. Lorsque le système est échelonné, lire la compatibilité : une ligne $0=c$ avec $c\neq0$ signifie qu'il n'y a aucune solution.
+
+5. Sinon, remonter de la dernière équation à la première ; les inconnues sans pivot sont des paramètres libres.`],
+    ["Exemple travaillé avec les trois opérations", R`Résolvons le système $2y+z=3$, $x+y-z=4$, $2x+4y+z=9$.
+
+Le coefficient de $x$ dans $L_1$ est nul : échange $L_1\leftrightarrow L_2$. On obtient $x+y-z=4$, $2y+z=3$, $2x+4y+z=9$.
+
+Transvection $L_3\leftarrow L_3-2L_1$ : la troisième équation devient $2y+3z=1$.
+
+Transvection $L_3\leftarrow L_3-L_2$ : elle devient $2z=-2$.
+
+Dilatation $L_3\leftarrow\frac12L_3$ : $z=-1$.
+
+Remontée : $2y-1=3$ donne $y=2$, puis $x+2+1=4$ donne $x=1$. L'unique solution est $(1,2,-1)$.
+
+Vérification dans le système de départ : $2\times2-1=3$, $1+2+1=4$ et $2+8-1=9$.`],
+    ["Ce que disent les opérations sur le déterminant", R`Dans l'exemple précédent, on a fait un échange (facteur $-1$), des transvections (facteur $1$) et une dilatation de rapport $\frac12$. La matrice échelonnée finale, de diagonale $(1,2,1)$, a pour déterminant $2$. On a donc $2=(-1)\times\frac12\times\det A$, d'où $\det A=-4$. Le déterminant non nul confirme l'unicité de la solution.`],
+    ["Les erreurs d'opérations à ne pas commettre", R`Faire « en même temps » $L_1\leftarrow L_1-L_2$ et $L_2\leftarrow L_2-L_1$ à partir des anciennes lignes n'est pas une suite d'opérations élémentaires : on obtient deux équations opposées et on perd de l'information. Les opérations s'effectuent l'une après l'autre, chacune sur le résultat de la précédente.
+
+L'écriture $L_i\leftarrow\mu L_i+\lambda L_j$ est une dilatation suivie d'une transvection : elle exige $\mu\neq0$.
+
+On ne mélange pas les opérations sur les colonnes avec la résolution : elles modifient les inconnues.`],
+    ["Discussion selon un paramètre", R`Pour $x+y+z=1$, $x+2y+3z=2$, $x+3y+5z=m$ : les transvections $L_2\leftarrow L_2-L_1$ et $L_3\leftarrow L_3-L_1$ donnent $y+2z=1$ et $2y+4z=m-1$. Puis $L_3\leftarrow L_3-2L_2$ donne $0=m-3$.
+
+Si $m\neq3$, il n'y a aucune solution.
+
+Si $m=3$, le rang vaut $2$ : $z=t$ est libre, $y=1-2t$ et $x=1-y-z=t$. L'ensemble des solutions est la droite $\{(t,\,1-2t,\,t),\ t\in\mathbb R\}$.`],
+    ["Calculer un inverse avec les mêmes opérations", R`Pour $A$ carrée, on juxtapose $(A\mid I_n)$ et l'on applique des transvections, dilatations et échanges jusqu'à obtenir $(I_n\mid C)$. Alors $C=A^{-1}$. Si une colonne n'offre aucun pivot non nul, $A$ n'est pas inversible.
+
+On en déduit que toute matrice inversible est un produit de matrices de transvection, de dilatation et de permutation.`],
+    ["Attendus de rédaction", R`On annonce chaque opération avec sa notation, on ne les enchaîne que dans un ordre licite, on traite à part les valeurs du paramètre qui annulent un pivot, et l'on conclut en donnant l'ensemble des solutions.`]
+  ],
+  example: R`Résoudre $x+2y=5$, $3x+4y=11$. La transvection $L_2\leftarrow L_2-3L_1$ donne $-2y=-4$ ; la dilatation $L_2\leftarrow-\frac12L_2$ donne $y=2$ ; la première équation donne alors $x=1$. La solution est $(1,2)$.`,
+  methods: [
+    R`Écrire la matrice augmentée et noter chaque opération élémentaire à côté de la ligne transformée.`,
+    R`Choisir un pivot non nul et, si possible, égal à $1$ et sans paramètre ; utiliser un échange pour l'amener en place.`,
+    R`Créer les zéros sous le pivot par des transvections ; réserver les dilatations à la normalisation.`,
+    R`Vérifier la solution obtenue dans toutes les équations de départ.`
+  ],
+  errors: [
+    R`Faire une dilatation de rapport nul, ou multiplier par $m-1$ sans traiter le cas $m=1$.`,
+    R`Appliquer une opération aux coefficients mais oublier le second membre.`,
+    R`Effectuer simultanément deux transvections qui utilisent chacune l'ancienne version de l'autre ligne.`,
+    R`Croire qu'autant d'équations que d'inconnues garantit une solution unique.`
+  ],
+  counter: [
+    R`Autant d'équations que d'inconnues sans solution : $x+y=1$ et $2x+2y=3$.`,
+    R`Plus d'équations que d'inconnues avec des solutions : $x+y=1$, $2x+2y=2$, $3x+3y=3$ en a une infinité.`,
+    R`$L_1\leftarrow0\times L_1$ n'est pas une dilatation : elle ajoute des solutions au système.`
+  ],
+  cards: [
+    ["Transvection", R`$L_i\leftarrow L_i+\lambda L_j$ avec $i\neq j$. Le déterminant ne change pas.`],
+    ["Dilatation", R`$L_i\leftarrow\lambda L_i$ avec $\lambda\neq0$. Le déterminant est multiplié par $\lambda$.`],
+    ["Échange de lignes", R`$L_i\leftrightarrow L_j$. Le déterminant change de signe.`],
+    ["Inverse de la transvection $T_{ij}(\\lambda)$", R`$T_{ij}(-\lambda)$.`]
+  ]
 });
+
+window.MathEvoContentKit.add("linear-systems", [
+  ["F", "comp", "Nommer l'opération", R`On passe de $L_3$ à $L_3-4L_1$, puis on multiplie la ligne $2$ par $\frac13$, puis on permute $L_1$ et $L_2$. Nommer chaque opération et donner son inverse.`, "Trois types d'opérations.", "Chacune se défait par une opération du même type.",
+    [R`$L_3\leftarrow L_3-4L_1$ est une transvection ; son inverse est $L_3\leftarrow L_3+4L_1$.`, R`$L_2\leftarrow\frac13L_2$ est une dilatation de rapport $\frac13\neq0$ ; son inverse est $L_2\leftarrow3L_2$.`, R`$L_1\leftrightarrow L_2$ est un échange ; il est son propre inverse.`]],
+  ["I", "meth", "Matrice d'une transvection", R`Écrire la matrice $E\in\mathcal M_3(\mathbb R)$ telle que $EA$ soit obtenue à partir de $A$ par $L_3\leftarrow L_3-2L_1$, puis donner $E^{-1}$ et $\det E$.`, "Appliquez l'opération à la matrice identité.", "Le coefficient modifié est en position (3,1).",
+    [R`On applique l'opération à $I_3$ : $E=I_3-2E_{31}=\begin{pmatrix}1&0&0\\0&1&0\\-2&0&1\end{pmatrix}$.`, R`L'opération inverse est $L_3\leftarrow L_3+2L_1$, donc $E^{-1}=I_3+2E_{31}=\begin{pmatrix}1&0&0\\0&1&0\\2&0&1\end{pmatrix}$.`, R`$E$ est triangulaire avec des $1$ sur la diagonale : $\det E=1$.`]],
+  ["I", "piege", "La dilatation interdite", R`Pour résoudre $mx+y=1$, $x+y=2$, un élève écrit $L_2\leftarrow mL_2-L_1$. Pour quelles valeurs de $m$ est-ce licite ? Résoudre ensuite le système pour tout réel $m$.`, "L'opération contient une dilatation.", "Traitez à part la valeur qui annule le rapport.",
+    [R`$mL_2-L_1$ est la dilatation $L_2\leftarrow mL_2$ suivie de la transvection $L_2\leftarrow L_2-L_1$ : elle n'est licite que si $m\neq0$.`, R`On évite la difficulté en prenant le pivot sans paramètre : $L_1\leftrightarrow L_2$, puis $L_2\leftarrow L_2-mL_1$. On obtient $x+y=2$ et $(1-m)y=1-2m$.`, R`Si $m=1$, la seconde équation est $0=-1$ : aucune solution.`, R`Si $m\neq1$ : $y=\dfrac{1-2m}{1-m}$ puis $x=2-y=\dfrac1{1-m}$. L'unique solution est $\left(\dfrac1{1-m},\,\dfrac{1-2m}{1-m}\right)$.`]],
+  ["A", "syn", "Inverser par opérations élémentaires", R`Inverser $A=\begin{pmatrix}1&2\\3&7\end{pmatrix}$ en appliquant des opérations élémentaires à $(A\mid I_2)$.`, "Commencez par annuler le 3.", "Remontez ensuite pour annuler le 2.",
+    [R`$L_2\leftarrow L_2-3L_1$ transforme $(A\mid I_2)$ : la partie gauche devient $\begin{pmatrix}1&2\\0&1\end{pmatrix}$ et la partie droite $\begin{pmatrix}1&0\\-3&1\end{pmatrix}$.`, R`$L_1\leftarrow L_1-2L_2$ donne à gauche $I_2$ et à droite $\begin{pmatrix}7&-2\\-3&1\end{pmatrix}$.`, R`Donc $A^{-1}=\begin{pmatrix}7&-2\\-3&1\end{pmatrix}$. Vérification : $\det A=1\times7-2\times3=1$ et $AA^{-1}=I_2$.`]]
+]);
 
 extend("euclidean", {
   sections: [

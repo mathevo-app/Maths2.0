@@ -6,13 +6,43 @@ const mathMap={"ℝ":"\\mathbb{R}","ℕ":"\\mathbb{N}","ℤ":"\\mathbb{Z}","ℚ"
 const subMap={"₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9","ₐ":"a","ₑ":"e","ₕ":"h","ᵢ":"i","ⱼ":"j","ₖ":"k","ₗ":"l","ₘ":"m","ₙ":"n","ₒ":"o","ₚ":"p","ᵣ":"r","ₛ":"s","ₜ":"t"};
 const supMap={"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"-","⁼":"=","ⁱ":"i","ⁿ":"n","ᵃ":"a","ᵇ":"b","ᶜ":"c","ᵈ":"d","ᵉ":"e","ᶠ":"f","ᵍ":"g","ʰ":"h","ʲ":"j","ᵏ":"k","ˡ":"l","ᵐ":"m","ᵒ":"o","ᵖ":"p","ʳ":"r","ˢ":"s","ᵗ":"t","ᵘ":"u","ᵛ":"v","ʷ":"w","ˣ":"x","ʸ":"y","ᶻ":"z"};
 const mathSpecial=/[=^₀-₉ₐ-ₜ⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼ⁱⁿᵃᵇᶜᵈᵉᶠᵍʰʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻℝℕℤℚℂ∈∉∋∀∃⇒⇔⇐→←↔↦≤≥≠≈≡≅≪≫∞∑∏∫∮∬∭√∛∜∂∇λμεπθαβγδρστφωΩΓΠΣΦΨΔℓ×·÷±−∝∼⊥∧∨¬⊗⊕‖∥∩∪∖⊂⊆⊃⊇∅∴∵∠°′″∣∤⊤⊢⊨↪⟼⟨⟩]/u;
+/* Une racine écrite en texte (« √(a²+b²) », « √3 ») devient \sqrt{…} : la barre couvre toute l'expression.
+   Le résultat ne contient aucune espace, pour rester dans le même fragment que ce qui l'entoure. */
+const unscript=t=>t.replace(/([A-Za-z])([₀-₉ₐ-ₜ]+)/gu,(_,v,sub)=>v+"_{"+[...sub].map(c=>subMap[c]||c).join("")+"}")
+ .replace(/([A-Za-z0-9})\]|])([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼ⁱⁿᵃᵇᶜᵈᵉᶠᵍʰʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻ]+)/gu,(_,v,sup)=>v+"^{"+[...sup].map(c=>supMap[c]||c).join("")+"}");
+const command=c=>mathMap[c]?mathMap[c].replace(/ $/,"{}"):c;
+function radicals(value){
+ let out="",i=0;
+ while(i<value.length){
+  const c=value[i];
+  if(c!=="√"&&c!=="∛"){out+=c;i++;continue;}
+  let j=i+1;while(value[j]===" ")j++;
+  let inner="",end=0;
+  const open=value[j],close=open==="("?")":open==="⟨"?"⟩":null;
+  if(close){
+   let depth=0;
+   for(let k=j;k<value.length;k++){
+    if(value[k]===open)depth++;
+    else if(value[k]===close&&--depth===0){inner=open==="("?value.slice(j+1,k):value.slice(j,k+1);end=k+1;break;}
+   }
+  }else{
+   const plain=/^(\d+(?:[.,]\d+)?|[A-Za-zΑ-Ωα-ω])[₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]*/u.exec(value.slice(j));
+   if(plain){inner=plain[0];end=j+plain[0].length;}
+  }
+  if(!end){out+=c;i++;continue;}
+  const body=[...unscript(radicals(inner).replace(/\s+/g,""))].map(command).join("").replace(/(\d),(\d)/g,"$1{,}$2");
+  out+=(c==="∛"?"\\sqrt[3]{":"\\sqrt{")+body+"}";
+  i=end;
+ }
+ return out;
+}
 function mathifySegment(value){
  const token=/[A-Za-z0-9₀-₉ₐ-ₜ⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼ⁱⁿᵃᵇᶜᵈᵉᶠᵍʰʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻℝℕℤℚℂ∈∉∋∀∃⇒⇔⇐→←↔↦≤≥≠≈≡≅≪≫∞∑∏∫∮∬∭√∛∜∂∇λμεπθαβγδρστφωΩΓΠΣΦΨΔℓ×·÷±−∝∼⊥∧∨¬⊗⊕‖∥∩∪∖⊂⊆⊃⊇∅∴∵∠°′″∣∤⊤⊢⊨↪⟼⟨⟩=+*\\/^_.,:<>|(){}-]+/gu;
- return value.replace(token,part=>{
+ return radicals(value).replace(token,part=>{
   mathSpecial.lastIndex=0;
-  if(!mathSpecial.test(part))return part;
+  if(!mathSpecial.test(part)&&!part.includes("\\sqrt"))return part;
   let t=part.replace(/([A-Za-z])([₀-₉ₐ-ₜ]+)/gu,(_,v,sub)=>v+"_{"+[...sub].map(c=>subMap[c]||c).join("")+"}");
-  t=t.replace(/([A-Za-z0-9}])([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼ⁱⁿᵃᵇᶜᵈᵉᶠᵍʰʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻ]+)/gu,(_,v,sup)=>v+"^{"+[...sup].map(c=>supMap[c]||c).join("")+"}");
+  t=t.replace(/([A-Za-z0-9})\]|])([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼ⁱⁿᵃᵇᶜᵈᵉᶠᵍʰʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻ]+)/gu,(_,v,sup)=>v+"^{"+[...sup].map(c=>supMap[c]||c).join("")+"}");
   t=t.replace(/([ℝℕℤℚℂ])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/gu,(_,v,sup)=>(mathMap[v]||v)+"^{"+[...sup].map(c=>supMap[c]||c).join("")+"}");
   t=[...t].map(c=>mathMap[c]||c).join("");
   return "\\("+t+"\\)";
@@ -124,5 +154,5 @@ const exerciseRichText=value=>{
  return html.trim()?"<p>"+html.replace(/\n{2,}/g,"</p><p>").replace(/\n/g," ")+"</p>":"";
 };
 
-window.MathEvoRender=Object.freeze({esc,mathifyTextNodes,typeset,typesetExercise,richText,lessonText,proofMarkup,exerciseRichText});
+window.MathEvoRender=Object.freeze({mathifySegment,esc,mathifyTextNodes,typeset,typesetExercise,richText,lessonText,proofMarkup,exerciseRichText});
 })();

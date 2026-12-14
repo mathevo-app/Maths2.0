@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 
 const root = path.resolve(__dirname, "..");
 const context = vm.createContext({ window: {}, console });
-for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "review-extra.js"]) {
+for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "brevet-nombres.js", "brevet-fonctions.js", "brevet-geometrie.js", "review-extra.js", "corrections.js"]) {
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 }
 
@@ -180,7 +180,7 @@ assert.ok(fs.existsSync(path.join(root, manifest.start_url.replace(/^\.\//, ""))
 const videos = require(path.join(root, "videos.js"));
 for (const key of Object.keys(videos.VIDEOS)) {
   assert.ok(fs.existsSync(path.join(root, videos.src(key))), "Vidéo Manim manquante : " + videos.src(key));
-  assert.ok(experiences.some(e => e.video === key), "Vidéo absente du labo : " + key);
+  assert.ok(experiences.some(e => e.video === key) || Object.values(videos.BY_TOPIC).includes(key), "Vidéo affichée nulle part : " + key);
 }
 for (const e of experiences) if (e.video) assert.ok(videos.VIDEOS[e.video], "Vidéo inconnue dans le labo : " + e.video);
 for (const [topicId, key] of Object.entries(videos.BY_TOPIC)) assert.ok(topicIds.has(topicId) && videos.VIDEOS[key], "Lien cours → vidéo invalide : " + topicId);

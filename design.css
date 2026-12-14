@@ -319,3 +319,6 @@ html[data-motion="off"] :is(.pv-hero em,.pv-orb,.pv-glyph,.pv-beam,.pv-soon){ani
   .topbar,#view-exercises .filters,.account-modal,.theme-modal-backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .topbar{background:rgba(7,11,24,.97)}
 }
+
+/* La barre du haut déborde de la page sur les côtés : on coupe ce débord, sans créer de défilement horizontal. */
+@media(min-width:801px){.main{overflow-x:clip}}

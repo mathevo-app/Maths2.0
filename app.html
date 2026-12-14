@@ -15,9 +15,10 @@
   <link rel="icon" href="assets/icon-192.png?v=3" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
   <script src="prefs.js?v=20261204-t1"></script>
-  <link rel="stylesheet" href="style.css?v=20261213-a1">
+  <link rel="stylesheet" href="style.css?v=20261213-b1">
   <link rel="stylesheet" href="onboarding.css?v=20261211-a1">
-  <link rel="stylesheet" href="design.css?v=20261213-a1">
+  <link rel="stylesheet" href="design.css?v=20261213-b1">
+  <link rel="stylesheet" href="brevet.css?v=20261213-b1">
   <script>window.MATHS4_AI_ENDPOINT="https://shiny-credit-68ac.mathevoapp.workers.dev/api/tutor";</script>
   <script>
 window.MathJax = {
@@ -55,7 +56,7 @@ window.__mathJaxReady = new Promise(resolve => {
     <div class="brand-row"><a class="brand" href="#" data-view="home"><img class="brand-mark" src="assets/icon.svg?v=2" alt="" width="38" height="38"><span><b>MathEvo</b><small>MATHS WORKSPACE</small></span></a><button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Masquer le menu" title="Masquer le menu">‹</button></div>
     <div class="nav-level">
       <label for="navLevel">Mon niveau</label>
-      <select id="navLevel"><option value="">Tous les niveaux</option><option value="Seconde">Seconde</option><option value="Première">Première</option><option value="Terminale">Terminale</option><option value="L1">L1</option><option value="Sup">Prépa Sup</option><option value="Spé">Prépa Spé</option></select>
+      <select id="navLevel"><option value="">Tous les niveaux</option><option value="3ème">3ème</option><option value="Seconde">Seconde</option><option value="Première">Première</option><option value="Terminale">Terminale</option><option value="L1">L1</option><option value="Sup">Prépa Sup</option><option value="Spé">Prépa Spé</option></select>
     </div>
     <nav class="nav" aria-label="Menu principal">
       <button class="nav-link" data-view="home"><span>⌂</span> Accueil</button>
@@ -110,6 +111,7 @@ window.__mathJaxReady = new Promise(resolve => {
         </div>
         <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="math-symbol">∫</div><span class="float f1">lim</span><span class="float f2">∇</span><span class="float f3">∑</span><span class="float f4">π</span></div>
       </div>
+      <section id="brevetHome" class="brevet-home" hidden aria-label="Accueil de 3ème"></section>
       <button type="button" class="premium-teaser" data-go="premium"><span class="premium-teaser-spark" aria-hidden="true">✦</span><span><b>Découvre MathEvo Premium en avant-première</b><small>Tuteur IA, démonstrations relues, examens blancs : bientôt disponible.</small></span><i aria-hidden="true">→</i></button>
       <div class="section-heading"><div><div class="eyebrow">TON TABLEAU DE BORD</div><h2>Où tu en es</h2></div><span class="subtle" id="todayLabel"></span></div>
       <div class="summary-grid" id="homeSummary"></div>
@@ -125,6 +127,7 @@ window.__mathJaxReady = new Promise(resolve => {
       <div class="page-intro"><div class="eyebrow">BIBLIOTHÈQUE MATHÉMATIQUE</div><h1>Les cours</h1><p>Des fiches structurées pour comprendre les définitions, les propriétés et leurs démonstrations.</p></div>
       <div class="course-library-toolbar"><input id="courseSearch" placeholder="Rechercher directement un cours…"></div>
       <div id="courseThemes" class="course-themes">
+        <button class="course-theme-card" data-course-category="Brevet"><span class="course-theme-symbol">③</span><span><b>3ème · Brevet</b><small>Nombres, fonctions, géométrie, algorithmique</small></span><i>→</i></button>
         <button class="course-theme-card" data-course-category="Analyse"><span class="course-theme-symbol">∫</span><span><b>Analyse</b><small>Limites, continuité, dérivation, intégration, suites et séries…</small></span><i>→</i></button>
         <button class="course-theme-card" data-course-category="Algèbre"><span class="course-theme-symbol">∑</span><span><b>Algèbre</b><small>Espaces vectoriels, matrices, applications linéaires, complexes…</small></span><i>→</i></button>
         <button class="course-theme-card" data-course-category="Probabilités"><span class="course-theme-symbol">ℙ</span><span><b>Probabilités</b><small>Statistiques, événements, conditionnement, variables aléatoires, loi binomiale…</small></span><i>→</i></button>
@@ -156,6 +159,7 @@ window.__mathJaxReady = new Promise(resolve => {
         <div class="eyebrow">ANNALES ET SUJETS OFFICIELS</div><h3 id="officialTitle">Accéder aux sujets des examens et concours</h3>
         <p class="subtle">Les liens ouvrent les banques officielles. Télécharge un sujet sur le site source, puis importe-le ici pour travailler dessus dans MathEvo.</p>
         <div class="official-subject-links">
+          <a data-exam-kind="brevet" hidden href="https://eduscol.education.gouv.fr/716/les-epreuves-du-dnb" target="_blank" rel="noopener noreferrer"><b>Brevet de maths</b><small>Épreuve et sujets de référence · Éduscol</small><span>↗</span></a>
           <a data-exam-kind="bac" href="https://eduscol.education.gouv.fr/5199/annales-des-epreuves-du-baccalaureat-des-voies-generale-et-technologique" target="_blank" rel="noopener noreferrer"><b>Baccalauréat</b><small>Annales officielles · Éduscol</small><span>↗</span></a>
           <a data-exam-kind="concours" href="https://www.concours-commun-inp.fr/fr/epreuves/annales/annales-mpi.html" target="_blank" rel="noopener noreferrer"><b>Concours CCINP · MPI</b><small>Sujets et rapports de jury</small><span>↗</span></a>
           <a data-exam-kind="concours" href="https://www.concours-commun-inp.fr/fr/epreuves/annales/annales-mp.html" target="_blank" rel="noopener noreferrer"><b>Concours CCINP · MP</b><small>Sujets et rapports de jury</small><span>↗</span></a>
@@ -170,7 +174,7 @@ window.__mathJaxReady = new Promise(resolve => {
         <div id="examSubjectPreview" class="exam-subject-preview" hidden></div>
       </article>
       <article class="panel ad-result" id="examResult" hidden></article>
-      <article class="panel intelligent-exam-panel"><div class="panel-head"><div><div class="eyebrow">MATHEVO PREMIUM</div><h3>Examens blancs intelligents</h3></div><span class="premium-study-tag">PREMIUM</span></div><p class="subtle">Génère un sujet adapté à ton niveau et à tes lacunes. Rends ensuite ta copie pour obtenir une note sur 20, un barème détaillé et un plan de correction.</p><div class="exam-controls"><label>Niveau<select id="examLevel"><option>L1</option><option>Seconde</option><option>Première</option><option>Terminale</option><option>Sup</option><option>Spé</option></select></label><label>Thème<select id="examCategory"><option value="Mixte">Mixte</option><option value="Analyse">Analyse</option><option value="Algèbre">Algèbre</option><option value="Probabilités">Probabilités</option></select></label><label>Durée<select id="examDuration"><option value="45">45 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label></div><button class="btn primary" id="startIntelligentExam" type="button">Générer mon examen blanc</button></article>
+      <article class="panel intelligent-exam-panel"><div class="panel-head"><div><div class="eyebrow">MATHEVO PREMIUM</div><h3>Examens blancs intelligents</h3></div><span class="premium-study-tag">PREMIUM</span></div><p class="subtle">Génère un sujet adapté à ton niveau et à tes lacunes. Rends ensuite ta copie pour obtenir une note sur 20, un barème détaillé et un plan de correction.</p><div class="exam-controls"><label>Niveau<select id="examLevel"><option>L1</option><option>3ème</option><option>Seconde</option><option>Première</option><option>Terminale</option><option>Sup</option><option>Spé</option></select></label><label>Thème<select id="examCategory"><option value="Mixte">Mixte</option><option value="Analyse">Analyse</option><option value="Algèbre">Algèbre</option><option value="Probabilités">Probabilités</option></select></label><label>Durée<select id="examDuration"><option value="45">45 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label></div><button class="btn primary" id="startIntelligentExam" type="button">Générer mon examen blanc</button></article>
       <article class="panel exam-workspace">
         <div class="panel-head"><div><div class="eyebrow">TA COPIE</div><h3>Rédige ta solution</h3></div><span class="subtle">Sauvegarde automatique</span></div>
         <label class="exam-answer-label" for="examAnswer">Réponses et démonstrations</label>
@@ -216,6 +220,7 @@ window.__mathJaxReady = new Promise(resolve => {
     <section class="view" id="view-review">
       <div class="page-intro"><div class="eyebrow">ENTRAÎNEMENT ET MÉMORISATION</div><h1>Révisions</h1><p>Choisis un domaine, puis ton niveau. Travaille tes automatismes ou consolide les définitions et résultats essentiels.</p></div>
       <div id="reviewThemes" class="course-themes">
+        <button class="course-theme-card" type="button" data-review-category="Brevet"><span class="course-theme-symbol">③</span><span><b>3ème · Brevet</b><small>Nombres, fonctions, géométrie, algorithmique</small></span><i>→</i></button>
         <button class="course-theme-card" type="button" data-review-category="Analyse"><span class="course-theme-symbol">∫</span><span><b>Analyse</b><small>Limites, continuité, dérivation, intégration, suites et séries…</small></span><i>→</i></button>
         <button class="course-theme-card" type="button" data-review-category="Algèbre"><span class="course-theme-symbol">∑</span><span><b>Algèbre</b><small>Espaces vectoriels, matrices, applications linéaires, complexes…</small></span><i>→</i></button>
         <button class="course-theme-card" type="button" data-review-category="Probabilités"><span class="course-theme-symbol">ℙ</span><span><b>Probabilités</b><small>Statistiques, événements, conditionnement, variables aléatoires, loi binomiale…</small></span><i>→</i></button>
@@ -334,25 +339,29 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="chains-prepa.js?v=20261208-c1"></script>
   <script defer src="chains-lycee.js?v=20261208-f1"></script>
   <script defer src="chains-suite.js?v=20261208-k1"></script>
-  <script defer src="chains-sup.js?v=20261208-h1"></script>
+  <script defer src="chains-sup.js?v=20261213-b1"></script>
+  <script defer src="brevet-nombres.js?v=20261213-b1"></script>
+  <script defer src="brevet-fonctions.js?v=20261213-b1"></script>
+  <script defer src="brevet-geometrie.js?v=20261213-b1"></script>
   <script defer src="review-extra.js?v=20261213-a1"></script>
-  <script defer src="theme-ui.js?v=20261208-c1"></script>
+  <script defer src="corrections.js?v=20261213-b1"></script>
+  <script defer src="theme-ui.js?v=20261213-b1"></script>
   <script defer src="adaptive-engine/params.js?v=20261201-p5"></script>
-  <script defer src="adaptive-engine/graph.js?v=20261208-c1"></script>
+  <script defer src="adaptive-engine/graph.js?v=20261213-b1"></script>
   <script defer src="adaptive-engine/engine.js?v=20261201-p5"></script>
-  <script defer src="adaptive-engine/mathevo-adapter.js?v=20261207-n1"></script>
+  <script defer src="adaptive-engine/mathevo-adapter.js?v=20261213-b1"></script>
   <script defer src="adaptive-engine/proof.js?v=20261201-p5"></script>
   <script defer src="adaptive-ui.js?v=20261201-p5"></script>
   <script defer src="store.js?v=20261201-p5"></script>
   <script defer src="lab/math.js?v=20261212-d1"></script>
   <script defer src="tutor.js?v=20261204-s1"></script>
   <script defer src="tutor-tools.js?v=20261212-a1"></script>
-  <script defer src="skills-more.js?v=20261209-a1"></script>
+  <script defer src="skills-more.js?v=20261213-b1"></script>
   <script defer src="skills.js?v=20261203-t1"></script>
   <script defer src="skills-ui.js?v=20261203-t1"></script>
   <script defer src="proof-flow.js?v=20261201-p3"></script>
-  <script defer src="math-render.js?v=20261208-j1"></script>
-  <script defer src="videos.js?v=20261202-v1"></script>
+  <script defer src="math-render.js?v=20261213-b1"></script>
+  <script defer src="videos.js?v=20261213-b1"></script>
   <script defer src="course-pages.js?v=20261204-t4"></script>
   <script defer src="lab-loader.js?v=20261212-d1"></script>
   <script defer src="locales.js?v=20261212-a1"></script>
@@ -365,11 +374,12 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="content-i18n/it.js?v=20261204-t3"></script>
   <script defer src="content-i18n.js?v=20261207-n1"></script>
   <script defer src="premium-preview.js?v=20261212-f1"></script>
-  <script defer src="app.js?v=20261213-a1"></script>
-  <script defer src="onboarding.js?v=20261211-a1"></script>
+  <script defer src="app.js?v=20261213-b1"></script>
+  <script defer src="onboarding.js?v=20261213-b1"></script>
   <script defer src="account.js?v=20261212-f1"></script>
   <script defer src="transitions.js?v=20261211-a1"></script>
   <script defer src="settings.js?v=20261212-c1"></script>
+  <script defer src="brevet.js?v=20261213-b1"></script>
   <script defer src="math-bg.js?v=20261213-a1"></script>
   <script defer src="ui-polish.js?v=20261212-a1"></script>
 

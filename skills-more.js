@@ -1,4 +1,4 @@
-/* Questions de compréhension (QCM) pour les niveaux Seconde à Terminale, Maths Expertes, Prépa et Spé.
+/* Questions de compréhension (QCM) pour les niveaux 3ème à Terminale, Maths Expertes, Prépa et Spé.
    La première réponse de chaque question est la bonne ; l'interface les mélange. À faire relire par un enseignant. */
 (function (root) {
   "use strict";
@@ -278,6 +278,118 @@
 # stabilite § Stabilité § L'équilibre 0 de X' = AX est asymptotiquement stable si toutes les valeurs propres de A ont une partie réelle strictement négative.
 ? sd-sta-1 § Les valeurs propres de \(A\) sont \(-1\) et \(-3\). L'équilibre \(0\) de \(X'=AX\) est : § Asymptotiquement stable § Les deux parties réelles sont négatives. § Instable § raisonnement § Les solutions tendent vers 0. § Stable mais pas asymptotiquement § raisonnement § Les solutions convergent vers 0. § Impossible à déterminer § cours § Les valeurs propres suffisent.
 ? sd-sta-2 § \(A\) a une valeur propre \(1\). Que dire de l'équilibre \(0\) ? § Il est instable § Une composante e^t tend vers +∞. § Il est asymptotiquement stable § raisonnement § Il faut toutes les parties réelles négatives. § Il est stable § raisonnement § Une valeur propre positive donne une solution non bornée. § On ne peut pas savoir § cours § Une valeur propre à partie réelle positive suffit à conclure.
+@b3-arithmetique
+# premiers § Reconnaître les diviseurs et les nombres premiers § Un nombre premier a exactement deux diviseurs. Teste 2, 3, 5, 7… tant que le carré ne dépasse pas le nombre.
+? b3ar-1 § Lequel de ces nombres est premier ? § \(29\) § 29 n'est divisible ni par 2, ni par 3, ni par 5. § \(27\) § calcul § 27 = 3 × 9. § \(21\) § calcul § 21 = 3 × 7. § \(1\) § definition § 1 n'a qu'un seul diviseur.
+? b3ar-2 § Quelle est la décomposition en facteurs premiers de \(72\) ? § \(2^3\times3^2\) § 8 × 9 = 72. § \(8\times9\) § definition § 8 et 9 ne sont pas premiers. § \(2^2\times3^3\) § calcul § Ce produit vaut 108. § \(2\times36\) § definition § 36 n'est pas premier.
+# fractions § Simplifier et partager § On simplifie par des facteurs communs ; pour des lots identiques, le nombre de lots divise toutes les quantités.
+? b3ar-3 § Quelle est la forme irréductible de \(\dfrac{30}{42}\) ? § \(\dfrac57\) § On simplifie par 6. § \(\dfrac{15}{21}\) § raisonnement § 15 et 21 sont encore divisibles par 3. § \(\dfrac{10}{14}\) § raisonnement § 10 et 14 sont encore pairs. § \(\dfrac{3}{4}\) § calcul § On a retiré des chiffres au lieu de diviser.
+? b3ar-4 § Avec \(24\) stylos et \(36\) cahiers, combien de lots identiques peut-on faire au maximum en utilisant tout ? § \(12\) § 12 est le plus grand diviseur commun. § \(6\) § calcul § 6 convient mais n'est pas le maximum. § \(72\) § raisonnement § 72 est un multiple commun, pas un diviseur. § \(4\) § calcul § On peut faire plus de lots.
+@b3-calcul
+# relatifs § Calculer avec les relatifs § Parenthèses, puis puissances, puis produits, puis sommes.
+? b3ca-1 § Que vaut \(-5-(-8)\) ? § \(3\) § −5 + 8 = 3. § \(-13\) § calcul § Soustraire −8 revient à ajouter 8. § \(13\) § calcul § Le signe de −5 est conservé. § \(-3\) § calcul § 8 − 5 est positif.
+? b3ca-2 § Que vaut \(4-2\times(-3)\) ? § \(10\) § Le produit d'abord : 4 − (−6). § \(-6\) § raisonnement § On a soustrait avant de multiplier. § \(-2\) § calcul § −2 × (−3) vaut +6. § \(6\) § calcul § Il faut encore ajouter 4.
+# fractions § Opérations sur les fractions § Même dénominateur pour additionner ; on multiplie par l'inverse pour diviser.
+? b3ca-3 § Que vaut \(\dfrac13+\dfrac14\) ? § \(\dfrac7{12}\) § 4/12 + 3/12. § \(\dfrac27\) § definition § On n'additionne pas les dénominateurs. § \(\dfrac1{12}\) § calcul § C'est le produit. § \(\dfrac2{12}\) § calcul § Il faut convertir aussi les numérateurs.
+? b3ca-4 § Que vaut \(\dfrac25\div\dfrac43\) ? § \(\dfrac3{10}\) § 2/5 × 3/4 = 6/20. § \(\dfrac8{15}\) § definition § C'est le produit, pas le quotient. § \(\dfrac{10}3\) § definition § On a inversé la mauvaise fraction. § \(\dfrac65\) § calcul § Le 4 du diviseur passe au dénominateur.
+@b3-puissances
+# regles § Règles sur les puissances § Produit : on ajoute les exposants ; quotient : on les soustrait.
+? b3pu-1 § Que vaut \(10^4\times10^{-6}\) ? § \(10^{-2}\) § 4 + (−6) = −2. § \(10^{-24}\) § definition § On additionne les exposants. § \(10^{10}\) § calcul § L'exposant −6 est négatif. § \(100^{-2}\) § definition § La base reste 10.
+? b3pu-2 § Quelle est la notation scientifique de \(52\,000\) ? § \(5{,}2\times10^4\) § Un seul chiffre avant la virgule. § \(52\times10^3\) § definition § 52 n'est pas compris entre 1 et 10. § \(5{,}2\times10^3\) § calcul § Cela vaut 5 200. § \(0{,}52\times10^5\) § definition § 0,52 est inférieur à 1.
+# racines § Racine carrée § √a est le nombre positif dont le carré est a.
+? b3pu-3 § Entre quels entiers se trouve \(\sqrt{40}\) ? § \(6\) et \(7\) § 36 < 40 < 49. § \(19\) et \(21\) § definition § La racine n'est pas la moitié. § \(7\) et \(8\) § calcul § 7² = 49 dépasse 40. § \(5\) et \(6\) § calcul § 6² = 36 est encore inférieur à 40.
+? b3pu-4 § Que vaut \(\sqrt{9+16}\) ? § \(5\) § √25 = 5. § \(7\) § definition § La racine d'une somme n'est pas la somme des racines. § \(25\) § calcul § Il reste à prendre la racine. § \(12{,}5\) § definition § Ce n'est pas la moitié.
+@b3-litteral
+# developper § Développer § Chaque terme du premier facteur multiplie chaque terme du second.
+? b3li-1 § Développer \((x+4)(x-2)\). § \(x^2+2x-8\) § x² − 2x + 4x − 8. § \(x^2-8\) § raisonnement § Il manque les deux produits croisés. § \(x^2+6x-8\) § calcul § −2x + 4x = 2x. § \(x^2+2x+8\) § calcul § 4 × (−2) est négatif.
+? b3li-2 § Développer \(-3(2x-5)\). § \(-6x+15\) § Le signe moins porte sur les deux termes. § \(-6x-15\) § calcul § −3 × (−5) = +15. § \(-6x-5\) § raisonnement § Il faut distribuer aussi sur −5. § \(6x-15\) § calcul § Le facteur est négatif.
+# factoriser § Factoriser § Facteur commun, puis différence de deux carrés.
+? b3li-3 § Factoriser \(x^2-81\). § \((x-9)(x+9)\) § a² − b² avec b = 9. § \((x-9)^2\) § definition § (x−9)² = x² − 18x + 81. § \(x(x-81)\) § raisonnement § 81 ne contient pas x. § \((x-81)(x+1)\) § calcul § Ce produit ne redonne pas x² − 81.
+? b3li-4 § Factoriser \(5x^2+10x\). § \(5x(x+2)\) § 5x est commun aux deux termes. § \(5(x^2+10x)\) § calcul § 10x = 5 × 2x. § \(15x^3\) § definition § Factoriser donne un produit égal à l'expression, pas une addition des termes. § \(5x(x+10)\) § calcul § 5x × 10 = 50x.
+@b3-equations
+# premier § Équation du premier degré § Fais la même opération aux deux membres.
+? b3eq-1 § Résoudre \(3x-7=8\). § \(x=5\) § 3x = 15. § \(x=\dfrac13\) § calcul § On ajoute 7 des deux côtés. § \(x=45\) § calcul § On divise par 3, on ne multiplie pas. § \(x=-5\) § calcul § 8 + 7 = 15 est positif.
+? b3eq-2 § Résoudre \(5x+2=2x-10\). § \(x=-4\) § 3x = −12. § \(x=4\) § calcul § −10 − 2 = −12. § \(x=-\dfrac{8}{3}\) § calcul § Il faut retrancher 2 à −10. § \(x=-\dfrac{12}{7}\) § calcul § 5x − 2x = 3x.
+# produit § Produit nul et carrés § Un produit est nul si l'un des facteurs est nul.
+? b3eq-3 § Solutions de \((x-3)(x+5)=0\) ? § \(3\) et \(-5\) § Chaque facteur s'annule. § \(-3\) et \(5\) § calcul § x − 3 = 0 donne 3. § \(3\) seulement § raisonnement § Il y a deux facteurs. § \(-15\) § definition § Ce n'est pas le produit des constantes.
+? b3eq-4 § Solutions de \(x^2=36\) ? § \(6\) et \(-6\) § Les deux ont pour carré 36. § \(6\) seulement § raisonnement § −6 convient aussi. § \(18\) § definition § Le carré n'est pas le double. § Aucune § raisonnement § 36 est positif.
+@b3-fonctions
+# images § Images et antécédents § L'image est le résultat ; l'antécédent est le nombre de départ.
+? b3fo-1 § \(f(x)=x^2-1\). Quelle est l'image de \(-3\) ? § \(8\) § (−3)² − 1. § \(-10\) § calcul § (−3)² = +9. § \(-7\) § calcul § Le carré n'est pas le double. § \(2\) et \(-2\) § definition § Ce sont des antécédents de 3.
+? b3fo-2 § \(g(x)=2x+6\). Quel est l'antécédent de \(0\) ? § \(-3\) § 2x + 6 = 0. § \(6\) § definition § 6 est l'image de 0. § \(3\) § calcul § 2x = −6. § \(0\) § definition § g(0) = 6 et non 0.
+# graphique § Lire un graphique ou un tableau § Abscisse : le nombre ; ordonnée : son image.
+? b3fo-3 § La courbe de \(f\) passe par \((2;5)\). Que sait-on ? § \(f(2)=5\) § (x ; f(x)). § \(f(5)=2\) § raisonnement § On a inversé les coordonnées. § \(f(x)=2x+5\) § raisonnement § Un seul point ne détermine pas la fonction. § \(f(7)=0\) § calcul § On n'additionne pas les coordonnées.
+? b3fo-4 § Combien d'images un nombre a-t-il par une fonction ? § Une seule § C'est la définition. § Autant qu'on veut § definition § Ce serait le cas des antécédents. § Deux § definition § Une fonction n'en donne qu'une. § Aucune ou une infinité § cours § Une image unique par nombre.
+@b3-affines
+# coefficients § Coefficient directeur et ordonnée à l'origine § Dans ax + b, a est la pente et b la valeur en 0.
+? b3af-1 § \(f(x)=5-2x\). Quel est le coefficient directeur ? § \(-2\) § C'est le nombre qui multiplie x. § \(5\) § definition § 5 est l'ordonnée à l'origine. § \(2\) § calcul § Le signe compte. § \(-2x\) § definition § Le coefficient ne contient pas x.
+? b3af-2 § \(f\) affine, \(f(0)=4\) et \(f(2)=10\). Que vaut \(a\) ? § \(3\) § (10 − 4) ÷ 2. § \(6\) § calcul § Il faut diviser par 2. § \(5\) § calcul § On retranche l'ordonnée à l'origine. § \(\dfrac13\) § definition § Variation des images sur variation de x.
+# pourcentages § Évolutions en pourcentage § Augmenter de t % : multiplier par 1 + t/100.
+? b3af-3 § Baisser un prix de \(30\,\%\), c'est le multiplier par : § \(0{,}7\) § 1 − 0,30. § \(0{,}3\) § definition § C'est la part retirée. § \(1{,}3\) § cours § C'est une hausse. § \(-30\) § definition § On multiplie par un coefficient positif.
+? b3af-4 § \(+10\,\%\) puis \(-10\,\%\) : au total ? § \(-1\,\%\) § 1,1 × 0,9 = 0,99. § \(0\,\%\) § raisonnement § Les pourcentages portent sur des prix différents. § \(+1\,\%\) § calcul § 0,99 est inférieur à 1. § \(-20\,\%\) § raisonnement § On n'additionne pas les taux.
+@b3-proportion
+# vitesse § Vitesse, distance, durée § v = d ÷ t, avec des unités cohérentes.
+? b3pr-1 § \(1\) h \(15\) min vaut : § \(1{,}25\) h § 15 min est un quart d'heure. § \(1{,}15\) h § definition § Une heure a 60 minutes. § \(1{,}5\) h § calcul § 0,5 h vaut 30 min. § \(115\) min § calcul § 60 + 15 = 75 min.
+? b3pr-2 § \(120\) km en \(1\) h \(30\) : vitesse moyenne ? § \(80\) km/h § 120 ÷ 1,5. § \(92\) km/h § calcul § 1 h 30 vaut 1,5 h, pas 1,3. § \(180\) km/h § definition § On divise, on ne multiplie pas. § \(90\) km/h § calcul § 120 ÷ 1,5 = 80.
+# pourcentage § Pourcentages et échelles § t % de Q vaut t/100 × Q.
+? b3pr-3 § \(20\,\%\) de \(150\) ? § \(30\) § 0,2 × 150. § \(130\) § definition § C'est le prix après une remise de 20. § \(3\) § calcul § 0,2 × 150 = 30. § \(7{,}5\) § definition § On n'a pas à diviser 150 par 20.
+? b3pr-4 § À l'échelle \(\dfrac1{100}\), \(3\) cm représentent : § \(3\) m § 300 cm. § \(30\) m § calcul § 3 × 100 = 300 cm. § \(0{,}03\) cm § definition § La réalité est plus grande que le plan. § \(300\) m § calcul § 300 cm font 3 m.
+@b3-statistiques
+# indicateurs § Moyenne, médiane, étendue § Range la série avant de chercher la médiane.
+? b3st-1 § Médiane de \(8, 3, 12, 5, 9\) ? § \(8\) § Rangée : 3, 5, 8, 9, 12. § \(12\) § raisonnement § On n'a pas rangé la série. § \(7{,}4\) § definition § C'est la moyenne. § \(9\) § definition § C'est l'étendue.
+? b3st-2 § Étendue de \(4, 15, 7, 6\) ? § \(11\) § 15 − 4. § \(2\) § raisonnement § On utilise le maximum et le minimum, pas le premier et le dernier. § \(15\) § definition § C'est le maximum. § \(8\) § definition § C'est la moyenne.
+# moyenne § Moyenne avec effectifs § Chaque valeur compte autant de fois que son effectif.
+? b3st-3 § Valeur \(10\) (effectif \(3\)) et valeur \(20\) (effectif \(1\)) : moyenne ? § \(12{,}5\) § 50 ÷ 4. § \(15\) § raisonnement § On a oublié les effectifs. § \(50\) § calcul § Il faut diviser par l'effectif total. § \(25\) § calcul § L'effectif total vaut 4.
+? b3st-4 § Si l'on ajoute \(3\) à toutes les valeurs, l'étendue : § ne change pas § L'écart entre extrêmes est conservé. § augmente de \(3\) § raisonnement § C'est la moyenne qui augmente de 3. § augmente de \(6\) § raisonnement § Les deux extrêmes montent ensemble. § est multipliée par \(3\) § definition § On ajoute, on ne multiplie pas.
+@b3-probabilites
+# calculer § Calculer une probabilité § Issues favorables sur issues possibles, si elles sont équiprobables.
+? b3pb-1 § Urne : \(2\) rouges, \(6\) bleues. \(P(\text{rouge})\) ? § \(\dfrac14\) § 2 sur 8. § \(\dfrac13\) § definition § 2/6 compare les rouges aux bleues. § \(\dfrac12\) § raisonnement § Les deux couleurs ne sont pas équiprobables. § \(2\) § definition § Une probabilité ne dépasse pas 1.
+? b3pb-2 § \(P(A)=0{,}65\). \(P(\overline A)\) ? § \(0{,}35\) § 1 − 0,65. § \(0{,}65\) § cours § Le contraire a la probabilité complémentaire. § \(-0{,}65\) § definition § Jamais négative. § \(1{,}65\) § calcul § On soustrait à 1.
+# deux § Deux épreuves § Fais un tableau ou un arbre.
+? b3pb-3 § Deux pièces : \(P(\text{deux faces})\) ? § \(\dfrac14\) § Une issue sur quatre. § \(\dfrac13\) § raisonnement § « Un pile, un face » correspond à deux issues. § \(\dfrac12\) § calcul § Il faut deux succès. § \(1\) § raisonnement § Ce n'est pas certain.
+? b3pb-4 § Après quatre « pile » de suite, \(P(\text{pile})\) au lancer suivant : § \(\dfrac12\) § La pièce n'a pas de mémoire. § \(\dfrac1{32}\) § raisonnement § C'est la probabilité de cinq piles annoncés d'avance. § Plus petite que \(\dfrac12\) § raisonnement § Le hasard ne « compense » pas. § \(1\) § raisonnement § Rien n'est certain.
+@b3-pythagore
+# longueurs § Calculer une longueur § L'hypoténuse est seule dans son membre ; pense à la racine carrée.
+? b3py-1 § \(ABC\) rectangle en \(B\). Quelle égalité est vraie ? § \(AC^2=AB^2+BC^2\) § L'hypoténuse est [AC]. § \(BC^2=AB^2+AC^2\) § cours § [BC] touche l'angle droit. § \(AB^2=AC^2+BC^2\) § cours § L'hypoténuse est en face de B. § \(AC=AB+BC\) § definition § Ce sont les carrés qui s'ajoutent.
+? b3py-2 § Hypoténuse \(10\), un côté \(8\). L'autre côté ? § \(6\) § √(100 − 64). § \(2\) § definition § On soustrait les carrés, pas les longueurs. § \(\sqrt{164}\) § calcul § Il faut soustraire. § \(36\) § calcul § Il manque la racine.
+# reciproque § Prouver qu'un triangle est rectangle § Calcule séparément le carré du grand côté et la somme des autres carrés.
+? b3py-3 § Lequel de ces triangles est rectangle ? § \(9, 12, 15\) § 81 + 144 = 225. § \(4, 5, 6\) § calcul § 16 + 25 = 41 et non 36. § \(2, 3, 4\) § calcul § 4 + 9 = 13 et non 16. § \(5, 5, 5\) § definition § Il est équilatéral.
+? b3py-4 § Pour démontrer qu'un triangle est rectangle, on utilise : § la réciproque de Pythagore § On part des longueurs. § le théorème de Pythagore direct § cours § Il suppose déjà l'angle droit. § le théorème de Thalès § cours § Thalès parle de parallèles. § la mesure sur le dessin § raisonnement § Une figure ne prouve pas.
+@b3-thales
+# rapports § Écrire les quotients § Pars toujours du point d'intersection A.
+? b3th-1 § \((MN)\parallel(BC)\), \(M\in[AB]\), \(N\in[AC]\). Quelle égalité est vraie ? § \(\dfrac{AM}{AB}=\dfrac{MN}{BC}\) § Les deux quotients vont de AMN vers ABC. § \(\dfrac{AM}{MB}=\dfrac{MN}{BC}\) § cours § On prend le côté entier AB. § \(\dfrac{AM}{AB}=\dfrac{BC}{MN}\) § cours § Un des quotients est inversé. § \(AM\times AB=AN\times AC\) § definition § Ce sont des quotients égaux.
+? b3th-2 § \(AM=2\), \(AB=5\), \(BC=10\). \(MN\) ? § \(4\) § 2/5 de 10. § \(25\) § calcul § On a inversé le rapport. § \(7\) § definition § Les longueurs sont proportionnelles, pas décalées. § \(1\) § calcul § MN = 10 × 2 ÷ 5.
+# semblables § Triangles semblables § Mêmes angles, côtés proportionnels.
+? b3th-3 § Deux triangles sont semblables dès que : § deux angles sont égaux deux à deux § Le troisième suit par la somme 180°. § ils ont un côté égal § raisonnement § Cela ne fixe pas la forme. § ils ont la même aire § raisonnement § Des formes différentes peuvent avoir la même aire. § ils sont tous deux isocèles § raisonnement § Leurs angles peuvent différer.
+? b3th-4 § Coefficient \(3\) entre deux triangles semblables : les côtés sont § multipliés par \(3\) § C'est la définition du coefficient. § augmentés de \(3\) § definition § Ajouter ne conserve pas les angles. § multipliés par \(9\) § cours § 9 concerne les aires. § élevés au cube § cours § Le cube concerne les volumes.
+@b3-trigo
+# rapports § Choisir le bon rapport § CAH SOH TOA.
+? b3tr-1 § Dans un triangle rectangle, \(\sin\hat a\) vaut : § opposé sur hypoténuse § SOH. § adjacent sur hypoténuse § cours § C'est le cosinus. § opposé sur adjacent § cours § C'est la tangente. § hypoténuse sur opposé § definition § Le quotient est inversé.
+? b3tr-2 § Adjacent \(6\), hypoténuse \(12\). L'angle vaut : § \(60°\) § cos = 0,5. § \(30°\) § calcul § 30° a pour sinus 0,5. § \(45°\) § calcul § cos 45° ≈ 0,71. § \(50°\) § raisonnement § L'angle n'est pas proportionnel au cosinus.
+# calculer § Calculer une longueur § Isole la longueur cherchée.
+? b3tr-3 § Hypoténuse \(h\), angle \(a\) : le côté adjacent vaut § \(h\times\cos a\) § cos = adjacent ÷ h. § \(\dfrac{h}{\cos a}\) § calcul § On multiplie par h. § \(h\times\sin a\) § cours § C'est le côté opposé. § \(h\times\tan a\) § cours § La tangente n'utilise pas l'hypoténuse.
+? b3tr-4 § Laquelle de ces valeurs est impossible pour un sinus ? § \(1{,}4\) § Un sinus d'angle aigu ne dépasse pas 1. § \(0{,}4\) § cours § C'est possible. § \(0{,}99\) § cours § C'est possible. § \(0{,}5\) § cours § C'est le sinus de 30°.
+@b3-transformations
+# reconnaitre § Reconnaître une transformation § Glisser, tourner, retourner ou agrandir ?
+? b3tf-1 § La transformation qui fait faire un demi-tour autour d'un point est : § la symétrie centrale § C'est la rotation de 180°. § la symétrie axiale § cours § Elle replie autour d'une droite. § la translation § cours § Elle fait glisser. § l'homothétie de rapport 2 § cours § Elle agrandit.
+? b3tf-2 § Laquelle ne conserve pas les longueurs ? § une homothétie de rapport \(2\) § Elle double les longueurs. § une rotation § cours § Elle les conserve. § une translation § cours § Elle les conserve. § une symétrie axiale § cours § Elle les conserve.
+# homothetie § Effet d'une homothétie § Longueurs × |k|, aires × k².
+? b3tf-3 § Rapport \(4\) : une aire de \(3\) cm² devient § \(48\) cm² § 3 × 16. § \(12\) cm² § cours § Les aires sont multipliées par k². § \(7\) cm² § definition § On multiplie. § \(192\) cm² § cours § k³ concerne les volumes.
+? b3tf-4 § Rapport \(\dfrac13\) : il s'agit § d'une réduction § Le rapport est entre 0 et 1. § d'un agrandissement § cours § Le rapport est inférieur à 1. § d'une translation § cours § Les longueurs changent. § d'une symétrie § cours § Une symétrie conserve les longueurs.
+@b3-espace
+# volumes § Volumes § Prisme : base × hauteur ; pyramide et cône : le tiers.
+? b3es-1 § Volume d'un cône de base \(30\) cm² et de hauteur \(5\) cm ? § \(50\) cm³ § 30 × 5 ÷ 3. § \(150\) cm³ § cours § C'est le cylindre : il manque le tiers. § \(75\) cm³ § cours § Le coefficient est un tiers, pas un demi. § \(10\) cm³ § calcul § 150 ÷ 3 = 50.
+? b3es-2 § \(1\) m³ contient : § \(1\,000\) L § 1 m³ = 1 000 dm³. § \(100\) L § calcul § Chaque dimension est multipliée par 10. § \(10\) L § calcul § Les trois dimensions comptent. § \(1\) L § definition § 1 L = 1 dm³.
+# agrandir § Agrandir un solide § Les volumes sont multipliés par k³.
+? b3es-3 § On triple les arêtes d'un cube. Son volume est multiplié par § \(27\) § 3³. § \(3\) § cours § 3 concerne les longueurs. § \(9\) § cours § 9 concerne les aires. § \(6\) § definition § On élève au cube.
+? b3es-4 § La section d'une sphère par un plan est § un cercle § Tous les points sont à égale distance du pied de la perpendiculaire. § une ellipse § raisonnement § La symétrie impose un cercle. § un carré § definition § Une sphère n'a pas d'arêtes. § toujours un grand cercle § raisonnement § Seulement si le plan passe par le centre.
+@b3-algorithmique
+# variables § Suivre les variables § Fais un tableau, une instruction à la fois.
+? b3al-1 § x vaut 2. « mettre x à x + 3 » puis « mettre x à x × x ». Valeur de x ? § \(25\) § 5 puis 25. § \(7\) § raisonnement § La seconde instruction utilise la nouvelle valeur de x. § \(10\) § calcul § 5 × 5 = 25. § \(13\) § raisonnement § On respecte l'ordre : ajout puis produit.
+? b3al-2 § \(s=0\), répéter \(4\) fois « ajouter \(5\) à \(s\) ». Valeur de \(s\) ? § \(20\) § 4 × 5. § \(5\) § raisonnement § L'instruction est répétée quatre fois. § \(9\) § calcul § On ajoute 5 à chaque tour. § \(625\) § definition § On ajoute, on ne multiplie pas.
+# figures § Tracer un polygone § Angle de rotation : 360 ÷ nombre de côtés.
+? b3al-3 § Pour un hexagone régulier, le lutin tourne de § \(60°\) § 360 ÷ 6. § \(120°\) § calcul § C'est l'angle intérieur. § \(6°\) § definition § Le nombre de côtés n'est pas l'angle. § \(90°\) § cours § C'est le carré.
+? b3al-4 § « répéter 3 fois [avancer 50 ; tourner 120°] » trace § un triangle équilatéral § Trois côtés égaux et un tour complet. § un carré § calcul § Il n'y a que trois répétitions. § un hexagone § calcul § Six côtés demanderaient 60°. § une ligne droite § raisonnement § Le lutin tourne à chaque pas.
 `;
   root.MathEvoMoreSkills = function (ask) {
     const chapters = {};

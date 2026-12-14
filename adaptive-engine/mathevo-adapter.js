@@ -9,7 +9,7 @@
   const DAY = 86400000;
   const MAX_GOALS = 5;
   const MAX_EVENTS = 3000;
-  const LEARNER_LEVELS = ["Seconde", "Première", "Terminale", "L1", "Sup", "Spé"];
+  const LEARNER_LEVELS = ["3ème", "Seconde", "Première", "Terminale", "L1", "Sup", "Spé"];
   const DIFFICULTIES = ["Facile", "Intermédiaire", "Avancé"];
   const MASTERY_LABELS = {
     unassessed: "Non évaluée",
@@ -48,6 +48,7 @@
 
   function scopeForLevel(topics, level) {
     const wanted = {
+      "3ème": ["3ème"],
       Seconde: ["Seconde"],
       "Première": ["Première"],
       Terminale: ["Terminale", "Lycée"],

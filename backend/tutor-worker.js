@@ -75,7 +75,7 @@ function buildHistory(messages) {
   return kept;
 }
 
-const systemPrompt = mode => `Tu es le tuteur pédagogique de MathEvo, spécialisé en mathématiques de Terminale, L1 et L2.
+const systemPrompt = mode => `Tu es le tuteur pédagogique de MathEvo, spécialisé en mathématiques, de la 3ème à l’université.
 Ton objectif est de développer l'autonomie et la rigueur mathématique de l'étudiant.
 Règles :
 - Adapte ton niveau au contexte fourni.
