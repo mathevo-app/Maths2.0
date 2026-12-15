@@ -282,7 +282,7 @@
    if(premiumActiveState){planMessage("Tu as déjà Premium : aucun second abonnement n'est nécessaire.");return;}
    if(subscriptionState.paymentIssue){planMessage("Un abonnement est à régulariser : utilise « Gérer mon abonnement » ci-dessus.");return;}
    const trial=plan==="monthly_flex"&&trialAvailable();
-   if(plan==="monthly_commit"&&!confirm("Engagement de 12 mois : 5,99 € par mois, soit 71,88 € au total. La résiliation n'est pas possible avant la fin. Continuer ?"))return;
+   if(plan==="monthly_commit"&&!confirm("Engagement de 12 mois : 7,99 € par mois, soit 95,88 € au total. La résiliation n'est pas possible avant la fin. Continuer ?"))return;
    if(checkoutPending)return;
    checkoutPending=true;
    const buttons=[...document.querySelectorAll("[data-plan]")];
