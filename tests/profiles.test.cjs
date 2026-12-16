@@ -14,7 +14,7 @@ const STORE = require("../store.js");
 
 const root = path.resolve(__dirname, "..");
 const context = vm.createContext({ window: {}, console });
-for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "chains-proba.js", "chains-proba-spe.js", "brevet-nombres.js", "brevet-fonctions.js", "brevet-geometrie.js", "review-extra.js", "corrections.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
+for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "chains-proba.js", "chains-proba-spe.js", "chains-sup-plus.js", "chains-spe-plus.js", "brevet-nombres.js", "brevet-fonctions.js", "brevet-geometrie.js", "review-extra.js", "corrections.js"]) vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 const TOPICS = JSON.parse(JSON.stringify(context.window.TOPICS));
 const EXERCISES = JSON.parse(JSON.stringify(context.window.EXERCISES));
 const NODES = GRAPH.enrich(TOPICS);

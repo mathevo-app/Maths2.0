@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, "..");
 const context = {};
 context.window = context;
 vm.createContext(context);
-for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "chains-proba.js", "chains-proba-spe.js", "brevet-nombres.js", "brevet-fonctions.js", "brevet-geometrie.js", "review-extra.js", "corrections.js"])
+for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "chains-proba.js", "chains-proba-spe.js", "chains-sup-plus.js", "chains-spe-plus.js", "brevet-nombres.js", "brevet-fonctions.js", "brevet-geometrie.js", "review-extra.js", "corrections.js"])
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 const { TOPICS, EXERCISES, CHAINS } = context;
 const byId = id => EXERCISES.find(e => e.id === id);
@@ -609,4 +609,49 @@ test("probabilités de L1 et de Spé : résultats recalculés", () => {
   assert.ok(near(integral(x => 2 * x * x, 0, 1), 2 / 3) && near(integral(x => 3 * x ** 3, 0, 1), 3 / 4));
   assert.ok(near(Math.exp(-1), 0.368, 1e-2) && near(1 - Math.exp(-1), 0.632, 1e-2) && Math.LN2 < 1);
   assert.ok(near((1 - 7 / 3) / (4 / 3), -1) && near((5 - 7 / 3) / (4 / 3), 2));
+});
+
+test("ensembles, complexes et espaces normés : résultats recalculés", () => {
+  const mul = ([a, b], [c, e]) => [a * c - b * e, a * e + b * c];
+  const pw = (z, n) => range(1, n).reduce(r => mul(r, z), [1, 0]);
+  const div = (z, w) => { const d = w[0] ** 2 + w[1] ** 2; return [(z[0] * w[0] + z[1] * w[1]) / d, (z[1] * w[0] - z[0] * w[1]) / d]; };
+  const same = (z, w, t = 1e-9) => near(z[0], w[0], t) && near(z[1], w[1], t);
+  // Complexes
+  const quad = z => { const z2 = mul(z, z); return [z2[0] - 3 * z[0] + 3, z2[1] - 3 * z[1] + 1]; };
+  assert.ok(same(quad([2, -1]), [0, 0]) && same(quad([1, 1]), [0, 0]));
+  assert.ok(same(mul([2, 3], [1, -1]), [5, 1]) && same(div([1, 2], [3, -1]), [0.1, 0.7]));
+  assert.ok(same(div(pw([1, sqrt(3)], 6), pw([1, -1], 4)), [-16, 0]));
+  assert.ok(same(pw([-1, sqrt(3)], 3), [8, 0]) && same(pw([1, 1], 8), [16, 0]));
+  assert.ok(same(mul([2, 1], [2, 1]), [3, 4]));
+  for (const z of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) assert.ok(same(pw(z, 4), [-4, 0]));
+  const j = [-0.5, sqrt(3) / 2];
+  assert.ok(same(pw([1 + j[0], j[1]], 3), [-1, 0]) && near(Math.hypot(1 - j[0], -j[1]), sqrt(3)));
+  for (const z of [[0, 1 / sqrt(3)], [0, -1 / sqrt(3)]]) assert.ok(same(pw(div([z[0] + 1, z[1]], [z[0] - 1, z[1]]), 3), [1, 0], 1e-9));
+  for (const z of [[0, 0], [1, 0], j, mul(j, j)]) assert.ok(same([z[0], -z[1]], mul(z, z)));
+  assert.ok(near(cos(2 * PI / 5) + cos(4 * PI / 5), -0.5) && near(cos(PI / 12), (sqrt(2) + sqrt(6)) / 4));
+  for (const t of [0.7, 2.1]) {
+    assert.ok(near(cos(t) ** 3, (cos(3 * t) + 3 * cos(t)) / 4) && near(cos(3 * t), 4 * cos(t) ** 3 - 3 * cos(t)));
+    const n = 6; assert.ok(near(range(0, n).reduce((s, k) => s + cos(k * t), 0), cos(n * t / 2) * sin((n + 1) * t / 2) / sin(t / 2)));
+  }
+  // Ensembles
+  assert.equal(4 ** 3, 64); assert.equal(4 * 3 * 2, 24);
+  assert.equal(3 ** 4 - 3 * 2 ** 4 + 3, 36);
+  const f = x => (2 * x + 1) / (x - 1), finv = y => (y + 1) / (y - 2);
+  for (const x of [-3, 0, 2, 5.5]) assert.ok(near(finv(f(x)), x));
+  // Espaces normés
+  assert.deepEqual([3 + 4 + 12, sqrt(9 + 16 + 144), Math.max(3, 4, 12)], [19, 13, 12]);
+  const m = (a, b) => { let best = -Infinity, low = Infinity; for (let k = 0; k < 20000; k++) { const t = 2 * PI * k / 20000; const v = a * cos(t) ** 2 + b * cos(t) * sin(t) + a * sin(t) ** 2; best = Math.max(best, v); low = Math.min(low, v); } return [low, best]; };
+  const [lo, hi] = m(1, 1);
+  assert.ok(near(lo, 0.5, 1e-6) && near(hi, 1.5, 1e-6));
+  assert.ok(near(Math.hypot(12 / 5, 16 / 5), 4) && near(Math.hypot(3, 4) - 1, 4));
+  assert.ok(near(integral(t => t ** 7, 0, 1), 1 / 8));
+});
+
+test("les titres d'exercices et de théorèmes sont du texte simple, sans formule à rendre", () => {
+  for (const e of EXERCISES) assert.ok(!/[$\\]/.test(e.title), e.id + " : " + e.title);
+  for (const t of TOPICS) {
+    for (const h of t.theorems) assert.ok(!/[$\\]/.test(h.title), t.id + " : " + h.title);
+    for (const d of t.definitions) assert.ok(!/[$\\]/.test(d[0]), t.id + " : " + d[0]);
+    for (const s of t.lessonSections) assert.ok(!/[$\\]/.test(s.title), t.id + " : " + s.title);
+  }
 });

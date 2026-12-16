@@ -5,6 +5,7 @@
    STRIPE_PRICE_MONTHLY (7,99 €, engagement 12 mois), STRIPE_PRICE_MONTHLY_FLEX (8,99 €, sans engagement),
    STRIPE_PRICE_ANNUAL (66,99 €/an, reconduit), STRIPE_PRICE_ANNUAL_FLEX (76,99 €, un an sans reconduction),
    TUTOR_INTERNAL_SECRET, APP_URL, ALLOWED_ORIGIN.
+   Facultatif : OWNER_USER_IDS (UID Supabase du propriétaire, séparés par des virgules : Premium sans abonnement).
    Facultatif : RESEND_API_KEY (secret) et REPORT_EMAIL, pour recevoir un e-mail à chaque signalement.
    ALLOW_TEST_MODE="true" uniquement pendant les essais : sans elle, une clé Stripe de test n'accorde rien.
 */
@@ -25,6 +26,9 @@ const COMMITMENT_MONTHS=12;
 const TRIAL_DAYS=7,TRIAL_PLAN="monthly_flex";
 const knownPrices=env=>Object.values(PLANS).map(name=>env[name]).filter(Boolean);
 // Premium = statut actif ET un de nos deux tarifs ET échéance non dépassée. En cas de doute : refus.
+// Propriétaire de l'application : OWNER_USER_IDS = identifiants de compte (UID Supabase) séparés par des virgules.
+// Ces comptes ont Premium sans abonnement Stripe ; aucun navigateur ne peut s'y ajouter, la variable n'existe que côté serveur.
+const isOwner=(env,userId)=>!!userId&&String(env.OWNER_USER_IDS||"").split(",").map(id=>id.trim()).filter(Boolean).includes(userId);
 const entitled=(env,row)=>{
  if(testBlocked(env)||!row||!ACTIVE_STATUSES.includes(row.status))return false;
  if(!knownPrices(env).includes(row.price_id))return false;
@@ -215,11 +219,12 @@ export default {
    if(url.pathname==="/api/subscription"&&request.method==="POST"){
     const user=await userFromRequest(request,env);
     const row=await subscriptionRow(env,user.id);
-    return json({active:entitled(env,row),status:row?.status||"inactive",currentPeriodEnd:row?.current_period_end||null,manageable:!!row?.stripe_customer_id,trialEligible:!row?.stripe_subscription_id},200,env);
+    const owner=isOwner(env,user.id);
+    return json({active:owner||entitled(env,row),status:owner?"active":row?.status||"inactive",currentPeriodEnd:row?.current_period_end||null,manageable:!!row?.stripe_customer_id,trialEligible:!row?.stripe_subscription_id},200,env);
    }
    if(url.pathname==="/api/ai-entitlement"&&request.method==="POST"){
     const user=await userFromRequest(request,env);
-    return json({active:entitled(env,await subscriptionRow(env,user.id))},200,env);
+    return json({active:isOwner(env,user.id)||entitled(env,await subscriptionRow(env,user.id))},200,env);
    }
    if(url.pathname==="/api/portal"&&request.method==="POST"){
     const user=await userFromRequest(request,env);

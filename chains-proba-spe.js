@@ -16,8 +16,8 @@ course({
     ["Variable aléatoire discrète", R`Une application $X:\Omega\to\mathbb R$ dont l'ensemble des valeurs est fini ou dénombrable. Sa loi est la suite des $P(X=x)$, de somme $1$.`],
     ["Espérance", R`$X$ admet une espérance lorsque la famille $\big(xP(X=x)\big)_x$ est sommable (convergence absolue) ; on pose alors $E(X)=\sum_xxP(X=x)$. Sans convergence absolue, l'espérance n'existe pas.`],
     ["Variance", R`Si $X^2$ est d'espérance finie, $V(X)=E(X^2)-E(X)^2$.`],
-    ["Loi géométrique $\mathcal G(p)$", R`Rang du premier succès dans une suite d'épreuves de Bernoulli indépendantes de paramètre $p\in]0,1]$ : $P(X=k)=p(1-p)^{k-1}$ pour $k\ge1$.`],
-    ["Loi de Poisson $\mathcal P(\lambda)$", R`Pour $\lambda>0$ : $P(X=k)=e^{-\lambda}\dfrac{\lambda^k}{k!}$ pour $k\in\mathbb N$.`],
+    ["Loi géométrique G(p)", R`Rang du premier succès dans une suite d'épreuves de Bernoulli indépendantes de paramètre $p\in]0,1]$ : $P(X=k)=p(1-p)^{k-1}$ pour $k\ge1$.`],
+    ["Loi de Poisson P(λ)", R`Pour $\lambda>0$ : $P(X=k)=e^{-\lambda}\dfrac{\lambda^k}{k!}$ pour $k\in\mathbb N$.`],
     ["Fonction génératrice", R`Pour $X$ à valeurs dans $\mathbb N$, $G_X(t)=E(t^X)=\sum_{k\ge0}P(X=k)t^k$, définie au moins pour $|t|\le1$.`],
     ["Loi d'un couple", R`La loi conjointe est la famille $P(X=x,Y=y)$ ; les lois marginales s'en déduisent en sommant sur l'autre variable. $X$ et $Y$ sont indépendantes si $P(X=x,Y=y)=P(X=x)P(Y=y)$ pour tous $x,y$.`]
   ],
@@ -126,9 +126,9 @@ course({
     ["Variable à densité", R`Une variable aléatoire réelle $X$ de fonction de répartition $F_X(x)=P(X\le x)=\int_{-\infty}^xf(t)\,dt$, où $f$ est une fonction positive, continue par morceaux, d'intégrale $1$ sur $\mathbb R$ : la densité.`],
     ["Espérance", R`$E(X)=\int_{-\infty}^{+\infty}xf(x)\,dx$ lorsque l'intégrale converge absolument. Plus généralement, $E(\varphi(X))=\int\varphi(x)f(x)\,dx$ (théorème de transfert) lorsque $\varphi f$ est intégrable.`],
     ["Variance", R`$V(X)=E(X^2)-E(X)^2$ lorsque $X^2$ est d'espérance finie.`],
-    ["Loi uniforme $\mathcal U([a,b])$", R`Densité $\dfrac1{b-a}$ sur $[a,b]$, nulle ailleurs.`],
-    ["Loi exponentielle $\mathcal E(\lambda)$", R`Pour $\lambda>0$ : densité $\lambda e^{-\lambda x}$ pour $x\ge0$, nulle sinon ; $P(X>x)=e^{-\lambda x}$ pour $x\ge0$.`],
-    ["Loi normale $\mathcal N(m,\sigma^2)$", R`Densité $\dfrac1{\sigma\sqrt{2\pi}}\exp\left(-\dfrac{(x-m)^2}{2\sigma^2}\right)$, avec $\sigma>0$.`]
+    ["Loi uniforme U([a, b])", R`Densité $\dfrac1{b-a}$ sur $[a,b]$, nulle ailleurs.`],
+    ["Loi exponentielle E(λ)", R`Pour $\lambda>0$ : densité $\lambda e^{-\lambda x}$ pour $x\ge0$, nulle sinon ; $P(X>x)=e^{-\lambda x}$ pour $x\ge0$.`],
+    ["Loi normale N(m, σ²)", R`Densité $\dfrac1{\sigma\sqrt{2\pi}}\exp\left(-\dfrac{(x-m)^2}{2\sigma^2}\right)$, avec $\sigma>0$.`]
   ],
   props: [
     R`Pour une variable à densité, $P(X=x)=0$ pour tout $x$ ; ainsi $P(a\le X\le b)=P(a<X<b)=F(b)-F(a)$.`,
