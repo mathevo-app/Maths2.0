@@ -81,7 +81,6 @@ window.__mathJaxReady = new Promise(resolve => {
         </div>
       </div>
       <button class="nav-link" data-view="review"><span>⟳</span> Révisions</button>
-      <button class="nav-link" data-view="sheet"><span>▢</span> Feuille libre</button>
       <div class="nav-title">Se tester</div>
       <button class="nav-link" data-view="exams"><span>▣</span> Examens</button>
       <button class="nav-link" data-view="colles" id="navColles"><span>✎</span> Colles</button>
@@ -234,11 +233,6 @@ window.__mathJaxReady = new Promise(resolve => {
       </div>
       <div class="review-layout" id="reviewSession" hidden><article class="panel review-main" id="reviewCard"></article><aside class="panel review-side"><div class="eyebrow">TA SÉANCE</div><h3>Travail actif</h3><p>Essaie de répondre sans regarder la correction. Évalue ensuite honnêtement ton niveau pour consolider ce qui reste fragile.</p><div class="review-intervals"><span>Automatismes <b>Réponse rapide</b></span><span>Mémorisation <b>Répétition espacée</b></span><span>Compréhension <b>Correction immédiate</b></span></div><button class="btn ghost" id="reviewBackModes">← Changer de mode</button></aside></div>
     </section>
-    <section class="view" id="view-sheet">
-      <div class="page-intro"><div class="eyebrow">ÉCRIRE LIBREMENT</div><h1>Feuille libre</h1><p>Une page blanche pour réfléchir, calculer et écrire au stylet, même sans connexion. Passe en plein écran pour avoir toute la place.</p></div>
-      <article class="panel"><div id="freeNotebook"></div></article>
-    </section>
-
     <section class="view" id="view-progress">
       <div class="page-intro"><div class="eyebrow">MESURE DE LA MAÎTRISE</div><h1>Ta progression</h1><p>La maîtrise se construit par la compréhension, l'application et la capacité à raisonner seul.</p></div>
       <div class="progress-grid"><article class="panel"><div class="eyebrow">VUE GLOBALE</div><div class="big-progress" id="bigProgress">0%</div><div class="progress-track"><span id="bigProgressBar"></span></div><p class="subtle">Notions acquises : au moins deux exercices différents réussis seul, sans échec depuis la dernière tentative.</p></article><article class="panel"><div class="eyebrow">ACTIVITÉ</div><div class="activity-stats"><div><b id="pSolved">0</b><small>Exercices réussis</small></div><div><b id="pSessions">0</b><small>Séances terminées</small></div><div><b id="pReviews">0</b><small>Révisions effectuées</small></div></div></article></div>
@@ -383,11 +377,11 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="content-i18n/it.js?v=20261204-t3"></script>
   <script defer src="content-i18n.js?v=20261207-n1"></script>
   <script defer src="premium-preview.js?v=20261215-a1"></script>
-  <script defer src="app.js?v=20261216-a1"></script>
+  <script defer src="app.js?v=20261216-b1"></script>
   <script defer src="onboarding.js?v=20261213-b1"></script>
-  <script defer src="account.js?v=20261215-a1"></script>
+  <script defer src="account.js?v=20261216-b1"></script>
   <script defer src="transitions.js?v=20261211-a1"></script>
-  <script defer src="devices.js?v=20261216-a1"></script>
+  <script defer src="devices.js?v=20261216-b1"></script>
   <script defer src="settings.js?v=20261216-a1"></script>
   <script defer src="brevet.js?v=20261213-b1"></script>
   <script defer src="math-bg.js?v=20261213-a1"></script>

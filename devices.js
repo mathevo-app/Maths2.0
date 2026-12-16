@@ -292,7 +292,7 @@
 
   function openHub() {
     if ($("#dvHub")) return;
-    const cards = [["courses", "▤", "Cours", "Définitions, théorèmes et démonstrations"], ["exercises", "⌘", "Exercices", "Énoncés, indices et corrections"], ["review", "⟳", "Révisions", "Flashcards et automatismes"], ["sheet", "▢", "Feuille libre", "Écrire au stylet, plein écran"], ["visuals", "◔", "Laboratoire visuel", "Courbes et animations locales"], ["progress", "▥", "Ma progression", "Tout est enregistré sur l'appareil"]];
+    const cards = [["courses", "▤", "Cours", "Définitions, théorèmes et démonstrations"], ["exercises", "⌘", "Exercices", "Énoncés, indices et corrections"], ["review", "⟳", "Révisions", "Flashcards et automatismes"], ["visuals", "◔", "Laboratoire visuel", "Courbes et animations locales"], ["progress", "▥", "Ma progression", "Tout est enregistré sur l'appareil"]];
     const hub = make('<div class="dv-hub" id="dvHub" role="dialog" aria-modal="true" aria-labelledby="dvHubTitle"><div class="dv-hub-card"><div class="eyebrow">MODE HORS LIGNE</div><h2 id="dvHubTitle">Ce que tu peux faire sans connexion</h2>' +
       '<div class="dv-hub-grid">' + cards.map(([view, glyph, title, text]) => '<button type="button" class="dv-hub-item" data-dv-go="' + view + '"><span aria-hidden="true">' + glyph + '</span><b>' + title + '</b><small>' + text + '</small></button>').join("") + '</div>' +
       '<p class="subtle"><b>Demande une connexion :</b> tuteur IA, correction de copies (MathEvo Proof), examens blancs intelligents, colles générées, vidéos et synchronisation du compte. Tes réponses sont conservées et reprendront à la reconnexion.</p>' +

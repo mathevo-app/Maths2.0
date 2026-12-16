@@ -186,7 +186,7 @@ const isCollege=()=>myLevel()===COLLEGE;
 // Les notions comptées dans la progression : celles du collège pour un élève de 3ème, les autres sinon.
 const scopedTopics=()=>{const level=myLevel();return level===COLLEGE?TOPICS.filter(t=>t.level===COLLEGE):level?TOPICS.filter(t=>t.level!==COLLEGE):TOPICS;};
 const ALL_EXAM_LEVELS=["L1","3ème","Seconde","Première","Terminale","Sup","Spé"];
-const VIEW_NAMES={home:"Accueil",courses:"Cours",exercises:"Exercices",exams:"Examens",colles:"Colles",tutor:"Tuteur IA",visuals:"Laboratoire visuel",presentation:"Découvrir MathEvo",review:"Révisions",sheet:"Feuille libre",progress:"Ma progression",premium:"Aperçu Premium",settings:"Paramètres"};
+const VIEW_NAMES={home:"Accueil",courses:"Cours",exercises:"Exercices",exams:"Examens",colles:"Colles",tutor:"Tuteur IA",visuals:"Laboratoire visuel",presentation:"Découvrir MathEvo",review:"Révisions",progress:"Ma progression",premium:"Aperçu Premium",settings:"Paramètres"};
 let navLevel=null,browseLevels=false,pendingDomain=null;
 const currentView=()=>document.querySelector(".view.active")?.id.replace("view-","")||"home";
 function applyExerciseLevel(){
@@ -261,7 +261,7 @@ function openExerciseDomain(category){
  else{pendingDomain=category;activeExerciseStage=activeExerciseLevel?"track":"levels";}
  go("exercises");
 }
-const VIEWS=["premium","home","sheet","courses","exercises","exams","colles","tutor","visuals","presentation","review","progress","settings"];
+const VIEWS=["premium","home","courses","exercises","exams","colles","tutor","visuals","presentation","review","progress","settings"];
 // Les anciens liens vers la page « Animations » mènent au labo, où se trouvent maintenant les vidéos.
 const viewFromHash=()=>{const hash=location.hash.slice(1),name=hash==="animations"?"visuals":hash;return VIEWS.includes(name)&&document.getElementById("view-"+name)?name:null;};
 function go(view,options){
@@ -274,7 +274,7 @@ function go(view,options){
  if(view==="courses")renderCourses();
  if(view==="exercises")renderExercises();
  if(view==="exams")renderExamView();
- if(view==="colles")renderColleView();if(view==="sheet")renderNotebook("freeNotebook","free:main");
+ if(view==="colles")renderColleView();
  if(view==="progress")renderProgress();
  if(view==="premium")window.MathEvoPremiumPreview?.show();
  if(view==="tutor"){renderTutorGate();renderTutorContext();}

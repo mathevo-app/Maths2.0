@@ -96,6 +96,19 @@
    if(!res.ok)throw new Error(data.error||"Le service est momentanément indisponible.");
    return data;
  };
+ // Dernier statut connu (7 jours) : une panne passagère du service ne retire pas Premium à l'élève.
+ const SUB_CACHE="mathevo_sub_cache_v1";
+ const readSubCache=id=>{try{const v=JSON.parse(localStorage.getItem(SUB_CACHE)||"null");return v&&v.userId===id&&Date.now()-v.at<7*864e5?v.subscription:null;}catch(e){return null;}};
+ const writeSubCache=(id,subscription)=>{try{localStorage.setItem(SUB_CACHE,JSON.stringify({userId:id,at:Date.now(),subscription}));}catch(e){/* stockage plein : on s'en passe */}};
+ const fetchSubscription=async()=>{
+   let last=null;
+   for(let attempt=0;attempt<3;attempt++){
+     try{return await callWorker("/api/subscription");}
+     catch(error){last=error;if(/session|authentification/i.test(error.message))break;await new Promise(r=>setTimeout(r,1200*(attempt+1)));}
+   }
+   throw last;
+ };
+ let lastSubFailed=false;
  const refresh=async(s)=>{
    session=s;
    // Réglages d'affichage enregistrés avec le compte (aucune donnée sensible).
@@ -110,11 +123,16 @@
      const upgradeButtons=[...document.querySelectorAll("[data-plan]")];
      const manage=document.getElementById("accountManagePlan");
      const feedback=document.getElementById("feedbackSend");
-     let subscription=null,subscriptionError=null;
+     let subscription=null,subscriptionError=null,usingCache=false;
      if(billingReady){
-       try{subscription=await callWorker("/api/subscription");}
-       catch(error){subscriptionError=error;}
+       try{subscription=await fetchSubscription();writeSubCache(s.user.id,subscription);}
+       catch(error){
+         subscriptionError=error;console.warn("Statut de l'abonnement :",error);
+         const known=readSubCache(s.user.id);
+         if(known){subscription=known;usingCache=true;}
+       }
      }
+     lastSubFailed=!!subscriptionError;
      // Version App Store : rien n'y est vendu, donc aucun accès Premium n'y est ouvert.
      const premiumActive=subscription?.active===true&&window.MATHEVO_STORE_BUILD!==true;
      // Un ancien Worker ne renvoie pas « manageable » : on se fie alors au statut.
@@ -127,10 +145,11 @@
      document.dispatchEvent(new CustomEvent("maths2:subscription-updated",{detail:{active:premiumActive}}));
      const planStatus=document.getElementById("accountPlanStatus");
      if(planStatus){
-       if(subscriptionError)planStatus.textContent="Statut de l'abonnement momentanément indisponible.";
+       planStatus.title=subscriptionError?String(subscriptionError.message||subscriptionError):"";
+       if(subscriptionError&&!usingCache)planStatus.textContent="Statut de l'abonnement momentanément indisponible.";
        else if(premiumActive){
          const end=subscription.currentPeriodEnd?new Date(subscription.currentPeriodEnd):null;
-         planStatus.textContent="Premium actif"+(end&&!Number.isNaN(end.getTime())?" · prochaine échéance le "+end.toLocaleDateString("fr-FR"):"");
+         planStatus.textContent="Premium actif"+(end&&!Number.isNaN(end.getTime())?" · prochaine échéance le "+end.toLocaleDateString("fr-FR"):"")+(usingCache?" · dernier statut connu":"");
        }else if(paymentIssue)planStatus.textContent="Abonnement à régulariser : ouvre « Gérer mon abonnement » pour mettre à jour le paiement.";
        else planStatus.textContent="Offre gratuite · aucun abonnement actif";
      }
@@ -143,7 +162,7 @@
      open.textContent="Mon compte · connecté";
      message("Connecté avec "+s.user.email+".");
      if(cfg.progressSyncEnabled===true)await syncProgress();
-     else if(subscriptionError)message("Compte connecté. Impossible de vérifier le statut Premium pour le moment.");
+     else if(subscriptionError&&!usingCache)message("Compte connecté. Impossible de vérifier le statut Premium pour le moment ("+String(subscriptionError.message||subscriptionError).slice(0,120)+").");
      else message("Compte connecté. La progression reste pour le moment enregistrée sur cet appareil.");
    }else{
      premiumActiveState=false;trialEligible=null;subscriptionState={hasSubscription:false,paymentIssue:false};decorateOffers();
@@ -157,6 +176,10 @@
      message(ready()?"Connecte-toi pour retrouver ton compte.":"La création de compte n'est pas disponible pour le moment. Le mode invité reste accessible.");
    }
  };
+ // Statut non lu : on réessaie au retour de la connexion et quand l'application revient au premier plan.
+ const recheck=()=>{if(session&&lastSubFailed)refresh(session);};
+ window.addEventListener?.("online",recheck);
+ document.addEventListener?.("visibilitychange",()=>{if(document.visibilityState==="visible")recheck();});
  const recoveryForm=document.getElementById("accountRecovery");
  function showRecovery(){
    showAccount();
