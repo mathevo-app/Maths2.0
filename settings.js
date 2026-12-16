@@ -28,6 +28,7 @@
         group("motion", "Animations", [["on", "Activées"], ["off", "Désactivées"]]) +
         '<p class="subtle">Si ton appareil demande de réduire les animations, elles restent désactivées.</p>' +
         button("background", "Choisir le fond")) +
+      (window.MathEvoDevice ? panel("device", "Appareil", window.MathEvoDevice.settingsHtml()) + panel("offline", "Mode hors ligne", window.MathEvoDevice.offlineHtml()) : "") +
       panel("language", "Langue",
         '<label class="setting-select">Langue de l’interface<select id="prefLanguage" data-no-i18n>' + languages + '</select></label>' +
         (window.MATHEVO_STORE_BUILD ? "" : '<p class="subtle">Le tuteur IA et les textes générés utilisent aussi cette langue, sauf si tu en demandes une autre.</p>') +
@@ -48,6 +49,7 @@
         '<div class="setting-actions"><a class="btn ghost" href="privacy.html">Politique de confidentialité</a>' + (signed ? button("deleteaccount", "Supprimer mon compte") : "") + '</div>');
     const email = host.querySelector('[data-setting="account"] [data-no-i18n]');
     if (email) email.textContent = account.email || "";
+    window.MathEvoDevice?.bindSettings(host);
     host.querySelectorAll('input[type="radio"]').forEach(input => input.onchange = () => change({ [input.name.slice(5)]: input.value }));
     $("#prefLanguage").onchange = event => change({ language: event.target.value });
     const actions = {

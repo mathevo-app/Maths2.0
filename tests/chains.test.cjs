@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, "..");
 const context = {};
 context.window = context;
 vm.createContext(context);
-for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "brevet-nombres.js", "brevet-fonctions.js", "brevet-geometrie.js", "review-extra.js", "corrections.js"])
+for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "chains-proba.js", "chains-proba-spe.js", "brevet-nombres.js", "brevet-fonctions.js", "brevet-geometrie.js", "review-extra.js", "corrections.js"])
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 const { TOPICS, EXERCISES, CHAINS } = context;
 const byId = id => EXERCISES.find(e => e.id === id);
@@ -554,4 +554,59 @@ test("pas de notions d'un autre niveau dans les révisions de Seconde et de Prem
     const texts = [...AUTOMATISMES.filter(q => inLevel(level, q.topic)).map(q => q.question + " " + q.answer), ...FLASHCARDS.filter(c => inLevel(level, c.topic)).map(c => c.front + " " + c.back)];
     for (const text of texts) assert.ok(!tooAdvanced[level].test(text), level + " : " + text.slice(0, 70));
   }
+});
+
+test("probabilités de L1 et de Spé : résultats recalculés", () => {
+  const C = (n, k) => k < 0 || k > n ? 0 : range(1, k).reduce((r, i) => r * (n - k + i) / i, 1);
+  const fact = n => range(1, n).reduce((r, i) => r * i, 1);
+  // Dénombrement et probabilités élémentaires
+  assert.ok(near(1 - (5 / 6) ** 4, 671 / 1296));
+  assert.ok(near(C(4, 2) * C(28, 3) / C(32, 5), 351 / 3596));
+  assert.equal(C(32, 5), 201376);
+  assert.ok(near(8 * 4 * 7 * 6 / C(32, 5), 42 / 6293));
+  assert.equal(10 * 9 * 8 * 7, 5040);
+  assert.equal(range(1, 20).find(n => 1 - 2 ** -n >= 0.99), 7);
+  assert.ok(near(0.5 + 0.4 + 0.3 - 0.45 + 0.05, 0.8));
+  const anniv = n => 1 - range(0, n - 1).reduce((r, k) => r * (1 - k / 365), 1);
+  assert.ok(anniv(23) > 0.5 && anniv(22) < 0.5 && near(anniv(23), 0.507, 1e-3));
+  assert.ok(near(0.0095 / 0.059, 19 / 118));
+  assert.ok(near(5 / 8 * 4 / 7 * 3 / 6 + 3 / 8 * 2 / 7 / 6, 11 / 56));
+  assert.ok(near(0.5 * 2 / 3 + 0.5 / 3, 0.5) && near((0.5 * 2 / 3) / 0.5, 2 / 3));
+  assert.ok(near((1 / 6) / (1 - 25 / 36), 6 / 11));
+  assert.ok(near(0.01 / 0.029, 10 / 29));
+  assert.ok(near(range(0, 12).reduce((s, k) => s + (-1) ** k / fact(k), 0), Math.exp(-1), 1e-6));
+  // Variables finies
+  const max4 = range(1, 4).map(k => (2 * k - 1) / 16);
+  const e4 = max4.reduce((s, p, i) => s + (i + 1) * p, 0), e42 = max4.reduce((s, p, i) => s + (i + 1) ** 2 * p, 0);
+  assert.ok(near(e4, 25 / 8) && near(e42 - e4 ** 2, 55 / 64));
+  assert.ok(near(0.5 + 1.2 - 1.21, 0.49) && near(0.7 ** 10, 0.0282, 1e-2));
+  assert.ok(near(C(5, 2) / 32, 5 / 16) && near(C(4, 2) * 6 / C(10, 3), 0.3));
+  assert.ok(near(0.9 ** 20, 0.1216, 1e-3) && near(1 - 0.9 ** 20 - 20 * 0.1 * 0.9 ** 19, 0.608, 1e-3));
+  assert.ok(near(3 * 0.4 * 0.6 * 7 / 9, 0.56));
+  assert.ok(near(range(1, 3).reduce((s, k) => s + k * (k - 1), 0) / 1, 8) && near(range(2, 10).reduce((s, k) => s + k * (k - 1), 0) / C(10, 2), 22 / 3));
+  assert.ok(near(range(1, 6).reduce((s, k) => s + ((7 - k) / 6) ** 2, 0), 91 / 36));
+  assert.ok(near(35 / 12 * 2, 35 / 6));
+  // Variables discrètes
+  assert.ok(near(((5 / 6) * (1 / 6)) / (1 - 25 / 36), 5 / 11) && near((5 / 6) ** 10, 0.1615, 1e-3));
+  assert.ok(near(0.75 ** 2 * 0.25, 9 / 64) && near(0.8 ** 5, 0.32768));
+  const pois = (l, k) => Math.exp(-l) * l ** k / fact(k);
+  assert.ok(near(pois(2, 0) + pois(2, 1), 3 * Math.exp(-2)) && near(pois(2, 2) + 0, pois(2, 2)));
+  const exact = C(200, 3) * 0.01 ** 3 * 0.99 ** 197;
+  assert.ok(near(exact, 0.1813, 2e-3) && near(pois(2, 3), 0.1804, 2e-3));
+  assert.ok(near(1 + 3 / 2 + 3, 11 / 2));
+  assert.ok(pois(4.5, 4) > pois(4.5, 5) && pois(4.5, 4) > pois(4.5, 3) && near(pois(4.5, 4), 0.190, 1e-2) && near(pois(4.5, 5), 0.171, 1e-2));
+  assert.equal(100 / 0.05, 2000);
+  assert.ok(near(0.4 - 0.7 * 0.6, -0.02) && near(0.1, 0.1));
+  const lambda = 1.7;
+  assert.ok(near(range(0, 60).reduce((s, k) => s + pois(lambda, k) / (k + 1), 0), (1 - Math.exp(-lambda)) / lambda));
+  assert.ok(near(range(1, 4000).reduce((s, k) => s + 1 / (k * (k + 1)), 0), 1, 1e-3));
+  // Variables à densité
+  assert.ok(near(integral(x => 6 * x * (1 - x), 0, 1), 1) && near(integral(x => 6 * x * x * (1 - x), 0, 1), 0.5) && near(integral(x => 6 * x ** 3 * (1 - x), 0, 1), 0.3));
+  assert.ok(near(integral(x => 3 / 8 * x * x, 0, 2), 1) && near(integral(x => 3 / 8 * x ** 3, 0, 2), 1.5) && near(integral(x => 3 / 8 * x * x, 0, 1), 1 / 8));
+  assert.ok(near(integral(x => Math.exp(-x * x / 2) / Math.sqrt(2 * PI), -10, 10), 1, 1e-6) && near(integral(x => abs(x) * Math.exp(-x * x / 2) / Math.sqrt(2 * PI), -10, 10), Math.sqrt(2 / PI), 1e-6));
+  assert.ok(near(integral(x => 2 / x ** 3, 1, 4000, 200000) + 2 / 4000 ** 2, 1, 1e-4) && near(integral(x => 2 / x ** 2, 1, 4000, 200000) + 2 / 4000, 2, 1e-4));
+  assert.ok(near(integral(x => x / (2 * Math.sqrt(x)), 1e-9, 1), 1 / 3, 1e-3));
+  assert.ok(near(integral(x => 2 * x * x, 0, 1), 2 / 3) && near(integral(x => 3 * x ** 3, 0, 1), 3 / 4));
+  assert.ok(near(Math.exp(-1), 0.368, 1e-2) && near(1 - Math.exp(-1), 0.632, 1e-2) && Math.LN2 < 1);
+  assert.ok(near((1 - 7 / 3) / (4 / 3), -1) && near((5 - 7 / 3) / (4 / 3), 2));
 });
