@@ -63,7 +63,7 @@
       '<section class="pv-offer pv-reveal">' +
         '<div class="pv-columns"><div><h4>Gratuit, dès maintenant</h4><ul><li>Cours et fiches</li><li>Exercices faciles et intermédiaires corrigés</li><li>Diagnostic et parcours adaptatif</li><li>Révisions, laboratoire visuel et vidéos</li></ul></div>' +
         '<div class="pv-plus"><h4>Premium, en plus</h4><ul><li>Tuteur IA guidé</li><li>MathEvo Proof</li><li>Exercices avancés corrigés</li><li>Examens blancs et colles</li><li>Correction de photos et de PDF</li></ul></div></div>' +
-        '<p class="pv-price">Prix prévu : dès <b>7,99 €</b> par mois avec engagement de 12 mois, 8,99 € sans engagement.</p>' +
+        '<p class="pv-price">Prix prévu : dès <b>14,99 €</b> par mois avec engagement de 12 mois, 16,99 € sans engagement.</p>' +
         '<button type="button" class="pv-soon" disabled>Bientôt disponible</button>' +
         '<div class="pv-actions"><button type="button" class="btn ghost" data-pv-go="courses">Continuer avec la version gratuite</button></div>' +
       '</section>' +

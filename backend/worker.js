@@ -2,8 +2,8 @@
    Secrets/configuration à définir dans les variables d'environnement Cloudflare:
    SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY,
    STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
-   STRIPE_PRICE_MONTHLY (7,99 €, engagement 12 mois), STRIPE_PRICE_MONTHLY_FLEX (8,99 €, sans engagement),
-   STRIPE_PRICE_ANNUAL (66,99 €/an, reconduit), STRIPE_PRICE_ANNUAL_FLEX (76,99 €, un an sans reconduction),
+   STRIPE_PRICE_MONTHLY (14,99 €, engagement 12 mois), STRIPE_PRICE_MONTHLY_FLEX (16,99 €, sans engagement),
+   STRIPE_PRICE_ANNUAL (125,99 €/an, reconduit), STRIPE_PRICE_ANNUAL_FLEX (144,99 €, un an sans reconduction),
    TUTOR_INTERNAL_SECRET, APP_URL, ALLOWED_ORIGIN.
    Facultatif : OWNER_USER_IDS (UID Supabase du propriétaire, séparés par des virgules : Premium sans abonnement).
    Facultatif : RESEND_API_KEY (secret) et REPORT_EMAIL, pour recevoir un e-mail à chaque signalement.
@@ -213,7 +213,7 @@ export default {
     for(const session of openSessions)await stripe(env,"checkout/sessions/"+encodeURIComponent(session.id)+"/expire",{});
     // La clé change après une expiration : sinon, revenir à une formule rendrait la page expirée.
     const key="mathevo-checkout-"+user.id+"-"+plan+"-"+Math.floor(Date.now()/600000)+(openSessions[0]?"-"+openSessions[0].id:"")+(trial?"-essai":"");
-    const s=await stripe(env,"checkout/sessions",{mode:"subscription",customer, "line_items[0][price]":priceId,"line_items[0][quantity]":"1",success_url:withQuery(env.APP_URL,"payment","success"),cancel_url:withQuery(env.APP_URL,"payment","cancelled"),client_reference_id:user.id,"metadata[supabase_user_id]":user.id,"metadata[plan]":plan,"subscription_data[metadata][supabase_user_id]":user.id,...(trial?{"metadata[trial]":"1","subscription_data[trial_period_days]":String(TRIAL_DAYS),"custom_text[submit][message]":"7 jours gratuits, puis 8,99 € par mois. Résilie depuis MathEvo avant la fin de l'essai pour ne rien payer."}:plan==="monthly_commit"?{"custom_text[submit][message]":"Engagement de 12 mois : 7,99 € par mois, sans résiliation possible avant la fin."}:plan==="annual_flex"?{"custom_text[submit][message]":"Un an d'accès, sans reconduction."}:{})},key);
+    const s=await stripe(env,"checkout/sessions",{mode:"subscription",customer, "line_items[0][price]":priceId,"line_items[0][quantity]":"1",success_url:withQuery(env.APP_URL,"payment","success"),cancel_url:withQuery(env.APP_URL,"payment","cancelled"),client_reference_id:user.id,"metadata[supabase_user_id]":user.id,"metadata[plan]":plan,"subscription_data[metadata][supabase_user_id]":user.id,...(trial?{"metadata[trial]":"1","subscription_data[trial_period_days]":String(TRIAL_DAYS),"custom_text[submit][message]":"7 jours gratuits, puis 16,99 € par mois. Résilie depuis MathEvo avant la fin de l'essai pour ne rien payer."}:plan==="monthly_commit"?{"custom_text[submit][message]":"Engagement de 12 mois : 14,99 € par mois, sans résiliation possible avant la fin."}:plan==="annual_flex"?{"custom_text[submit][message]":"Un an d'accès, sans reconduction."}:{})},key);
     return json({url:s.url,trialDays:trial?TRIAL_DAYS:0},200,env);
    }
    if(url.pathname==="/api/subscription"&&request.method==="POST"){
