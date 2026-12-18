@@ -46,6 +46,7 @@
     html.dataset.contrast = current.contrast;
     html.dataset.text = current.text;
     html.dataset.motion = current.motion === "off" || reduced.matches ? "off" : "on";
+    html.dataset.motionUser = current.motion === "off" ? "off" : "on";   // choix explicite de l'élève, sans la préférence du système
     html.lang = current.language;
     const meta = root.document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = theme === "light" ? "#f4f6fd" : "#0b1020";

@@ -1,0 +1,39 @@
+/* Exercices en deux pages (18 déc. 2026) : la liste occupe toute la largeur, puis l'exercice s'ouvre dans sa propre page. */
+/* ═════ 1. Exercices : une page pour la liste, une autre page pour l'exercice ═════ */
+#view-exercises .exercise-layout{grid-template-columns:minmax(0,1fr)!important;gap:0}
+#view-exercises .exercise-list{max-height:none;overflow:visible;padding:0}
+#view-exercises .exercise-detail{display:none;position:relative;top:auto;max-height:none;overflow:visible}
+#view-exercises .exercise-layout.exercise-open .exercise-list{display:none}
+#view-exercises .exercise-layout.exercise-open .exercise-detail{display:block}
+/* Sur la page d'un exercice, on cache le bandeau de la liste (titre, recherche, retour aux difficultés). */
+#exerciseWorkspace.exercise-page-open :is(#exerciseTopicBack,.exercise-topic-heading,.filters){display:none}
+#view-exercises .exercise-detail{max-width:980px;margin:0 auto;padding:clamp(18px,3vw,34px)}
+.exercise-back{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(169,159,255,.35);background:rgba(145,132,255,.10);color:#cfc9ff;padding:9px 16px;margin:0 0 18px;border-radius:999px;font-size:13px;font-weight:600;transition:.2s}
+.exercise-back:hover{background:rgba(145,132,255,.22);transform:translateX(-2px)}
+/* La liste occupe toute la largeur : les exercices se rangent en cartes sur plusieurs colonnes. */
+#exerciseList .exercise-theme{display:block}
+#exerciseList .exercise-theme[open]>summary{margin-bottom:12px}
+@supports selector(::details-content){
+  #exerciseList .exercise-theme[open]::details-content{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;align-items:stretch}
+}
+@supports not selector(::details-content){
+  #exerciseList .exercise-theme[open]{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+  #exerciseList .exercise-theme[open]>summary{grid-column:1/-1}
+}
+#exerciseList .exercise-item{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:104px;padding:16px 18px;border-radius:18px;position:relative;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+#exerciseList .exercise-item b{font-size:14px;line-height:1.4;font-weight:600;padding-right:26px}
+#exerciseList .exercise-item i{position:absolute;right:16px;bottom:14px;font-size:18px}
+#exerciseList .exercise-item:hover{transform:translateY(-3px);border-color:#8e84ff;box-shadow:0 12px 28px rgba(8,10,30,.45)}
+#exerciseList .exercise-item .difficulty{align-self:flex-start;width:auto;padding:4px 10px;border-radius:999px;font-size:10px;letter-spacing:.06em}
+#exerciseList .exercise-theme-title{position:static;padding:14px 16px;border-radius:16px;font-size:15px;font-weight:600}
+#exerciseList .exercise-theme-title small{font-size:12px}
+#exerciseTopicHeading{font-size:clamp(22px,3vw,30px)}
+
+/* Téléphone : cartes un peu plus compactes */
+@media(max-width:700px){
+  #view-exercises .exercise-detail{padding:14px 4px}
+  #exerciseList .exercise-theme[open]::details-content{grid-template-columns:1fr}
+  #exerciseList .exercise-item{min-height:0;flex-direction:row;align-items:center;padding:14px 16px}
+  #exerciseList .exercise-item i{position:static;margin-left:auto}
+  #exerciseList .exercise-item .difficulty{align-self:center}
+}

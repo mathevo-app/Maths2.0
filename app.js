@@ -546,7 +546,10 @@ function exerciseGroups(list,searching){
    items.map(e=>'<button class="exercise-item '+(activeExercise===e.id?"selected":"")+'" data-ex="'+e.id+'"><span class="difficulty '+e.difficulty.toLowerCase()+'">'+e.difficulty+'</span><b>'+esc(e.title)+'</b><i>'+(state.solved.includes(e.id)?"✓":"→")+'</i></button>').join("")+'</details>';
  }).join("");
 }
+// Chaque étape (liste, exercice) est une page à part : on repart toujours du haut.
+function toPageTop(){window.scrollTo(0,0);document.querySelector(".main")?.scrollTo?.(0,0)}
 function renderExerciseBrowser(){
+ $("#exerciseWorkspace")?.classList.remove("exercise-page-open");
  const q=($("#exerciseSearch")?.value||"").toLowerCase(),diff=activeExerciseDifficulty;
  const topicsView=$("#exerciseTopicsView"),detail=$("#exerciseWorkspace"),levelList=$("#exerciseTopicList");
  const inCategory=EXERCISES.filter(e=>e.category===activeExerciseCategory);
@@ -568,7 +571,7 @@ function renderExerciseBrowser(){
    return '<button type="button" class="course-theme-card exercise-level-card" data-ex-diff="'+l.name+'"><span class="course-theme-symbol">'+l.icon+'</span><span><b>'+l.name+'</b><small>'+l.desc+'</small></span><i>'+count+' exercices →</i></button>';
   }).join("")+(college?'<button type="button" class="course-theme-card exercise-level-card study-exam-entry" data-college-exams><span class="course-theme-symbol">▣</span><span><b>Brevet blanc</b><small>'+(STORE_BUILD?"Annales officielles et sujets importés":"Annales du brevet, sujets importés et sujets inédits créés par l’IA")+'</small></span><i>Accéder aux examens →</i></button>':"");
   $("[data-college-exams]")?.addEventListener("click",()=>openStudySubview("exams"));
-  $$("[data-ex-diff]").forEach(b=>b.onclick=()=>{activeExerciseDifficulty=b.dataset.exDiff;activeExercise=null;$("#exerciseSearch").value="";renderExercises();animateContent($("#exerciseList"))});
+  $$("[data-ex-diff]").forEach(b=>b.onclick=()=>{activeExerciseDifficulty=b.dataset.exDiff;activeExercise=null;$("#exerciseSearch").value="";renderExercises();animateContent($("#exerciseList"));toPageTop()});
   return;
  }
  if(diff==="Avancé"&&window.Maths2Account?.isPremium!==true){
@@ -589,6 +592,7 @@ function renderExerciseBrowser(){
  // Le choix n'est mémorisé que sur un clic de l'élève, pas pendant une recherche.
  if(!q)$$("#exerciseList .exercise-theme>summary").forEach(summary=>summary.addEventListener("click",()=>{const block=summary.parentElement,id=block.dataset.themeTopic;if(block.open)openThemes.delete(id);else openThemes.add(id);}));
  $(".exercise-layout").classList.toggle("exercise-open",!!activeExercise);
+ $("#exerciseWorkspace")?.classList.toggle("exercise-page-open",!!activeExercise);
  $$("#exerciseList [data-ex]").forEach(b=>b.onclick=()=>openExercise(b.dataset.ex));
  if(activeExercise&&list.some(e=>e.id===activeExercise))renderExercise(activeExercise);
  else if(!activeExercise)$("#exerciseDetail").innerHTML='<div class="empty-state"><span>⌘</span><h3>Choisis un exercice</h3><p>Les exercices de niveau '+esc(diff.toLowerCase())+' apparaissent ici.</p></div>';
@@ -659,7 +663,7 @@ function openStudySubview(destination){
   go("colles");
  }
 }
-function openExercise(id){const e=EXERCISES.find(x=>x.id===id);if(e){openThemes.add(e.topic);const selectedPrepaTrack=activeExerciseLevel==="Prépa"&&activeExerciseTrack&&exerciseTrackMatches(e,activeExerciseTrack)?activeExerciseTrack:exerciseLevelOf(e)==="Spé"?"Spé":null;activeExerciseStage="browser";activeExerciseCategory=e.category;activeExerciseLevel=selectedPrepaTrack?"Prépa":exerciseLevelOf(e);activeExerciseTrack=selectedPrepaTrack||(topic(e.topic)?.level==="Prépa"?"Sup":null);activeExerciseDifficulty=e.difficulty;activeExerciseTopic=null;activeExercise=id;}renderExercises();animateContent($("#exerciseDetail"))}
+function openExercise(id){const e=EXERCISES.find(x=>x.id===id);if(e){openThemes.add(e.topic);const selectedPrepaTrack=activeExerciseLevel==="Prépa"&&activeExerciseTrack&&exerciseTrackMatches(e,activeExerciseTrack)?activeExerciseTrack:exerciseLevelOf(e)==="Spé"?"Spé":null;activeExerciseStage="browser";activeExerciseCategory=e.category;activeExerciseLevel=selectedPrepaTrack?"Prépa":exerciseLevelOf(e);activeExerciseTrack=selectedPrepaTrack||(topic(e.topic)?.level==="Prépa"?"Sup":null);activeExerciseDifficulty=e.difficulty;activeExerciseTopic=null;activeExercise=id;}renderExercises();animateContent($("#exerciseDetail"));toPageTop()}
 function renderExercise(id){
  const e=EXERCISES.find(x=>x.id===id);if(!e)return;
  const supportNotice=adaptiveOn()&&ADAPT.estimate(state.adaptive,e.topic).level==="emerging"?'<div class="adaptive-warning">Cette notion est fragile d’après tes dernières tentatives. Reprends la méthode, puis refais un exercice sans aide.</div>':"";
@@ -669,7 +673,7 @@ function renderExercise(id){
  const proofCard=previousProof?'<div class="proof-report-card" id="proofReport"></div>':"";
  $("#exerciseDetail").innerHTML='<button class="exercise-back" id="exerciseBack" type="button">← Tous les exercices</button><div class="detail-top"><span class="tag">'+esc(e.category)+' · '+esc(e.difficulty)+'</span><span class="subtle">'+esc(topic(e.topic)?.title||"")+'</span></div>'+supportNotice+supportMarkup(e,support)+'<h2>'+esc(e.title)+'</h2><div class="question-box">'+exerciseRichText(e.question)+'</div><div class="answer-area"><label for="selfAnswer">Ta démarche (facultatif, pour garder une trace)</label><textarea id="selfAnswer" rows="4" placeholder="Pose les étapes de ton raisonnement…">'+esc(state.drafts?.[id]||"")+'</textarea><div class="exercise-actions"><button class="btn ghost" id="hintBtn">Afficher un indice</button><button class="btn ghost" id="solutionBtn">Voir la correction</button><button class="btn ghost" id="askTutor">Demander de l’aide au tuteur</button></div><div id="hintBox" class="hint-box" hidden></div><div id="solutionBox" class="solution-box" hidden></div></div><div class="proof-submit-panel"><div><b>MathEvo Proof <span class="proof-beta">bêta non validée</span></b><p>1. Ta copie est retranscrite. 2. Tu vérifies le texte. 3. Il est analysé ligne par ligne. La fiabilité de la lecture et de la correction n’a pas encore été mesurée sur de vraies copies.</p></div><div class="exam-import-row"><label class="btn secondary exam-file-label" for="proofPhoto">Ajouter une photo</label><input id="proofPhoto" type="file" accept="image/png,image/jpeg,image/webp"><span id="proofPhotoStatus" class="subtle">'+(proofAttachment?.exerciseId===id?esc(proofAttachment.name)+" · prête":"Aucune photo")+'</span></div><button class="btn primary" id="sendProofReview" type="button">Préparer la retranscription</button><small>Réservé à Premium · une photo est envoyée à l’IA dès ce clic ; un texte tapé n’est envoyé qu’après ta confirmation</small><p id="proofStatus" class="subtle" role="status"></p></div><div class="panel proof-confirm" id="proofConfirm" hidden></div>'+proofCard+'<details class="exercise-notebook-details"><summary>Ouvrir mes notes manuscrites</summary><div id="exerciseNotebook"></div></details><div class="self-check"><b>Évalue ton travail en toute honnêteté</b><p>La validation repose sur ton autonomie, pas sur le simple affichage de la correction.</p><div><button class="rating-btn" data-score="0">À reprendre</button><button class="rating-btn" data-score="1">Avec aide</button><button class="rating-btn" data-score="2">Réussi seul</button></div><div id="errorTypePanel" class="ad-blocker" hidden></div><div id="skillPanel" class="skill-host" hidden></div></div>';
  if(previousProof)ADAPT_UI.renderProofReport(adaptiveContext(),$("#proofReport"),previousProof);
- $("#exerciseBack").onclick=()=>{activeExercise=null;renderExercises();animateContent($("#exerciseList"))};
+ $("#exerciseBack").onclick=()=>{activeExercise=null;renderExercises();animateContent($("#exerciseList"));toPageTop()};
  $("#askTutor").onclick=()=>{const draft=($("#selfAnswer")?.value||state.drafts?.[id]||"").trim().slice(0,4000);openTutorWithContext(draft?"Voici où j'en suis. Dis-moi si mon raisonnement tient, sans donner la correction.":"Aide-moi à démarrer par une question ou un indice, sans dévoiler la correction.",{type:"exercise",topic:e.topic,title:e.title,question:e.question,level:exerciseLevelOf(e),difficulty:e.difficulty,category:e.category,...(draft?{draft}:{})});};
  $("#proofPhoto").onchange=async event=>{const file=event.target.files?.[0];if(!file)return;if(file.size>8*1024*1024){toast("Photo limitée à 8 Mo.");event.target.value="";return;}try{proofAttachment={exerciseId:id,image:await resizeImage(file),name:file.name};$("#proofPhotoStatus").textContent=file.name+" · prête";}catch(error){proofAttachment=null;toast("Impossible de lire cette photo.");}};
  $("#sendProofReview").onclick=()=>startExerciseProofReview(id);

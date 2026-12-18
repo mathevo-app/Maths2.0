@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, "..");
 const context = {};
 context.window = context;
 vm.createContext(context);
-for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "chains-proba.js", "chains-proba-spe.js", "chains-sup-plus.js", "chains-spe-plus.js", "brevet-nombres.js", "brevet-fonctions.js", "brevet-geometrie.js", "review-extra.js", "corrections.js"])
+for (const file of ["data.js", "curriculum.js", "course-revisions.js", "exercise-revisions.js", "content-extra.js", "automatismes.js", "levels-content.js", "exercise-families.js", "chains-core.js", "chains-expertes.js", "chains-prepa.js", "chains-lycee.js", "chains-suite.js", "chains-sup.js", "chains-proba.js", "chains-proba-spe.js", "chains-sup-plus.js", "chains-spe-plus.js", "chains-recurrence.js", "brevet-nombres.js", "brevet-fonctions.js", "brevet-geometrie.js", "review-extra.js", "corrections.js"])
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 
 test("chaque jeu de données passe son contrôle indépendant", () => {

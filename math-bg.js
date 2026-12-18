@@ -40,12 +40,15 @@
     ".mbg i.near{opacity:1}" +
     "@keyframes mbg-fall{from{translate:0 -120px}to{translate:0 calc(var(--hn) * 1px + 120px)}}" +
     "@keyframes mbg-sway{from{transform:translateX(-9px) rotate(-9deg)}to{transform:translateX(9px) rotate(10deg)}}" +
-    "@media(max-width:700px){.mbg i:nth-child(even){display:none}.mbg i{zoom:.7}}" +
-    "@media(prefers-reduced-motion:reduce){.mbg i,.mbg i::after{animation:none}}" +
+    "@media(max-width:820px),(hover:none) and (pointer:coarse){.mbg i:nth-child(even){display:none}.mbg i{zoom:.7;will-change:translate}}" +
+    // La pluie est décorative et douce : elle tombe aussi quand le téléphone ou la tablette demande « moins d'animations »
+    // (économie d'énergie, mode d'accessibilité), et ne s'arrête que si l'élève la coupe dans les réglages de l'app.
+    "html[data-motion=off]:not([data-motion-user=off]) .mbg i{animation:mbg-fall calc((var(--hn) + 240) / var(--v) * 1s) linear calc(var(--p) * -1 * (var(--hn) + 240) / var(--v) * 1s) infinite!important}" +
+    "html[data-motion=off]:not([data-motion-user=off]) .mbg i::after{animation:mbg-sway var(--t) ease-in-out var(--d) infinite alternate!important}" +
     "html[data-motion=off] .mbg i,html[data-motion=off] .mbg i::after{animation:none}";
   document.head.appendChild(style);
 
-  const still = () => document.documentElement.dataset.motion === "off" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const still = () => document.documentElement.dataset.motionUser === "off";
   const RADIUS = 190;
 
   function decorate(host, count) {

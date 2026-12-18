@@ -310,10 +310,11 @@ html[data-theme="light"] :is(.lab-canvas,.lab-thumb){filter:invert(1) hue-rotate
 .pv-disclaimer{margin:0;text-align:center;font-size:11.5px;line-height:1.7;color:var(--muted)}
 html[data-motion="off"] :is(.pv-hero em,.pv-orb,.pv-glyph,.pv-beam,.pv-soon){animation:none}
 
-/* Téléphones : les décors animés en boucle et le flou derrière les barres fixes coûtent cher à chaque
+/* Téléphones : la pluie de symboles (.mbg) continue de tomber (demandé le 18 déc. 2026) : math-bg.js allège le décor sur
+   petit écran (un symbole sur deux, sans halo lumineux). Les autres décors animés en boucle et le flou derrière les barres fixes coûtent cher à chaque
    défilement. Ils sont coupés ; le décor reste en place, immobile. */
 @media (max-width:820px),(hover:none) and (pointer:coarse){
-  body::before,.hero h1 em,.hero .orbit-one,.hero .orbit-two,.hero .math-symbol,.hero .float,.mbg i,.mbg i::after,.pv-hero em,.pv-orb,.pv-glyph,.pv-beam,.pv-soon{animation:none!important}
+  body::before,.hero h1 em,.hero .orbit-one,.hero .orbit-two,.hero .math-symbol,.hero .float,.pv-hero em,.pv-orb,.pv-glyph,.pv-beam,.pv-soon{animation:none!important}
   .btn.primary::after{content:none}
   .mbg i::after{text-shadow:none}
   .topbar,#view-exercises .filters,.account-modal,.theme-modal-backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
