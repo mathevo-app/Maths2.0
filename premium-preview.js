@@ -17,6 +17,25 @@
     return { count: all.length, picked: picked.length ? picked : all.slice(0, 3) };
   }
 
+  // Les trois abonnements, de plus en plus riches, puis les sept services du coaching.
+  function plansMarkup() {
+    const L = root.MathEvoPlans; if (!L) return "";
+    const card = id => {
+      const p = L.PLANS[id];
+      return '<article class="pv-plan p-' + id + '" id="pvPlan-' + id + '"><span class="pv-kick">' + p.kicker + '</span><h4>' + p.glyph + " " + p.name + '</h4><div class="pv-pr">' + (p.from ? "dès " : "") + p.price + ' <small>/ mois</small></div>' +
+        '<span class="founder-badge pv-founder" data-founder="' + id + '">Les ' + L.FOUNDERS.places + " premiers clients : −" + L.FOUNDERS.percent + " %</span>" +
+        '<p class="pv-pitch">' + esc(p.pitch) + "</p><ul>" + p.features.map(f => "<li>" + esc(f) + "</li>").join("") + "</ul></article>";
+    };
+    const services = L.SERVICES.map(s => '<div class="pv-service"><b><span aria-hidden="true">' + s.glyph + "</span>" + esc(s.title) + "</b><p>" + esc(s.text) + '</p><em class="m-' + s.min + '">' + (s.min === "elite" ? "ÉLITE" : "COACH ET ÉLITE") + "</em></div>").join("");
+    return '<section class="pv-offer pv-reveal" id="pvPlans"><div class="pv-kicker">LES ABONNEMENTS</div><h3 style="margin:6px 0 4px;font-size:26px">Choisis ton niveau d\'accompagnement</h3>' +
+      '<p style="margin:0 0 18px;color:#c3cde6">Gratuit pour commencer, Premium pour progresser plus vite, Coach et Élite pour être accompagné. Chaque offre inclut tout ce que donne la précédente.</p>' +
+      '<div class="pv-plans">' + L.order.map(card).join("") + "</div>" +
+      '<h4 style="margin:30px 0 4px;font-size:20px">Le coaching, en sept services</h4><div class="pv-services">' + services + "</div>" +
+      '<p class="pv-price" style="margin-top:18px">Premium : 14,99 € par mois avec engagement de 12 mois, 16,99 € sans engagement. Coach et Élite : mensuels, sans engagement.</p>' +
+      '<button type="button" class="pv-soon" disabled>Bientôt disponible</button>' +
+      '<div class="pv-actions"><button type="button" class="btn ghost" data-pv-go="courses">Continuer avec la version gratuite</button></div></section>';
+  }
+
   function markup() {
     const { count, picked } = advanced();
     const chat = [["eleve", "Je bloque : la limite de sin(x)/x en 0. J’obtiens 0/0, je fais quoi ?"],
@@ -32,8 +51,8 @@
         '<span class="pv-orb o1"></span><span class="pv-orb o2"></span><span class="pv-orb o3"></span>' +
         '<span class="pv-glyph g1">∑</span><span class="pv-glyph g2">∫</span><span class="pv-glyph g3">π</span><span class="pv-glyph g4">∞</span>' +
         '<span class="pv-badge">✦ Bientôt disponible</span>' +
-        '<h1>MathEvo <em>Premium</em></h1>' +
-        '<p>Un tuteur qui te fait trouver, tes démonstrations relues ligne par ligne et des entraînements qui montent jusqu’au niveau concours. Voici à quoi ça ressemblera.</p>' +
+        '<h1>MathEvo <em>Premium, Coach et Élite</em></h1>' +
+        '<p>Un tuteur qui te fait trouver, un plan de travail sur mesure, Fabien à portée de question, des bacs blancs corrigés. Choisis ton niveau d’accompagnement : voici ce que chaque abonnement apporte.</p>' +
       '</section>' +
 
       '<article class="pv-card pv-reveal">' + head("✳", "TUTEUR IA", "Il te fait trouver, il ne fait pas à ta place", "Des indices progressifs, au rythme de ton raisonnement.") +
@@ -60,13 +79,7 @@
         '<div class="pv-stage pv-scan"><div class="pv-paper"><u style="--w:78%"></u><u style="--w:64%"></u><u style="--w:86%"></u><u class="bad" style="--w:52%"></u><u style="--w:70%"></u><u style="--w:40%"></u><span class="pv-beam"></span></div>' +
         '<div class="pv-note">⚠ Ligne 4 : le signe change quand on divise par un nombre négatif.</div></div></article>' +
 
-      '<section class="pv-offer pv-reveal">' +
-        '<div class="pv-columns"><div><h4>Gratuit, dès maintenant</h4><ul><li>Cours et fiches</li><li>Exercices faciles et intermédiaires corrigés</li><li>Diagnostic et parcours adaptatif</li><li>Révisions, laboratoire visuel et vidéos</li></ul></div>' +
-        '<div class="pv-plus"><h4>Premium, en plus</h4><ul><li>Tuteur IA guidé</li><li>MathEvo Proof</li><li>Exercices avancés corrigés</li><li>Examens blancs et colles</li><li>Correction de photos et de PDF</li></ul></div></div>' +
-        '<p class="pv-price">Prix prévu : dès <b>14,99 €</b> par mois avec engagement de 12 mois, 16,99 € sans engagement.</p>' +
-        '<button type="button" class="pv-soon" disabled>Bientôt disponible</button>' +
-        '<div class="pv-actions"><button type="button" class="btn ghost" data-pv-go="courses">Continuer avec la version gratuite</button></div>' +
-      '</section>' +
+      plansMarkup() +
       '<p class="pv-disclaimer">Les écrans ci-dessus sont des exemples illustratifs. Les fonctions d’IA sont en bêta, dépendent de la disponibilité du service et peuvent se tromper.</p>';
   }
 
@@ -89,5 +102,9 @@
     cards.forEach(card => { card.classList.remove("in"); observer.observe(card); });
   }
 
-  root.MathEvoPremiumPreview = Object.freeze({ show });
+  // Depuis l'accueil, on arrive directement sur la carte du palier choisi.
+  function focus(id) {
+    setTimeout(() => { const card = doc.getElementById("pvPlan-" + id); if (card) card.scrollIntoView({ block: "center", behavior: root.MathEvoPrefs?.scrollBehavior?.() || "smooth" }); }, 120);
+  }
+  root.MathEvoPremiumPreview = Object.freeze({ show, focus });
 })(typeof globalThis !== "undefined" ? globalThis : this);

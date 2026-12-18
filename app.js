@@ -186,7 +186,7 @@ const isCollege=()=>myLevel()===COLLEGE;
 // Les notions comptées dans la progression : celles du collège pour un élève de 3ème, les autres sinon.
 const scopedTopics=()=>{const level=myLevel();return level===COLLEGE?TOPICS.filter(t=>t.level===COLLEGE):level?TOPICS.filter(t=>t.level!==COLLEGE):TOPICS;};
 const ALL_EXAM_LEVELS=["L1","3ème","Seconde","Première","Terminale","Sup","Spé"];
-const VIEW_NAMES={home:"Accueil",courses:"Cours",exercises:"Exercices",exams:"Examens",colles:"Colles",tutor:"Tuteur IA",visio:"Cours en visio",visuals:"Laboratoire visuel",presentation:"Découvrir MathEvo",review:"Révisions",progress:"Ma progression",premium:"Aperçu Premium",settings:"Paramètres"};
+const VIEW_NAMES={home:"Accueil",courses:"Cours",exercises:"Exercices",exams:"Examens",colles:"Colles",tutor:"Tuteur IA",visio:"Cours en visio",visuals:"Laboratoire visuel",presentation:"Découvrir MathEvo",review:"Révisions",progress:"Ma progression",premium:"Abonnements MathEvo",coach:"Coaching",settings:"Paramètres"};
 let navLevel=null,browseLevels=false,pendingDomain=null;
 const currentView=()=>document.querySelector(".view.active")?.id.replace("view-","")||"home";
 function applyExerciseLevel(){
@@ -261,12 +261,12 @@ function openExerciseDomain(category){
  else{pendingDomain=category;activeExerciseStage=activeExerciseLevel?"track":"levels";}
  go("exercises");
 }
-const VIEWS=["premium","home","visio","courses","exercises","exams","colles","tutor","visuals","presentation","review","progress","settings"];
+const VIEWS=["premium","coach","home","visio","courses","exercises","exams","colles","tutor","visuals","presentation","review","progress","settings"];
 // Les anciens liens vers la page « Animations » mènent au labo, où se trouvent maintenant les vidéos.
 const viewFromHash=()=>{const hash=location.hash.slice(1),name=hash==="animations"?"visuals":hash;return VIEWS.includes(name)&&document.getElementById("view-"+name)?name:null;};
 function go(view,options){
  flushPending();
- if(STORE_BUILD&&(view==="tutor"||view==="colles"||view==="premium"))view="home";
+ if(STORE_BUILD&&(view==="tutor"||view==="colles"||view==="premium"||view==="coach"))view="home";
  if(options?.history!==false&&viewFromHash()!==view)history[options?.replace?"replaceState":"pushState"]({view},"",location.pathname+location.search+"#"+view);
  $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));
  $$(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
@@ -277,6 +277,7 @@ function go(view,options){
  if(view==="colles")renderColleView();
  if(view==="progress")renderProgress();
  if(view==="premium")window.MathEvoPremiumPreview?.show();
+ if(view==="coach")window.MathEvoCoaching?.show();
  if(view==="tutor"){renderTutorGate();renderTutorContext();}
  if(view==="visuals")LAB.show();else LAB.pause();
  $$("video").forEach(video=>{if(!video.closest("#view-"+view))video.pause();});
@@ -1594,5 +1595,6 @@ document.addEventListener("click",event=>{
 window.MathEvoPrefs.onChange(()=>{if(state.adaptive)renderDashboard();});
  document.addEventListener("maths2:profile-updated",()=>renderDashboard());
 document.addEventListener("maths2:subscription-updated",()=>{renderTutorGate();if(state.adaptive)renderDashboard();if($("#view-exercises")?.classList.contains("active"))renderExercises();if($("#view-progress")?.classList.contains("active"))renderProgress();});
+ window.MathEvoCoachBridge={state:()=>state,topics:()=>TOPICS,exercises:()=>EXERCISES,mastered:id=>mastered(id),level:()=>myLevel(),save:()=>save(),toast:t=>toast(t),typeset:el=>typeset(el),openTopic:id=>{go("courses");openTopic(id);},openExercise:id=>{go("exercises");openExercise(id);},firstName:()=>{try{return String(JSON.parse(localStorage.getItem("maths2_profile_v1")||"{}").firstName||"").trim();}catch{return "";}},dueTopics:()=>dueTopics()};
  window.MathEvoNav={go:(view,options)=>go(view,options),openExercise:id=>openExercise(id),exerciseLevelOf:e=>exerciseLevelOf(e),solved:()=>state.solved||[]};document.addEventListener("DOMContentLoaded",init);
 })();

@@ -28,7 +28,8 @@
  const hideWelcome=()=>{if(welcome)welcome.hidden=true};
  const showAccount=()=>{modal.hidden=false;document.getElementById("accountEmail")?.focus()};
  const hideAccount=()=>{modal.hidden=true};
- let client=null,session=null,syncTimer=null,premiumActiveState=false,recovering=false;
+ let client=null,session=null,syncTimer=null,premiumActiveState=false,recovering=false,tierState=null,ownerState=false,offersInfo=null;
+ const PL=()=>window.MathEvoPlans;
  const ready=()=>cfg.accountsEnabled===true&&!!(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase?.createClient);
  const message=t=>{if(status)status.textContent=t};
  // Les messages d'abonnement s'affichent près des boutons : en haut de la fenêtre, ils passaient inaperçus.
@@ -40,6 +41,12 @@
    const banner=document.getElementById("trialBanner");if(banner)banner.hidden=!on;
    document.querySelector?.('[data-plan="monthly_flex"]')?.classList.toggle("has-trial",on);
    document.querySelectorAll("[data-trial-label]").forEach(button=>{button.dataset.defaultLabel=button.dataset.defaultLabel||button.textContent;button.textContent=on?button.dataset.trialLabel:button.dataset.defaultLabel;});
+ };
+ // Offre de lancement : « Plus que N places » quand le serveur les compte, sinon la mention générale.
+ const decorateFounders=()=>{
+   const plans=PL();if(!plans)return;
+   document.querySelectorAll("[data-founder]").forEach(node=>{const left=offersInfo?.founders?.[node.dataset.founder];node.textContent=plans.founderLine(left);});
+   document.querySelectorAll("[data-tier-cta]").forEach(node=>{const tier=node.dataset.tierCta;const button=node.querySelector("[data-plan]");if(button&&offersInfo?.available&&offersInfo.available[tier]===false){button.disabled=true;button.textContent="Bientôt disponible";}});
  };
  const openOffers=()=>{if(window.MATHEVO_STORE_BUILD)return;if(!salesOpen){showPreview();return;}showAccount();decorateOffers();const offers=document.querySelector?.(".subscription-preview");setTimeout(()=>offers?.scrollIntoView?.({block:"start",behavior:"smooth"}),60);};
  const firstNameOf=s=>String(s?.user?.user_metadata?.first_name||s?.user?.user_metadata?.full_name||s?.user?.user_metadata?.name||"").trim()||String(readProfile().firstName||"").trim();
@@ -139,17 +146,18 @@
      const hasSubscription=premiumActive||subscription?.manageable===true||["past_due","unpaid","incomplete","paused"].includes(subscription?.status);
      const paymentIssue=hasSubscription&&["past_due","unpaid","incomplete","paused"].includes(subscription?.status);
      premiumActiveState=premiumActive;
+     tierState=premiumActive?(subscription?.tier||"premium"):null;ownerState=premiumActive&&subscription?.owner===true;
      trialEligible=subscription?subscription.trialEligible===true:false;
      subscriptionState={hasSubscription,paymentIssue};
      decorateOffers();
-     document.dispatchEvent(new CustomEvent("maths2:subscription-updated",{detail:{active:premiumActive}}));
+     document.dispatchEvent(new CustomEvent("maths2:subscription-updated",{detail:{active:premiumActive,tier:tierState,owner:ownerState}}));
      const planStatus=document.getElementById("accountPlanStatus");
      if(planStatus){
        planStatus.title=subscriptionError?String(subscriptionError.message||subscriptionError):"";
        if(subscriptionError&&!usingCache)planStatus.textContent="Statut de l'abonnement momentanément indisponible.";
        else if(premiumActive){
          const end=subscription.currentPeriodEnd?new Date(subscription.currentPeriodEnd):null;
-         planStatus.textContent="Premium actif"+(end&&!Number.isNaN(end.getTime())?" · prochaine échéance le "+end.toLocaleDateString("fr-FR"):"")+(usingCache?" · dernier statut connu":"");
+         planStatus.textContent=(PL()?.PLANS[tierState]?.name||"Premium")+" actif"+(end&&!Number.isNaN(end.getTime())?" · prochaine échéance le "+end.toLocaleDateString("fr-FR"):"")+(usingCache?" · dernier statut connu":"");
        }else if(paymentIssue)planStatus.textContent="Abonnement à régulariser : ouvre « Gérer mon abonnement » pour mettre à jour le paiement.";
        else planStatus.textContent="Offre gratuite · aucun abonnement actif";
      }
@@ -165,10 +173,10 @@
      else if(subscriptionError&&!usingCache)message("Compte connecté. Impossible de vérifier le statut Premium pour le moment ("+String(subscriptionError.message||subscriptionError).slice(0,120)+").");
      else message("Compte connecté. La progression reste pour le moment enregistrée sur cet appareil.");
    }else{
-     premiumActiveState=false;trialEligible=null;subscriptionState={hasSubscription:false,paymentIssue:false};decorateOffers();
+     premiumActiveState=false;tierState=null;ownerState=false;trialEligible=null;subscriptionState={hasSubscription:false,paymentIssue:false};decorateOffers();
      // Sans session, on est invité : le prénom d'un compte déconnecté n'est plus affiché.
      if(readProfile().guest===false)saveProfile({guest:true});
-     document.dispatchEvent(new CustomEvent("maths2:subscription-updated",{detail:{active:false}}));
+     document.dispatchEvent(new CustomEvent("maths2:subscription-updated",{detail:{active:false,tier:null,owner:false}}));
      if(form)form.hidden=false;
      if(signed)signed.hidden=true;
      open.textContent="Mon compte";
@@ -302,7 +310,7 @@
  const startCheckout=async plan=>{
    if(!salesOpen){planMessage("L'abonnement Premium sera bientôt disponible.");return;}
    if(!session){message("Connecte-toi ou crée un compte ci-dessus pour choisir ton abonnement.");const email=document.getElementById("accountEmail");email?.scrollIntoView({block:"center"});email?.focus();return;}
-   if(premiumActiveState){planMessage("Tu as déjà Premium : aucun second abonnement n'est nécessaire.");return;}
+   if(premiumActiveState){planMessage(plan==="coach_monthly"||plan==="elite_monthly"?"Tu as déjà un abonnement : pour changer d'offre, ouvre « Gérer mon abonnement ».":"Tu as déjà Premium : aucun second abonnement n'est nécessaire.");return;}
    if(subscriptionState.paymentIssue){planMessage("Un abonnement est à régulariser : utilise « Gérer mon abonnement » ci-dessus.");return;}
    const trial=plan==="monthly_flex"&&trialAvailable();
    if(plan==="monthly_commit"&&!confirm("Engagement de 12 mois : 14,99 € par mois, soit 179,88 € au total. La résiliation n'est pas possible avant la fin. Continuer ?"))return;
@@ -323,9 +331,10 @@
  if(!salesOpen){
    const soon=document.createElement?.("button"),groups=document.querySelector?.(".subscription-preview .offer-groups");
    if(soon&&groups){soon.type="button";soon.className="btn primary sales-soon";soon.disabled=true;soon.textContent="Bientôt disponible";groups.replaceWith(soon);
-     const look=document.createElement("button");look.type="button";look.className="btn ghost sales-soon";look.textContent="Voir l’aperçu Premium";look.onclick=showPreview;soon.after?.(look);}
+     const look=document.createElement("button");look.type="button";look.className="btn ghost sales-soon";look.textContent="Voir les abonnements";look.onclick=showPreview;soon.after?.(look);}
+   document.querySelectorAll?.("[data-tier-cta]").forEach(slot=>{const b=document.createElement("button");b.type="button";b.className="btn primary sales-soon";b.disabled=true;b.textContent="Bientôt disponible";slot.replaceChildren(b);});
    const note=document.querySelector?.(".subscription-preview > .subscription-note");
-   if(note)note.textContent="L'abonnement Premium n'est pas encore ouvert à la vente.";
+   if(note)note.textContent="Les abonnements ne sont pas encore ouverts à la vente.";
  }
  document.querySelectorAll("[data-plan]").forEach(button=>button.addEventListener("click",()=>startCheckout(button.dataset.plan)));
  document.getElementById("accountDelete")?.addEventListener("click",async()=>{
@@ -381,7 +390,7 @@
    if(error)throw error;
  };
  // Annonce de l'essai seulement si le serveur de paiement sait l'appliquer.
- if(cfg.workerUrl&&typeof fetch==="function")Promise.resolve(fetch(cfg.workerUrl.replace(/\/$/,"")+"/api/offers")).then(res=>res.ok?res.json():null).then(data=>{trialDays=data?.trialDays===7?7:0;decorateOffers();}).catch(()=>{});
+ if(cfg.workerUrl&&typeof fetch==="function")Promise.resolve(fetch(cfg.workerUrl.replace(/\/$/,"")+"/api/offers")).then(res=>res.ok?res.json():null).then(data=>{trialDays=data?.trialDays===7?7:0;offersInfo=data;decorateOffers();decorateFounders();}).catch(()=>{});
  document.getElementById("trialStart")?.addEventListener("click",()=>startCheckout("monthly_flex"));
  // Boutons « Découvrir Premium » et « Signaler une erreur » placés dans les pages.
  document.addEventListener("click",e=>{
@@ -393,7 +402,7 @@
    if(text&&report.dataset.about)text.value="[À propos de : "+report.dataset.about+"] ";
    document.getElementById("reportOpen")?.click();
  });
- window.Maths2Account={openOffers,decorateOffers,savePreferences,report:(category,text)=>callWorker("/api/feedback",{category,rating:3,message:text}),get email(){return session?.user?.email||""},get isPremium(){return premiumActiveState===true},get accessToken(){return session?.access_token||null},sync:syncProgress,scheduleSync:()=>{clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncProgress(),1800)},checkout:async plan=>callWorker("/api/checkout",{plan})};
+ window.Maths2Account={openOffers,decorateOffers,savePreferences,report:(category,text)=>callWorker("/api/feedback",{category,rating:3,message:text}),get email(){return session?.user?.email||""},get isPremium(){return premiumActiveState===true},get tier(){return tierState},get isOwner(){return ownerState===true},hasTier:min=>premiumActiveState===true&&!!PL()&&PL().atLeast(tierState||"premium",min),call:(path,body)=>callWorker(path,body),get userId(){return session?.user?.id||""},get accessToken(){return session?.access_token||null},sync:syncProgress,scheduleSync:()=>{clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncProgress(),1800)},checkout:async plan=>callWorker("/api/checkout",{plan})};
  if(ready()){
    client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
    client.auth.onAuthStateChange((event,s)=>{

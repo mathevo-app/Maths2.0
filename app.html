@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="brevet.css?v=20261213-b1">
   <link rel="stylesheet" href="devices.css?v=20261216-a1">
   <link rel="stylesheet" href="visio.css?v=20261216-c1">
+  <link rel="stylesheet" href="coaching.css?v=20261218-c2">
   <link rel="stylesheet" href="exercise-pages.css?v=20261218-b1">
   <script>window.MATHS4_AI_ENDPOINT="https://shiny-credit-68ac.mathevoapp.workers.dev/api/tutor";</script>
   <script>
@@ -90,7 +91,8 @@ window.__mathJaxReady = new Promise(resolve => {
       <button class="nav-link" data-view="tutor"><span>✳</span> Tuteur IA</button>
       <button class="nav-link" data-view="visio"><span>◉</span> Cours en visio</button>
       <button class="nav-link" data-view="progress"><span>▥</span> Ma progression</button>
-      <button class="nav-link nav-premium" data-view="premium"><span>✦</span> Aperçu Premium</button>
+      <button class="nav-link nav-coach" data-view="coach"><span>◈</span> Coaching</button>
+      <button class="nav-link nav-premium" data-view="premium"><span>✦</span> Abonnements</button>
     </nav>
     <div class="sidebar-bottom">
       <button type="button" class="report-link" id="reportOpen"><span aria-hidden="true">⚑</span> Signaler une erreur</button>
@@ -116,7 +118,11 @@ window.__mathJaxReady = new Promise(resolve => {
         <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="math-symbol">∫</div><span class="float f1">lim</span><span class="float f2">∇</span><span class="float f3">∑</span><span class="float f4">π</span></div>
       </div>
       <section id="brevetHome" class="brevet-home" hidden aria-label="Accueil de 3ème"></section>
-      <button type="button" class="premium-teaser" data-go="premium"><span class="premium-teaser-spark" aria-hidden="true">✦</span><span><b>Découvre MathEvo Premium en avant-première</b><small>Tuteur IA, démonstrations relues, examens blancs : bientôt disponible.</small></span><i aria-hidden="true">→</i></button>
+      <div class="plan-teasers" id="planTeasers" role="group" aria-label="Les abonnements MathEvo">
+        <button type="button" class="plan-teaser t-premium" data-go="premium" data-plan-focus="premium"><span class="pt-spark" aria-hidden="true">✦</span><span class="pt-body"><b>MathEvo Premium</b><small>Tuteur IA, démonstrations relues, examens blancs</small><span class="pt-meta"><em class="pt-price">dès 14,99 € / mois</em><em class="pt-founder" data-founder="premium">Les 10 premiers clients : −80 %</em></span></span><i aria-hidden="true">→</i></button>
+        <button type="button" class="plan-teaser t-coach" data-go="premium" data-plan-focus="coach"><span class="pt-spark" aria-hidden="true">✧</span><span class="pt-body"><b>MathEvo Coach</b><small>Un plan sur mesure et Fabien à portée de question</small><span class="pt-meta"><em class="pt-price">39,99 € / mois</em><em class="pt-founder" data-founder="coach">Les 10 premiers clients : −80 %</em></span></span><i aria-hidden="true">→</i></button>
+        <button type="button" class="plan-teaser t-elite" data-go="premium" data-plan-focus="elite"><span class="pt-spark" aria-hidden="true">♛</span><span class="pt-body"><b>MathEvo Élite</b><small>Tout MathEvo, avec Fabien à tes côtés</small><span class="pt-meta"><em class="pt-price">80 € / mois</em><em class="pt-founder" data-founder="elite">Les 10 premiers clients : −80 %</em></span></span><i aria-hidden="true">→</i></button>
+      </div>
       <div class="section-heading"><div><div class="eyebrow">TON TABLEAU DE BORD</div><h2>Où tu en es</h2></div><span class="subtle" id="todayLabel"></span></div>
       <div class="summary-grid" id="homeSummary"></div>
       <div class="home-grid">
@@ -213,6 +219,7 @@ window.__mathJaxReady = new Promise(resolve => {
     <section class="view" id="view-visio" aria-label="Cours en visio"></section>
 
     <section class="view" id="view-premium"><div id="premiumRoot" class="pv"></div></section>
+    <section class="view" id="view-coach" aria-label="Coaching"><div id="coachRoot" class="cc"></div></section>
 
     <section class="view" id="view-settings">
       <div class="page-intro"><div class="eyebrow">TON ESPACE</div><h1>Paramètres</h1><p>Apparence, langue, compte et données. Chaque changement s’applique immédiatement.</p></div>
@@ -310,14 +317,26 @@ window.__mathJaxReady = new Promise(resolve => {
           <span class="subscription-current">Inclus pour tous</span>
         </article>
         <article class="subscription-card premium">
-          <span class="subscription-kicker">OFFRE PREMIUM</span><h4>Premium</h4><div class="subscription-price"><small>dès</small> 14,99 € <small>/ mois</small></div>
+          <span class="subscription-kicker">OFFRE PREMIUM</span><h4>Premium</h4><span class="founder-badge" data-founder="premium">Les 10 premiers clients : −80 %</span><div class="subscription-price"><small>dès</small> 14,99 € <small>/ mois</small></div>
           <ul><li>Tout le contenu gratuit</li><li>Tuteur IA guidé</li><li>Exercices avancés avec corrections</li><li>MathEvo Proof : analyse ligne par ligne d’une démonstration (bêta)</li><li>Examens blancs et colles préparés avec l’IA (bêta)</li><li>Correction de sujets PDF et de copies photographiées par l’IA</li></ul><p class="subscription-note">Les fonctions IA dépendent de la disponibilité du service et peuvent se tromper.</p>
           <div class="trial-banner" id="trialBanner" hidden><b>✨ 7 jours gratuits</b><p>Sur le mensuel sans engagement, puis 16,99 € par mois. La carte est demandée ; résilie avant la fin de l’essai pour ne rien payer.</p><button class="btn primary" type="button" id="trialStart">Commencer mon essai gratuit</button></div>
           <p class="plan-note" id="planNote" role="status" hidden></p>
           <div class="offer-groups"><details class="offer-group" name="offer"><summary><b>Sans engagement</b><small>Tu restes libre</small></summary><div class="offer-body"><div class="plan-list"><button class="btn secondary plan-btn" type="button" data-plan="monthly_flex" disabled><b>Mensuel sans engagement · 16,99 €/mois</b><small>Résiliable à tout moment</small></button><button class="btn secondary plan-btn" type="button" data-plan="annual_flex" disabled><b>Annuel sans engagement · 144,99 €</b><small>Un an d’accès, sans reconduction</small></button></div></div></details><details class="offer-group" name="offer"><summary><b>Avec engagement</b><small>Prix réduit</small></summary><div class="offer-body"><div class="plan-list"><button class="btn primary plan-btn" type="button" data-plan="monthly_commit" disabled><b>Mensuel avec engagement · 14,99 €/mois</b><small>12 mois minimum, soit 179,88 € au total</small></button><button class="btn primary plan-btn" type="button" data-plan="annual_commit" disabled><b>Annuel avec engagement · 125,99 €/an</b><small>Reconduit chaque année jusqu’à résiliation</small></button></div></div></details></div>
         </article>
+        <article class="subscription-card tier-coach" data-tier-card="coach">
+          <span class="subscription-kicker">OFFRE COACH</span><h4>MathEvo Coach</h4><div class="subscription-price">39,99 € <small>/ mois</small></div>
+          <span class="founder-badge" data-founder="coach">Les 10 premiers clients : −80 %</span>
+          <ul><li>Tout MathEvo Premium</li><li>Plan de travail sur mesure, ajusté chaque semaine</li><li>5 questions par mois à Fabien, réponse sous 48 h</li><li>Bacs blancs chronométrés avec correction détaillée</li><li>Replays de toutes les séances en direct</li><li>Espace parents : un lien de suivi, sans mot de passe</li></ul>
+          <div class="tier-cta" data-tier-cta="coach"><button class="btn primary plan-btn" type="button" data-plan="coach_monthly" disabled><b>Choisir Coach</b><small>39,99 € par mois · sans engagement</small></button></div>
+        </article>
+        <article class="subscription-card tier-elite" data-tier-card="elite">
+          <span class="subscription-kicker">OFFRE ÉLITE</span><h4>MathEvo Élite</h4><div class="subscription-price">80 € <small>/ mois</small></div>
+          <span class="founder-badge" data-founder="elite">Les 10 premiers clients : −80 %</span>
+          <ul><li>Tout MathEvo Coach</li><li>Bilan mensuel de 30 min en visio avec Fabien</li><li>15 questions par mois, réponse sous 24 h</li><li>Séances en direct, avec inscription et replays</li><li>1 copie de bac blanc corrigée par Fabien chaque mois</li><li>Bilan du coach envoyé à tes parents</li><li>Garantie progression (sous conditions)</li></ul>
+          <div class="tier-cta" data-tier-cta="elite"><button class="btn primary plan-btn" type="button" data-plan="elite_monthly" disabled><b>Choisir Élite</b><small>80 € par mois · sans engagement</small></button></div>
+        </article>
       </div>
-      <p class="subscription-note">Quatre formules au choix. Connecte-toi à ton compte pour accéder au paiement sécurisé par Stripe.</p>
+      <p class="subscription-note">Premium se choisit en quatre formules ; Coach et Élite sont mensuels, sans engagement. Connecte-toi à ton compte pour accéder au paiement sécurisé par Stripe.</p>
     </div>
     <div class="account-feedback">
       <div class="eyebrow">BÊTA TEST</div><b>Donner un retour sur MathEvo</b>
@@ -384,13 +403,16 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="content-i18n/de.js?v=20261204-t3"></script>
   <script defer src="content-i18n/it.js?v=20261204-t3"></script>
   <script defer src="content-i18n.js?v=20261207-n1"></script>
-  <script defer src="premium-preview.js?v=20261217-a2"></script>
-  <script defer src="app.js?v=20261218-a1"></script>
+  <script defer src="plans.js?v=20261218-c1"></script>
+  <script defer src="premium-preview.js?v=20261218-c1"></script>
+  <script defer src="app.js?v=20261218-c1"></script>
   <script defer src="onboarding.js?v=20261213-b1"></script>
-  <script defer src="account.js?v=20261217-a2"></script>
+  <script defer src="account.js?v=20261218-c2"></script>
   <script defer src="transitions.js?v=20261211-a1"></script>
   <script defer src="devices.js?v=20261216-b1"></script>
   <script defer src="visio.js?v=20261216-c1"></script>
+  <script defer src="coaching-content.js?v=20261218-c1"></script>
+  <script defer src="coaching.js?v=20261218-c1"></script>
   <script defer src="settings.js?v=20261216-a1"></script>
   <script defer src="brevet.js?v=20261213-b1"></script>
   <script defer src="math-bg.js?v=20261218-a1"></script>

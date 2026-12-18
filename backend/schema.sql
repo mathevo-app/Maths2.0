@@ -41,3 +41,57 @@ create table if not exists public.beta_feedback (
 );
 alter table public.beta_feedback enable row level security;
 -- Les retours sont insérés par le Worker avec la clé service role, jamais depuis le navigateur.
+
+-- ===== Coaching MathEvo Coach / Élite (ajout du 18 déc. 2026) =====
+-- Tout passe par le Worker (clé service role) : aucune règle de lecture n'est ouverte au navigateur.
+-- Un fil = une question, une demande de bilan, une copie à corriger ou une demande de garantie.
+create table if not exists public.coach_threads (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  user_email text,
+  kind text not null check (kind in ('question','bilan','copie','garantie')),
+  title text not null,
+  payload jsonb not null default '{}'::jsonb,
+  status text not null default 'open' check (status in ('open','done')),
+  reply text,
+  reply_payload jsonb,
+  created_at timestamptz not null default now(),
+  replied_at timestamptz
+);
+create index if not exists coach_threads_user_idx on public.coach_threads (user_id, created_at desc);
+create index if not exists coach_threads_open_idx on public.coach_threads (status, created_at);
+alter table public.coach_threads enable row level security;
+
+-- Séances en direct (créées par Fabien depuis l'espace propriétaire de l'application).
+create table if not exists public.coach_live_sessions (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  description text,
+  starts_at timestamptz not null,
+  duration_min integer not null default 60,
+  level text,
+  join_url text,
+  replay_url text,
+  created_at timestamptz not null default now()
+);
+alter table public.coach_live_sessions enable row level security;
+create table if not exists public.coach_live_registrations (
+  session_id uuid not null references public.coach_live_sessions(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (session_id, user_id)
+);
+alter table public.coach_live_registrations enable row level security;
+
+-- Lien de suivi pour les parents : un jeton secret, révocable, qui donne accès à un résumé (jamais au compte).
+create table if not exists public.parent_links (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  token text not null unique,
+  parent_email text,
+  weekly boolean not null default false,
+  snapshot jsonb,
+  snapshot_at timestamptz,
+  last_sent_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.parent_links enable row level security;

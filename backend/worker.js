@@ -5,6 +5,10 @@
    STRIPE_PRICE_MONTHLY (14,99 €, engagement 12 mois), STRIPE_PRICE_MONTHLY_FLEX (16,99 €, sans engagement),
    STRIPE_PRICE_ANNUAL (125,99 €/an, reconduit), STRIPE_PRICE_ANNUAL_FLEX (144,99 €, un an sans reconduction),
    TUTOR_INTERNAL_SECRET, APP_URL, ALLOWED_ORIGIN.
+   Nouveaux paliers : STRIPE_PRICE_COACH_MONTHLY (39,99 €/mois) et STRIPE_PRICE_ELITE_MONTHLY (80 €/mois), sans engagement.
+   Offre « 10 premiers clients à -80 % » : STRIPE_COUPON_PREMIUM, STRIPE_COUPON_COACH, STRIPE_COUPON_ELITE (identifiants de coupons Stripe
+   à 80 % avec « max_redemptions » = 10). Un coupon absent ou épuisé n'est simplement pas appliqué.
+   Tâche cron (hebdomadaire) : e-mail aux parents, voir weeklyParentEmails.
    Facultatif : OWNER_USER_IDS (UID Supabase du propriétaire, séparés par des virgules : Premium sans abonnement).
    Facultatif : RESEND_API_KEY (secret) et REPORT_EMAIL, pour recevoir un e-mail à chaque signalement.
    ALLOW_TEST_MODE="true" uniquement pendant les essais : sans elle, une clé Stripe de test n'accorde rien.
@@ -20,7 +24,30 @@ const GRACE_MS=3*86400000;
 // Les cartes de test sont publiques : en mode test, personne n'obtient Premium sauf autorisation explicite.
 const testBlocked=env=>/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY||"")&&env.ALLOW_TEST_MODE!=="true";
 // Formule choisie dans l'application → variable contenant son tarif Stripe.
-const PLANS={monthly_flex:"STRIPE_PRICE_MONTHLY_FLEX",monthly_commit:"STRIPE_PRICE_MONTHLY",annual_flex:"STRIPE_PRICE_ANNUAL_FLEX",annual_commit:"STRIPE_PRICE_ANNUAL"};
+const PLANS={monthly_flex:"STRIPE_PRICE_MONTHLY_FLEX",monthly_commit:"STRIPE_PRICE_MONTHLY",annual_flex:"STRIPE_PRICE_ANNUAL_FLEX",annual_commit:"STRIPE_PRICE_ANNUAL",coach_monthly:"STRIPE_PRICE_COACH_MONTHLY",elite_monthly:"STRIPE_PRICE_ELITE_MONTHLY"};
+// Paliers : Premium (14,99 €), Coach (39,99 €) et Élite (80 €). Un palier plus haut inclut tout ce que donnent les précédents.
+const TIER_RANK={premium:1,coach:2,elite:3};
+const tierOfPlan=plan=>plan==="coach_monthly"?"coach":plan==="elite_monthly"?"elite":"premium";
+const tierOfPrice=(env,priceId)=>priceId&&priceId===env.STRIPE_PRICE_ELITE_MONTHLY?"elite":priceId&&priceId===env.STRIPE_PRICE_COACH_MONTHLY?"coach":"premium";
+const atLeast=(tier,min)=>(TIER_RANK[tier]||0)>=TIER_RANK[min];
+// Offre de lancement : un coupon Stripe par palier (limité à 10 utilisations dans Stripe), -80 % pour les 10 premiers clients.
+const FOUNDER_COUPONS={premium:"STRIPE_COUPON_PREMIUM",coach:"STRIPE_COUPON_COACH",elite:"STRIPE_COUPON_ELITE"};
+const FOUNDER_PLACES=10;
+const couponCache=new Map();
+// Places restantes sur le coupon d'un palier : null si le coupon n'existe pas ou n'est plus valable.
+async function founderLeft(env,tier){
+ const id=env[FOUNDER_COUPONS[tier]];
+ if(!id)return null;
+ const hit=couponCache.get(id);if(hit&&Date.now()-hit.at<60000)return hit.left;
+ let left=null;
+ try{
+  const r=await fetch("https://api.stripe.com/v1/coupons/"+encodeURIComponent(id),{headers:{Authorization:"Bearer "+env.STRIPE_SECRET_KEY}});
+  const c=await r.json().catch(()=>null);
+  if(r.ok&&c&&c.valid!==false){const max=Number(c.max_redemptions)||FOUNDER_PLACES;left=Math.max(0,max-(Number(c.times_redeemed)||0));if(!left)left=null;}
+ }catch(e){console.error("Lecture du coupon impossible :",e);}
+ couponCache.set(id,{at:Date.now(),left});
+ return left;
+}
 const COMMITMENT_MONTHS=12;
 // Essai gratuit : une seule formule, sans engagement, et seulement pour un premier abonnement.
 const TRIAL_DAYS=7,TRIAL_PLAN="monthly_flex";
@@ -161,7 +188,211 @@ async function notifyReport(env,category,message){
   if(!r.ok)console.error("Alerte de signalement refusée (HTTP "+r.status+").");
  }catch(e){console.error("Alerte de signalement impossible :",e);}
 }
+// ===== Coaching (Coach et Élite) et espace parents =====
+// Ce que chaque palier permet, par mois civil. Les valeurs sont reprises telles quelles dans l'application.
+const COACH_RULES={
+ question:{min:"coach",limit:{coach:5,elite:15},max:8000,label:"questions"},
+ bilan:{min:"elite",limit:{elite:1},max:8000,label:"bilans"},
+ copie:{min:"elite",limit:{elite:1},max:1500000,label:"copies"},
+ garantie:{min:"elite",limit:{elite:1},max:8000,label:"demandes de garantie",open:true}
+};
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const monthStart=()=>{const d=new Date();return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)).toISOString();};
+const httpsUrl=v=>{try{const u=new URL(String(v||""));return u.protocol==="https:"?u.toString():"";}catch{return "";}};
+const clip=(v,n)=>String(v??"").trim().slice(0,n);
+async function readJsonMax(request,max){
+ const text=await readText(request,max);
+ try{const data=JSON.parse(text);return data&&typeof data==="object"?data:{};}catch{return {};}
+}
+async function tierOf(env,userId){
+ if(isOwner(env,userId))return "elite";
+ const row=await subscriptionRow(env,userId);
+ return entitled(env,row)?tierOfPrice(env,row.price_id):null;
+}
+// E-mails facultatifs (Resend) : un échec n'interrompt jamais l'action de l'élève.
+async function sendMail(env,to,subject,text){
+ if(!env.RESEND_API_KEY||!to)return false;
+ try{
+  const r=await fetch("https://api.resend.com/emails",{method:"POST",signal:AbortSignal.timeout(5000),headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:"MathEvo <onboarding@resend.dev>",to:[to],subject,text})});
+  return r.ok;
+ }catch(e){console.error("E-mail impossible :",e);return false;}
+}
+// Résumé de progression transmis par l'élève : chaque champ est borné, rien d'autre n'est conservé.
+function cleanSnapshot(raw){
+ const s=raw&&typeof raw==="object"?raw:{};
+ const num=(v,max=100000)=>Number.isFinite(Number(v))?Math.max(0,Math.min(max,Math.round(Number(v)))):0;
+ const list=(v,n,len)=>Array.isArray(v)?v.slice(0,n).map(x=>clip(x,len)).filter(Boolean):[];
+ return{
+  firstName:clip(s.firstName,40),level:clip(s.level,30),streak:num(s.streak,3650),sessions:num(s.sessions),solvedTotal:num(s.solvedTotal),solvedWeek:num(s.solvedWeek,5000),
+  masteryPct:num(s.masteryPct,100),planPct:s.planPct==null?null:num(s.planPct,100),goalDate:/^\d{4}-\d{2}-\d{2}$/.test(String(s.goalDate||""))?s.goalDate:"",
+  strong:list(s.strong,6,60),fragile:list(s.fragile,6,60),
+  bacs:Array.isArray(s.bacs)?s.bacs.slice(0,4).map(b=>({title:clip(b?.title,80),score:Math.max(0,Math.min(20,Math.round(Number(b?.score)*10)/10||0)),date:clip(b?.date,10)})):[],
+  generatedAt:new Date().toISOString()
+ };
+}
+function parentMailText(link,snap,note){
+ const name=snap?.firstName||"votre enfant";
+ const lines=["Bonjour,","","Voici le point MathEvo de "+name+" :"];
+ if(snap){lines.push("- "+snap.streak+" jour(s) de suite d'activité, "+snap.solvedWeek+" exercice(s) cette semaine","- Maîtrise des notions du niveau : "+snap.masteryPct+" %");if(snap.planPct!=null)lines.push("- Plan de travail réalisé : "+snap.planPct+" %");if(snap.fragile?.length)lines.push("- À consolider : "+snap.fragile.join(", "));}
+ if(note)lines.push("","Mot du coach : "+note);
+ lines.push("","Le détail, sans mot de passe : "+link,"","Ce lien est secret : "+name+" peut le désactiver à tout moment depuis l'application.");
+ return lines.join("\n");
+}
+async function parentSummary(request,env,url){
+ const ip=request.headers.get("CF-Connecting-IP")||"inconnue";
+ rateLimit("parent:"+ip,60);
+ const token=url.searchParams.get("t")||"";
+ if(!/^[0-9a-f]{48}$/.test(token))throw new PublicError("Lien invalide ou désactivé.",404);
+ const row=(await db(env,"parent_links?select=user_id,snapshot,snapshot_at&token=eq."+token))?.[0];
+ if(!row||!row.snapshot)throw new PublicError("Lien invalide ou désactivé, ou aucun résumé n'a encore été envoyé.",404);
+ const notes=await db(env,"coach_threads?select=reply_payload,replied_at&kind=eq.bilan&status=eq.done&order=replied_at.desc&limit=5&user_id=eq."+encodeURIComponent(row.user_id));
+ const note=(notes||[]).find(n=>n.reply_payload?.parentNote);
+ return json({snapshot:row.snapshot,snapshotAt:row.snapshot_at,coachNote:note?{text:clip(note.reply_payload.parentNote,1200),at:note.replied_at}:null},200,env);
+}
+// Envoi hebdomadaire aux parents qui l'ont demandé (déclencheur cron de Cloudflare, voir backend/README.md).
+async function weeklyParentEmails(env){
+ if(!env.RESEND_API_KEY)return;
+ const since=new Date(Date.now()-6*86400000).toISOString();
+ const rows=await db(env,"parent_links?select=user_id,token,parent_email,snapshot,last_sent_at&weekly=eq.true&parent_email=not.is.null&limit=200");
+ for(const row of rows||[]){
+  if(!row.snapshot||(row.last_sent_at&&row.last_sent_at>since))continue;
+  if(!await tierOf(env,row.user_id))continue;
+  const link=new URL(env.APP_URL).origin+"/parent.html?t="+row.token;
+  if(await sendMail(env,row.parent_email,"MathEvo : le point de la semaine",parentMailText(link,row.snapshot,null)))
+   await db(env,"parent_links?user_id=eq."+encodeURIComponent(row.user_id),{method:"PATCH",body:JSON.stringify({last_sent_at:new Date().toISOString()})});
+ }
+}
+async function coachRoutes(request,env,url){
+ const user=await userFromRequest(request,env);
+ rateLimit("coach:"+user.id,60);
+ const path=url.pathname,uid=encodeURIComponent(user.id);
+ const tier=await tierOf(env,user.id);
+ const owner=isOwner(env,user.id);
+ // ---- état complet de l'espace coaching ----
+ if(path==="/api/coach/state"){
+  if(!tier)return json({tier:null,threads:[],live:[],usage:{},limits:{}},200,env);
+  const since=monthStart();
+  const threads=await db(env,"coach_threads?select=id,kind,title,payload,status,reply,reply_payload,created_at,replied_at&order=created_at.desc&limit=60&user_id=eq."+uid);
+  const usage={};
+  for(const kind of Object.keys(COACH_RULES))usage[kind]=(threads||[]).filter(t=>t.kind===kind&&(COACH_RULES[kind].open?t.status==="open":t.created_at>=since)).length;
+  const limits={};for(const [kind,rule] of Object.entries(COACH_RULES))limits[kind]=rule.limit[tier]||0;
+  // Les photos d'une copie ne repartent pas vers l'élève : seul leur nombre est indiqué.
+  const light=(threads||[]).map(t=>({...t,payload:t.kind==="copie"?{...t.payload,photos:undefined,photoCount:(t.payload?.photos||[]).length}:t.payload}));
+  const from=new Date(Date.now()-60*86400000).toISOString();
+  const sessions=await db(env,"coach_live_sessions?select=*&order=starts_at.asc&starts_at=gte."+encodeURIComponent(from));
+  const regs=new Set((await db(env,"coach_live_registrations?select=session_id&user_id=eq."+uid)||[]).map(r=>r.session_id));
+  const now=Date.now();
+  const live=(sessions||[]).map(s=>{
+   const dur=Number(s.duration_min)||60,start=Date.parse(s.starts_at),end=start+dur*60000,registered=regs.has(s.id);
+   const joinable=atLeast(tier,"elite")&&registered&&now>=start-30*60000&&now<=end+60*60000;
+   return{id:s.id,title:s.title,description:s.description,startsAt:s.starts_at,durationMin:dur,level:s.level,registered,
+    joinUrl:joinable?s.join_url:null,replayUrl:atLeast(tier,"coach")&&now>end?s.replay_url:null,live:atLeast(tier,"elite")};
+  });
+  return json({tier,owner,threads:light,live,usage,limits},200,env);
+ }
+ // ---- création d'un fil ----
+ if(path==="/api/coach/thread"){
+  const body=await readJsonMax(request,1600000);
+  const rule=COACH_RULES[body.kind];
+  if(!rule)throw new PublicError("Demande inconnue.");
+  if(!tier||!atLeast(tier,rule.min))throw new PublicError("Ce service n'est pas inclus dans ton abonnement.",403);
+  const title=clip(body.title,120);
+  if(title.length<3)throw new PublicError("Donne un titre à ta demande.");
+  const payload=body.payload&&typeof body.payload==="object"?body.payload:{};
+  if(JSON.stringify(payload).length>rule.max)throw new PublicError("Demande trop volumineuse.",413);
+  const limit=rule.limit[tier]||0;
+  const existing=await db(env,"coach_threads?select=id,created_at,status&kind=eq."+body.kind+"&user_id=eq."+uid+(rule.open?"&status=eq.open":"&created_at=gte."+encodeURIComponent(monthStart())));
+  if(!owner&&(existing||[]).length>=limit)throw new PublicError(rule.open?"Une demande est déjà en cours d'examen.":"Tu as utilisé tes "+limit+" "+rule.label+" de ce mois-ci. Le compteur repart le 1er du mois.",429);
+  const row=(await db(env,"coach_threads",{method:"POST",body:JSON.stringify({user_id:user.id,user_email:user.email,kind:body.kind,title,payload})}))?.[0];
+  await notifyReport(env,"coaching : "+body.kind,title+"\n\n"+clip(JSON.stringify({...payload,photos:undefined}),1500));
+  return json({ok:true,id:row?.id},200,env);
+ }
+ // ---- inscription à une séance en direct ----
+ if(path==="/api/coach/live/register"){
+  if(!atLeast(tier,"elite"))throw new PublicError("Les séances en direct sont réservées à MathEvo Élite.",403);
+  const body=await readJson(request);
+  if(!UUID.test(String(body.sessionId||"")))throw new PublicError("Séance inconnue.");
+  const s=(await db(env,"coach_live_sessions?select=id,starts_at&id=eq."+body.sessionId))?.[0];
+  if(!s||Date.parse(s.starts_at)<Date.now())throw new PublicError("Cette séance n'est plus ouverte à l'inscription.");
+  if(body.cancel===true)await db(env,"coach_live_registrations?session_id=eq."+body.sessionId+"&user_id=eq."+uid,{method:"DELETE"});
+  else await db(env,"coach_live_registrations?on_conflict=session_id,user_id",{method:"POST",body:JSON.stringify({session_id:body.sessionId,user_id:user.id})});
+  return json({ok:true},200,env);
+ }
+ // ---- lien pour les parents ----
+ if(path==="/api/parent/link"){
+  if(!tier)throw new PublicError("L'espace parents est inclus dans MathEvo Coach et Élite.",403);
+  const body=await readJson(request),action=body.action||"status";
+  const current=(await db(env,"parent_links?select=token,parent_email,weekly,snapshot_at,last_sent_at&user_id=eq."+uid))?.[0];
+  const view=row=>row?{exists:true,token:row.token,email:row.parent_email||"",weekly:!!row.weekly,snapshotAt:row.snapshot_at,lastSentAt:row.last_sent_at}:{exists:false};
+  if(action==="status")return json(view(current),200,env);
+  if(action==="revoke"){await db(env,"parent_links?user_id=eq."+uid,{method:"DELETE"});return json({exists:false},200,env);}
+  const patch={};
+  if(body.snapshot)Object.assign(patch,{snapshot:cleanSnapshot(body.snapshot),snapshot_at:new Date().toISOString()});
+  if(typeof body.email==="string"){const e=body.email.trim();if(e&&!/^\S+@\S+\.\S+$/.test(e))throw new PublicError("Adresse e-mail du parent invalide.");patch.parent_email=e||null;}
+  if(typeof body.weekly==="boolean")patch.weekly=body.weekly;
+  if(action==="create"||!current){
+   const bytes=crypto.getRandomValues(new Uint8Array(24)),token=[...bytes].map(b=>b.toString(16).padStart(2,"0")).join("");
+   const row=(await db(env,"parent_links?on_conflict=user_id",{method:"POST",body:JSON.stringify({user_id:user.id,token,weekly:false,...patch})}))?.[0];
+   return json(view(row),200,env);
+  }
+  if(Object.keys(patch).length){const row=(await db(env,"parent_links?user_id=eq."+uid,{method:"PATCH",body:JSON.stringify(patch)}))?.[0];return json(view(row||current),200,env);}
+  return json(view(current),200,env);
+ }
+ if(path==="/api/parent/send"){
+  if(!tier)throw new PublicError("L'espace parents est inclus dans MathEvo Coach et Élite.",403);
+  rateLimit("parent-send:"+user.id,3);
+  const row=(await db(env,"parent_links?select=token,parent_email,snapshot&user_id=eq."+uid))?.[0];
+  if(!row?.parent_email)throw new PublicError("Indique d'abord l'adresse e-mail d'un parent.");
+  if(!env.RESEND_API_KEY)throw new PublicError("L'envoi d'e-mails n'est pas encore activé. Copie le lien et envoie-le toi-même.",503);
+  const notes=await db(env,"coach_threads?select=reply_payload&kind=eq.bilan&status=eq.done&order=replied_at.desc&limit=5&user_id=eq."+uid);
+  const note=(notes||[]).find(n=>n.reply_payload?.parentNote)?.reply_payload.parentNote;
+  const ok=await sendMail(env,row.parent_email,"MathEvo : le point de "+(row.snapshot?.firstName||"ton enfant"),parentMailText(new URL(env.APP_URL).origin+"/parent.html?t="+row.token,row.snapshot,note));
+  if(!ok)throw new PublicError("L'e-mail n'a pas pu être envoyé.",502);
+  await db(env,"parent_links?user_id=eq."+uid,{method:"PATCH",body:JSON.stringify({last_sent_at:new Date().toISOString()})});
+  return json({ok:true},200,env);
+ }
+ // ---- espace propriétaire (Fabien) ----
+ if(path.startsWith("/api/coach/admin/")){
+  if(!owner)throw new PublicError("Réservé au propriétaire.",403);
+  if(path==="/api/coach/admin/list"){
+   const threads=await db(env,"coach_threads?select=*&status=eq.open&order=created_at.asc&limit=40");
+   const sessions=await db(env,"coach_live_sessions?select=*&order=starts_at.desc&limit=20");
+   return json({threads,sessions},200,env);
+  }
+  if(path==="/api/coach/admin/reply"){
+   const body=await readJson(request);
+   if(!UUID.test(String(body.id||"")))throw new PublicError("Fil inconnu.");
+   const reply=clip(body.reply,4000);
+   if(reply.length<2)throw new PublicError("Écris une réponse.");
+   const rp=body.replyPayload&&typeof body.replyPayload==="object"?body.replyPayload:{};
+   if(JSON.stringify(rp).length>4000)throw new PublicError("Réponse trop longue.");
+   const row=(await db(env,"coach_threads?id=eq."+body.id,{method:"PATCH",body:JSON.stringify({status:"done",reply,reply_payload:rp,replied_at:new Date().toISOString()})}))?.[0];
+   if(!row)throw new PublicError("Fil introuvable.",404);
+   await sendMail(env,row.user_email,"MathEvo : Fabien t'a répondu","Ta demande « "+row.title+" » a une réponse. Ouvre MathEvo, rubrique Coaching, pour la lire.");
+   return json({ok:true},200,env);
+  }
+  if(path==="/api/coach/admin/live"){
+   const body=await readJson(request);
+   if(body.action==="delete"){if(!UUID.test(String(body.id||"")))throw new PublicError("Séance inconnue.");await db(env,"coach_live_sessions?id=eq."+body.id,{method:"DELETE"});return json({ok:true},200,env);}
+   const fields={title:clip(body.title,120),description:clip(body.description,600)||null,level:clip(body.level,30)||null,join_url:httpsUrl(body.joinUrl)||null,replay_url:httpsUrl(body.replayUrl)||null};
+   if(Number.isFinite(Date.parse(body.startsAt)))fields.starts_at=new Date(body.startsAt).toISOString();
+   if(Number.isFinite(Number(body.durationMin)))fields.duration_min=Math.max(10,Math.min(240,Math.round(Number(body.durationMin))));
+   if(body.action==="update"){
+    if(!UUID.test(String(body.id||"")))throw new PublicError("Séance inconnue.");
+    for(const k of Object.keys(fields))if(fields[k]===null||fields[k]===""||fields[k]===undefined)delete fields[k];
+    await db(env,"coach_live_sessions?id=eq."+body.id,{method:"PATCH",body:JSON.stringify(fields)});
+    return json({ok:true},200,env);
+   }
+   if(!fields.title||!fields.starts_at)throw new PublicError("Un titre et une date sont nécessaires.");
+   await db(env,"coach_live_sessions",{method:"POST",body:JSON.stringify(fields)});
+   return json({ok:true},200,env);
+  }
+ }
+ return json({error:"Route inconnue."},404,env);
+}
+
 export default {
+ async scheduled(event,env,ctx){ctx.waitUntil(weeklyParentEmails(env));},
  async fetch(request,env){
   if(request.method==="OPTIONS")return new Response(null,{headers:cors(env)});
   const url=new URL(request.url);
@@ -179,7 +410,12 @@ export default {
     return json({received:true},200,env);
    }
    // Offres en cours, sans donnée personnelle : l'application n'annonce l'essai que si ce serveur l'applique.
-   if(url.pathname==="/api/offers"&&request.method==="GET")return json({trialDays:testBlocked(env)||!env[PLANS[TRIAL_PLAN]]?0:TRIAL_DAYS},200,env);
+   if(url.pathname==="/api/offers"&&request.method==="GET"){
+    const founders={};
+    for(const tier of Object.keys(FOUNDER_COUPONS))founders[tier]=testBlocked(env)?null:await founderLeft(env,tier);
+    return json({trialDays:testBlocked(env)||!env[PLANS[TRIAL_PLAN]]?0:TRIAL_DAYS,founders,founderPlaces:FOUNDER_PLACES,available:{coach:!!env.STRIPE_PRICE_COACH_MONTHLY,elite:!!env.STRIPE_PRICE_ELITE_MONTHLY}},200,env);
+   }
+   if(url.pathname==="/api/parent/summary"&&request.method==="GET")return await parentSummary(request,env,url);
    if(url.pathname==="/api/checkout"&&request.method==="POST"){
     const user=await userFromRequest(request,env);
     rateLimit("checkout:"+user.id,5);
@@ -213,14 +449,18 @@ export default {
     for(const session of openSessions)await stripe(env,"checkout/sessions/"+encodeURIComponent(session.id)+"/expire",{});
     // La clé change après une expiration : sinon, revenir à une formule rendrait la page expirée.
     const key="mathevo-checkout-"+user.id+"-"+plan+"-"+Math.floor(Date.now()/600000)+(openSessions[0]?"-"+openSessions[0].id:"")+(trial?"-essai":"");
-    const s=await stripe(env,"checkout/sessions",{mode:"subscription",customer, "line_items[0][price]":priceId,"line_items[0][quantity]":"1",success_url:withQuery(env.APP_URL,"payment","success"),cancel_url:withQuery(env.APP_URL,"payment","cancelled"),client_reference_id:user.id,"metadata[supabase_user_id]":user.id,"metadata[plan]":plan,"subscription_data[metadata][supabase_user_id]":user.id,...(trial?{"metadata[trial]":"1","subscription_data[trial_period_days]":String(TRIAL_DAYS),"custom_text[submit][message]":"7 jours gratuits, puis 16,99 € par mois. Résilie depuis MathEvo avant la fin de l'essai pour ne rien payer."}:plan==="monthly_commit"?{"custom_text[submit][message]":"Engagement de 12 mois : 14,99 € par mois, sans résiliation possible avant la fin."}:plan==="annual_flex"?{"custom_text[submit][message]":"Un an d'accès, sans reconduction."}:{})},key);
+    // Offre de lancement : le coupon du palier est appliqué tant qu'il reste des places (Stripe refuse au-delà de 10).
+    const couponLeft=await founderLeft(env,tierOfPlan(plan));
+    const discount=couponLeft?{"discounts[0][coupon]":env[FOUNDER_COUPONS[tierOfPlan(plan)]],"metadata[founder]":"1"}:{};
+    const s=await stripe(env,"checkout/sessions",{mode:"subscription",customer,...discount, "line_items[0][price]":priceId,"line_items[0][quantity]":"1",success_url:withQuery(env.APP_URL,"payment","success"),cancel_url:withQuery(env.APP_URL,"payment","cancelled"),client_reference_id:user.id,"metadata[supabase_user_id]":user.id,"metadata[plan]":plan,"subscription_data[metadata][supabase_user_id]":user.id,...(trial?{"metadata[trial]":"1","subscription_data[trial_period_days]":String(TRIAL_DAYS),"custom_text[submit][message]":"7 jours gratuits, puis 16,99 € par mois. Résilie depuis MathEvo avant la fin de l'essai pour ne rien payer."}:plan==="monthly_commit"?{"custom_text[submit][message]":"Engagement de 12 mois : 14,99 € par mois, sans résiliation possible avant la fin."}:plan==="annual_flex"?{"custom_text[submit][message]":"Un an d'accès, sans reconduction."}:{})},key);
     return json({url:s.url,trialDays:trial?TRIAL_DAYS:0},200,env);
    }
    if(url.pathname==="/api/subscription"&&request.method==="POST"){
     const user=await userFromRequest(request,env);
     const row=await subscriptionRow(env,user.id);
     const owner=isOwner(env,user.id);
-    return json({active:owner||entitled(env,row),status:owner?"active":row?.status||"inactive",currentPeriodEnd:row?.current_period_end||null,manageable:!!row?.stripe_customer_id,trialEligible:!row?.stripe_subscription_id},200,env);
+    const active=owner||entitled(env,row);
+    return json({active,tier:owner?"elite":active?tierOfPrice(env,row?.price_id):null,owner,status:owner?"active":row?.status||"inactive",currentPeriodEnd:row?.current_period_end||null,manageable:!!row?.stripe_customer_id,trialEligible:!row?.stripe_subscription_id},200,env);
    }
    if(url.pathname==="/api/ai-entitlement"&&request.method==="POST"){
     const user=await userFromRequest(request,env);
@@ -264,7 +504,7 @@ export default {
       if(!r.ok)throw new Error("Arrêt de l'abonnement impossible (HTTP "+r.status+").");
      }
     }
-    for(const table of ["beta_feedback","ai_message_usage","user_progress","user_subscriptions"])await db(env,table+"?user_id=eq."+id,{method:"DELETE"});
+    for(const table of ["beta_feedback","ai_message_usage","coach_threads","coach_live_registrations","parent_links","user_progress","user_subscriptions"])await db(env,table+"?user_id=eq."+id,{method:"DELETE"});
     const gone=await fetch(env.SUPABASE_URL+"/auth/v1/admin/users/"+id,{method:"DELETE",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY}});
     if(!gone.ok)throw new Error("Suppression du compte impossible (HTTP "+gone.status+").");
     return json({deleted:true},200,env);
@@ -292,6 +532,7 @@ export default {
     if(quota[1]==="release")return json({ok:true},200,env);
     return json({allowed:Number.isInteger(count),messagesUsed:count,remaining:Number.isInteger(count)?Math.max(0,FREE_MESSAGES-count):0},200,env);
    }
+   if(url.pathname.startsWith("/api/coach/")||url.pathname.startsWith("/api/parent/"))return await coachRoutes(request,env,url);
    return json({error:"Route inconnue."},404,env);
   }catch(e){
    if(e instanceof PublicError)return json({error:e.message},e.status,env);

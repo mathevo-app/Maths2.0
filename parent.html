@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Le point MathEvo</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#f1f4ff;background:radial-gradient(1000px 520px at 80% -10%,#26307a,transparent 60%),radial-gradient(800px 480px at 0% 10%,#0f4a63,transparent 55%),#0b1020;padding:28px 16px 60px}
+main{max-width:720px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+.brand span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#8f7bff,#52c7ff);color:#10133a}
+.hero{padding:26px 24px;border-radius:26px;border:1px solid rgba(148,163,220,.25);background:linear-gradient(135deg,rgba(111,92,255,.3),rgba(40,190,230,.16) 55%,rgba(255,110,170,.14))}
+.hero small{letter-spacing:1.4px;color:#c9c0ff;font-weight:700;font-size:11px}
+.hero h1{margin:8px 0 6px;font-size:clamp(26px,6vw,38px);line-height:1.1}
+.hero p{margin:0;color:#c9d2ea;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.stat{padding:16px;border-radius:18px;border:1px solid rgba(148,163,220,.22);background:rgba(255,255,255,.05)}
+.stat b{display:block;font-size:30px;letter-spacing:-.5px}
+.stat span{font-size:12.5px;color:#aab6d6}
+.card{padding:18px 20px;border-radius:20px;border:1px solid rgba(148,163,220,.22);background:rgba(255,255,255,.04);margin:0 0 12px}
+.card h2{margin:0 0 8px;font-size:15px}
+.card ul{margin:0;padding-left:20px;line-height:1.8;color:#dbe3fb;font-size:14px}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6f5cff,#22b8e0,#4fe3c1)}
+.coach{border-color:rgba(255,214,120,.5);background:linear-gradient(160deg,rgba(255,190,90,.14),rgba(255,92,141,.07))}
+.coach h2{color:#ffdc94}
+.muted{color:#94a2bd;font-size:12.5px;line-height:1.6}
+.err{padding:22px;border-radius:18px;border:1px solid rgba(255,141,158,.5);background:rgba(255,92,122,.1);color:#ffc0c9}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span>M</span> MathEvo</div>
+  <div id="out"><p class="muted">Chargement…</p></div>
+</main>
+<script src="config.js"></script>
+<script>
+(async function () {
+  var out = document.getElementById("out");
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var token = new URLSearchParams(location.search).get("t") || "";
+  var base = (window.MATHS2_CONFIG && window.MATHS2_CONFIG.workerUrl || "").replace(/\/$/, "");
+  function fail(msg) { out.innerHTML = '<div class="err">' + esc(msg) + "</div>"; }
+  if (!token || !base) { fail("Ce lien n'est pas valide."); return; }
+  try {
+    var res = await fetch(base + "/api/parent/summary?t=" + encodeURIComponent(token), { referrerPolicy: "no-referrer" });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) { fail(data.error || "Ce lien n'est plus valable."); return; }
+    var s = data.snapshot || {}, name = s.firstName || "Ton enfant";
+    var upd = data.snapshotAt ? new Date(data.snapshotAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "";
+    var html = '<section class="hero"><small>LE POINT DE LA SEMAINE</small><h1>' + esc(name) + " travaille ses maths</h1><p>" + (s.level ? esc(s.level) + " · " : "") + (upd ? "mis à jour le " + esc(upd) : "") + "</p></section>" +
+      '<div class="grid"><div class="stat"><b>' + (s.streak || 0) + '</b><span>jour(s) de suite</span></div><div class="stat"><b>' + (s.solvedWeek || 0) + '</b><span>exercice(s) cette semaine</span></div><div class="stat"><b>' + (s.masteryPct || 0) + '%</b><span>des notions maîtrisées</span></div>' +
+      (s.planPct == null ? "" : '<div class="stat"><b>' + s.planPct + '%</b><span>du plan de travail réalisé</span></div>') + "</div>";
+    if (s.goalDate) html += '<div class="card"><h2>Prochaine échéance</h2><p style="margin:0">Examen le ' + esc(new Date(s.goalDate).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })) + ".</p></div>";
+    if ((s.strong || []).length) html += '<div class="card"><h2>Ce qui est bien en place</h2><ul>' + s.strong.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>";
+    if ((s.fragile || []).length) html += '<div class="card"><h2>À consolider</h2><ul>' + s.fragile.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>";
+    if ((s.bacs || []).length) html += '<div class="card"><h2>Bacs blancs</h2><ul>' + s.bacs.map(function (b) { return "<li>" + esc(b.title) + " : <b>" + esc(String(b.score).replace(".", ",")) + " / 20</b> <span class=\"muted\">(" + esc(b.date) + ")</span></li>"; }).join("") + "</ul></div>";
+    if (data.coachNote) html += '<div class="card coach"><h2>Le mot de Fabien</h2><p style="margin:0;line-height:1.65;white-space:pre-wrap">' + esc(data.coachNote.text) + "</p></div>";
+    html += '<p class="muted">Ce résumé est partagé volontairement par l’élève. Il ne donne accès ni à son compte, ni à ses copies. L’élève peut désactiver ce lien à tout moment depuis MathEvo.</p>';
+    out.innerHTML = html;
+  } catch (e) { fail("Le service ne répond pas pour le moment. Réessaie dans quelques minutes."); }
+})();
+</script>
+</body>
+</html>

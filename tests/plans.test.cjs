@@ -106,7 +106,7 @@ test("suppression de compte : confirmation exigée, jamais pendant un abonnement
   assert.equal((await ending.call("/api/account/delete", { confirm: "SUPPRIMER" })).status, 200);
   assert.deepEqual(ending.calls.map(c => c.method + " " + c.path), [
     "DELETE /v1/subscriptions/sub_1",
-    "DELETE /rest/v1/beta_feedback", "DELETE /rest/v1/ai_message_usage", "DELETE /rest/v1/user_progress", "DELETE /rest/v1/user_subscriptions",
+    "DELETE /rest/v1/beta_feedback", "DELETE /rest/v1/ai_message_usage", "DELETE /rest/v1/coach_threads", "DELETE /rest/v1/coach_live_registrations", "DELETE /rest/v1/parent_links", "DELETE /rest/v1/user_progress", "DELETE /rest/v1/user_subscriptions",
     "DELETE /auth/v1/admin/users/u1"
   ]);
 });

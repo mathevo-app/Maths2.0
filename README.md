@@ -94,3 +94,7 @@ Parcours navigateur : servir le dépôt sur `localhost`, puis ouvrir `/tests/e2e
 ```bash
 node --test tests/unit.test.cjs tests/account.test.cjs tests/proof.test.cjs tests/lab.test.cjs tests/profiles.test.cjs tests/tutor.test.cjs
 ```
+
+
+## Coach et Élite
+Les abonnements Coach et Élite, l'espace Coaching et l'espace parents sont décrits dans [COACHING.md](COACHING.md).

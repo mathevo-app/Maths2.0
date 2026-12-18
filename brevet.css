@@ -1,7 +1,7 @@
 /* 3ème : accueil, repères de thèmes et éléments masqués (pas de séparation analyse / algèbre). */
 .brevet-home{display:flex;flex-direction:column;gap:18px;margin-bottom:22px}
 .brevet-home[hidden]{display:none}
-html[data-level="3ème"] #view-home>.hero,html[data-level="3ème"] #view-home>.premium-teaser{display:none}
+html[data-level="3ème"] #view-home>.hero,html[data-level="3ème"] #view-home>.plan-teasers{display:none}
 html[data-level="3ème"] .nav-sub [data-nav-course],html[data-level="3ème"] .nav-sub [data-nav-exercise]{display:none}
 /* La carte « 3ème » n'apparaît pas à un élève d'un autre niveau. */
 html[data-level]:not([data-level=""]):not([data-level="3ème"]) [data-course-category="Brevet"],
