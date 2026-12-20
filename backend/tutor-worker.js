@@ -16,7 +16,7 @@ function cors(env) {
 }
 
 function json(data, status, env) {
-  return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", ...cors(env) } });
+  return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...cors(env) } });
 }
 
 // Seuls ces messages sont montrés à l'élève ; le reste va dans les journaux.
@@ -41,7 +41,19 @@ async function checkPremium(token, env) {
   return (await response.json()).active === true;
 }
 
+// Limitation de débit par compte Premium, au mieux (le compteur est propre à chaque instance du Worker) :
+// un compte, un script ou un jeton volé ne peut pas vider le quota payant de l'IA. Pour une garantie ferme,
+// ajouter une règle Cloudflare « Rate limiting » sur /api/tutor (voir SECURITY_AUDIT.md).
+const RATE = { windowMs: 10 * 60 * 1000, max: 30 }, hits = new Map();
+function rateLimit(key) {
+  const now = Date.now(), recent = (hits.get(key) || []).filter(t => now - t < RATE.windowMs);
+  if (recent.length >= RATE.max) { hits.set(key, recent); throw new Refusal(429, "Trop de messages d'un coup. Réessaie dans quelques minutes."); }
+  recent.push(now); hits.set(key, recent);
+  if (hits.size > 5000) for (const [k, v] of hits) if (now - v[v.length - 1] > RATE.windowMs) hits.delete(k);
+}
+
 async function readPayload(request) {
+  if (Number(request.headers.get("Content-Length") || 0) > LIMITS.body) throw new Refusal(413, "Message ou photo trop volumineux.");
   const raw = await request.text();
   if (raw.length > LIMITS.body) throw new Refusal(413, "Message ou photo trop volumineux.");
   let payload;
@@ -130,10 +142,11 @@ export default {
       if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.BILLING) throw new Error("Configuration du tuteur incomplète.");
       if (!env.GEMINI_API_KEY) throw new Refusal(503, "La clé Gemini n'est pas encore installée sur le serveur du tuteur (secret GEMINI_API_KEY).");
       const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-      await authenticate(token, env);
+      const user = await authenticate(token, env);
       const { mode, text, image, messages } = await readPayload(request);
 
       if (!(await checkPremium(token, env))) throw new Refusal(403, "Le tuteur IA est réservé à MathEvo Premium.", { code: "premium" });
+      rateLimit(user.id);
 
       const content = image ? [{ type: "text", text }, { type: "image_url", image_url: { url: image } }] : text;
       const reply = await askGemini(env, [{ role: "system", content: systemPrompt(mode) }, ...buildHistory(messages), { role: "user", content }]);

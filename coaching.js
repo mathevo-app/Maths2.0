@@ -428,12 +428,14 @@
 
   /* ---------- espace de Fabien ---------- */
   async function loadOwner() { try { ui.owner = await call("/api/coach/admin/list"); } catch (e) { say(String(e.message || e), "error"); } }
+  // Seules des images en data: s'affichent dans l'espace propriétaire : jamais d'adresse externe ni de javascript:.
+  const safeImage = u => typeof u === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+={0,2}$/.test(u);
   function adminThread(t) {
     const p = t.payload || {}, ico = { question: "Question", bilan: "Bilan", copie: "Copie à corriger", garantie: "Garantie" }[t.kind];
     let body = "";
     if (t.kind === "question") body = "<p>" + esc(p.body || "") + "</p>";
-    if (t.kind === "bilan") { const s = p.snapshot || {}; body = "<p>Jours : " + esc((p.days || []).join(", ")) + " · " + esc((p.slots || []).join(", ")) + "</p><p>" + esc(p.goal || "") + "</p><p class=\"cc-muted\">Maîtrise " + (s.masteryPct ?? "?") + " % · plan " + (s.planPct ?? "—") + " % · à consolider : " + esc((s.fragile || []).join(", ")) + "</p>"; }
-    if (t.kind === "copie") body = "<p>" + esc(p.bacTitle || "") + " · auto-évaluation " + (p.selfScore ?? "?") + " / 20</p><p>" + esc(p.note || "") + '</p><div class="cc-photos">' + (p.photos || []).map((u, i) => '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="Page ' + (i + 1) + '"></a>').join("") + "</div>";
+    if (t.kind === "bilan") { const s = p.snapshot || {}; body = "<p>Jours : " + esc((p.days || []).join(", ")) + " · " + esc((p.slots || []).join(", ")) + "</p><p>" + esc(p.goal || "") + "</p><p class=\"cc-muted\">Maîtrise " + esc(s.masteryPct ?? "?") + " % · plan " + esc(s.planPct ?? "—") + " % · à consolider : " + esc((s.fragile || []).join(", ")) + "</p>"; }
+    if (t.kind === "copie") body = "<p>" + esc(p.bacTitle || "") + " · auto-évaluation " + esc(p.selfScore ?? "?") + " / 20</p><p>" + esc(p.note || "") + '</p><div class="cc-photos">' + (p.photos || []).filter(safeImage).map((u, i) => '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="Page ' + (i + 1) + '"></a>').join("") + "</div>";
     if (t.kind === "garantie") body = "<pre style='white-space:pre-wrap;font-size:12px'>" + esc(JSON.stringify(p, null, 1)) + "</pre>";
     const extra = t.kind === "bilan" ? '<div class="cc-grid2"><div class="cc-field"><label>Rendez-vous</label><input type="datetime-local" data-f="when"></div><div class="cc-field"><label>Lien visio</label><input type="url" data-f="link" placeholder="https://…"></div></div><div class="cc-field"><label>Mot pour les parents (facultatif)</label><textarea data-f="parentNote" style="min-height:60px"></textarea></div>' : t.kind === "copie" ? '<div class="cc-field"><label>Note sur 20</label><input type="number" min="0" max="20" step="0.25" data-f="score"></div>' : "";
     return '<div class="cc-thread cc-admin-thread" data-id="' + esc(t.id) + '"><header><b>' + ico + " · " + esc(t.title) + '</b><span class="cc-muted">' + esc(t.user_email || "") + " · " + esc(fmt(new Date(t.created_at), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + "</span></header>" + body + extra + '<textarea data-f="reply" placeholder="Ta réponse…"></textarea><button type="button" class="cc-btn small" data-act="admin-reply">Répondre</button></div>';

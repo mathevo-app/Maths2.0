@@ -67,7 +67,7 @@ const subscriptionRow=async(env,userId)=>(await db(env,"user_subscriptions?selec
 class PublicError extends Error{constructor(message,status=400){super(message);this.status=status;}}
 // Une origine ne contient pas de chemin ; sans configuration, aucune origine n'est autorisée.
 const allowedOrigin=env=>{try{return new URL(env.ALLOWED_ORIGIN||env.APP_URL).origin}catch{return "null"}};
-const cors=(env)=>({"Access-Control-Allow-Origin":allowedOrigin(env),"Access-Control-Allow-Headers":"Authorization,Content-Type,Stripe-Signature,X-Tutor-Internal-Secret","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Vary":"Origin"});
+const cors=(env)=>({"Access-Control-Allow-Origin":allowedOrigin(env),"Access-Control-Allow-Headers":"Authorization,Content-Type","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Vary":"Origin"});
 const json=(data,status=200,env={})=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...cors(env)}});
 const withQuery=(address,key,value)=>{const url=new URL(address);url.searchParams.set(key,value);return url.toString();};
 // Plafonds de taille : les corps légitimes sont petits (évènement Stripe compris).
@@ -204,6 +204,22 @@ async function readJsonMax(request,max){
  const text=await readText(request,max);
  try{const data=JSON.parse(text);return data&&typeof data==="object"?data:{};}catch{return {};}
 }
+// Ce que l'élève envoie est relu par Fabien dans son espace propriétaire : chaque champ est reconstruit, typé et borné ici,
+// et rien d'autre n'est conservé (pas de HTML ni de champ inattendu dans la base). Les photos sont des images en data: uniquement.
+const PHOTO=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+={0,2}$/;
+const numIn=(v,min,max)=>{const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,Math.round(n*100)/100)):0;};
+const strList=(v,n,len)=>Array.isArray(v)?v.slice(0,n).map(x=>clip(x,len)).filter(Boolean):[];
+function cleanPayload(kind,raw){
+ const p=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{};
+ if(kind==="question")return{body:clip(p.body,6000),topic:clip(p.topic,120),level:clip(p.level,40)};
+ if(kind==="bilan")return{days:strList(p.days,7,20),slots:strList(p.slots,6,20),goal:clip(p.goal,1500),snapshot:cleanSnapshot(p.snapshot)};
+ if(kind==="copie"){
+  const photos=(Array.isArray(p.photos)?p.photos:[]).slice(0,3).filter(u=>typeof u==="string"&&PHOTO.test(u));
+  return{bacId:clip(p.bacId,60),bacTitle:clip(p.bacTitle,120),selfScore:numIn(p.selfScore,0,20),note:clip(p.note,1500),photos};
+ }
+ return{snapshot:cleanSnapshot(p.snapshot),planPct:numIn(p.planPct,0,100),bilans:numIn(p.bilans,0,1000),gain:numIn(p.gain,-20,20),
+  bacs:(Array.isArray(p.bacs)?p.bacs:[]).slice(0,12).map(b=>({at:clip(b?.at,40),score:numIn(b?.score,0,20),id:clip(b?.id,60)}))};
+}
 async function tierOf(env,userId){
  if(isOwner(env,userId))return "elite";
  const row=await subscriptionRow(env,userId);
@@ -293,13 +309,14 @@ async function coachRoutes(request,env,url){
  // ---- création d'un fil ----
  if(path==="/api/coach/thread"){
   const body=await readJsonMax(request,1600000);
-  const rule=COACH_RULES[body.kind];
+  const rule=typeof body.kind==="string"&&Object.hasOwn(COACH_RULES,body.kind)?COACH_RULES[body.kind]:null;
   if(!rule)throw new PublicError("Demande inconnue.");
   if(!tier||!atLeast(tier,rule.min))throw new PublicError("Ce service n'est pas inclus dans ton abonnement.",403);
   const title=clip(body.title,120);
   if(title.length<3)throw new PublicError("Donne un titre à ta demande.");
-  const payload=body.payload&&typeof body.payload==="object"?body.payload:{};
-  if(JSON.stringify(payload).length>rule.max)throw new PublicError("Demande trop volumineuse.",413);
+  if(JSON.stringify(body.payload??{}).length>rule.max)throw new PublicError("Demande trop volumineuse.",413);
+  const payload=cleanPayload(body.kind,body.payload);
+  if(body.kind==="copie"&&!payload.photos.length)throw new PublicError("Ajoute au moins une photo de ta copie (JPEG, PNG ou WebP).");
   const limit=rule.limit[tier]||0;
   const existing=await db(env,"coach_threads?select=id,created_at,status&kind=eq."+body.kind+"&user_id=eq."+uid+(rule.open?"&status=eq.open":"&created_at=gte."+encodeURIComponent(monthStart())));
   if(!owner&&(existing||[]).length>=limit)throw new PublicError(rule.open?"Une demande est déjà en cours d'examen.":"Tu as utilisé tes "+limit+" "+rule.label+" de ce mois-ci. Le compteur repart le 1er du mois.",429);
