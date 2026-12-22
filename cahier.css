@@ -728,3 +728,46 @@ h4.pv-grand{margin-top:44px;font-size:23px}
 .nav .nav-link.nav-premium{margin-top:10px;border:1px solid var(--amber-line);background:linear-gradient(100deg,var(--amber-soft),color-mix(in srgb,var(--amber-soft) 35%,var(--surface)));color:var(--ink);font-weight:500}
 .nav .nav-link.nav-premium>span:first-child{color:var(--amber)}
 .nav .nav-link.nav-premium:is(:hover,.active){border-color:var(--amber-fill);background:var(--amber-soft);color:var(--ink)}
+/* Écran peu haut : le menu défile, mais « Abonnements » reste accroché en bas, toujours visible. */
+.nav .nav-link.nav-premium{position:sticky;bottom:0;z-index:2;flex:none;box-shadow:0 0 0 4px var(--surface),0 13px 0 0 var(--surface),0 -12px 14px 2px var(--surface)}
+html[data-device="phone"] .sidebar{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+/* Téléphone : les trois offres viennent juste sous le titre, avant les démonstrations. */
+@media(max-width:700px){#premiumRoot>.pv-hero{order:-2}#premiumRoot>.pv-offer{order:-1}}
+
+/* Figures des corrections : léger halo de la couleur du fond, pour que les nombres restent lisibles sur une courbe. */
+.schema-correction .sl svg [data-c]{stroke:var(--surface);stroke-width:110;paint-order:stroke}
+.schema-suite{height:20px}
+.solution-content .schema{font-size:16px;line-height:1.6}
+
+/* ---------- Tuteur IA en plein écran ---------- */
+.tutor-header{gap:10px}
+.tutor-full{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink-2)}
+.tutor-full:hover{border-color:var(--blue-line);background:var(--blue-soft);color:var(--blue)}
+.tutor-full .ico{width:20px;height:20px}
+#view-tutor.tutor-locked .tutor-full{display:none}
+html.tuteur-plein,html.tuteur-plein body{overflow:hidden}
+html.tuteur-plein #view-tutor{animation:none!important;transform:none!important;filter:none!important}
+html.tuteur-plein :is(.sidebar,.topbar,.dv-tabbar,.page-intro,.tutor-tips){visibility:hidden!important}
+html.tuteur-plein .tutor-panel{position:fixed!important;inset:0;z-index:900;display:flex;flex-direction:column;width:auto;max-width:none;height:100dvh;margin:0;border:0;border-radius:0;transform:none!important;animation:none!important}
+html.tuteur-plein .tutor-panel>*{flex:none}
+html.tuteur-plein .tutor-panel>:is(.mode-tabs,.tutor-context,.chat,.chat-composer,.status-line){width:100%;max-width:980px;margin-left:auto;margin-right:auto}
+html.tuteur-plein .tutor-panel>.chat{flex:1 1 0;height:auto!important;min-height:0;max-height:none}
+html.tuteur-plein .tutor-header{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:14px}
+html.tuteur-plein .tutor-panel>.status-line{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-height:620px){html.tuteur-plein .tutor-panel :is(.compose-footer,.status-line){display:none}}
+@media(max-width:700px){
+html.tuteur-plein .tutor-panel{padding:0 10px}
+html.tuteur-plein .tutor-header{padding:max(10px,env(safe-area-inset-top)) 4px 10px}
+html.tuteur-plein .tutor-panel :is(.compose-footer,.status-line,.tutor-header small,#uploadName){display:none}
+html.tuteur-plein .tutor-ladder{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+html.tuteur-plein .tutor-ladder>*{flex:none}
+html.tuteur-plein .tutor-ladder .btn{min-height:40px;padding:8px 14px;font-size:14px}
+html.tuteur-plein .chat-composer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+}
+/* Téléphone : les tableaux des corrections tiennent en entier, sans avoir à les faire glisser. */
+@media(max-width:560px){
+.schema-correction{--serre:.84;margin-inline:-14px;padding:14px 6px 12px}
+.schema-correction .schema-dessin[style*="min-width"]{width:100%}
+.schema-correction .schema-dessin[style*="min-width"] .sl{font-size:14px}
+.schema-correction .schema-dessin[style*="min-width"] .sl.sl-p{font-size:12.8px}
+}

@@ -93,16 +93,16 @@ function dessin(fenetre, trace) {
       trait("M" + n(X(ox)) + " " + n(h) + "V6", "gris", { w: 1.6 }); pointe(X(ox), 1, -Math.PI / 2, "gris", 9);
       if (o.x !== "") g.brut(w - 4, Y(oy) - 14, o.x || "x", "w", "gris"); if (o.y !== "") g.brut(X(ox) + 8, 10, o.y || "y", "e", "gris");
       if (o.O) g.t([ox, oy], "O", "sw", "gris");
-      for (const v of o.gx || []) { const [x, s] = Array.isArray(v) ? v : [v, String(v).replace(".", "{,}")]; trait("M" + n(X(x)) + " " + n(Y(oy) - 4) + "V" + n(Y(oy) + 4), "gris", { w: 1.6 }); g.t([x, oy], s, "s", "gris"); }
+      for (const v of o.gx || []) { const [x, s, d] = Array.isArray(v) ? v : [v, String(v).replace(".", "{,}")]; trait("M" + n(X(x)) + " " + n(Y(oy) - 4) + "V" + n(Y(oy) + 4), "gris", { w: 1.6 }); g.t([x, oy], s, d || "s", "gris"); }
       for (const v of o.gy || []) { const [y, s] = Array.isArray(v) ? v : [v, String(v).replace(".", "{,}")]; trait("M" + n(X(ox) - 4) + " " + n(Y(y)) + "H" + n(X(ox) + 4), "gris", { w: 1.6 }); g.t([ox, y], s, "w", "gris"); }
     },
     // Étiquette : position (n, s, e, w et leurs combinaisons), couleur ; « fond » masque le trait dessous.
-    brut(px, py, s, d = "", c = "ink", o = {}) { textes.push('<span class="sl c-' + c + (d ? " d-" + d : "") + (o.fond ? " sl-fond" : "") + (o.p ? " sl-p" : "") + '" style="left:' + n(px / w * 100) + "%;top:" + n(py / h * 100) + '%">' + contenu(s) + "</span>"); },
+    brut(px, py, s, d = "", c = "ink", o = {}) { if (s) textes.push('<span class="sl c-' + c + (d ? " d-" + d : "") + (o.fond ? " sl-fond" : "") + (o.p ? " sl-p" : "") + '" style="left:' + n(px / w * 100) + "%;top:" + n(py / h * 100) + '%">' + contenu(s) + "</span>"); },
     t(p, s, d = "", c = "ink", o) { g.brut(X(p[0]), Y(p[1]), s, d, c, o); }
   };
   trace(g);
   // « fixe » : arbres et tableaux gardent leur hauteur ; sous la largeur « mini », la figure défile.
-  const forme = fenetre.fixe ? ";height:" + n(h) + "px" + (fenetre.mini ? ";min-width:" + n(Math.min(w, fenetre.mini)) + "px" : "") : ";aspect-ratio:" + n(w) + "/" + n(h);
+  const forme = fenetre.fixe ? ";height:" + n(h) + "px" + (fenetre.mini ? ";min-width:calc(" + n(Math.min(w, fenetre.mini)) + "px * var(--serre, 1))" : "") : ";aspect-ratio:" + n(w) + "/" + n(h);
   return '<div class="schema-dessin" style="max-width:' + n(w) + "px" + forme + '"><svg viewBox="0 0 ' + n(w) + " " + n(h) + '"' + (fenetre.fixe ? ' preserveAspectRatio="none"' : "") + ' aria-hidden="true">' + fond.join("") + traits.join("") + "</svg>" + textes.join("") + "</div>";
 }
 
@@ -136,13 +136,13 @@ function arbre(branches, o = {}) {
 
 /* Tableau de signes et de variations.
    x : valeurs ; signes : [[nom, [au point 1, entre, au point 2, …]]] ; variations : [nom, [["h" | "b", valeur], …]] */
-function tableau({ x, signes = [], variations, w = 460, col = 92 }) {
-  const ligne = 40, haut = 88, h = ligne * (1 + signes.length) + (variations ? haut : 0), pas = (w - col - 44) / (x.length - 1), at = k => col + 22 + k * pas;
-  return dessin({ x: [0, w], y: [h, 0], w, h, fixe: true, mini: 340 }, g => {
+function tableau({ x, signes = [], variations, w = 460, col = 92, mini = 340, bord = 22, nx = "x" }) {
+  const ligne = 40, haut = 88, h = ligne * (1 + signes.length) + (variations ? haut : 0), pas = (w - col - 2 * bord) / (x.length - 1), at = k => col + bord + k * pas;
+  return dessin({ x: [0, w], y: [h, 0], w, h, fixe: true, mini }, g => {
     g.poly([[1, 1], [w - 1, 1], [w - 1, h - 1], [1, h - 1]], "gris", { w: 1.5 }); g.seg([col, 1], [col, h - 1], "gris", { w: 1.5 });
     for (let k = 1; k <= signes.length; k++) g.seg([1, k * ligne], [w - 1, k * ligne], "gris", { w: 1.5 });
     if (variations && !signes.length || variations) g.seg([1, ligne * (1 + signes.length)], [w - 1, ligne * (1 + signes.length)], "gris", { w: 1.5 });
-    g.t([col / 2, ligne / 2], "x"); x.forEach((v, k) => g.t([at(k), ligne / 2], v, "", "ink", { p: true }));
+    g.t([col / 2, ligne / 2], nx); x.forEach((v, k) => g.t([at(k), ligne / 2], v, "", "ink", { p: true }));
     signes.forEach(([nom, liste], r) => {
       const y = ligne * (r + 1.5); g.t([col / 2, y], nom, "", "ink", { p: true });
       liste.forEach((s, k) => { if (!s) return; const px = at(k / 2); if (k % 2 === 0) { g.seg([px, y - 20], [px, y + 20], s === "||" ? "ink" : "gris", s === "||" ? { w: 1.5 } : { w: 1.2, d: "3 4" }); if (s === "||") g.seg([px + 4, y - 20], [px + 4, y + 20], "ink", { w: 1.5 }); else g.t([px, y], s, "", "ink", { fond: true }); } else g.t([px, y], s, "", s === "+" ? "green" : "red"); });
@@ -150,9 +150,13 @@ function tableau({ x, signes = [], variations, w = 460, col = 92 }) {
     if (variations) {
       const y0 = ligne * (1 + signes.length), y = p => y0 + (p === "h" ? 18 : haut - 18), [nom, pts] = variations;
       g.t([col / 2, y0 + haut / 2], nom, "", "ink", { p: true });
-      pts.forEach(([p, v], k) => {
-        if (v) g.t([at(k), y(p)], v, "", "ink", { p: true });
-        if (k) { const q = pts[k - 1][0]; g.vec([at(k - 1) + 24, y(q)], [at(k) - 24, y(p)], p === "h" ? "green" : "red", { w: 2 }); }
+      // Un point { g, d } est une valeur interdite : double barre, avec la limite à gauche et la limite à droite.
+      const cote = (e, s) => Array.isArray(e) ? e : e[s], decale = e => Array.isArray(e) ? 0 : 24;
+      pts.forEach((e, k) => {
+        const G = cote(e, "g"), D = cote(e, "d"), px = at(k);
+        if (!Array.isArray(e)) { for (const dx of [0, 4]) g.seg([px + dx, y0], [px + dx, h - 1], "ink", { w: 1.5 }); if (G) g.t([px - 24, y(G[0])], G[1], "", "ink", { p: true }); if (D) g.t([px + 26, y(D[0])], D[1], "", "ink", { p: true }); }
+        else if (e[1]) g.t([px, y(e[0])], e[1], "", "ink", { p: true });
+        if (k) { const a = pts[k - 1], q = cote(a, "d")[0]; g.vec([at(k - 1) + 24 + decale(a), y(q)], [px - 24 - decale(e), y(G[0])], G[0] === "h" ? "green" : "red", { w: 2 }); }
       });
     }
   });
@@ -200,7 +204,7 @@ const figure = f => '<figure class="schema" role="group" aria-label="' + attr("S
 // Figures d'une partie du cours, prêtes à être insérées puis composées par MathJax.
 const pour = (theme, section) => (catalogue.get(theme) || []).filter(f => f.s === section).map(figure).join("");
 
-const api = { dessin, rangee, arbre, tableau, patates, graphe, p3, binome, ajoute, pour, catalogue };
+const api = { dessin, rangee, arbre, tableau, patates, graphe, p3, binome, insecable, ajoute, pour, catalogue };
 root.MathEvoSchemas = api;
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

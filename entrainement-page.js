@@ -61,7 +61,7 @@ function mount(host, q, options) {
     retour.className = "tq-retour " + (ok ? "est-juste" : "est-faux");
     retour.innerHTML = '<div class="tq-verdict">' + icon(ok ? "coche" : "croix") + '<div><b>' + (ok ? (autonomous ? "Juste !" : "Juste.") : "Pas encore.") + '</b>' +
       (ok ? "" : '<span>La réponse est ' + rich("$" + q.tex + "$") + '.</span>') + (message ? '<span>' + says(message) + '</span>' : "") + '</div></div>' +
-      '<details class="tq-correction"' + (ok ? "" : " open") + '><summary>' + (ok ? "Voir la méthode" : "La méthode") + '</summary><ol>' + q.etapes.map(e => '<li>' + rich(e) + '</li>').join("") + '</ol></details>' +
+      '<details class="tq-correction"' + (ok ? "" : " open") + '><summary>' + (ok ? "Voir la méthode" : "La méthode") + '</summary>' + (root.MathEvoFigures?.question(q) || "") + '<ol>' + q.etapes.map(e => '<li>' + rich(e) + '</li>').join("") + '</ol></details>' +
       '<div class="tq-suite">' + (o.next ? '<button type="button" class="btn primary" data-next>' + esc(o.nextLabel || "Question suivante") + '</button>' : "") + (o.again ? '<button type="button" class="btn ghost" data-again>Une autre du même type</button>' : "") + '</div>';
     typeset(retour);
     const next = retour.querySelector("[data-next]");

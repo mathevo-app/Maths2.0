@@ -166,6 +166,8 @@ window.MathEvoLocales = [
 ["Le tuteur IA","The AI tutor","El tutor de IA","O tutor de IA","Der KI-Tutor","Il tutor IA"],
 ["Il ne fait pas le travail à ta place : il t'aide à construire le raisonnement.","It does not do the work for you: it helps you build the reasoning.","No hace el trabajo por ti: te ayuda a construir el razonamiento.","Ele não faz o trabalho por você: ajuda a construir o raciocínio.","Er nimmt dir die Arbeit nicht ab, sondern hilft dir beim Argumentieren.","Non fa il lavoro al posto tuo: ti aiuta a costruire il ragionamento."],
 ["Il peut se tromper : vérifie","It can be wrong: check","Puede equivocarse: comprueba","Pode errar: confira","Er kann sich irren: prüfe nach","Può sbagliare: controlla"],
+["Plein écran","Full screen","Pantalla completa","Tela cheia","Vollbild","Schermo intero"],
+["Quitter le plein écran","Exit full screen","Salir de pantalla completa","Sair da tela cheia","Vollbild beenden","Esci da schermo intero"],
 ["Nouvelle discussion","New chat","Nueva conversación","Nova conversa","Neuer Chat","Nuova chat"],
 ["Tuteur guidé","Guided tutor","Tutor guiado","Tutor guiado","Geführter Tutor","Tutor guidato"],
 ["Expliquer une notion","Explain a concept","Explicar un concepto","Explicar um conceito","Begriff erklären","Spiega un concetto"],

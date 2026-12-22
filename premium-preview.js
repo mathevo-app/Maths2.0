@@ -104,7 +104,7 @@
     const cards = [...host.querySelectorAll(".pv-reveal")];
     if (stillness() || !root.IntersectionObserver) { host.classList.add("pv-still"); cards.forEach(card => card.classList.add("in")); return; }
     host.classList.remove("pv-still");
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add("in"); observer.unobserve(entry.target); } }), { threshold: 0.2 });
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add("in"); observer.unobserve(entry.target); } }), { threshold: 0, rootMargin: "0px 0px -60px 0px" }); // pas de pourcentage : sur téléphone, les offres sont bien plus hautes que l’écran
     cards.forEach(card => { card.classList.remove("in"); observer.observe(card); });
   }
 

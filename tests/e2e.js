@@ -832,6 +832,30 @@
       check(!plain.length, plain.map(e => e.textContent).slice(0, 3).join(" | "));
       const choice = qq("#labRoot [data-choix]")[2]; choice.click(); await wait(200); check(choice.getAttribute("aria-checked") === "true" && w.MathEvoLabInstance.state.kind === choice.dataset.choix, "choix sans effet"); w.MathEvoLabInstance.catalogue();
     });
+    await test("corrections : les figures sont à leur place et composées", async () => {
+      await boot(); w.MathEvoApp.setLevel("Première"); w.MathEvoApp.openExercise ? w.MathEvoApp.openExercise("c-pre-quadratic-8") : (w.location.hash = "exercise/c-pre-quadratic-8");
+      (await until("#solutionBtn")).click(); const figure = await until("#solutionBox .schema-correction"); await until("#solutionBox .sl mjx-container");
+      check(figure.querySelectorAll(".schema-dessin").length === 2, "tableau et parabole attendus");
+      check(figure.nextElementSibling?.classList.contains("solution-narrative"), "la conclusion doit suivre la figure");
+    });
+    await test("tuteur : le plein écran s'ouvre, se ferme et suit l'onglet", async () => {
+      await boot("#tutor", 390); q("#view-tutor").classList.remove("tutor-locked"); await wait(100);
+      q("#tutorFull").click(); await wait(300); const box = q(".tutor-panel").getBoundingClientRect();
+      check(box.left === 0 && box.top === 0 && Math.abs(box.width - w.innerWidth) < 2 && Math.abs(box.height - w.innerHeight) < 2, "ne remplit pas l’écran : " + [box.left, box.top, box.width, box.height, w.innerWidth, w.innerHeight, q("#view-tutor").className, w.document.documentElement.className].join(" "));
+      q("#tutorFull").click(); check(!w.document.documentElement.classList.contains("tuteur-plein"), "ne se ferme pas");
+      q("#tutorFull").click(); w.location.hash = "home"; await wait(500); check(!w.document.documentElement.classList.contains("tuteur-plein"), "reste ouvert sur un autre onglet");
+      await boot();
+    });
+    await test("abonnements : les trois offres s'affichent sur un petit téléphone", async () => {
+      const height = frame.style.height; frame.style.height = "560px";
+      try {
+        await boot("", 375); q(".nav-premium").click(); const offer = await until("#pvPlans"); await wait(400);
+        check(offer.getBoundingClientRect().top < 900, "offres trop loin : " + Math.round(offer.getBoundingClientRect().top));
+        w.scrollTo(0, offer.getBoundingClientRect().top + w.scrollY - 80); await wait(1300);
+        check(qq(".pv-plan").length === 3 && w.getComputedStyle(offer).opacity === "1", "offres invisibles");
+      } finally { frame.style.height = height; }
+      await boot();
+    });
     await test("onglets : les blocs arrivent en cascade, sauf si les animations sont coupées", async () => {
       for (const [name, selector] of [["home", ".porte"], ["training", ".tr-mode"], ["courses", ".course-theme-card"], ["visuals", ".lab-chapter"]]) { await nav(name); const element = await until("#view-" + name + " " + selector); check(w.getComputedStyle(element).animationName === "ds-rise", name + " : " + w.getComputedStyle(element).animationName); }
       w.MathEvoPrefs.set({ motion: "off" }); await nav("home"); check(w.getComputedStyle(q("#view-home .porte")).animationName === "none", "animation malgré le réglage"); w.MathEvoPrefs.set({ motion: "on" });

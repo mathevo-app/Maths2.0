@@ -89,7 +89,7 @@
       reveal.textContent = opening ? "Masquer la correction" : "Voir la correction détaillée";
       if (opening && !box.innerHTML) {
         ctx.assisted(type.id);
-        box.innerHTML = '<div class="solution-narrative">' + ctx.richText(solutionText(type)) + '</div>' +
+        box.innerHTML = '<div class="solution-narrative">' + ctx.richText(solutionText(type)) + '</div>' + (window.MathEvoFigures?.toutes(type.id) || '') +
           (type.check ? '<div class="check-note">' + ctx.richText(type.check) + '</div>' : '');
         ctx.typeset(box);
       }
