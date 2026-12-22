@@ -723,3 +723,8 @@ h4.pv-grand{margin-top:44px;font-size:23px}
 @media(max-width:760px){.main :not(.tq-ecran)>mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;scrollbar-width:none}}
 .solution-box .ad-finished{display:flex;align-items:flex-start;gap:10px;margin:0;padding:0 16px 16px;color:inherit;line-height:1.5}.solution-box .ad-finished input{flex:none;margin-top:.25em}
 @media(max-width:350px){.dv-tab{font-size:10.5px;letter-spacing:-.02em}}
+
+/* Menu : « Abonnements » se remarque sans crier (fond ambré léger, icône dorée, pas d'animation). */
+.nav .nav-link.nav-premium{margin-top:10px;border:1px solid var(--amber-line);background:linear-gradient(100deg,var(--amber-soft),color-mix(in srgb,var(--amber-soft) 35%,var(--surface)));color:var(--ink);font-weight:500}
+.nav .nav-link.nav-premium>span:first-child{color:var(--amber)}
+.nav .nav-link.nav-premium:is(:hover,.active){border-color:var(--amber-fill);background:var(--amber-soft);color:var(--ink)}
