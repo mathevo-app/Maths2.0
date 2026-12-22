@@ -22,12 +22,12 @@
     const languages = Object.entries(P.LANGUAGES).map(([code, name]) => '<option value="' + code + '"' + (P.get().language === code ? " selected" : "") + '>' + name + '</option>').join("");
     host.innerHTML =
       panel("appearance", "Apparence",
-        group("theme", "Thème", [["system", "Système"], ["light", "Clair"], ["dark", "Sombre"]]) +
+        group("theme", "Thème", [["system", "Système"], ["light", "Clair"], ["dark", "Nuit"]]) +
         group("contrast", "Contraste", [["normal", "Normal"], ["high", "Renforcé"]]) +
         group("text", "Taille du texte", [["small", "Petite"], ["normal", "Normale"], ["large", "Grande"]]) +
         group("motion", "Animations", [["on", "Activées"], ["off", "Désactivées"]]) +
         '<p class="subtle">Si ton appareil demande de réduire les animations, elles restent désactivées.</p>' +
-        button("background", "Choisir le fond")) +
+        button("background", "Choisir le papier")) +
       (window.MathEvoDevice ? panel("device", "Appareil", window.MathEvoDevice.settingsHtml()) + panel("offline", "Mode hors ligne", window.MathEvoDevice.offlineHtml()) : "") +
       panel("language", "Langue",
         '<label class="setting-select">Langue de l’interface<select id="prefLanguage" data-no-i18n>' + languages + '</select></label>' +

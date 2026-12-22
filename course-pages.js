@@ -9,6 +9,9 @@
   function size(node) {
     if (node.querySelector?.("video")) return ROOM;
     let total = node.textContent.length;
+    // Un schéma occupe la place d'un paragraphe moyen, quel que soit le nombre de ses étiquettes.
+    const schemas = [...(node.matches?.("figure.schema") ? [node] : node.querySelectorAll?.("figure.schema") || [])];
+    schemas.forEach(schema => { total += 330 - schema.textContent.length; });
     node.querySelectorAll?.("details").forEach(details => [...details.children].slice(1).forEach(child => { total -= child.textContent.length; }));
     return total;
   }

@@ -6,24 +6,21 @@
 .dv-offline-banner[hidden],.dv-hub[hidden]{display:none}
 
 /* ───────── Téléphone : navigation en bas, séances courtes ───────── */
-html[data-device="phone"] .dv-tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(9,14,30,.97);border-top:1px solid rgba(148,163,220,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.dv-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;padding:5px 2px;border:0;border-radius:12px;background:transparent;color:#93a3c1;font-size:10px;font-weight:500}
+html[data-device="phone"] .dv-tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--surface-2);border-top:1px solid var(--line)}
+.dv-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;padding:5px 2px;border:0;border-radius:12px;background:transparent;color:var(--ink-2);font-size:13px;font-weight:500}
 .dv-tab span{font-size:20px;line-height:1}
-.dv-tab.active{color:#fff;background:linear-gradient(135deg,rgba(140,124,255,.3),rgba(58,198,229,.2))}
-html[data-theme="light"] .dv-tabbar{background:rgba(255,255,255,.97)}
-html[data-theme="light"] .dv-tab{color:#53607f}
-html[data-theme="light"] .dv-tab.active{color:#1c2340}
+.dv-tab.active{color:var(--ink);background:var(--blue-soft)}
 html[data-device="phone"] body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 /* Même mise en page que sous 800 px, même si la fenêtre est plus large (mode forcé). */
 html[data-device="phone"] .sidebar{transform:translateX(-100%);transition:transform .25s;z-index:40}
-html[data-device="phone"] .sidebar.open{transform:none;box-shadow:20px 0 60px #0008}
+html[data-device="phone"] .sidebar.open{transform:none;box-shadow:var(--shadow)}
 html[data-device="phone"] .main{margin-left:0;padding:0 14px}
 html[data-device="phone"] .mobile-menu{display:block;margin-right:10px}
 html[data-device="phone"] .topbar{justify-content:flex-start;margin:0 -14px;padding-left:14px;padding-right:14px}
 html[data-device="phone"] .top-actions{margin-left:auto}
-html[data-device="phone"] .sidebar-backdrop{display:block;position:fixed;inset:0;z-index:39;border:0;padding:0;background:rgba(3,8,18,.58);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility .25s}
+html[data-device="phone"] .sidebar-backdrop{display:block;position:fixed;inset:0;z-index:39;border:0;padding:0;background:var(--surface-2);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility .25s}
 html[data-device="phone"] .sidebar-backdrop.visible{opacity:1;visibility:visible;pointer-events:auto}
-html[data-device="phone"] :is(.home-grid,.path-layout,.tutor-layout,.review-layout,.course-layout,.exercise-layout,.visual-grid,.progress-grid){grid-template-columns:1fr}
+html[data-device="phone"] :is(.home-grid,.path-layout,.tutor-layout,.review-layout,.course-layout,.exercise-layout,.visual-grid,.progress-grid){grid-template-columns:minmax(0,1fr)}
 html[data-device="phone"] .hero{min-height:0;padding:22px 18px}
 html[data-device="phone"] .hero-art{display:none}
 html[data-device="phone"] .page-intro h1{font-size:28px}
@@ -32,7 +29,7 @@ html[data-device="phone"] .dv-quick{display:block;margin:16px 0}
 html[data-device="phone"] .dv-quick h3{margin:4px 0 6px}
 .dv-quick-grid{display:grid;gap:9px;margin-top:12px}
 .dv-quick-grid .btn{justify-content:center;text-align:center}
-html[data-device="phone"] .dv-note{display:block;margin:10px 0;padding:11px 13px;border:1px solid rgba(243,189,105,.35);border-radius:12px;background:rgba(243,189,105,.08);color:#f3d9a4;font-size:12px;line-height:1.6}
+html[data-device="phone"] .dv-note{display:block;margin:10px 0;padding:11px 13px;border:1px solid var(--amber-line);border-radius:12px;background:var(--amber-soft);color:var(--ink);font-size:14px;line-height:1.6}
 /* Pas de rédaction ni de correction de copie sur téléphone : on y fait des exercices courts. */
 html[data-device="phone"] :is(.exercise-notebook-details,.proof-submit-panel,.proof-confirm,.exam-workspace,.exam-notes-panel,.intelligent-exam-panel){display:none!important}
 
@@ -40,15 +37,15 @@ html[data-device="phone"] :is(.exercise-notebook-details,.proof-submit-panel,.pr
 html[data-device="tablet"] :is(.btn,.nav-link,.nav-sublink,.exercise-item,.course-item){min-height:46px}
 html[data-device="tablet"] .notebook-tool{min-height:46px;min-width:46px}
 html[data-device="tablet"] .main{padding-left:28px;padding-right:28px}
-html[data-device="tablet"] .dv-write-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin:14px 0 4px;font-size:15px}
-html[data-device="tablet"] .exercise-notebook-details>summary{padding:6px 0;font-size:14px}
+html[data-device="tablet"] .dv-write-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin:14px 0 4px;font-size:16px}
+html[data-device="tablet"] .exercise-notebook-details>summary{padding:6px 0;font-size:15.5px}
 html[data-device="tablet"] .notebook-canvas{max-height:none}
 html[data-device="tablet"] .notebook-text{font-size:16px}
 
 /* ───────── Ordinateur : grands écrans et raccourcis ───────── */
 html[data-device="desktop"] .main{max-width:1500px}
-html[data-device="desktop"] .dv-keys{display:block;margin:12px 0 4px;color:#8b98b8;font-size:11px}
-.dv-keys kbd{display:inline-block;min-width:18px;padding:1px 6px;border:1px solid rgba(148,163,220,.35);border-bottom-width:2px;border-radius:5px;background:rgba(255,255,255,.06);font:600 10px Inter,system-ui,sans-serif;text-align:center;color:#c9d3ec}
+html[data-device="desktop"] .dv-keys{display:block;margin:12px 0 4px;color:var(--ink-3);font-size:13.5px}
+.dv-keys kbd{display:inline-block;min-width:18px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--tint);font:600 13px var(--font);text-align:center;color:var(--ink-2)}
 @media (min-width:1280px){
   html[data-device="desktop"] .exercise-layout{grid-template-columns:300px minmax(0,1fr)}
   html[data-device="desktop"] #exerciseDetail .notebook-canvas{max-height:82vh}
@@ -57,14 +54,14 @@ html[data-device="desktop"] .dv-keys{display:block;margin:12px 0 4px;color:#8b98
 /* ───────── Plein écran de la feuille manuscrite ───────── */
 .dv-fs-btn{font-weight:600}
 html.nb-lock,html.nb-lock body{overflow:hidden}
-.nb-full{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;gap:6px;margin:0;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--bg,#0b1020);color:var(--text,#f1f4ff);overflow:hidden}
+.nb-full{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;gap:6px;margin:0;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--bg,var(--surface-2));color:var(--text,var(--ink));overflow:hidden}
 .nb-full>*{flex:none}
 .nb-full .nb-fs-stage{flex:1 1 auto;min-height:0}
 .nb-fs-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.nb-fs-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.nb-fs-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px}
 .nb-fs-actions{display:flex;gap:8px;flex:none}
-.nb-fs-actions .btn{min-height:42px;padding:8px 14px;font-size:12px}
-.nb-fs-brief{max-height:32vh;overflow:auto;padding:12px 14px;border:1px solid rgba(148,163,220,.25);border-radius:12px;background:rgba(255,255,255,.05);font-size:14px;line-height:1.7;-webkit-overflow-scrolling:touch}
+.nb-fs-actions .btn{min-height:42px;padding:8px 14px;font-size:14px}
+.nb-fs-brief{max-height:32vh;overflow:auto;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--tint);font-size:15.5px;line-height:1.7;-webkit-overflow-scrolling:touch}
 .nb-fs-brief[hidden]{display:none}
 .nb-fs-brief img{max-width:100%;height:auto}
 .nb-full :is(.notebook-text,.notebook-help,.notebook-send-row small){display:none}
@@ -72,24 +69,24 @@ html.nb-lock,html.nb-lock body{overflow:hidden}
 .nb-full .notebook-send-row{margin:0;padding:8px 10px}
 .nb-full .dv-fs-btn{display:none}
 /* Marge de chaque côté de la page : un doigt posé là fait défiler la feuille, le stylet écrit dessus. */
-.nb-fs-stage{overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:6px 44px;border-radius:12px;background:rgba(0,0,0,.18);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.nb-fs-stage{overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:6px 44px;border-radius:12px;background:var(--tint);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .nb-full .notebook-canvas{flex:none;width:100%;max-width:1000px;max-height:none;height:auto}
 .nb-full[data-fit="page"] .notebook-canvas{width:auto;max-width:100%;height:var(--nb-h,70vh)}
 
 /* ───────── Mode hors ligne ───────── */
-.dv-offline-banner{display:flex;align-items:center;gap:10px;margin:10px 0;padding:9px 12px;border:1px solid rgba(243,189,105,.4);border-radius:12px;background:rgba(243,189,105,.1);color:#f3d9a4;font-size:12px;line-height:1.5}
+.dv-offline-banner{display:flex;align-items:center;gap:10px;margin:10px 0;padding:9px 12px;border:1px solid var(--amber-line);border-radius:12px;background:var(--amber-soft);color:var(--ink);font-size:14px;line-height:1.5}
 .dv-offline-banner>span:nth-child(2){flex:1}
-.dv-offline-banner .btn{flex:none;padding:6px 12px;font-size:11px}
-.dv-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#f3bd69;box-shadow:0 0 0 3px rgba(243,189,105,.25)}
+.dv-offline-banner .btn{flex:none;padding:6px 12px;font-size:13.5px}
+.dv-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--amber-fill);box-shadow:var(--shadow)}
 html[data-offline="on"] :is(#askTutor,#sendProofReview,#submitIntelligentExam,#submitExamPhoto,#startIntelligentExam,#generateColle,#importExamUrl,[data-note-review],[data-view="tutor"],[data-go="tutor"]){opacity:.45}
-.dv-hub{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:18px;background:rgba(3,8,18,.7)}
-.dv-hub-card{width:min(640px,100%);max-height:92vh;overflow:auto;padding:22px;border:1px solid rgba(148,163,220,.25);border-radius:20px;background:var(--panel,#111a2e);color:var(--text,#f1f4ff)}
+.dv-hub{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:18px;background:var(--surface-2)}
+.dv-hub-card{width:min(640px,100%);max-height:92vh;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--panel,var(--surface));color:var(--text,var(--ink))}
 .dv-hub-card h2{margin:6px 0 14px;font-size:20px}
 .dv-hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px}
-.dv-hub-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:92px;padding:12px;border:1px solid rgba(148,163,220,.22);border-radius:14px;background:rgba(255,255,255,.04);color:inherit;text-align:left}
-.dv-hub-item:hover{border-color:#8e83f0;background:rgba(142,131,240,.12)}
+.dv-hub-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:92px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--tint);color:inherit;text-align:left}
+.dv-hub-item:hover{border-color:var(--blue-line);background:var(--blue-soft)}
 .dv-hub-item span{font-size:20px}
-.dv-hub-item small{color:#93a3c1;font-size:11px;line-height:1.4}
+.dv-hub-item small{color:var(--ink-2);font-size:13.5px;line-height:1.4}
 .dv-hub-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 8px}
-.dv-modes{margin:10px 0 0;padding-left:18px;color:#93a3c1;font-size:12px;line-height:1.7}
+.dv-modes{margin:10px 0 0;padding-left:18px;color:var(--ink-2);font-size:14px;line-height:1.7}
 .dv-force{align-items:flex-start;margin:10px 0}

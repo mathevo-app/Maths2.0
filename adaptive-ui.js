@@ -37,7 +37,7 @@
     }
     title.textContent = (rec.type === "spaced-review" ? "Réviser : " : rec.type === "prerequisite-repair" ? "Consolider un prérequis : " : "Travailler : ") + rec.topic.title;
     text.textContent = rec.reason + (rec.target ? " Notion visée : " + rec.target.title + "." : "");
-    if (meta) meta.innerHTML = '<span>◈ ' + ctx.esc(rec.exercise.title) + '</span><span>' + ctx.esc(rec.exercise.difficulty) + '</span><span>' + ctx.esc(rec.questionType + (rec.isProof ? " · démonstration" : "")) + '</span><span>' + ctx.esc(rec.support.label) + '</span>';
+    if (meta) meta.innerHTML = '<span>' + ctx.esc(rec.exercise.title) + '</span><span>' + ctx.esc(rec.exercise.difficulty) + '</span><span>' + ctx.esc(rec.questionType + (rec.isProof ? " · démonstration" : "")) + '</span><span>' + ctx.esc(rec.support.label) + '</span>';
     if (why) why.innerHTML = '<p><b>Pourquoi cet exercice ?</b></p>' + factorList(ctx, rec) + '<p>' + ctx.esc(rec.evidenceText) +
       (ADJUSTMENTS[rec.adjustment] || "") +
       (rec.repeated ? " Tu as déjà tenté cet exercice : refais-le sans relire la correction." : "") +

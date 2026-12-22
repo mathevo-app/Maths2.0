@@ -7,22 +7,23 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="MathEvo">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0b1020">
+  <meta name="theme-color" content="#f6f8fd">
   <meta name="description" content="MathEvo — apprendre, comprendre et maîtriser les mathématiques.">
   <title>MathEvo — Maîtriser les mathématiques</title>
   <link rel="manifest" href="manifest.webmanifest?v=3">
   <link rel="icon" href="assets/icon.svg?v=2" type="image/svg+xml">
   <link rel="icon" href="assets/icon-192.png?v=3" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
-  <script src="prefs.js?v=20261218-a1"></script>
-  <link rel="stylesheet" href="style.css?v=20261213-b1">
-  <link rel="stylesheet" href="onboarding.css?v=20261211-a1">
-  <link rel="stylesheet" href="design.css?v=20261218-a1">
-  <link rel="stylesheet" href="brevet.css?v=20261213-b1">
-  <link rel="stylesheet" href="devices.css?v=20261216-a1">
-  <link rel="stylesheet" href="visio.css?v=20261216-c1">
-  <link rel="stylesheet" href="coaching.css?v=20261218-c2">
-  <link rel="stylesheet" href="exercise-pages.css?v=20261218-b1">
+  <script src="prefs.js?v=2255c972"></script>
+  <link rel="stylesheet" href="style.css?v=f9fa1c63">
+  <link rel="stylesheet" href="onboarding.css?v=a988df83">
+  <link rel="stylesheet" href="design.css?v=fb7c3ba1">
+  <link rel="stylesheet" href="brevet.css?v=5bc3c9b0">
+  <link rel="stylesheet" href="devices.css?v=00489407">
+  <link rel="stylesheet" href="visio.css?v=2ceb2e83">
+  <link rel="stylesheet" href="coaching.css?v=065fec2e">
+  <link rel="stylesheet" href="exercise-pages.css?v=3d4aa723">
+  <link rel="stylesheet" href="cahier.css?v=55dd01f1">
   <script>window.MATHS4_AI_ENDPOINT="https://shiny-credit-68ac.mathevoapp.workers.dev/api/tutor";</script>
   <script>
 window.MathJax = {
@@ -57,81 +58,69 @@ window.__mathJaxReady = new Promise(resolve => {
 <div id="appSplash" aria-hidden="true"><img src="assets/icon.svg?v=2" alt="" width="72" height="72"><span>MathEvo</span></div>
 <div class="app-shell">
   <aside class="sidebar" id="sidebar">
-    <div class="brand-row"><a class="brand" href="#" data-view="home"><img class="brand-mark" src="assets/icon.svg?v=2" alt="" width="38" height="38"><span><b>MathEvo</b><small>MATHS WORKSPACE</small></span></a><button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Masquer le menu" title="Masquer le menu">‹</button></div>
+    <div class="brand-row"><a class="brand" href="#" data-view="home"><img class="brand-mark" src="assets/icon.svg?v=2" alt="" width="38" height="38"><span><b>MathEvo</b></span></a><button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Masquer le menu" title="Masquer le menu">‹</button></div>
     <div class="nav-level">
       <label for="navLevel">Mon niveau</label>
       <select id="navLevel"><option value="">Tous les niveaux</option><option value="3ème">3ème</option><option value="Seconde">Seconde</option><option value="Première">Première</option><option value="Terminale">Terminale</option><option value="L1">L1</option><option value="Sup">Prépa Sup</option><option value="Spé">Prépa Spé</option></select>
     </div>
     <nav class="nav" aria-label="Menu principal">
-      <button class="nav-link" data-view="home"><span>⌂</span> Accueil</button>
+      <button class="nav-link" data-view="home"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.6v-5.4H9.6V20H5a1 1 0 0 1-1-1z"/></svg></span> Accueil</button>
       <div class="nav-title">Apprendre</div>
-      <div class="nav-group" data-group="courses visuals">
-        <button class="nav-link nav-parent" data-view="courses"><span>▤</span> Cours</button>
+      <div class="nav-group" data-group="courses">
+        <button class="nav-link nav-parent" data-view="courses"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.4C10 5 7.4 4.6 4 4.7v13c3.4-.1 6 .4 8 1.8 2-1.4 4.6-1.9 8-1.8v-13c-3.4-.1-6 .3-8 1.7zM12 6.4v13.1"/></svg></span> Cours</button>
         <div class="nav-sub">
           <button type="button" class="nav-sublink" data-nav-course="Analyse">Analyse</button>
           <button type="button" class="nav-sublink" data-nav-course="Algèbre">Algèbre</button>
           <button type="button" class="nav-sublink" data-nav-course="Probabilités">Probabilités</button>
-          <button type="button" class="nav-link nav-sublink" data-view="visuals">Laboratoire visuel</button>
         </div>
       </div>
+      <button type="button" class="nav-link" data-view="visuals"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16M5.500 18C9 18 9 7 12.500 7S16 14.500 19 14.500"/></svg></span> Laboratoire visuel</button>
       <div class="nav-title">S'entraîner</div>
+      <button class="nav-link" data-view="training"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-1.8-2.6-3.4-3.9-5-3.9a3.9 3.9 0 0 0 0 7.8c1.6 0 3.2-1.3 5-3.9zm0 0c1.8 2.6 3.4 3.9 5 3.9a3.9 3.9 0 0 0 0-7.8c-1.6 0-3.2 1.3-5 3.9z"/></svg></span> Entraînement infini</button>
       <div class="nav-group" data-group="exercises">
-        <button class="nav-link nav-parent" data-view="exercises"><span>⌘</span> Exercices</button>
+        <button class="nav-link nav-parent" data-view="exercises"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 19.5 1-4.2L16.3 4.5a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.7 18.5zM14.5 6.3l3.2 3.2"/></svg></span> Exercices</button>
         <div class="nav-sub">
           <button type="button" class="nav-sublink" data-nav-exercise="Analyse">Analyse</button>
           <button type="button" class="nav-sublink" data-nav-exercise="Algèbre">Algèbre</button>
           <button type="button" class="nav-sublink" data-nav-exercise="Probabilités">Probabilités</button>
         </div>
       </div>
-      <button class="nav-link" data-view="review"><span>⟳</span> Révisions</button>
+      <button class="nav-link" data-view="review"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4.5" width="11.5" height="13" rx="2"/><path d="M5 8v10a2 2 0 0 0 2 2h8.5"/></svg></span> Révisions</button>
       <div class="nav-title">Se tester</div>
-      <button class="nav-link" data-view="exams"><span>▣</span> Examens</button>
-      <button class="nav-link" data-view="colles" id="navColles"><span>✎</span> Colles</button>
+      <button class="nav-link" data-view="exams"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h8.5L19 8.5V20H6zM14.2 4v4.8H19M9 13h7M9 16.4h5"/></svg></span> Examens</button>
+      <button class="nav-link" data-view="colles" id="navColles"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-6.5L8 20v-4H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z"/></svg></span> Colles</button>
       <div class="nav-title">Aide et suivi</div>
-      <button class="nav-link" data-view="tutor"><span>✳</span> Tuteur IA</button>
-      <button class="nav-link" data-view="visio"><span>◉</span> Cours en visio</button>
-      <button class="nav-link" data-view="progress"><span>▥</span> Ma progression</button>
-      <button class="nav-link nav-coach" data-view="coach"><span>◈</span> Coaching</button>
-      <button class="nav-link nav-premium" data-view="premium"><span>✦</span> Abonnements</button>
+      <button class="nav-link" data-view="progress"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5V20h16M7.5 15.5c2.5 0 3-6 5.500-6s2.500 3 6.500-3.500"/></svg></span> Ma progression</button>
+      <button class="nav-link" data-view="tutor"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l1.7 5.1L19 11l-5.3 1.9L12 18l-1.7-5.1L5 11l5.3-1.9zM18.5 16.5v4M16.5 18.5h4"/></svg></span> Tuteur IA</button>
+      <button class="nav-link" data-view="visio"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="11.5" height="10" rx="2"/><path d="m15 11 5.5-3v8L15 13"/></svg></span> Cours en visio</button>
+      <button class="nav-link nav-coach" data-view="coach"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.200"/><path d="m15.300 8.700-2 4.600-4.600 2 2-4.600z"/></svg></span> Coaching</button>
+      <button class="nav-link nav-premium" data-view="premium"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4.500 2.300 4.800 5.200.7-3.800 3.600.9 5.200-4.600-2.500-4.600 2.500.9-5.200L4.500 10l5.200-.7z"/></svg></span> Abonnements</button>
     </nav>
     <div class="sidebar-bottom">
-      <button type="button" class="report-link" id="reportOpen"><span aria-hidden="true">⚑</span> Signaler une erreur</button>
-      <button type="button" class="profile" data-go="settings" aria-label="Ouvrir les paramètres"><div class="avatar">M</div><div><b>Mon espace</b><small>Progression locale</small></div><span class="profile-gear" aria-hidden="true">⚙</span></button>
+      <button type="button" class="report-link" id="reportOpen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20.500V4.500h11l-2 3.700 2 3.800H6"/></svg> Signaler une erreur</button>
+      <button type="button" class="profile" data-go="settings" aria-label="Ouvrir les paramètres"><div class="avatar">M</div><div><b>Mon espace</b><small>Progression locale</small></div><span class="profile-gear" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span></button>
     </div>
   </aside>
   <button type="button" id="sidebarBackdrop" class="sidebar-backdrop" aria-label="Fermer le menu"></button>
 
   <main class="main">
     <header class="topbar">
-      <button class="mobile-menu" id="mobileMenu">☰</button>
+      <button class="mobile-menu" id="mobileMenu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 7h15M4.500 12h15M4.500 17h15"/></svg></button>
       <div class="breadcrumb"><span>MathEvo</span><i>/</i><b id="crumb">Accueil</b></div>
-      <div class="top-actions"><button class="icon-btn" id="themeOpen" type="button" title="Personnaliser le fond" aria-label="Personnaliser le fond">◐ Fond</button><button class="icon-btn report-top" type="button" data-report="bug" title="Signaler une erreur" aria-label="Signaler une erreur">⚑</button><button class="account-button" id="accountOpen" type="button">Mon compte</button><span class="streak">✦ <b id="streak">0</b> jour</span><span class="data-controls" hidden><button type="button" id="exportData" tabindex="-1">Exporter</button><input type="file" id="importData" accept="application/json,.json" tabindex="-1"><button type="button" id="resetData" tabindex="-1">Réinitialiser</button></span></div>
+      <div class="top-actions"><button class="icon-btn mode-toggle" id="modeToggle" type="button" aria-label="Passer en mode nuit" title="Mode clair ou nuit"><svg class="ico ico-lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.200A8 8 0 0 1 9.800 4.500a8 8 0 1 0 9.700 9.700z"/></svg><svg class="ico ico-soleil" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.800"/><path d="M12 3.500v2M12 18.500v2M3.500 12h2M18.500 12h2M6 6l1.400 1.400M16.600 16.600 18 18M18 6l-1.400 1.400M7.400 16.600 6 18"/></svg></button><button id="themeOpen" type="button" hidden>Choisir le papier</button><button class="icon-btn report-top" type="button" data-report="bug" title="Signaler une erreur" aria-label="Signaler une erreur">⚑</button><button class="account-button" id="accountOpen" type="button">Mon compte</button><span class="streak" title="Jours de suite sur MathEvo"><b id="streak">0</b> <span id="streakLabel">jour</span></span><span class="data-controls" hidden><button type="button" id="exportData" tabindex="-1">Exporter</button><input type="file" id="importData" accept="application/json,.json" tabindex="-1"><button type="button" id="resetData" tabindex="-1">Réinitialiser</button></span></div>
     </header>
 
     <section class="view active" id="view-home">
-      <div class="hero">
-        <div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> TON ESPACE DE PROGRESSION</div>
-          <h1 id="homeGreeting">Bonjour !<br><em>Prêt à progresser ?</em></h1>
-          <p>Un environnement de travail conçu pour faire progresser ton raisonnement mathématique, étape après étape.</p>
-          <div class="hero-actions"><button class="btn primary" data-go="exercises">Reprendre les exercices <span>→</span></button><button class="btn ghost" data-go="courses">Explorer les cours</button></div>
-        </div>
-        <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="math-symbol">∫</div><span class="float f1">lim</span><span class="float f2">∇</span><span class="float f3">∑</span><span class="float f4">π</span></div>
-      </div>
-      <section id="brevetHome" class="brevet-home" hidden aria-label="Accueil de 3ème"></section>
-      <div class="plan-teasers" id="planTeasers" role="group" aria-label="Les abonnements MathEvo">
-        <button type="button" class="plan-teaser t-premium" data-go="premium" data-plan-focus="premium"><span class="pt-spark" aria-hidden="true">✦</span><span class="pt-body"><b>MathEvo Premium</b><small>Tuteur IA, démonstrations relues, examens blancs</small><span class="pt-meta"><em class="pt-price">dès 14,99 € / mois</em><em class="pt-founder" data-founder="premium">Les 10 premiers clients : −80 %</em></span></span><i aria-hidden="true">→</i></button>
-        <button type="button" class="plan-teaser t-coach" data-go="premium" data-plan-focus="coach"><span class="pt-spark" aria-hidden="true">✧</span><span class="pt-body"><b>MathEvo Coach</b><small>Un plan sur mesure et Fabien à portée de question</small><span class="pt-meta"><em class="pt-price">39,99 € / mois</em><em class="pt-founder" data-founder="coach">Les 10 premiers clients : −80 %</em></span></span><i aria-hidden="true">→</i></button>
-        <button type="button" class="plan-teaser t-elite" data-go="premium" data-plan-focus="elite"><span class="pt-spark" aria-hidden="true">♛</span><span class="pt-body"><b>MathEvo Élite</b><small>Tout MathEvo, avec Fabien à tes côtés</small><span class="pt-meta"><em class="pt-price">80 € / mois</em><em class="pt-founder" data-founder="elite">Les 10 premiers clients : −80 %</em></span></span><i aria-hidden="true">→</i></button>
-      </div>
-      <div class="section-heading"><div><div class="eyebrow">TON TABLEAU DE BORD</div><h2>Où tu en es</h2></div><span class="subtle" id="todayLabel"></span></div>
-      <div class="summary-grid" id="homeSummary"></div>
-      <div class="home-grid">
-        <article class="panel daily-panel"><div class="panel-head"><div><div class="eyebrow">POURQUOI CETTE ACTION</div><h3 id="dailyTitle">Construis ta prochaine réussite</h3></div><span class="tag">PERSONNALISÉ</span></div><p id="dailyDescription">Ton parcours s'adaptera à tes résultats.</p><div class="daily-meta" id="dailyMeta"></div><div id="dailyWhy" class="ad-why"></div><button class="btn primary" id="dailyStart" type="button">Commencer les exercices <span>→</span></button></article>
-        <article class="panel quick-panel"><div class="panel-head"><div><div class="eyebrow">ACCÈS RAPIDE</div><h3>Que souhaites-tu faire ?</h3></div></div><button class="quick-link" data-go="exercises"><span class="quick-icon">⌘</span><span><b>Résoudre un exercice</b><small>Choisir un thème et un niveau</small></span><i>→</i></button><button class="quick-link" data-go="tutor"><span class="quick-icon">✳</span><span><b>Demander au tuteur IA</b><small>Débloquer un raisonnement</small></span><i>→</i></button><button class="quick-link" data-go="review"><span class="quick-icon">⟳</span><span><b>Faire mes révisions</b><small>Entretenir les acquis</small></span><i>→</i></button></article>
+      <div id="homeRoot" class="home"></div>
+      <div class="home-suite" id="homeNext">
+        <article class="panel daily-panel"><div class="daily-text"><h2>Ta prochaine étape</h2><h3 id="dailyTitle">Construis ta prochaine réussite</h3><p id="dailyDescription">Ton parcours s'adaptera à tes résultats.</p><div class="daily-meta" id="dailyMeta"></div><details class="daily-why"><summary>Pourquoi cet exercice ?</summary><div id="dailyWhy" class="ad-why"></div></details></div><button class="btn primary" id="dailyStart" type="button">Commencer</button></article>
       </div>
       <article class="panel proof-priorities-panel" id="proofPriorities" hidden></article>
-      <section id="adaptiveCockpit" class="ad-cockpit" aria-label="Parcours adaptatif"></section>
+      <div id="homeProgram" class="home-program"></div>
+      <div id="homeOffers" class="home-offers"><p>Besoin d’être accompagné ? MathEvo propose aussi <button type="button" class="text-btn" data-go="visio">des cours en visio avec Fabien</button> et <button type="button" class="text-btn plan-teasers" data-go="premium">des abonnements</button>.</p></div>
     </section>
+
+    <section class="view" id="view-training"><div class="page-intro"><h1>Entraînement infini</h1><p id="trainingIntro">Les questions se renouvellent sans fin et chaque réponse est corrigée tout de suite, avec la méthode.</p></div><div id="trainingRoot"></div></section>
 
     <section class="view" id="view-courses">
       <div class="page-intro"><div class="eyebrow">BIBLIOTHÈQUE MATHÉMATIQUE</div><h1>Les cours</h1><p>Des fiches structurées pour comprendre les définitions, les propriétés et leurs démonstrations.</p></div>
@@ -165,24 +154,18 @@ window.__mathJaxReady = new Promise(resolve => {
 
     <section class="view" id="view-exams">
       <div class="page-intro"><div class="eyebrow">SUJETS ET ÉVALUATIONS</div><h1>Examens</h1><p id="examIntro">Travaille sur de vrais sujets, importe une épreuve courte ou demande à MathEvo de créer un sujet inédit adapté à ton niveau.</p></div>
-      <article class="panel official-subjects" id="officialSubjects">
-        <div class="eyebrow">ANNALES ET SUJETS OFFICIELS</div><h3 id="officialTitle">Accéder aux sujets des examens et concours</h3>
-        <p class="subtle">Les liens ouvrent les banques officielles. Télécharge un sujet sur le site source, puis importe-le ici pour travailler dessus dans MathEvo.</p>
-        <div class="official-subject-links">
-          <a data-exam-kind="brevet" hidden href="https://eduscol.education.gouv.fr/716/les-epreuves-du-dnb" target="_blank" rel="noopener noreferrer"><b>Brevet de maths</b><small>Épreuve et sujets de référence · Éduscol</small><span>↗</span></a>
-          <a data-exam-kind="bac" href="https://eduscol.education.gouv.fr/5199/annales-des-epreuves-du-baccalaureat-des-voies-generale-et-technologique" target="_blank" rel="noopener noreferrer"><b>Baccalauréat</b><small>Annales officielles · Éduscol</small><span>↗</span></a>
-          <a data-exam-kind="concours" href="https://www.concours-commun-inp.fr/fr/epreuves/annales/annales-mpi.html" target="_blank" rel="noopener noreferrer"><b>Concours CCINP · MPI</b><small>Sujets et rapports de jury</small><span>↗</span></a>
-          <a data-exam-kind="concours" href="https://www.concours-commun-inp.fr/fr/epreuves/annales/annales-mp.html" target="_blank" rel="noopener noreferrer"><b>Concours CCINP · MP</b><small>Sujets et rapports de jury</small><span>↗</span></a>
-          <a data-exam-kind="concours" href="https://www.concours-centrale-supelec.fr/sujets-rapports" target="_blank" rel="noopener noreferrer"><b>CentraleSupélec</b><small>Sujets et rapports</small><span>↗</span></a>
-        </div>
+      <section class="blancs" id="blancs" aria-label="Sujets complets corrigés" hidden></section>
+      <article class="panel exam-import-panel" id="examsImport">
+        <h2>Travaille sur un vrai sujet</h2>
+        <p class="subtle">Colle l'adresse d'un sujet, ou d'une page qui en contient : MathEvo va le chercher et le découpe en exercices.</p>
+        <div class="tq-line exam-url"><input id="examSubjectUrl" type="url" inputmode="url" placeholder="https://…" aria-label="Adresse du sujet"><button class="btn primary" id="importExamUrl" type="button">Ouvrir</button></div>
+        <div class="exam-import-row"><label class="btn ghost exam-file-label" for="examSubjectFile">Choisir un PDF ou une photo</label><input id="examSubjectFile" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,.pdf"><span id="examImportStatus" class="subtle" role="status"></span></div>
+        <div id="examNotice" class="exam-notice" hidden></div>
+        <div id="examChoices" class="exam-choices" hidden></div>
+        <div id="examLibrary" class="exam-library" hidden></div>
       </article>
-      <article class="panel exam-import-panel">
-        <div class="panel-head"><div><div class="eyebrow">IMPORTER UN SUJET</div><h3>Ton sujet, directement dans MathEvo</h3></div><span class="tag">6 PAGES MAX.</span></div>
-        <p class="subtle">Importe un PDF ou une photo. Tu peux aussi coller un lien direct vers un PDF public ; certains sites bloquent l'import automatique, auquel cas télécharge le PDF puis importe-le.</p>
-        <div class="exam-import-row"><input id="examSubjectUrl" type="url" placeholder="https://…/sujet.pdf" aria-label="Adresse directe du PDF"><button class="btn ghost" id="importExamUrl" type="button">Importer le lien</button></div>
-        <div class="exam-import-row"><label class="btn secondary exam-file-label" for="examSubjectFile">Choisir un PDF ou une photo</label><input id="examSubjectFile" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,.pdf"><span id="examImportStatus" class="subtle">Aucun sujet importé</span></div>
-        <div id="examSubjectPreview" class="exam-subject-preview" hidden></div>
-      </article>
+      <section id="examStudio" class="panel exam-studio" hidden></section>
+      <div id="examSubjectPreview" class="exam-subject-preview" hidden></div>
       <article class="panel ad-result" id="examResult" hidden></article>
       <article class="panel intelligent-exam-panel"><div class="panel-head"><div><div class="eyebrow">MATHEVO PREMIUM</div><h3>Examens blancs intelligents</h3></div><span class="premium-study-tag">PREMIUM</span></div><p class="subtle">Génère un sujet adapté à ton niveau et à tes lacunes. Rends ensuite ta copie pour obtenir une note sur 20, un barème détaillé et un plan de correction.</p><div class="exam-controls"><label>Niveau<select id="examLevel"><option>L1</option><option>3ème</option><option>Seconde</option><option>Première</option><option>Terminale</option><option>Sup</option><option>Spé</option></select></label><label>Thème<select id="examCategory"><option value="Mixte">Mixte</option><option value="Analyse">Analyse</option><option value="Algèbre">Algèbre</option><option value="Probabilités">Probabilités</option></select></label><label>Durée<select id="examDuration"><option value="45">45 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label></div><button class="btn primary" id="startIntelligentExam" type="button">Générer mon examen blanc</button></article>
       <article class="panel exam-workspace">
@@ -193,6 +176,16 @@ window.__mathJaxReady = new Promise(resolve => {
         <div class="exam-import-row"><label class="btn secondary exam-file-label" for="examCopyFile">Joindre une photo de ma copie</label><input id="examCopyFile" type="file" accept="image/png,image/jpeg,image/webp"><span id="examCopyStatus" class="subtle">Aucune photo</span></div>
         <button class="btn primary" id="submitExamPhoto" type="button">Envoyer ma copie photographiée à l'IA</button>
         <p class="diagnostic-disclaimer">La correction d'une copie photographiée est une fonctionnalité Premium. Une photo n'est transmise qu'après validation de l'envoi.</p>
+      </article>
+      <article class="panel official-subjects" id="officialSubjects">
+        <h3 id="officialTitle">Les sites officiels</h3>
+        <div class="official-subject-links">
+          <a data-exam-kind="brevet" hidden href="https://eduscol.education.gouv.fr/716/les-epreuves-du-dnb" target="_blank" rel="noopener noreferrer"><b>Brevet de maths</b><small>Épreuve et sujets de référence · Éduscol</small><span>↗</span></a>
+          <a data-exam-kind="bac" href="https://eduscol.education.gouv.fr/5199/annales-des-epreuves-du-baccalaureat-des-voies-generale-et-technologique" target="_blank" rel="noopener noreferrer"><b>Baccalauréat</b><small>Annales officielles · Éduscol</small><span>↗</span></a>
+          <a data-exam-kind="concours" href="https://www.concours-commun-inp.fr/fr/epreuves/annales/annales-mpi.html" target="_blank" rel="noopener noreferrer"><b>Concours CCINP · MPI</b><small>Sujets et rapports de jury</small><span>↗</span></a>
+          <a data-exam-kind="concours" href="https://www.concours-commun-inp.fr/fr/epreuves/annales/annales-mp.html" target="_blank" rel="noopener noreferrer"><b>Concours CCINP · MP</b><small>Sujets et rapports de jury</small><span>↗</span></a>
+          <a data-exam-kind="concours" href="https://www.concours-centrale-supelec.fr/sujets-rapports" target="_blank" rel="noopener noreferrer"><b>CentraleSupélec</b><small>Sujets et rapports</small><span>↗</span></a>
+        </div>
       </article>
       <article class="panel exam-notes-panel"><div class="panel-head"><div><div class="eyebrow">CARNET DE TRAVAIL</div><h3>Mes notes sur cet examen</h3></div><span class="subtle">5 pages maximum · local</span></div><div id="examNotebook"></div></article>
     </section>
@@ -247,6 +240,8 @@ window.__mathJaxReady = new Promise(resolve => {
     </section>
     <section class="view" id="view-progress">
       <div class="page-intro"><div class="eyebrow">MESURE DE LA MAÎTRISE</div><h1>Ta progression</h1><p>La maîtrise se construit par la compréhension, l'application et la capacité à raisonner seul.</p></div>
+      <div id="homeSummary" class="summary-grid"></div>
+      <section id="adaptiveCockpit" class="ad-cockpit" aria-label="Parcours adaptatif"></section>
       <div class="progress-grid"><article class="panel"><div class="eyebrow">VUE GLOBALE</div><div class="big-progress" id="bigProgress">0%</div><div class="progress-track"><span id="bigProgressBar"></span></div><p class="subtle">Notions acquises : au moins deux exercices différents réussis seul, sans échec depuis la dernière tentative.</p></article><article class="panel"><div class="eyebrow">ACTIVITÉ</div><div class="activity-stats"><div><b id="pSolved">0</b><small>Exercices réussis</small></div><div><b id="pSessions">0</b><small>Séances terminées</small></div><div><b id="pReviews">0</b><small>Révisions effectuées</small></div></div></article></div>
       <article class="panel mastery-panel"><div class="panel-head"><div><div class="eyebrow">PAR THÈME</div><h3>État de maîtrise des notions</h3></div></div><div id="masteryList"></div></article>
       <article class="panel diagnostic-panel"><div class="panel-head"><div><div class="eyebrow">TON NIVEAU DE DÉPART</div><h3>Diagnostic des lacunes</h3></div><span class="diagnostic-tag">PAR COMPÉTENCE</span></div><div id="diagnosticPanel"></div></article>
@@ -308,7 +303,7 @@ window.__mathJaxReady = new Promise(resolve => {
     <div id="accountSignedIn" hidden><div class="account-profile-name"><label for="accountFirstName">Prénom affiché</label><input id="accountFirstName" type="text" maxlength="40" autocomplete="given-name" placeholder="Ton prénom"><button class="btn secondary" id="accountSaveName" type="button">Enregistrer mon prénom</button></div><p id="accountPlanStatus" class="account-plan-status">Offre gratuite</p><div class="account-actions"><button class="btn secondary" id="accountCancelPlan" type="button" hidden>Résilier mon abonnement</button><button class="btn ghost" id="accountManagePlan" type="button" disabled>Abonnement indisponible</button><label class="account-wipe"><input type="checkbox" id="accountWipeOnSignOut"> Appareil partagé : effacer mes données de cet appareil en me déconnectant</label>
       <button class="btn ghost" id="accountSignOut" type="button">Se déconnecter</button><button class="btn ghost" id="accountDelete" type="button">Supprimer mon compte</button></div></div>
     <div class="subscription-preview">
-      <div class="eyebrow">LES OFFRES MATHEVO</div>
+      <div class="eyebrow">Les offres</div>
       <h3>Choisis ton espace de travail</h3>
       <div class="subscription-grid">
         <article class="subscription-card">
@@ -350,94 +345,97 @@ window.__mathJaxReady = new Promise(resolve => {
 </div>
   <script async src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" integrity="sha256-W1eZ5vjGgGYyB6xbQu4U7tKkBvp69I9QwVTwwLFWaUY=" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha256-Qdi7c0qBLEG4dqVb60EP6Be185EO/6LAyuUZnv3R5HQ=" crossorigin="anonymous"></script>
-  <script defer src="config.js?v=20261212-e1"></script>
-  <script defer src="data.js?v=20261208-j2"></script>
-  <script defer src="curriculum.js?v=20261201-lot1"></script>
-  <script defer src="course-revisions.js?v=20261201-p3"></script>
-  <script defer src="exercise-revisions.js?v=20261201-p3"></script>
-  <script defer src="content-extra.js?v=20261204-t3"></script>
-  <script defer src="automatismes.js?v=20261204-t3"></script>
-  <script defer src="levels-content.js?v=20261207-n1"></script>
-  <script defer src="exercise-families.js?v=20261207-n1"></script>
-  <script defer src="chains-core.js?v=20261208-g9"></script>
-  <script defer src="chains-expertes.js?v=20261208-c1"></script>
-  <script defer src="chains-prepa.js?v=20261208-c1"></script>
-  <script defer src="chains-lycee.js?v=20261208-f1"></script>
-  <script defer src="chains-suite.js?v=20261208-k1"></script>
-  <script defer src="chains-sup.js?v=20261216-c1"></script>
-  <script defer src="chains-proba.js?v=20261216-a1"></script>
-  <script defer src="chains-proba-spe.js?v=20261216-c1"></script>
-  <script defer src="chains-sup-plus.js?v=20261216-c1"></script>
-  <script defer src="chains-spe-plus.js?v=20261216-c1"></script>
-  <script defer src="chains-recurrence.js?v=20261218-a1"></script>
-  <script defer src="brevet-nombres.js?v=20261213-b1"></script>
-  <script defer src="brevet-fonctions.js?v=20261213-b1"></script>
-  <script defer src="brevet-geometrie.js?v=20261213-b1"></script>
-  <script defer src="review-extra.js?v=20261213-a1"></script>
-  <script defer src="corrections.js?v=20261213-b1"></script>
-  <script defer src="theme-ui.js?v=20261213-b1"></script>
-  <script defer src="adaptive-engine/params.js?v=20261201-p5"></script>
-  <script defer src="adaptive-engine/graph.js?v=20261213-b1"></script>
-  <script defer src="adaptive-engine/engine.js?v=20261201-p5"></script>
-  <script defer src="adaptive-engine/mathevo-adapter.js?v=20261213-b1"></script>
-  <script defer src="adaptive-engine/proof.js?v=20261201-p5"></script>
-  <script defer src="adaptive-ui.js?v=20261201-p5"></script>
-  <script defer src="store.js?v=20261201-p5"></script>
-  <script defer src="lab/math.js?v=20261212-d1"></script>
-  <script defer src="tutor.js?v=20261204-s1"></script>
-  <script defer src="tutor-tools.js?v=20261212-a1"></script>
-  <script defer src="skills-more.js?v=20261213-b1"></script>
-  <script defer src="skills.js?v=20261203-t1"></script>
-  <script defer src="skills-ui.js?v=20261203-t1"></script>
-  <script defer src="proof-flow.js?v=20261201-p3"></script>
-  <script defer src="math-render.js?v=20261213-b1"></script>
-  <script defer src="videos.js?v=20261213-b1"></script>
-  <script defer src="course-pages.js?v=20261204-t4"></script>
-  <script defer src="lab-loader.js?v=20261212-d1"></script>
-  <script defer src="locales.js?v=20261212-a1"></script>
-  <script defer src="locales-extra.js?v=20261217-a2"></script>
-  <script defer src="i18n.js?v=20261213-a1"></script>
-  <script defer src="content-i18n/en.js?v=20261204-t3"></script>
-  <script defer src="content-i18n/es.js?v=20261204-t3"></script>
-  <script defer src="content-i18n/pt.js?v=20261204-t3"></script>
-  <script defer src="content-i18n/de.js?v=20261204-t3"></script>
-  <script defer src="content-i18n/it.js?v=20261204-t3"></script>
-  <script defer src="content-i18n.js?v=20261207-n1"></script>
-  <script defer src="plans.js?v=20261218-c1"></script>
-  <script defer src="premium-preview.js?v=20261218-c1"></script>
-  <script defer src="app.js?v=20261218-c1"></script>
-  <script defer src="onboarding.js?v=20261213-b1"></script>
-  <script defer src="account.js?v=20261218-c2"></script>
-  <script defer src="transitions.js?v=20261211-a1"></script>
-  <script defer src="devices.js?v=20261216-b1"></script>
-  <script defer src="visio.js?v=20261216-c1"></script>
-  <script defer src="coaching-content.js?v=20261218-c1"></script>
-  <script defer src="coaching.js?v=20261218-c1"></script>
-  <script defer src="settings.js?v=20261216-a1"></script>
-  <script defer src="brevet.js?v=20261213-b1"></script>
-  <script defer src="math-bg.js?v=20261218-a1"></script>
-  <script defer src="ui-polish.js?v=20261212-a1"></script>
+  <script defer src="config.js?v=c285bb07"></script>
+  <script defer src="data.js?v=7127db79"></script>
+  <script defer src="curriculum.js?v=6d649cda"></script>
+  <script defer src="course-revisions.js?v=8833b3f3"></script>
+  <script defer src="exercise-revisions.js?v=754b250c"></script>
+  <script defer src="content-extra.js?v=90ceb694"></script>
+  <script defer src="automatismes.js?v=12e45994"></script>
+  <script defer src="levels-content.js?v=8454c8a5"></script>
+  <script defer src="exercise-families.js?v=e845389a"></script>
+  <script defer src="chains-core.js?v=016cfe1d"></script>
+  <script defer src="chains-expertes.js?v=0387acef"></script>
+  <script defer src="chains-prepa.js?v=8315c747"></script>
+  <script defer src="chains-lycee.js?v=e6b3eacd"></script>
+  <script defer src="chains-suite.js?v=fa1b0e46"></script>
+  <script defer src="chains-sup.js?v=efe071d6"></script>
+  <script defer src="chains-proba.js?v=cc355a52"></script>
+  <script defer src="chains-proba-spe.js?v=898ac66d"></script>
+  <script defer src="chains-sup-plus.js?v=a0fca279"></script>
+  <script defer src="chains-spe-plus.js?v=4151091c"></script>
+  <script defer src="chains-recurrence.js?v=0ddc91a5"></script>
+  <script defer src="brevet-nombres.js?v=fc4e4f5b"></script>
+  <script defer src="brevet-fonctions.js?v=b3af3049"></script>
+  <script defer src="brevet-geometrie.js?v=e5c0f1bd"></script>
+  <script defer src="problemes-3eme.js?v=a5d13496"></script>
+  <script defer src="problemes-seconde-premiere.js?v=a25457d7"></script>
+  <script defer src="problemes-terminale.js?v=c90eeea9"></script>
+  <script defer src="problemes-l1.js?v=a8a08de5"></script>
+  <script defer src="problemes-spe.js?v=e7e0ae6d"></script>
+  <script defer src="review-extra.js?v=9e0057f9"></script>
+  <script defer src="corrections.js?v=4a3f3f46"></script>
+  <script defer src="theme-ui.js?v=bdca016a"></script>
+  <script defer src="adaptive-engine/params.js?v=0186d531"></script>
+  <script defer src="adaptive-engine/graph.js?v=0eea7045"></script>
+  <script defer src="adaptive-engine/engine.js?v=1c8d7528"></script>
+  <script defer src="adaptive-engine/mathevo-adapter.js?v=6a07bc0d"></script>
+  <script defer src="adaptive-engine/proof.js?v=55b4cea6"></script>
+  <script defer src="adaptive-ui.js?v=682c66f2"></script>
+  <script defer src="store.js?v=9f1a9517"></script>
+  <script defer src="icones.js?v=70b279db"></script>
+  <script defer src="lab/math.js?v=fbc148b0"></script>
+  <script defer src="entrainement.js?v=d81b834d"></script>
+  <script defer src="entrainement-lycee.js?v=8cf629a0"></script>
+  <script defer src="entrainement-sup.js?v=50d81550"></script>
+  <script defer src="tutor.js?v=17d4bd37"></script>
+  <script defer src="tutor-tools.js?v=4a1707fa"></script>
+  <script defer src="skills-more.js?v=a8937542"></script>
+  <script defer src="skills.js?v=c6e14298"></script>
+  <script defer src="skills-ui.js?v=0a0099bd"></script>
+  <script defer src="proof-flow.js?v=3d06eb99"></script>
+  <script defer src="formules.js?v=a07a6258"></script>
+  <script defer src="math-render.js?v=1ba943c7"></script>
+  <script defer src="videos.js?v=9a911185"></script>
+  <script defer src="schemas.js?v=989df523"></script>
+  <script defer src="schemas-lycee.js?v=e47311b0"></script>
+  <script defer src="schemas-sup.js?v=257acae9"></script>
+  <script defer src="course-pages.js?v=389a765a"></script>
+  <script defer src="lab-loader.js?v=b77287b9"></script>
+  <script defer src="locales.js?v=d7762360"></script>
+  <script defer src="locales-extra.js?v=46339087"></script>
+  <script defer src="i18n.js?v=cacff095"></script>
+  <script defer src="content-i18n/en.js?v=cf3492d4"></script>
+  <script defer src="content-i18n/es.js?v=74aa7d22"></script>
+  <script defer src="content-i18n/pt.js?v=23dd80c5"></script>
+  <script defer src="content-i18n/de.js?v=4966eebe"></script>
+  <script defer src="content-i18n/it.js?v=75cc844c"></script>
+  <script defer src="content-i18n.js?v=60e0b7d8"></script>
+  <script defer src="plans.js?v=a3883447"></script>
+  <script defer src="premium-preview.js?v=bbd68bbb"></script>
+  <script defer src="sujets.js?v=f81aaaba"></script>
+  <script defer src="sujets-blancs.js?v=fc6701de"></script>
+  <script defer src="app.js?v=d5c41371"></script>
+  <script defer src="clavier.js?v=e288492c"></script>
+  <script defer src="entrainement-page.js?v=9ea0b6dc"></script>
+  <script defer src="accueil.js?v=8c0fb915"></script>
+  <script defer src="onboarding.js?v=29148980"></script>
+  <script defer src="account.js?v=ee25fc1b"></script>
+  <script defer src="transitions.js?v=40c2aaad"></script>
+  <script defer src="devices.js?v=62d0897d"></script>
+  <script defer src="visio.js?v=594179e1"></script>
+  <script defer src="coaching-content.js?v=1556951e"></script>
+  <script defer src="coaching.js?v=e3f6e4fe"></script>
+  <script defer src="settings.js?v=a784e4ba"></script>
+  <script defer src="math-bg.js?v=9d6542bc"></script>
+  <script defer src="ui-polish.js?v=0b88004e"></script>
 
 <div class="theme-modal-backdrop" id="themeModal" hidden>
   <section class="theme-modal" role="dialog" aria-modal="true" aria-labelledby="themeTitle">
-    <div class="theme-modal-head"><div><div class="eyebrow">PERSONNALISATION</div><h2 id="themeTitle">Fond de MathEvo</h2><p>Choisis une ambiance prédéfinie.</p></div><button type="button" class="theme-close" id="themeClose" aria-label="Fermer">×</button></div>
-    <div class="theme-presets" id="themePresets">
-      <button type="button" class="theme-swatch active" data-theme="default"><span style="background:radial-gradient(ellipse at 70% 0%,#1a2850,#0b1020 70%)"></span><b>Nuit</b></button>
-      <button type="button" class="theme-swatch" data-theme="ocean"><span style="background:linear-gradient(135deg,#071b2d,#123d50,#10182c)"></span><b>Océan</b></button>
-      <button type="button" class="theme-swatch" data-theme="violet"><span style="background:linear-gradient(135deg,#21143b,#39245b,#101426)"></span><b>Violet</b></button>
-      <button type="button" class="theme-swatch" data-theme="forest"><span style="background:linear-gradient(135deg,#102b27,#1c453c,#101b28)"></span><b>Forêt</b></button>
-      <button type="button" class="theme-swatch" data-theme="sunset"><span style="background:linear-gradient(135deg,#38202e,#563342,#171a30)"></span><b>Crépuscule</b></button>
-      <button type="button" class="theme-swatch" data-theme="slate"><span style="background:linear-gradient(135deg,#222b3b,#303d50,#151d2b)"></span><b>Ardoise</b></button>
-    </div>
-    <p class="theme-description">Choisis une ambiance prédéfinie pour le fond de MathEvo.</p>
-    <button type="button" class="theme-reset" id="themeReset">Réinitialiser le fond</button>
+    <div class="theme-modal-head"><div><h2 id="themeTitle">Ton papier</h2><p>Le quadrillage affiché derrière tes pages.</p></div><button type="button" class="theme-close" id="themeClose" aria-label="Fermer">×</button></div>
+    <div class="theme-presets" id="themePresets"><button type="button" class="theme-swatch" data-theme="seyes"><span data-paper="seyes"></span><b>Grands carreaux</b></button><button type="button" class="theme-swatch" data-theme="carreaux"><span data-paper="carreaux"></span><b>Petits carreaux</b></button><button type="button" class="theme-swatch" data-theme="points"><span data-paper="points"></span><b>Points</b></button><button type="button" class="theme-swatch" data-theme="uni"><span data-paper="uni"></span><b>Uni</b></button></div>
   </section>
 </div>
 
-<style>
-/* MathEvo — sélecteur de fonds prédéfinis et barre supérieure mobile */
-.theme-description{margin:12px 0;color:#aab6ce;font-size:13px;line-height:1.5}
-@media(max-width:800px){.topbar{height:auto;min-height:64px;flex-wrap:wrap;gap:8px;padding:10px 12px}.top-actions{width:100%;min-width:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;overflow:visible}.top-actions #themeOpen{flex:0 0 auto;white-space:nowrap;order:-1;margin-right:auto}.top-actions .account-button{max-width:42vw;white-space:nowrap}.breadcrumb{min-width:0;flex:1}}
-</style>
 </body>
 </html>

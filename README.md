@@ -9,9 +9,10 @@ MathEvo est une application web progressive (PWA) en français pour apprendre, p
 - Le manifeste PWA ouvre l'espace de travail lorsqu'un utilisateur lance l'application installée.
 
 ## Contenu pédagogique actuel
-- **26 notions** réparties en Analyse et Algèbre, du lycée à L2 et avec des prolongements d'approfondissement.
-- **121 exercices** classés par thème et difficulté, avec énoncés, indices et corrections affichées en étapes.
-- **64 flashcards** pour le rappel actif.
+- **76 notions**, de la 3ème à la prépa Spé.
+- **2 253 exercices** avec indices et correction en étapes, dont 311 problèmes complets (`problemes-*.js`), et **571 flashcards**.
+- **Entraînement infini** : 133 compétences dont les questions sont fabriquées à la demande et corrigées tout de suite (`entrainement*.js`).
+- **7 sujets blancs** complets avec corrigé, barème et auto-notation (`sujets-blancs.js`), et un atelier pour travailler sur un sujet trouvé en ligne (`sujets.js`).
 - **14 visualisations interactives** : suites, limites, continuité, dérivation, intégrales, développements limités, injectivité, déterminants, Gram–Schmidt, Fourier, trigonométrie, valeurs propres, surfaces 3D et exponentielle complexe.
 - **7 vidéos Manim** placées dans les cours concernés et sous les expériences du labo (description dans `videos.js`).
 - Parcours de révision espacée, suivi de progression, sauvegarde locale, import et export JSON, tuteur IA facultatif.
@@ -61,14 +62,22 @@ Cette version est une bêta technique avancée, mais pas encore prête pour une 
 | Fichier | Responsabilité |
 | --- | --- |
 | `app.js` | Vues, navigation, cours, exercices, révisions, tuteur. |
-| `math-render.js` | Rendu des textes et des formules. |
+| `accueil.js` | Page du jour : question, objectif, programme du niveau. |
+| `entrainement.js`, `entrainement-lycee.js`, `entrainement-sup.js` | Moteur et catalogue de l'entraînement infini (fonctions pures). |
+| `entrainement-page.js` | Page de l'entraînement, question et correction. |
+| `clavier.js` | Clavier mathématique : touches et réponse en LaTeX, pavé sur téléphone. |
+| `sujets.js`, `sujets-blancs.js` | Import et découpage de sujets, sujets blancs corrigés. |
+| `schemas.js`, `schemas-lycee.js`, `schemas-sup.js` | Schémas des cours : moteur de figures (SVG et étiquettes LaTeX) et figures par notion. |
+| `math-render.js`, `formules.js` | Rendu des textes et des formules ; détection des maths écrites en texte ordinaire. |
 | `lab-loader.js`, `lab/` | Labo visuel chargé à la demande : calculs (`math.js`), moteur 2D/3D (`plot.js`), interface (`shell.js`), expériences. |
 | `store.js` | Sauvegarde locale, copies de secours, règle de synchronisation. |
 | `account.js` | Comptes, abonnement, synchronisation. |
 | `adaptive-engine/`, `adaptive-ui.js` | Parcours adaptatif et bilans Proof. |
 | `backend/` | Worker de paiement et schéma SQL (déploiement séparé). |
 
-`app-notebook.html` et `landing.html` ne sont plus que des redirections. Après toute modification d'un fichier, mettre à jour son numéro de version dans `app.html` et `sw.js` (le contrôle qualité vérifie leur cohérence).
+`app-notebook.html` et `landing.html` ne sont plus que des redirections. Après toute modification d'un fichier, lancer `node scripts/version.cjs` : les numéros de version et la liste des fichiers hors ligne sont calculés d'après le contenu (le contrôle qualité vérifie leur cohérence).
+
+**Habillage « Cahier ».** Les couleurs, polices et formes sont définies dans `cahier.css`, chargé en dernier, avec un thème clair et un thème nuit. Les autres feuilles n'utilisent que ses jetons (`var(--surface)`, `var(--blue)`…) : ne pas y écrire de couleur en dur. Les polices (Inter et Playwrite France, licence OFL ; KaTeX pour les nombres du labo, licence MIT) sont dans `assets/fonts`.
 
 ## Tests
 

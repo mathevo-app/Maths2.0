@@ -2,42 +2,31 @@
 (function (root) {
   "use strict";
   const M = root.MathEvoLabMath;
-  // Palette « néon » sur fond nuit : chaque couleur garde son rôle d'une expérience à l'autre.
-  const COLORS = Object.freeze({ background: "#070b1f", grid: "rgba(126,148,255,.11)", axis: "rgba(186,201,255,.62)", text: "#e8edff", muted: "#939fca", blue: "#38d6ff", amber: "#ffc247", green: "#3dffa9", red: "#ff5c8d", violet: "#b67dff", white: "#ffffff" });
-  const FONT = '"DM Sans", system-ui, sans-serif';
+  /* Papier et encre. Une couleur est un nom (« blue ») ou un nom et une opacité (« blue/.25 ») : elle est traduite
+     au moment du dessin, selon le thème clair ou nuit, et garde le même rôle d'une expérience à l'autre. */
+  const PALETTES = {
+    light: { background: "#ffffff", paper: "rgba(43,86,190,.085)", grid: "rgba(43,86,190,.2)", axis: "#2b3658", text: "#141d3d", muted: "#4d587e", blue: "#1f4fd8", amber: "#d2620a", green: "#0f8a5f", red: "#d02a4c", violet: "#7b45c9", white: "#141d3d", slate: "#8c98bd" },
+    dark: { background: "#161f38", paper: "rgba(160,182,255,.05)", grid: "rgba(160,182,255,.13)", axis: "#a9b5d8", text: "#eef2ff", muted: "#a9b5d8", blue: "#8fb0ff", amber: "#f4b26a", green: "#74d3a8", red: "#ff97ab", violet: "#c5a7ff", white: "#eef2ff", slate: "#66739b" }
+  };
+  const COLORS = Object.freeze(Object.fromEntries(Object.keys(PALETTES.light).map(name => [name, name])));
+  const theme = () => root.document?.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  const inks = new Map();
+  function ink(color, mode = theme()) {
+    const key = mode + color;
+    if (inks.has(key)) return inks.get(key);
+    const [name, alpha] = String(color).split("/"), hex = PALETTES[mode][name];
+    const value = !hex ? color : alpha === undefined ? hex : "rgba(" + [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(",") + "," + Number(alpha) + ")";
+    inks.set(key, value);
+    return value;
+  }
+  // Nombres et lettres du repère dans les caractères des formules (assets/fonts, chargés par cahier.css).
+  const FONT = '"MathEvo Maths", "Cambria Math", Georgia, serif', ITALIC = '"MathEvo Maths Italique", "MathEvo Maths", "Cambria Math", Georgia, serif';
+  const letters = value => /^[a-zα-ω][₀-₉ₙₖ′]?$/i.test(value) ? ITALIC : FONT;
   const format = (value, digits = 2) => {
     if (!Number.isFinite(value)) return "non défini";
     const rounded = Math.abs(value) < 0.5 * Math.pow(10, -digits) ? 0 : value;
     return rounded.toLocaleString("fr-FR", { maximumFractionDigits: digits }).replace(/[  ]/g, " ");
   };
-
-  /* Fond « cosmos » : dégradé, halos colorés et étoiles fixes, peint une fois par taille puis recopié. */
-  const backdrops = new Map();
-  function backdrop(width, height, density) {
-    const key = width + "x" + height + "x" + density;
-    if (backdrops.has(key)) return backdrops.get(key);
-    const layer = root.document.createElement("canvas");
-    layer.width = Math.round(width * density); layer.height = Math.round(height * density);
-    const c = layer.getContext("2d");
-    c.setTransform(density, 0, 0, density, 0, 0);
-    const base = c.createLinearGradient(0, 0, width, height);
-    base.addColorStop(0, "#0d1033"); base.addColorStop(0.55, "#070b1f"); base.addColorStop(1, "#04101f");
-    c.fillStyle = base; c.fillRect(0, 0, width, height);
-    for (const [x, y, radius, color] of [[0.12, 0.05, 0.75, "118,82,255,.30"], [0.95, 0.9, 0.7, "0,196,255,.20"], [0.88, 0.08, 0.45, "255,70,160,.14"], [0.2, 1, 0.5, "30,255,170,.08"]]) {
-      const glow = c.createRadialGradient(x * width, y * height, 0, x * width, y * height, radius * width);
-      glow.addColorStop(0, "rgba(" + color + ")"); glow.addColorStop(1, "rgba(" + color.replace(/[^,]+$/, "0") + ")");
-      c.fillStyle = glow; c.fillRect(0, 0, width, height);
-    }
-    // Étoiles placées par une suite déterministe : le fond ne scintille pas d'une image à l'autre.
-    for (let i = 1; i <= Math.round(width * height / 5200); i++) {
-      const x = (i * 0.7548776662) % 1 * width, y = (i * 0.5698402909) % 1 * height;
-      c.fillStyle = "rgba(205,218,255," + (0.08 + (i * 7 % 11) / 34) + ")";
-      c.beginPath(); c.arc(x, y, i % 13 === 0 ? 1.3 : 0.6, 0, Math.PI * 2); c.fill();
-    }
-    if (backdrops.size > 24) backdrops.clear();
-    backdrops.set(key, layer);
-    return layer;
-  }
 
   function prepare(canvas, minHeight, maxHeight, ratio, minWidth = 260) {
     const width = Math.max(minWidth, Math.round(canvas.parentElement.clientWidth || 800));
@@ -49,34 +38,23 @@
     canvas.style.height = height + "px";
     const context = canvas.getContext("2d");
     context.setTransform(density, 0, 0, density, 0, 0);
-    context.drawImage(backdrop(width, height, density), 0, 0, width, height);
+    context.fillStyle = ink("background"); context.fillRect(0, 0, width, height);
     return { context, width, height };
   }
 
-  /* Trace le chemin courant avec un halo : deux passes larges et translucides, le trait, puis un cœur clair. */
-  function glow(ctx, color, width, dash) {
-    ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = color; ctx.setLineDash(dash || []);
-    if (width >= 1.5 && !(dash && dash.length)) {
-      ctx.save(); ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = 0.09; ctx.lineWidth = width * 5.5; ctx.stroke();
-      ctx.globalAlpha = 0.2; ctx.lineWidth = width * 2.4; ctx.stroke();
-      ctx.restore();
-    }
-    ctx.lineWidth = width; ctx.stroke();
-    if (width >= 2.5 && !(dash && dash.length)) { ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = "#fff"; ctx.lineWidth = width * 0.3; ctx.stroke(); ctx.restore(); }
-    ctx.setLineDash([]);
+  /* Trait d'encre : une seule passe, bouts ronds. */
+  function pen(ctx, color, width, dash) {
+    ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = ink(color); ctx.lineWidth = width; ctx.setLineDash(dash || []);
+    ctx.stroke(); ctx.setLineDash([]);
   }
-  /* Point lumineux : aura, puis bille éclairée par le haut. */
-  function orb(ctx, x, y, radius, color, hollow) {
-    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = color;
-    ctx.globalAlpha = 0.12; ctx.beginPath(); ctx.arc(x, y, radius * 2.8, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 0.22; ctx.beginPath(); ctx.arc(x, y, radius * 1.7, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fillStyle = hollow ? COLORS.background : color; ctx.fill();
-    ctx.strokeStyle = hollow ? color : "rgba(255,255,255,.75)"; ctx.lineWidth = hollow ? 2.2 : 1; ctx.stroke();
-    if (!hollow && radius > 3.5) { ctx.beginPath(); ctx.arc(x - radius * 0.28, y - radius * 0.3, radius * 0.34, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fill(); }
+  /* Point : pastille cernée de la couleur du papier, pour se détacher des courbes. */
+  function dot(ctx, x, y, radius, color, hollow) {
+    ctx.beginPath(); ctx.arc(x, y, radius + 1.6, 0, Math.PI * 2); ctx.fillStyle = ink("background"); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, hollow ? radius - .4 : radius, 0, Math.PI * 2);
+    if (hollow) { ctx.strokeStyle = ink(color); ctx.lineWidth = 2; ctx.stroke(); } else { ctx.fillStyle = ink(color); ctx.fill(); }
   }
+  /* Nombres et lettres : jamais de contour. */
+  function write(ctx, value, x, y, color) { ctx.fillStyle = ink(color); ctx.fillText(value, x, y); }
 
   /* ---------- Plan ---------- */
   function Plot2D(canvas, hooks, options = {}) {
@@ -114,59 +92,44 @@
       if (clipped) { ctx.restore(); clipped = false; }
       const p = thumb ? prepare(canvas, 110, 170, 0.52, 140) : prepare(canvas, 300, 540, 0.62); ctx = p.context; width = p.width; height = p.height;
     }
-    // Apparition : le dessin se révèle de gauche à droite, derrière un faisceau lumineux.
+    // Apparition : le dessin se trace de gauche à droite, comme à la main.
     function unveil() { if (reveal >= 1 || clipped) return; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, width * reveal, height); ctx.clip(); clipped = true; }
     function finish() {
       if (!clipped) return;
       ctx.restore(); clipped = false;
-      const x = width * reveal, beam = ctx.createLinearGradient(x - 46, 0, x, 0);
-      beam.addColorStop(0, "rgba(56,214,255,0)"); beam.addColorStop(1, "rgba(150,230,255,.28)");
-      ctx.fillStyle = beam; ctx.fillRect(x - 46, 0, 46, height);
-      ctx.fillStyle = "rgba(220,248,255,.85)"; ctx.fillRect(x - 1, 0, 1.5, height);
     }
     const path = points => { ctx.beginPath(); points.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))); };
     function stroke(style) {
-      if (style.glow === false) { ctx.strokeStyle = style.color || COLORS.blue; ctx.lineWidth = style.width || 2; ctx.setLineDash(style.dash || []); ctx.lineCap = "round"; ctx.stroke(); ctx.setLineDash([]); return; }
-      glow(ctx, style.color || COLORS.blue, thumb ? (style.width || 2) * 0.75 : style.width || 2, style.dash);
+      pen(ctx, style.color || COLORS.blue, thumb ? (style.width || 2) * 0.75 : style.width || 2, style.dash);
     }
-    // Ensemble de segments tracés d'un seul tenant (lignes de niveau) : un halo sans perles aux raccords.
+    // Ensemble de segments tracés d'un seul tenant (lignes de niveau).
     function segments(list, style = {}) { if (!list.length) return; ctx.beginPath(); for (const [a, b] of list) { ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(b[0]), Y(b[1])); } stroke(style); }
     function line(a, b, style = {}) { path([a, b]); stroke(style); }
     function polyline(points, style = {}) { if (points.length < 2) return; path(points); stroke(style); }
     function polygon(points, style = {}) {
       path(points); ctx.closePath();
-      if (style.fill) {
-        const rgba = style.color && /^rgba\((\d+,\s*\d+,\s*\d+),\s*([\d.]+)\)$/.exec(style.fill);
-        if (rgba) {
-          // Les rectangles et parallélogrammes cernés reçoivent un dégradé vertical, plus lumineux en haut.
-          const ys = points.map(p => Y(p[1])), top = Math.min(...ys), bottom = Math.max(...ys);
-          const gradient = ctx.createLinearGradient(0, top, 0, Math.max(top + 1, bottom));
-          gradient.addColorStop(0, "rgba(" + rgba[1] + "," + Math.min(0.85, rgba[2] * 1.9) + ")"); gradient.addColorStop(1, "rgba(" + rgba[1] + "," + rgba[2] * 0.45 + ")");
-          ctx.fillStyle = gradient;
-        } else ctx.fillStyle = style.fill;
-        ctx.fill();
-      }
+      if (style.fill) { ctx.fillStyle = ink(style.fill); ctx.fill(); }
       if (style.color) stroke(style);
     }
     function text(position, value, style = {}) {
       if (thumb) return;
-      ctx.font = (style.bold ? "700 " : "500 ") + (style.size || 12) + "px " + FONT; ctx.textAlign = style.align || "left"; ctx.textBaseline = "middle";
+      ctx.font = (style.size || 16) + "px " + letters(value); ctx.textAlign = style.align || "left"; ctx.textBaseline = "middle";
       const x = (style.screen ? position[0] : X(position[0])) + (style.dx || 0), y = (style.screen ? position[1] : Y(position[1])) + (style.dy || 0);
-      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(6,9,28,.85)"; ctx.lineJoin = "round"; ctx.strokeText(value, x, y);
-      ctx.fillStyle = style.color || COLORS.text; ctx.fillText(value, x, y);
+      write(ctx, value, x, y, style.color || COLORS.text);
     }
     function point(p, style = {}) {
       if (!p.every(Number.isFinite)) return;
-      orb(ctx, X(p[0]), Y(p[1]), (style.r || 5) * (thumb ? 0.65 : 1), style.color || COLORS.blue, style.hollow);
+      dot(ctx, X(p[0]), Y(p[1]), (style.r || 5) * (thumb ? 0.65 : 1), style.color || COLORS.blue, style.hollow);
     }
     function arrow(from, to, style = {}) {
       const dx = X(to[0]) - X(from[0]), dy = Y(to[1]) - Y(from[1]), length = Math.hypot(dx, dy);
       if (length < 2) { point(to, { color: style.color, r: 4 }); return; }
-      line(from, to, { width: 3, ...style });
-      const angle = Math.atan2(dy, dx), size = Math.min(12, length * 0.4), x = X(to[0]), y = Y(to[1]);
+      const angle = Math.atan2(dy, dx), size = Math.min(13, length * 0.4), x = X(to[0]), y = Y(to[1]);
+      // Le trait s'arrête à la base de la pointe : l'extrémité reste nette.
+      line(from, fromScreen(x - size * .8 * Math.cos(angle), y - size * .8 * Math.sin(angle)), { width: 2.6, ...style });
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - size * Math.cos(angle - 0.42), y - size * Math.sin(angle - 0.42)); ctx.lineTo(x - size * Math.cos(angle + 0.42), y - size * Math.sin(angle + 0.42)); ctx.closePath();
-      ctx.save(); ctx.shadowColor = style.color || COLORS.blue; ctx.shadowBlur = 14; ctx.fillStyle = style.color || COLORS.blue; ctx.fill(); ctx.restore();
-      if (style.label) text(to, style.label, { color: style.color, bold: true, dx: 9, dy: -9 });
+      ctx.fillStyle = ink(style.color || COLORS.blue); ctx.fill();
+      if (style.label) text(to, style.label, { color: style.color, size: 19, dx: 16, dy: -18 });
     }
     // Courbe échantillonnée à la précision de l'écran ; elle est interrompue aux sauts et hors du domaine.
     function fn(f, style = {}) {
@@ -194,27 +157,41 @@
       const axisY = Math.max(14, Math.min(height - 14, Y(0))), axisX = Math.max(34, Math.min(width - 12, X(0)));
       const piLabel = k => { const halves = Math.round(k * stepX / (Math.PI / 2)); if (!halves) return "0"; const sign = halves < 0 ? "−" : "", n = Math.abs(halves); return sign + (n % 2 ? (n === 1 ? "" : n) + "π/2" : (n === 2 ? "" : n / 2) + "π"); };
       const digits = step => Math.max(0, Math.min(6, -Math.floor(Math.log10(step) + 1e-9)));
+      const number = (value, step) => format(value, digits(step)).replace("-", "−");
+      // Papier millimétré : cinq petits carreaux par graduation.
+      if (!thumb) {
+        const rule = (from, to, step, draw) => { for (let k = Math.ceil(from / step); k * step <= to; k++) if (k % 5) draw(k * step); };
+        ctx.beginPath();
+        rule(b.xmin, b.xmax, stepX / 5, x => { ctx.moveTo(X(x), 0); ctx.lineTo(X(x), height); });
+        rule(b.ymin, b.ymax, stepY / 5, y => { ctx.moveTo(0, Y(y)); ctx.lineTo(width, Y(y)); });
+        ctx.strokeStyle = ink("paper"); ctx.lineWidth = 1; ctx.stroke();
+      }
       for (let k = Math.ceil(b.xmin / stepX); k * stepX <= b.xmax; k++) {
-        const x = k * stepX; line([x, b.ymin], [x, b.ymax], { color: COLORS.grid, width: 1, glow: false });
-        if (k !== 0 && options.xTicks !== false) text([X(x), axisY + 11], options.piX ? piLabel(k) : format(x, digits(stepX)), { screen: true, align: "center", color: COLORS.muted, size: 11 });
+        const x = k * stepX; line([x, b.ymin], [x, b.ymax], { color: COLORS.grid, width: 1 });
+        if (k !== 0 && options.xTicks !== false && X(x) > 16 && X(x) < width - 26) text([X(x), axisY + 13], options.piX ? piLabel(k) : number(x, stepX), { screen: true, axis: true, align: "center", color: COLORS.muted, size: 15 });
       }
       for (let k = Math.ceil(b.ymin / stepY); k * stepY <= b.ymax; k++) {
-        const y = k * stepY; line([b.xmin, y], [b.xmax, y], { color: COLORS.grid, width: 1, glow: false });
-        if (k !== 0) text([axisX - 6, Y(y)], format(y, digits(stepY)), { screen: true, align: "right", color: COLORS.muted, size: 11 });
+        const y = k * stepY; line([b.xmin, y], [b.xmax, y], { color: COLORS.grid, width: 1 });
+        if (k !== 0 && Y(y) > 14 && Y(y) < height - 12) text([X(0) > 0 && X(0) < 38 ? X(0) + 7 : axisX - 7, Y(y)], number(y, stepY), { screen: true, axis: true, align: X(0) > 0 && X(0) < 38 ? "left" : "right", color: COLORS.muted, size: 15 });
       }
-      line([b.xmin, 0], [b.xmax, 0], { color: COLORS.axis, width: 1.3, glow: false }); line([0, b.ymin], [0, b.ymax], { color: COLORS.axis, width: 1.3, glow: false });
-      text([width - 8, axisY - 10], options.xLabel || "x", { screen: true, align: "right", color: COLORS.muted });
-      text([axisX + 8, 12], options.yLabel || "y", { screen: true, color: COLORS.muted });
+      line([b.xmin, 0], [b.xmax, 0], { color: COLORS.axis, width: 1.4 }); line([0, b.ymin], [0, b.ymax], { color: COLORS.axis, width: 1.4 });
+      if (!thumb) {
+        // Flèches au bout des axes, quand ils sont visibles.
+        ctx.beginPath();
+        if (Y(0) > 0 && Y(0) < height) { ctx.moveTo(width - 9, Y(0) - 4.5); ctx.lineTo(width - 1, Y(0)); ctx.lineTo(width - 9, Y(0) + 4.5); }
+        if (X(0) > 0 && X(0) < width) { ctx.moveTo(X(0) - 4.5, 9); ctx.lineTo(X(0), 1); ctx.lineTo(X(0) + 4.5, 9); }
+        ctx.strokeStyle = ink("axis"); ctx.lineWidth = 1.4; ctx.stroke();
+      }
+      text([width - 10, axisY - 13], options.xLabel || "x", { screen: true, axis: true, align: "right", color: COLORS.axis, size: 17 });
+      text([axisX + 10, 13], options.yLabel || "y", { screen: true, axis: true, color: COLORS.axis, size: 17 });
       unveil();
     }
-    // Point à saisir : halo large et double anneau, pour donner envie de le déplacer.
+    // Point à saisir : anneau pâle et pastille, pour donner envie de le déplacer.
     function handle(h) {
       const x = X(h.x), y = Y(h.y), color = h.color || COLORS.amber;
-      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = color;
-      ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.arc(x, y, 19, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2); ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.stroke();
-      ctx.beginPath(); ctx.arc(x, y, 15.5, 0, Math.PI * 2); ctx.strokeStyle = color; ctx.globalAlpha = 0.4; ctx.lineWidth = 1; ctx.setLineDash([3, 5]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-      orb(ctx, x, y, 5.5, color);
+      ctx.beginPath(); ctx.arc(x, y, 17, 0, Math.PI * 2); ctx.fillStyle = ink(color + "/.14"); ctx.fill();
+      ctx.strokeStyle = ink(color + "/.55"); ctx.lineWidth = 1.2; ctx.stroke();
+      dot(ctx, x, y, 7, color);
     }
 
     /* Souris, stylet et doigt */
@@ -261,6 +238,13 @@
     };
   }
 
+  // Teinte du relief pour q entre −1 et 1.
+  const RELIEF = [[-1, [58, 98, 214]], [0, [214, 226, 255]], [.55, [255, 214, 170]], [1, [236, 128, 62]]];
+  function relief(q) {
+    const v = Math.max(-1, Math.min(1, q)), k = Math.max(1, RELIEF.findIndex(([at]) => v <= at)), [a, from] = RELIEF[k - 1], [b, to] = RELIEF[k];
+    return from.map((c, i) => c + (to[i] - c) * (v - a) / (b - a));
+  }
+
   /* ---------- Espace : z est la verticale, repère direct ---------- */
   function Plot3D(canvas, hooks, options = {}) {
     const thumb = !!options.thumb;
@@ -282,23 +266,23 @@
       const p = thumb ? prepare(canvas, 110, 170, 0.52, 140) : prepare(canvas, 300, 540, 0.66); ctx = p.context; width = p.width; height = p.height;
       // Sol quadrillé, pour donner la profondeur.
       for (let k = -4; k <= 4; k++) {
-        const v = k / 2, alpha = k % 4 === 0 ? 0.2 : 0.09;
+        const v = k / 2, alpha = k % 4 === 0 ? 0.38 : 0.2;
         for (const ends of [[[v, -2, -1.7], [v, 2, -1.7]], [[-2, v, -1.7], [2, v, -1.7]]]) {
           const a = project(ends[0]), b = project(ends[1]);
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.strokeStyle = "rgba(130,150,255," + alpha + ")"; ctx.lineWidth = 1; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.strokeStyle = ink("slate/" + alpha); ctx.lineWidth = 1; ctx.stroke();
         }
       }
     }
     function line(points, style = {}) {
       ctx.beginPath(); points.forEach((p, i) => { const q = project(p); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); });
-      glow(ctx, style.color || COLORS.blue, style.width || 2, style.dash);
+      pen(ctx, style.color || COLORS.blue, style.width || 2, style.dash);
     }
-    function point(p, style = {}) { const q = project(p); orb(ctx, q.x, q.y, (style.r || 6) * (thumb ? 0.65 : 1), style.color || COLORS.white); }
+    function point(p, style = {}) { const q = project(p); dot(ctx, q.x, q.y, (style.r || 6) * (thumb ? 0.65 : 1), style.color || COLORS.white); }
     function text(p, value, style = {}) {
       if (thumb) return;
       const q = style.screen ? { x: p[0], y: p[1] } : project(p);
-      ctx.font = (style.bold === false ? "500 " : "700 ") + (style.size || 12) + "px " + FONT; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(6,9,28,.85)"; ctx.strokeText(value, q.x + 5, q.y); ctx.fillStyle = style.color || COLORS.text; ctx.fillText(value, q.x + 5, q.y);
+      ctx.font = (style.size || 17) + "px " + letters(value); ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      write(ctx, value, q.x + 6, q.y, style.color || COLORS.text);
     }
     function surface(f, range, cells = 30, alpha = 0.9) {
       const step = (range[1] - range[0]) / cells, faces = [];
@@ -315,13 +299,14 @@
         faces.push({ projected, z, light, depth: projected.reduce((s, p) => s + p.depth, 0) / 4 });
       }
       faces.sort((a, b) => b.depth - a.depth);
+      const night = theme() === "dark";
       for (const face of faces) {
         const q = face.z / top;
         ctx.beginPath(); face.projected.forEach((p, k) => k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
-        // Cyan au niveau zéro, violet puis rose en montant, or aux sommets ; modulé par la lumière.
-        const hue = q < 0 ? 190 + 35 * q : 190 + 150 * q + 60 * Math.pow(q, 4);
-        ctx.fillStyle = "hsla(" + Math.round(hue) + ",92%," + Math.round(26 + 34 * face.light + 6 * q + 12 * Math.pow(face.light, 6)) + "%," + alpha + ")"; ctx.fill();
-        ctx.strokeStyle = "rgba(225,240,255,.17)"; ctx.lineWidth = 0.7; ctx.stroke();
+        // Bleu dans les creux, pâle au niveau zéro, orangé sur les sommets ; la lumière module la teinte.
+        const [r, g, bl] = relief(q).map(c => Math.round(Math.min(255, c * (night ? 0.5 + 0.42 * face.light : 0.74 + 0.3 * face.light))));
+        ctx.fillStyle = "rgba(" + r + "," + g + "," + bl + "," + alpha + ")"; ctx.fill();
+        ctx.strokeStyle = night ? "rgba(238,242,255,.13)" : "rgba(20,29,61,.16)"; ctx.lineWidth = 0.7; ctx.stroke();
       }
     }
     function axes(labels = ["x", "y", "z"], length = 2.6) {
@@ -351,5 +336,5 @@
     };
   }
 
-  root.MathEvoPlot = Object.freeze({ Plot2D, Plot3D, COLORS, format });
+  root.MathEvoPlot = Object.freeze({ Plot2D, Plot3D, COLORS, format, ink });
 })(typeof globalThis !== "undefined" ? globalThis : this);

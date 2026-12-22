@@ -62,9 +62,9 @@
 
   function buildTabbar() {
     if ($(".dv-tabbar")) return;
-    const tabs = [["home", "⌂", "Accueil"], ["review", "⟳", "Réviser"], ["exercises", "⌘", "Exercices"], ["courses", "▤", "Cours"], ["menu", "☰", "Menu"]];
+    const tabs = [["home", "maison", "Accueil"], ["courses", "livre", "Cours"], ["training", "infini", "S’entraîner"], ["exercises", "crayon", "Exercices"], ["menu", "menu", "Menu"]];
     const bar = make('<nav class="dv-tabbar" aria-label="Navigation rapide">' + tabs.map(([view, glyph, label]) =>
-      '<button type="button" class="dv-tab" data-dv-view="' + view + '"><span aria-hidden="true">' + glyph + '</span>' + label + '</button>').join("") + '</nav>');
+      '<button type="button" class="dv-tab" data-dv-view="' + view + '"><span aria-hidden="true">' + root.MathEvoIcon(glyph) + '</span>' + label + '</button>').join("") + '</nav>');
     bar.addEventListener("click", event => {
       const tab = event.target.closest(".dv-tab");
       if (!tab) return;
@@ -72,38 +72,6 @@
       else App()?.go(tab.dataset.dvView);
     });
     doc.body.appendChild(bar);
-  }
-
-  // Téléphone : des séances courtes, sans rédaction.
-  function buildQuick() {
-    const home = $("#view-home");
-    if (!home || $("#dvQuick")) return;
-    const card = make('<section class="dv-quick panel" id="dvQuick" aria-label="Séance éclair"><div class="eyebrow">SUR TÉLÉPHONE</div><h3>Séance éclair</h3>' +
-      '<p class="subtle">Des questions courtes, sans rédaction : parfait pour cinq minutes dans le bus.</p>' +
-      '<div class="dv-quick-grid"><button type="button" class="btn primary" data-dv-quick="review">⟳ Révisions éclair</button>' +
-      '<button type="button" class="btn ghost" data-dv-quick="exercise">⌘ Un exercice rapide</button>' +
-      '<button type="button" class="btn ghost" data-dv-quick="progress">▥ Ma progression</button></div></section>');
-    const hero = $(".hero", home);
-    if (hero) hero.after(card); else home.prepend(card);
-    card.addEventListener("click", event => {
-      const button = event.target.closest("[data-dv-quick]");
-      if (!button) return;
-      const nav = App();
-      if (!nav) return;
-      if (button.dataset.dvQuick === "review") nav.go("review");
-      else if (button.dataset.dvQuick === "progress") nav.go("progress");
-      else quickExercise(nav);
-    });
-  }
-  function quickExercise(nav) {
-    const solved = new Set(nav.solved());
-    const level = $("#navLevel")?.value || "";
-    const all = (root.EXERCISES || []).filter(e => e.difficulty === "Facile" && !solved.has(e.id));
-    const mine = level ? all.filter(e => nav.exerciseLevelOf(e) === level) : all;
-    const pool = mine.length ? mine : all;
-    if (!pool.length) { toast("Tu as résolu tous les exercices faciles : passe aux révisions."); nav.go("review"); return; }
-    nav.openExercise(pool[Math.floor(Math.random() * pool.length)].id);
-    nav.go("exercises");
   }
 
   // Adapte la page d'un exercice à l'appareil : réponse courte sur téléphone, rédaction sur tablette, raccourcis sur ordinateur.
@@ -380,7 +348,6 @@
   /* ───────── Démarrage ───────── */
   function init() {
     buildTabbar();
-    buildQuick();
     buildBanner();
     applyDevice();
     applyOffline();

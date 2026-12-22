@@ -1,7 +1,8 @@
 /* Worker du tuteur MathEvo (shiny-credit-68ac). L'IA est Google Gemini.
    Secrets : GEMINI_API_KEY, TUTOR_INTERNAL_SECRET. Variables : SUPABASE_URL, SUPABASE_ANON_KEY,
    ALLOWED_ORIGIN, GEMINI_MODEL (facultatif). Liaison de service : BILLING → mathevo-billing.
-   Toutes les fonctions IA sont réservées aux comptes Premium (essai gratuit compris). */
+   Toutes les fonctions IA sont réservées aux comptes Premium (essai gratuit compris).
+   La route /api/subject va chercher un sujet public à la place du navigateur : elle demande seulement un compte. */
 
 const LIMITS = { text: 24000, turn: 6000, history: 24000, turns: 10, image: 8000000, body: 9000000 };
 
@@ -75,6 +76,101 @@ function buildHistory(messages) {
   return kept;
 }
 
+/* ---------- Aller chercher un sujet public ----------
+   Beaucoup de sites (ministère, annales, concours) n'autorisent pas un autre site à lire leurs fichiers depuis un
+   navigateur (règle CORS). Un serveur n'est pas concerné : il télécharge la page comme le ferait un visiteur.
+   Garde-fous : compte obligatoire, HTTPS, sites publics seulement, taille et durée bornées, aucun cookie transmis,
+   et rien d'autre qu'un PDF, une image ou une liste de liens n'est renvoyé. Un site qui refuse est respecté. */
+const SUBJECT = { bytes: 20 * 1024 * 1024, html: 3 * 1024 * 1024, redirects: 5, timeout: 20000, perHour: 60, links: 200 };
+const recentImports = new Map();
+// Sans accent : un en-tête hors ASCII est refusé par certains sites (constaté sur education.gouv.fr).
+const USER_AGENT = "Mozilla/5.0 (compatible; MathEvo/1.0)";
+
+function publicUrl(raw, base) {
+  let url;
+  try { url = new URL(raw, base); } catch { throw new Refusal(400, "Cette adresse n'est pas valide."); }
+  if (url.protocol !== "https:") throw new Refusal(400, "Utilise une adresse qui commence par https://.");
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  const numeric = /^\d+(\.\d+){3}$/.test(host) || host.startsWith("[");
+  const reserved = /(^|\.)(localhost|local|internal|intranet|lan|home|corp|test|example|invalid|onion|arpa)$/.test(host) || /(^|\.)mathevoapp\.workers\.dev$/.test(host);
+  if (numeric || reserved || !/\.[a-z][a-z0-9-]+$/.test(host) || url.username || url.password || (url.port && url.port !== "443")) throw new Refusal(400, "Cette adresse ne peut pas être ouverte.");
+  url.hash = "";
+  return url;
+}
+
+async function readLimited(response, limit) {
+  if (Number(response.headers.get("Content-Length")) > limit) throw new Refusal(413, "Ce fichier est trop lourd (20 Mo maximum).");
+  const chunks = [], reader = response.body?.getReader();
+  let size = 0;
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > limit) { await reader.cancel(); throw new Refusal(413, "Ce fichier est trop lourd (20 Mo maximum)."); }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) { out.set(chunk, at); at += chunk.length; }
+  return out;
+}
+
+const startsWith = (bytes, signature) => signature.every((b, i) => bytes[i] === b);
+function fileType(bytes) {
+  if (new TextDecoder("latin1").decode(bytes.subarray(0, 1024)).includes("%PDF-")) return "application/pdf";
+  if (startsWith(bytes, [0xFF, 0xD8, 0xFF])) return "image/jpeg";
+  if (startsWith(bytes, [0x89, 0x50, 0x4E, 0x47])) return "image/png";
+  return null;
+}
+
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", eacute: "é", egrave: "è", agrave: "à", ecirc: "ê", ccedil: "ç", deg: "°" };
+const plain = html => html.replace(/<[^>]*>/g, " ").replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (all, e) => e[0] !== "#" ? ENTITIES[e.toLowerCase()] ?? " " : String.fromCodePoint(Math.min(0x10FFFF, parseInt(e.slice(e[1] === "x" || e[1] === "X" ? 2 : 1), e[1] === "x" || e[1] === "X" ? 16 : 10) || 32))).replace(/\s+/g, " ").trim();
+function pdfLinks(html, base) {
+  const links = [], seen = new Set();
+  for (const [, attributes, inside] of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    const href = attributes.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    if (!href) continue;
+    let url;
+    try { url = publicUrl(plain(href[1] ?? href[2] ?? href[3]), base); } catch { continue; }
+    if (!/\.pdf$/i.test(url.pathname) || seen.has(url.href)) continue;
+    seen.add(url.href);
+    const file = decodeURIComponent(url.pathname.split("/").pop().replace(/%(?![0-9a-f]{2})/gi, "%25")).replace(/\.pdf$/i, "").replace(/[-_]+/g, " ");
+    const label = plain(inside);
+    // Un libellé passe-partout (« Sujet », « 2026 », « pdf ») est complété par le nom du fichier.
+    const vague = label.length < 4 || /^((le |la )?(sujets?|rapports?|corrig[ée]s?|[ée]nonc[ée]s?|solutions?|pdf|t[ée]l[ée]charger|ici|lien|voir|\d{4})[\s:.,-]*)+$/i.test(label);
+    links.push({ url: url.href, title: (!vague ? label : /[a-zà-ÿ]{3}|\d{4}/i.test(label) && !/^(pdf|ici|lien|voir)$/i.test(label) ? file + " · " + label : file).slice(0, 140) });
+    if (links.length >= SUBJECT.links) break;
+  }
+  return links;
+}
+
+async function fetchSubject(raw, userId) {
+  const now = Date.now(), recent = (recentImports.get(userId) || []).filter(t => now - t < 3600000);
+  if (recent.length >= SUBJECT.perHour) throw new Refusal(429, "Tu as importé beaucoup de sujets : réessaie dans une heure.");
+  recentImports.set(userId, [...recent, now]);
+  if (recentImports.size > 5000) recentImports.delete(recentImports.keys().next().value);
+  let url = publicUrl(raw), response;
+  const signal = AbortSignal.timeout(SUBJECT.timeout);
+  for (let hop = 0; ; hop++) {
+    try {
+      response = await fetch(url.href, { redirect: "manual", signal, headers: { "User-Agent": USER_AGENT, Accept: "application/pdf,text/html;q=0.8,image/*;q=0.5" } });
+    } catch { throw new Refusal(504, "Ce site ne répond pas. Réessaie plus tard, ou télécharge le sujet et importe le fichier."); }
+    if (![301, 302, 303, 307, 308].includes(response.status)) break;
+    if (hop >= SUBJECT.redirects) throw new Refusal(502, "Cette adresse renvoie sans cesse vers une autre.");
+    // Chaque redirection est contrôlée comme l'adresse de départ.
+    url = publicUrl(response.headers.get("Location") || "", url);
+  }
+  if (response.status === 404 || response.status === 410) throw new Refusal(404, "Ce sujet n'existe pas ou n'existe plus à cette adresse.");
+  if (!response.ok) throw new Refusal(502, "Ce site refuse le téléchargement automatique. Télécharge le sujet, puis importe le fichier.", { code: "refused" });
+  const html = /text\/html|application\/xhtml/i.test(response.headers.get("Content-Type") || "");
+  const bytes = await readLimited(response, html ? SUBJECT.html : SUBJECT.bytes), type = fileType(bytes);
+  if (type) return { type, bytes, url: url.href };
+  if (!html) throw new Refusal(415, "Ce lien ne mène ni à un PDF, ni à une image, ni à une page.");
+  const links = pdfLinks(new TextDecoder("utf-8").decode(bytes), url);
+  if (!links.length) throw new Refusal(404, "Aucun PDF trouvé sur cette page. Ouvre-la, puis copie l'adresse du sujet lui-même.");
+  return { links };
+}
+
 const systemPrompt = mode => `Tu es le tuteur pédagogique de MathEvo, spécialisé en mathématiques, de la 3ème à l’université.
 Ton objectif est de développer l'autonomie et la rigueur mathématique de l'étudiant.
 Règles :
@@ -94,14 +190,14 @@ const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat
 // Le plus petit modèle Gemini ouvert aux nouvelles clés. Google l'arrête le 7 mai 2027 : le suivant prend alors le relais.
 const MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
 
-async function askGemini(env, messages) {
+async function askGemini(env, messages, maxTokens) {
   let response;
   for (const model of env.GEMINI_MODEL ? [env.GEMINI_MODEL] : MODELS) {
     response = await fetch(GEMINI_URL, {
       method: "POST",
       headers: { Authorization: "Bearer " + env.GEMINI_API_KEY, "Content-Type": "application/json" },
       // La réflexion du modèle compte dans max_tokens : une limite trop basse couperait la réponse.
-      body: JSON.stringify({ model, messages, reasoning_effort: "low", max_tokens: 4096 }),
+      body: JSON.stringify({ model, messages, reasoning_effort: "low", max_tokens: maxTokens }),
       signal: AbortSignal.timeout(75000)
     });
     if (response.status !== 404) break;
@@ -124,10 +220,19 @@ export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(env) });
     const url = new URL(request.url);
-    if (url.pathname !== "/api/tutor" || request.method !== "POST") return json({ error: "Route inconnue." }, 404, env);
+    if (!["/api/tutor", "/api/subject"].includes(url.pathname) || request.method !== "POST") return json({ error: "Route inconnue." }, 404, env);
 
     try {
       if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.BILLING) throw new Error("Configuration du tuteur incomplète.");
+      if (url.pathname === "/api/subject") {
+        const user = await authenticate((request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""), env);
+        let wanted;
+        try { wanted = JSON.parse((await request.text()).slice(0, 4000))?.url; } catch { /* refusé juste après */ }
+        if (typeof wanted !== "string" || wanted.length > 2000) throw new Refusal(400, "Colle l'adresse d'un sujet.");
+        const found = await fetchSubject(wanted.trim(), user.id);
+        if (found.links) return json({ links: found.links }, 200, env);
+        return new Response(found.bytes, { status: 200, headers: { "Content-Type": found.type, "Content-Disposition": "attachment", "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store", ...cors(env) } });
+      }
       if (!env.GEMINI_API_KEY) throw new Refusal(503, "La clé Gemini n'est pas encore installée sur le serveur du tuteur (secret GEMINI_API_KEY).");
       const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
       await authenticate(token, env);
@@ -136,7 +241,9 @@ export default {
       if (!(await checkPremium(token, env))) throw new Refusal(403, "Le tuteur IA est réservé à MathEvo Premium.", { code: "premium" });
 
       const content = image ? [{ type: "text", text }, { type: "image_url", image_url: { url: image } }] : text;
-      const reply = await askGemini(env, [{ role: "system", content: systemPrompt(mode) }, ...buildHistory(messages), { role: "user", content }]);
+      const reply = await askGemini(env, [{ role: "system", content: systemPrompt(mode) }, ...buildHistory(messages), { role: "user", content }],
+        // Un corrigé d'exercice de bac ou de concours est long : il ne doit pas être coupé.
+        mode === "exam" || mode === "proof_review" ? 8192 : 6144);
 
       return json({ reply }, 200, env);
     } catch (error) {

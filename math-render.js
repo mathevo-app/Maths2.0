@@ -36,7 +36,10 @@ function radicals(value){
  }
  return out;
 }
-function mathifySegment(value){
+// Les textes sans LaTeX passent par le détecteur de formules (formules.js) ; ceux qui en contiennent déjà gardent l'ancienne conversion.
+const langue=()=>document.documentElement.lang||"fr";
+function mathifySegment(value,formuleAvant=false){
+ if(window.MathEvoFormules&&!/\\[A-Za-z(\[]/.test(value))return window.MathEvoFormules.enFormules(value,{formuleAvant,langue:langue()});
  const token=/[A-Za-z0-9₀-₉ₐ-ₜ⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼ⁱⁿᵃᵇᶜᵈᵉᶠᵍʰʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻℝℕℤℚℂ∈∉∋∀∃⇒⇔⇐→←↔↦≤≥≠≈≡≅≪≫∞∑∏∫∮∬∭√∛∜∂∇λμεπθαβγδρστφωΩΓΠΣΦΨΔℓ×·÷±−∝∼⊥∧∨¬⊗⊕‖∥∩∪∖⊂⊆⊃⊇∅∴∵∠°′″∣∤⊤⊢⊨↪⟼⟨⟩=+*\\/^_.,:<>|(){}-]+/gu;
  return radicals(value).replace(token,part=>{
   mathSpecial.lastIndex=0;
@@ -54,7 +57,7 @@ function mathifyTextNodes(root){
  const nodes=[];
  while(walker.nextNode()){
   const n=walker.currentNode,p=n.parentElement;
-  if(!p||p.closest("mjx-container,script,style,textarea,pre,code,input,option,.course-back,.exercise-back,.plan-btn,.course-page-foot"))continue;
+  if(!p||p.closest(".sidebar,.topbar,.dv-tabbar,.founder-badge,.subscription-price,.pv-pr,.pv-price,.avatar,mjx-container,script,style,textarea,pre,code,input,option,.course-back,.exercise-back,.plan-btn,.course-page-foot,.tq-keys,.tq-ecran,.mp,.tq-aide-saisie,kbd,.studio-tete,.sujet-liens,.sujet-cartes"))continue;
   nodes.push(n);
  }
  const delimiters=/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/g;
@@ -69,11 +72,11 @@ function mathifyTextNodes(root){
    raw=raw.replace(/\\(exists|omega|nabla)\s+([A-Za-z])\b/g,(_,cmd,v)=>"\\("+"\\"+cmd+" "+v+"\\)");
   }
   mathSpecial.lastIndex=0;
-  const hasMathSymbol=mathSpecial.test(raw);
+  const hasMathSymbol=mathSpecial.test(raw)||/(?:^|[^A-Za-zÀ-ÿœ'’-])[A-Za-z](?![A-Za-zÀ-ÿœ'’])/.test(raw);
   if(!hasMathSymbol&&!/(?:\$\$|\$[^$\n]+\$|\\\(|\\\[)/.test(raw))continue;
   const parts=raw.split(delimiters);
   n.nodeValue=parts.map((part,i)=>{
-   if(i%2===0)return mathifySegment(part);
+   if(i%2===0)return mathifySegment(part,i>0);
    let formula=part;
    let display=false;
    if(formula.startsWith("$$")&&formula.endsWith("$$")){display=true;formula=formula.slice(2,-2);}
@@ -84,6 +87,7 @@ function mathifyTextNodes(root){
    // Une formule LaTeX contenant des commandes ne doit jamais être reclassée en prose.
    if(looksLikeProse(formula)&&!/\\[A-Za-z]+/.test(formula))return mathifySegment(formula);
    formula=formula.replace(/\\(exists|omega|nabla)(?=[A-Za-z])/g,"\\$1 ");
+   formula=formula.replace(/\]\s*-\s*(\\infty|\d|[a-z](?![a-z]))/g,"]{-}$1"); // « ]−∞ ; 2] » : un signe, pas une soustraction
    // Les vecteurs identifiés par leur notation sont affichés en colonnes plutôt qu'en tuples horizontaux.
    formula=formula.replace(/((?:\\(?:vec|overrightarrow)\{[^}]+\}|\\operatorname\{proj\}_{[^}]+}\([^)]*\)|(?:u|v|w|e|q)(?:_?\{?[0-9]+\}?|[₀-₉])?))\s*=\s*\(([^(),]+),\s*([^(),]+)(?:,\s*([^(),]+))?\)/g,(match,v,a,b,c,at,whole)=>!v.startsWith("\\")&&/[A-Za-z]/.test(whole[at-1]||"")?match:v+"=\\begin{pmatrix}"+a.trim()+"\\\\"+b.trim()+(c?"\\\\"+c.trim():"")+"\\end{pmatrix}");
    return display?"\\["+formula+"\\]":"\\("+formula+"\\)";
@@ -133,7 +137,11 @@ const proofMarkup=value=>{
  }).join("")+'</ol>';
 };
 
+// Programme : ⟦ligne⏎ligne⟧ est affiché tel quel, sans conversion mathématique.
+const codeBlock=code=>'<pre class="code">'+esc(code.replace(/⏎/g,"\n"))+'</pre>';
 const exerciseRichText=value=>{
+ const text=String(value??"");
+ if(text.includes("⟦"))return text.split(/(⟦[^⟧]*⟧)/).map(part=>part.startsWith("⟦")?codeBlock(part.slice(1,-1)):exerciseRichText(part.trim())).join("");
  const raw=String(value??"").replace(/(?:\\){2,}(?=[()[\]])/g,"\\");
  const delimiters=/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/g;
  const parts=raw.split(delimiters);
@@ -145,14 +153,23 @@ const exerciseRichText=value=>{
    else if(formula.startsWith("\\[")&&formula.endsWith("\\]")){display=true;formula=formula.slice(2,-2);}
    else if(formula.startsWith("\\(")&&formula.endsWith("\\)"))formula=formula.slice(2,-2);
    formula=formula.replace(/\\(exists|omega|nabla)(?=[A-Za-z])/g,"\\$1 ");
+   formula=formula.replace(/\]\s*-\s*(\\infty|\d|[a-z](?![a-z]))/g,"]{-}$1"); // « ]−∞ ; 2] » : un signe, pas une soustraction
    formula=formula.replace(/((?:\\(?:vec|overrightarrow)\{[^}]+\}|\\operatorname\{proj\}_{[^}]+}\([^)]*\)|(?:u|v|w|e|q)(?:_?\{?[0-9]+\}?|[₀-₉])?))\s*=\s*\(([^(),]+),\s*([^(),]+)(?:,\s*([^(),]+))?\)/g,(match,v,a,b,c,at,whole)=>!v.startsWith("\\")&&/[A-Za-z]/.test(whole[at-1]||"")?match:v+"=\\begin{pmatrix}"+a.trim()+"\\\\"+b.trim()+(c?"\\\\"+c.trim():"")+"\\end{pmatrix}");
    // La formule est échappée : un « < » ne doit jamais être lu comme une balise HTML.
    return esc(display?"\\["+formula+"\\]":"\\("+formula+"\\)");
   }
-  return mathifySegment(esc(part));
+  return esc(mathifySegment(part,i>0));
  }).join("").replace(/\*\*(.+?)\*\*/gs,"<strong>$1</strong>");
  return html.trim()?"<p>"+html.replace(/\n{2,}/g,"</p><p>").replace(/\n/g," ")+"</p>":"";
 };
 
-window.MathEvoRender=Object.freeze({mathifySegment,esc,mathifyTextNodes,typeset,typesetExercise,richText,lessonText,proofMarkup,exerciseRichText});
+// Texte d'interface (libellés, consignes) : formules en LaTeX, prêtes à être composées.
+const mathText=value=>esc(mathifySegment(String(value??"")));
+
+// Symboles décoratifs des cartes (∫, ∑, ℙ…) : le vrai caractère LaTeX, dès que MathJax est prêt.
+const GLYPHES={"∑":"\\sum","∫":"\\int","ℙ":"\\mathbb{P}","ℂ":"\\mathbb{C}","π":"\\pi","∞":"\\infty"};
+const glyphes=()=>document.querySelectorAll(".course-theme-symbol,.course-symbol,.pv-glyph").forEach(e=>{const tex=GLYPHES[e.textContent.trim()];if(tex&&!e.firstElementChild)try{const node=window.MathJax.tex2svg(tex,{display:false});node.querySelector("mjx-assistive-mml")?.remove();e.replaceChildren(node);}catch(error){/* le caractère d'origine reste affiché */}});
+if(window.MutationObserver)(window.__mathJaxReady||Promise.resolve()).then(()=>{let attente=0;const plusTard=()=>{if(!attente)attente=requestAnimationFrame(()=>{attente=0;glyphes();});};plusTard();new MutationObserver(plusTard).observe(document.body,{childList:true,subtree:true});});
+
+window.MathEvoRender=Object.freeze({mathText,mathifySegment,esc,mathifyTextNodes,typeset,typesetExercise,richText,lessonText,proofMarkup,exerciseRichText});
 })();

@@ -8,9 +8,12 @@
   const stillness = () => root.document.documentElement.dataset.motion === "off" || root.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   function create({ host, esc, typeset }) {
-    const { Plot2D, Plot3D, format } = root.MathEvoPlot;
+    const { Plot2D, Plot3D, format, ink } = root.MathEvoPlot;
     let current = null, state = null, plot = null, canvas = null, frame = 0, formulaTimer = 0, animation = null, category = "Analyse", observer = null, lastWidth = 0, intro = null, thumbs = null;
     const $ = selector => host.querySelector(selector);
+    // Libellés, légendes et calculs : les formules sont écrites en LaTeX (formules.js).
+    const math = text => root.MathEvoRender?.mathText ? root.MathEvoRender.mathText(text) : esc(text);
+    const compose = (...selectors) => selectors.forEach(s => { const element = $(s); if (element) typeset(element); });
 
     const defaults = experience => {
       const s = {};
@@ -24,13 +27,13 @@
       registry.filter(e => e.category === category).forEach(e => { if (!chapters.has(e.chapter)) chapters.set(e.chapter, []); chapters.get(e.chapter).push(e); });
       host.innerHTML = '<div class="lab-tabs" role="tablist">' + ["Analyse", "Algèbre"].map(name => '<button type="button" role="tab" aria-selected="' + (name === category) + '" class="lab-tab' + (name === category ? " active" : "") + '" data-lab-category="' + name + '">' + name + ' <small>' + registry.filter(e => e.category === name).length + '</small></button>').join("") + '</div>' +
         '<input type="search" class="lab-search" placeholder="Rechercher une expérience…" aria-label="Rechercher une expérience">' +
-        '<div class="lab-catalogue">' + [...chapters].map(([chapter, list]) => '<section class="lab-chapter"><h3>' + esc(chapter) + '</h3><div class="lab-cards">' + list.map(e => '<button type="button" class="lab-card" data-lab-open="' + e.id + '"><span class="lab-thumb-wrap" aria-hidden="true"><canvas class="lab-thumb" data-thumb="' + e.id + '"></canvas></span><b>' + esc(e.title) + '</b><small>' + esc(e.desc) + '</small><i>' + esc(e.level) + (e.three ? " · 3D" : "") + '</i></button>').join("") + '</div></section>').join("") + '</div>';
-      paintThumbs();
+        '<div class="lab-catalogue">' + [...chapters].map(([chapter, list]) => '<section class="lab-chapter"><h3>' + esc(chapter) + '</h3><div class="lab-cards">' + list.map(e => '<button type="button" class="lab-card" data-lab-open="' + e.id + '" data-cherche="' + esc((e.title + " " + e.desc + " " + e.level).toLowerCase()) + '"><span class="lab-thumb-wrap" aria-hidden="true"><canvas class="lab-thumb" data-thumb="' + e.id + '"></canvas></span><b>' + math(e.title) + '</b><small>' + math(e.desc) + '</small><i>' + esc(e.level) + (e.three ? " · 3D" : "") + '</i></button>').join("") + '</div></section>').join("") + '</div>';
+      paintThumbs(); compose(".lab-catalogue");
       host.querySelectorAll("[data-lab-category]").forEach(b => b.onclick = () => { category = b.dataset.labCategory; catalogue(); });
       host.querySelectorAll("[data-lab-open]").forEach(b => b.onclick = () => open(b.dataset.labOpen));
       $(".lab-search").oninput = event => {
         const wanted = event.target.value.trim().toLowerCase();
-        host.querySelectorAll(".lab-card").forEach(card => { card.hidden = !!wanted && !card.textContent.toLowerCase().includes(wanted); });
+        host.querySelectorAll(".lab-card").forEach(card => { card.hidden = !!wanted && !card.dataset.cherche.includes(wanted); });
         host.querySelectorAll(".lab-chapter").forEach(section => { section.hidden = ![...section.querySelectorAll(".lab-card")].some(card => !card.hidden); });
       };
     }
@@ -43,11 +46,18 @@
         const preview = Object.assign(defaults(experience), PREVIEWS[experience.id]);
         const small = (experience.three ? Plot3D : Plot2D)(target, { changed() {}, handles: () => [] }, { thumb: true });
         if (!experience.three) small.setView(experience.view(preview));
-        small.begin(); experience.draw(small, preview); small.destroy();
+        small.begin(); experience.draw(small, preview); small.destroy(); target.dataset.painted = "1";
         target.style.cursor = ""; target.style.touchAction = "";
       } catch (error) { console.warn("Vignette du labo :", experience.id, error); }
     }
     // Seules les vignettes proches de l'écran sont dessinées.
+    // Changement clair / nuit, ou arrivée des caractères mathématiques : tout est redessiné.
+    function repaint() {
+      host.querySelectorAll("[data-ink]").forEach(i => { i.style.background = ink(i.dataset.ink); });
+      if (current) { if (!frame) frame = requestAnimationFrame(draw); } else host.querySelectorAll("canvas.lab-thumb").forEach(target => { if (Number(target.dataset.painted)) paintThumb(target); });
+    }
+    new MutationObserver(repaint).observe(root.document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    root.document.fonts?.load && Promise.all(['16px "MathEvo Maths"', '16px "MathEvo Maths Italique"'].map(f => root.document.fonts.load(f, "x1"))).then(repaint, () => {});
     function paintThumbs() {
       thumbs?.disconnect(); thumbs = null;
       const targets = [...host.querySelectorAll("canvas.lab-thumb")];
@@ -58,11 +68,13 @@
 
     function controlHtml(c) {
       const id = "lab-" + c.key;
-      if (c.type === "range") return '<div class="lab-control" data-control="' + c.key + '"><label for="' + id + '">' + esc(c.label) + '</label><output data-output="' + c.key + '"></output><input id="' + id + '" type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" data-key="' + c.key + '">' + (c.animate ? '<button type="button" class="lab-play" data-play="' + c.key + '" aria-label="Animer ' + esc(c.label) + '">▶ Animer</button>' : "") + '</div>';
-      if (c.type === "select") return '<div class="lab-control" data-control="' + c.key + '"><label for="' + id + '">' + esc(c.label) + '</label><select id="' + id + '" data-key="' + c.key + '">' + c.options.map(([v, label]) => '<option value="' + esc(v) + '">' + esc(label) + '</option>').join("") + '</select></div>';
-      if (c.type === "toggle") return '<div class="lab-control lab-toggle" data-control="' + c.key + '"><label><input type="checkbox" id="' + id + '" data-key="' + c.key + '"> ' + esc(c.label) + '</label></div>';
-      if (c.type === "text") return '<div class="lab-control" data-control="' + c.key + '"><label for="' + id + '">' + esc(c.label) + '</label><input id="' + id + '" type="text" maxlength="120" autocomplete="off" spellcheck="false" data-key="' + c.key + '"><small class="lab-error" data-error="' + c.key + '" role="status"></small></div>';
-      if (c.type === "matrix") return '<fieldset class="lab-control lab-matrix" data-control="' + c.key + '"><legend>' + esc(c.label) + '</legend><div class="lab-matrix-grid">' + [0, 1, 2, 3].map(i => '<input type="number" step="0.5" min="-9" max="9" inputmode="decimal" data-key="' + c.key + '" data-index="' + i + '" aria-label="Coefficient ligne ' + (1 + (i >> 1)) + ', colonne ' + (1 + (i % 2)) + '">').join("") + '</div>' + (c.presets ? '<select data-preset="' + c.key + '" aria-label="Exemples de matrices"><option value="">Exemples…</option>' + c.presets.map((p, i) => '<option value="' + i + '">' + esc(p[0]) + '</option>').join("") + '</select>' : "") + '</fieldset>';
+      if (c.type === "range") return '<div class="lab-control" data-control="' + c.key + '"><label for="' + id + '">' + math(c.label) + '</label><output data-output="' + c.key + '"></output><input id="' + id + '" type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" data-key="' + c.key + '">' + (c.animate ? '<button type="button" class="lab-play" data-play="' + c.key + '" aria-label="Animer ' + esc(c.label) + '">▶ Animer</button>' : "") + '</div>';
+      // Un menu natif ne sait pas afficher de formule : quand il en contient, ses choix deviennent des boutons.
+      if (c.type === "select" && c.options.length < 8 && c.options.some(([, label]) => math(label) !== esc(label))) return '<div class="lab-control lab-choix" data-control="' + c.key + '"><label for="' + id + '">' + math(c.label) + '</label><select id="' + id + '" class="sr" tabindex="-1" aria-hidden="true" data-key="' + c.key + '">' + c.options.map(([v, label]) => '<option value="' + esc(v) + '">' + esc(label) + '</option>').join("") + '</select><div role="radiogroup" aria-label="' + esc(c.label) + '">' + c.options.map(([v, label]) => '<button type="button" role="radio" data-choix="' + esc(v) + '" aria-label="' + esc(label) + '">' + math(label) + '</button>').join("") + '</div></div>';
+      if (c.type === "select") return '<div class="lab-control" data-control="' + c.key + '"><label for="' + id + '">' + math(c.label) + '</label><select id="' + id + '" data-key="' + c.key + '">' + c.options.map(([v, label]) => '<option value="' + esc(v) + '">' + esc(label) + '</option>').join("") + '</select></div>';
+      if (c.type === "toggle") return '<div class="lab-control lab-toggle" data-control="' + c.key + '"><label><input type="checkbox" id="' + id + '" data-key="' + c.key + '"> <span>' + math(c.label) + '</span></label></div>';
+      if (c.type === "text") return '<div class="lab-control" data-control="' + c.key + '"><label for="' + id + '">' + math(c.label) + '</label><input id="' + id + '" type="text" maxlength="120" autocomplete="off" spellcheck="false" data-key="' + c.key + '"><small class="lab-error" data-error="' + c.key + '" role="status"></small></div>';
+      if (c.type === "matrix") return '<fieldset class="lab-control lab-matrix" data-control="' + c.key + '"><legend>' + math(c.label) + '</legend><div class="lab-matrix-grid">' + [0, 1, 2, 3].map(i => '<input type="number" step="0.5" min="-9" max="9" inputmode="decimal" data-key="' + c.key + '" data-index="' + i + '" aria-label="Coefficient ligne ' + (1 + (i >> 1)) + ', colonne ' + (1 + (i % 2)) + '">').join("") + '</div>' + (c.presets ? '<select data-preset="' + c.key + '" aria-label="Exemples de matrices"><option value="">Exemples…</option>' + c.presets.map((p, i) => '<option value="' + i + '">' + esc(p[0]) + '</option>').join("") + '</select>' : "") + '</fieldset>';
       return "";
     }
 
@@ -78,6 +90,7 @@
           else if (c.type === "matrix") input.value = Math.round(state[c.key][Number(input.dataset.index)] * 100) / 100;
           else input.value = state[c.key];
         });
+        box.querySelectorAll("[data-choix]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.choix === String(state[c.key]))));
         const output = box.querySelector("[data-output]");
         if (output) output.textContent = c.format ? c.format(state[c.key], state) : format(Number(state[c.key]), 3);
       });
@@ -112,10 +125,10 @@
       const info = current.info(state);
       const status = $("#labStatus");
       status.hidden = !info.status;
-      if (info.status) { status.textContent = info.status.text; status.dataset.ok = info.status.ok === true ? "1" : info.status.ok === false ? "0" : ""; }
+      if (info.status) { if (status.dataset.texte !== info.status.text) { status.dataset.texte = info.status.text; status.innerHTML = math(info.status.text); typeset(status); } status.dataset.ok = info.status.ok === true ? "1" : info.status.ok === false ? "0" : ""; }
       const target = $("#labInfo");
       const html = '<div class="lab-formulas">' + (info.formulas || []).map(f => '<div class="lab-formula">\\[' + esc(f) + '\\]</div>').join("") + '</div>' +
-        '<ol class="lab-calc">' + (info.steps || []).map(s => "<li>" + esc(s) + "</li>").join("") + "</ol>";
+        '<ol class="lab-calc">' + (info.steps || []).map(s => "<li>" + math(s) + "</li>").join("") + "</ol>";
       if (target.dataset.html === html) return;
       target.dataset.html = html; target.innerHTML = html;
       typeset(target);
@@ -171,25 +184,26 @@
       close();
       current = experience; category = experience.category; state = defaults(experience);
       host.innerHTML = '<button type="button" class="course-back" id="labBack">← Toutes les expériences</button>' +
-        '<div class="lab-head"><div><div class="eyebrow">' + esc(experience.category + " · " + experience.level + " · " + experience.chapter) + '</div><h2>' + esc(experience.title) + '</h2><p>' + esc(experience.desc) + '</p></div></div>' +
+        '<div class="lab-head"><div><div class="eyebrow">' + esc(experience.category + " · " + experience.level + " · " + experience.chapter) + '</div><h2>' + math(experience.title) + '</h2><p>' + math(experience.desc) + '</p></div></div>' +
         '<div class="lab-layout"><div class="lab-stage"><div class="lab-toolbar" aria-label="Affichage"><button type="button" data-view-action="in" aria-label="Zoom avant">＋</button><button type="button" data-view-action="out" aria-label="Zoom arrière">－</button>' +
         (experience.three ? '<button type="button" data-view-action="left" aria-label="Tourner à gauche">⟲</button><button type="button" data-view-action="right" aria-label="Tourner à droite">⟳</button><button type="button" data-view-action="up" aria-label="Voir de plus haut">↑</button><button type="button" data-view-action="down" aria-label="Voir de plus bas">↓</button>' : "") +
         '<button type="button" data-view-action="reset">Recentrer</button></div><div class="lab-canvas-wrap"><canvas class="lab-canvas" id="labGraph" tabindex="0" role="img" aria-label="' + esc("Graphique interactif : " + experience.title) + '"></canvas></div>' +
         '<p class="lab-gesture">' + esc(experience.gesture || (experience.three ? "Glisse pour tourner · molette ou deux doigts pour zoomer" : "Glisse les points cerclés · molette ou deux doigts pour zoomer · glisse le fond pour déplacer")) + '</p>' +
-        (experience.legend ? '<ul class="lab-key">' + experience.legend.map(([color, label]) => '<li><i style="background:' + color + '"></i>' + esc(label) + '</li>').join("") + '</ul>' : "") +
+        (experience.legend ? '<ul class="lab-key">' + experience.legend.map(([color, label]) => '<li><i data-ink="' + esc(color) + '" style="background:' + ink(color) + '"></i><span>' + math(label) + '</span></li>').join("") + '</ul>' : "") +
         '<p class="lab-status" id="labStatus" role="status" hidden></p></div>' +
         '<aside class="lab-panel"><div class="lab-controls">' + experience.controls.map(controlHtml).join("") +
         (experience.controls.some(c => c.animate) ? '<div class="lab-control"><label for="labSpeed">Vitesse d’animation</label><select id="labSpeed"><option value="0.4">Lente</option><option value="1" selected>Normale</option><option value="2">Rapide</option></select></div>' : "") +
         '<button type="button" class="btn ghost" id="labReset">Réinitialiser l’expérience</button></div></aside></div>' +
         '<div class="lab-below"><section class="panel"><div class="eyebrow">CALCULS EN DIRECT</div><div id="labInfo"></div></section>' +
-        '<section class="panel lab-guide"><div class="eyebrow">À TOI DE CHERCHER</div><p class="lab-question">' + esc(experience.question) + '</p><details><summary>Voir l’idée clé</summary><p>' + esc(experience.insight) + '</p></details></section></div>' +
+        '<section class="panel lab-guide"><div class="eyebrow">À TOI DE CHERCHER</div><p class="lab-question">' + math(experience.question) + '</p><details><summary>Voir l’idée clé</summary><p>' + math(experience.insight) + '</p></details></section></div>' +
         (experience.video ? '<section class="panel lab-video">' + root.MathEvoVideos.markup(experience.video) + '</section>' : "");
       canvas = $("#labGraph");
       const hooks = { changed: fromHandle => { if (fromHandle) refresh(true); else if (!frame) frame = requestAnimationFrame(draw); }, handles };
       plot = experience.three ? Plot3D(canvas, hooks) : Plot2D(canvas, hooks);
       applyView();
-      typeset($(".lab-guide"));
-      if ($(".lab-video")) typeset($(".lab-video"));
+      compose(".lab-guide", ".lab-head", ".lab-key", ".lab-controls");
+      host.querySelectorAll("[data-choix]").forEach(b => { b.onclick = () => { const select = b.closest(".lab-choix").querySelector("select"); select.value = b.dataset.choix; select.dispatchEvent(new Event("change", { bubbles: true })); }; });
+      if ($(".lab-video")) (root.MathEvoRender?.typeset || typeset)($(".lab-video"));
       $("#labBack").onclick = catalogue;
       $("#labReset").onclick = () => open(id);
       host.querySelectorAll("[data-view-action]").forEach(button => button.onclick = () => view(button.dataset.viewAction));

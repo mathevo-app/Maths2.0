@@ -2,7 +2,7 @@
 window.MathEvoLabLoader=function(dependencies){
 "use strict";
 const {$,$$,esc,typeset,typesetPlain}=dependencies;
-const VERSION="20261212-d1",FILES=["lab/plot.js","lab/shell.js","lab/analysis.js","lab/algebra.js"];
+const VERSION="fbc148b0",FILES=["lab/plot.js","lab/shell.js","lab/analysis.js","lab/algebra.js"];
 let lab=null,loading=null;
 const loadScript=src=>new Promise((resolve,reject)=>{
  const script=document.createElement("script");script.src=src+"?v="+VERSION;

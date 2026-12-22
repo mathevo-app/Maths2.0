@@ -5,7 +5,7 @@
   const KEY = "mathevo_prefs_v1";
   const LANGUAGES = { fr: "Français", en: "English", es: "Español", pt: "Português", de: "Deutsch", it: "Italiano" };
   const CHOICES = { theme: ["system", "light", "dark"], contrast: ["normal", "high"], text: ["small", "normal", "large"], motion: ["on", "off"], language: Object.keys(LANGUAGES) };
-  const DEFAULTS = { theme: "dark", contrast: "normal", text: "normal", motion: "on", language: "fr", updatedAt: 0 };
+  const DEFAULTS = { theme: "light", contrast: "normal", text: "normal", motion: "on", language: "fr", updatedAt: 0 };
 
   function detectLanguage(list) {
     for (const tag of list || []) {
@@ -35,6 +35,10 @@
   const returning = read("maths4_studio_v1") !== null || read("maths2_profile_v1") !== null;
   let current = sanitize(stored, { ...DEFAULTS, language: stored || returning ? "fr" : detectLanguage(root.navigator.languages || [root.navigator.language]) });
 
+  // Nouvel habillage (22 déc. 2026) : « sombre » était l'ancien réglage par défaut, pas un choix. On repart en clair, une seule fois.
+  if (stored && stored.theme === "dark" && read("mathevo_habillage") !== "cahier") current.theme = "light";
+  try { root.localStorage.setItem("mathevo_habillage", "cahier"); } catch (error) { /* stockage bloqué */ }
+
   const media = query => root.matchMedia ? root.matchMedia(query) : { matches: false };
   const lightSystem = media("(prefers-color-scheme: light)"), reduced = media("(prefers-reduced-motion: reduce)");
   const listeners = [];
@@ -49,7 +53,7 @@
     html.dataset.motionUser = current.motion === "off" ? "off" : "on";   // choix explicite de l'élève, sans la préférence du système
     html.lang = current.language;
     const meta = root.document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === "light" ? "#f4f6fd" : "#0b1020";
+    if (meta) meta.content = theme === "light" ? "#f6f8fd" : "#0f1629";
   }
 
   function write() {

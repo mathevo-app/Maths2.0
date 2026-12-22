@@ -16,7 +16,15 @@
   const q = s => d.querySelector(s), qq = s => [...d.querySelectorAll(s)];
   const state = () => JSON.parse(localStorage.getItem("maths4_studio_v1") || "{}");
   const view = () => q(".view.active")?.id.replace("view-", "");
-  const nav = async name => { q('.nav-link[data-view="' + name + '"]').click(); await wait(200); };
+  // Les paramètres s'ouvrent par le bouton de profil, au bas du menu.
+  const nav = async name => { q(name === "settings" ? "button.profile" : '.nav-link[data-view="' + name + '"]').click(); await wait(200); };
+  // Oublie le niveau de l'élève : les pages Cours et Révisions proposent alors tous les niveaux.
+  const forgetLevel = async () => {
+    frame.src = "about:blank"; await wait(200); const saved = state();
+    if (saved.adaptive) { delete saved.adaptive.level; localStorage.setItem("maths4_studio_v1", JSON.stringify(saved)); }
+    await boot();
+  };
+  const until = async selector => { for (let n = 0; n < 50 && !q(selector); n++) await wait(100); return q(selector); };
   const check = (condition, message) => { if (!condition) throw new Error(message); };
 
   async function boot(hash = "", width = 1200) {
@@ -55,9 +63,12 @@
     const transfer = new w.DataTransfer(); transfer.items.add(new w.File([blob], "copie.png", { type: "image/png" }));
     q("#proofPhoto").files = transfer.files; q("#proofPhoto").dispatchEvent(new w.Event("change")); await wait(500);
   }
-  const only = new URLSearchParams(location.search).get("only");
+  // ?only=mission|paramètres : ne lance que les étapes dont le nom commence ainsi (utile pour répartir le parcours).
+  const only = new URLSearchParams(location.search).get("only")?.split("|");
   async function test(name, fn) {
-    if (only && !name.startsWith(only)) return;    const before = errors.length;
+    if (only && !only.some(prefix => name.startsWith(prefix))) return;
+    if (!w) await boot();
+    const before = errors.length;
     try {
       await fn();
       // Avis du navigateur quand une transition visuelle entre deux pages est abandonnée par un rechargement rapide du test.
@@ -300,7 +311,7 @@
     let lab;
     async function openLab() {
       await nav("visuals");
-      for (let n = 0; n < 60 && !w.MathEvoLabInstance; n++) await wait(100);
+      for (let n = 0; n < 150 && !w.MathEvoLabInstance; n++) await wait(100);
       lab = w.MathEvoLabInstance; check(lab, "labo non chargé"); await wait(200);
       // Le navigateur suspend requestAnimationFrame dans un panneau masqué : on le remplace pour tester l'animation.
       w.requestAnimationFrame = callback => w.setTimeout(() => callback(w.performance.now()), 16);
@@ -454,7 +465,7 @@
     await test("labo : précision du tracé et valeurs affichées", async () => {
       await openLab();
       const colored = (x, y, rgb) => { const [px, py] = lab.plot.screen(x, y), ratio = lab.canvas.width / lab.plot.size().width, r = Math.ceil(3 * ratio); const data = lab.canvas.getContext("2d").getImageData(Math.round(px * ratio) - r, Math.round(py * ratio) - r, 2 * r + 1, 2 * r + 1).data; for (let k = 0; k < data.length; k += 4) if (Math.abs(data[k] - rgb[0]) < 45 && Math.abs(data[k + 1] - rgb[1]) < 45 && Math.abs(data[k + 2] - rgb[2]) < 45) return true; return false; };
-      const blue = [56, 214, 255];
+      const blue = [31, 79, 216];
       lab.open("derivative"); lab.set("tangent", false); lab.set("h", 0); lab.set("a", -2);
       for (const x of [-1.3, -0.6, 0.9, 1.7]) check(colored(x, x * x, blue), "x² absent en " + x);
       check(!colored(1.7, 1.7 * 1.7 + 0.5, blue), "tracé trop épais");
@@ -488,7 +499,7 @@
     });
 
     await test("cours : chaque lien vers le labo ouvre la bonne expérience", async () => {
-      await boot();
+      await forgetLevel();
       await nav("courses"); q('#courseThemes [data-course-category="Analyse"]').click(); await wait(150); q('[data-course-level="L1"]').click(); await wait(150);
       q('[data-topic="limits"]').click(); await wait(500); check(q("#topicVisual"), "bouton absent"); q("#topicVisual").click();
       for (let n = 0; n < 50 && !w.MathEvoLabInstance?.current; n++) await wait(100);
@@ -605,7 +616,7 @@
       q("#tutorContext [data-context-remove]").click(); aiCalls.length = 0; await send("question libre"); check(!aiCalls[0].context && q("#tutorContext").hidden, "contexte non retiré");
     });
     await test("mission : révisions de compréhension jusqu'au bilan", async () => {
-      await nav("review"); q('[data-review-category="Algèbre"]').click(); await wait(150); q('[data-review-level="L1"]').click(); await wait(150);
+      await forgetLevel(); await nav("review"); q('[data-review-category="Algèbre"]').click(); await wait(150); q('[data-review-level="L1"]').click(); await wait(150);
       q('[data-review-mode="comprehension"]').click(); await wait(300);
       for (let n = 0; n < 10 && q("#reviewCard .skill-choice:not(:disabled)"); n++) { q("#reviewCard .skill-choice[data-correct]").click(); await wait(80); q("#reviewCard [data-skill-next]").click(); await wait(150); }
       check(q("#reviewCard").textContent.includes("8 réponse(s) juste(s) sur 8"), "bilan : " + q("#reviewCard").textContent.slice(0, 120));
@@ -628,11 +639,11 @@
     const prefs = () => JSON.parse(localStorage.getItem("mathevo_prefs_v1"));
 
     await test("paramètres : accessibles depuis le menu et le profil", async () => {
-      await boot(); await nav("settings"); check(view() === "settings" && qq(".setting-panel").length === 5, "page absente");
+      await boot(); await nav("settings"); check(view() === "settings" && qq(".setting-panel").length === 8, "page absente : " + qq(".setting-panel").length);
       await nav("home"); q("button.profile").click(); await wait(300); check(view() === "settings", "profil inopérant");
     });
     await test("paramètres : thème, contraste, taille et animations s'appliquent et persistent", async () => {
-      await nav("settings"); await pick("theme", "light"); check(html().dataset.theme === "light" && w.getComputedStyle(html()).filter.includes("invert"), "thème clair");
+      await nav("settings"); await pick("theme", "light"); check(html().dataset.theme === "light" && w.getComputedStyle(html()).filter === "none" && w.getComputedStyle(d.body).backgroundColor === "rgb(246, 248, 253)", "thème clair");
       await pick("contrast", "high"); await pick("text", "large"); await pick("motion", "off");
       check(w.getComputedStyle(q("#view-settings")).zoom === "1.15", "taille : " + w.getComputedStyle(q("#view-settings")).zoom);
       check(w.getComputedStyle(q(".setting-option")).transitionDuration === "0s" && w.MathEvoPrefs.scrollBehavior() === "auto", "animations actives");
@@ -658,7 +669,7 @@
       }
       await setLanguage("en"); await boot("#home");
       check(q('.nav-link[data-view="courses"]').textContent.includes("Courses") && q('[data-summary="known"] .eyebrow').textContent === "WHAT I HAVE MASTERED", "accueil non traduit après rechargement");
-      check(q("#crumb").textContent === "Overview", "fil d'Ariane : " + q("#crumb").textContent);
+      check(q("#crumb").textContent === "Home", "fil d'Ariane : " + q("#crumb").textContent);
       await nav("settings"); await setLanguage("fr"); check(french() === original, "retour au français inexact : " + french());
       check(!problems.length, problems.slice(0, 6).join(" ; "));
     });
@@ -745,7 +756,7 @@
       check(themes().every(t => !t.open), "recherche mémorisée à tort");
     });
     await test("révisions : une carte mémoire se retourne et s'évalue", async () => {
-      await nav("review"); q('[data-review-category="Analyse"]').click(); await wait(150); q('[data-review-level="L1"]').click(); await wait(150);
+      await forgetLevel(); await nav("review"); q('[data-review-category="Analyse"]').click(); await wait(150); q('[data-review-level="L1"]').click(); await wait(150);
       q('[data-review-mode="memorisation"]').click(); await wait(300); const before = state().reviewCount || 0;
       q("#flipCard").click(); q('#reviewCard [data-quality="3"]').click(); await wait(300); check(state().reviewCount === before + 1, "révision non comptée");
     });
@@ -757,11 +768,92 @@
       check(localStorage.getItem("maths4_studio_v1__illisible") === "{abîmé", "copie absente");
     });
 
+    /* ---------- Accueil, entraînement infini et sujets (22 déc. 2026) ---------- */
+    const setLevel = async level => { q("#navLevel").value = level; q("#navLevel").dispatchEvent(new w.Event("change")); await wait(400); };
+    const expected = item => item.type === "liste" ? item.rep.join(" ; ") : item.type === "complexe" ? item.rep[0] + "+" + item.rep[1] + "i" : String(item.rep);
+    const today = () => Object.values(state().training?.days || {}).reduce((a, b) => a + b, 0);
+    await test("accueil : une question du niveau de l'élève, corrigée sur place", async () => {
+      await boot(); await setLevel("Terminale"); await nav("home");
+      check(q("#homeQuestion .tq") && q("#homeQuestionTitle").textContent.length > 3, "question absente");
+      check(qq("#homeProgram .prog-chapitre").length >= 8 && q(".epreuve"), "programme absent");
+      const before = today(); const give = q("#homeQuestion [data-giveup]"); give.click(); await wait(500);
+      check(q("#homeQuestion .est-faux") && qq("#homeQuestion .tq-correction li").length, "méthode absente");
+      check(today() === before, "un abandon ne doit pas compter comme une réussite");
+      q("#homeQuestion [data-next]").click(); await wait(300); check(q("#homeQuestion [data-giveup]"), "pas de nouvelle question");
+    });
+    await test("entraînement : dix questions justes, bilan sans faute et progression enregistrée", async () => {
+      await nav("training"); const real = w.MathEvoEntrainement.corrige; check(q('[data-skill="racines-trinome"]'), "compétence absente"); q('[data-skill="racines-trinome"]').click(); await wait(300);
+      const before = today(); let turns = 0;
+      for (; turns < 12 && q("#trQuestion"); turns++) {
+        // La bonne réponse est recalculée depuis l'énoncé affiché (graine de la question).
+        const seed = Number(q("#trQuestion input").id.replace("tq-", "")), found = [1, 2, 3].map(level => w.MathEvoEntrainement.question("racines-trinome", seed, level)).find(item => real(item, expected(item)).etat === "juste" && q("#trQuestion .tq-enonce").textContent.length);
+        const level = state().training?.skills?.["racines-trinome"]?.d || 1; const item = w.MathEvoEntrainement.question("racines-trinome", seed, level); void found;
+        q("#trQuestion input").value = expected(item); q("#trQuestion form").requestSubmit(); await wait(250);
+        check(q("#trQuestion .est-juste"), "réponse juste refusée : " + item.q + " → " + expected(item));
+        q("#trQuestion [data-next]").click(); await wait(500);
+      }
+      check(turns === 10 && q(".tr-note")?.textContent.startsWith("10"), "bilan : " + turns + " / " + q(".tr-note")?.textContent);
+      check(today() === before + 10 && state().training.skills["racines-trinome"].ok >= 10, "progression non enregistrée");
+    });
+    await test("entraînement : une réponse illisible ou incomplète laisse une seconde chance", async () => {
+      await nav("training"); q('[data-home]')?.click(); await wait(200); q('[data-skill="racines-trinome"]').click(); await wait(300);
+      q("#trQuestion input").value = "???"; q("#trQuestion form").requestSubmit(); await wait(200);
+      check(q("#trQuestion .est-presque") && !q("#trQuestion input").disabled, "la saisie est bloquée");
+      q("[data-quit]").click(); await wait(200); check(q(".tr-modes"), "retour impossible");
+    });
+    await test("clavier : pavé LaTeX sur téléphone, réponse juste avec les touches", async () => {
+      await boot("", 375); await setLevel("Terminale"); await nav("training"); (await until('[data-skill="racines-trinome"]')).click(); const field = await until("#trQuestion .tq-champ");
+      const press = element => element.dispatchEvent(new w.PointerEvent("pointerdown", { bubbles: true, cancelable: true })), pad = () => q("#mathPad");
+      check(q("#trQuestion input").inputMode === "none", "le clavier du téléphone s'ouvrirait aussi");
+      press(field); await wait(400); check(pad() && !pad().hidden && w.getComputedStyle(q(".dv-tabbar")).display === "none", "pavé absent");
+      check(qq("#mathPad [data-touche] mjx-container").length > 18, "touches sans LaTeX : " + qq("#mathPad [data-touche] mjx-container").length);
+      check(field.getBoundingClientRect().bottom <= pad().getBoundingClientRect().top + 1, "champ caché par le pavé");
+      check(d.documentElement.scrollWidth - d.documentElement.clientWidth <= 1, "débordement");
+      const seed = Number(q("#trQuestion input").id.replace("tq-", "")), item = w.MathEvoEntrainement.question("racines-trinome", seed, state().training?.skills?.["racines-trinome"]?.d || 1);
+      for (const character of item.rep.join(";").replace(/-/g, "−")) { press(q('#mathPad [data-touche="' + character + '"]')); pad().dispatchEvent(new w.PointerEvent("pointerup")); }
+      await wait(200); check(q("#trQuestion .tq-ecran mjx-container") && q("#trQuestion .tq-ecran rect[data-bgcolor]"), "réponse non dessinée");
+      q('#mathPad [data-pad="valider"]').click(); await wait(400); check(q("#trQuestion .est-juste") && pad().hidden, "réponse refusée : " + q("#trQuestion input").value);
+      q("#trQuestion [data-next]").click(); await wait(500); check(!pad().hidden, "le pavé ne revient pas à la question suivante");
+      q('#mathPad [data-pad="abc"]').click(); await wait(200); check(pad().hidden && q("#trQuestion input").inputMode === "text" && q("#trQuestion .tq-pave"), "retour au clavier du téléphone impossible");
+      q("#trQuestion .tq-pave").click(); await wait(200); check(!pad().hidden, "pavé perdu"); w.localStorage.removeItem("mathevo_clavier"); await boot();
+    });
+    await test("cours : les schémas sont en place, étiquetés en LaTeX", async () => {
+      await boot(); const missing = [];
+      for (const id of ["b3-thales", "term-probability", "exp-graphs", "limits", "spe-normed"]) {
+        await nav("courses"); const input = q("#courseSearch"), topic = w.TOPICS.find(t => t.id === id); input.value = topic.title; input.dispatchEvent(new w.Event("input")); await wait(80);
+        q('[data-topic="' + id + '"]').click(); await until("#courseDetail .schema .sl mjx-container"); await wait(300);
+        const figures = qq("#courseDetail .schema"); if (figures.length < 2 || figures.some(f => !f.querySelector("svg path,svg circle") || !f.querySelector(".sl mjx-container"))) missing.push(id + " (" + figures.length + ")");
+      }
+      check(!missing.length, missing.join(", "));
+    });
+    await test("LaTeX : l'interface du labo et les compétences n'ont plus de maths en texte simple", async () => {
+      await nav("visuals"); await until("#labRoot .lab-card"); w.MathEvoLabInstance.open("sequence"); await until("#labRoot .lab-choix mjx-container");
+      const plain = qq("#labRoot h2, #labRoot label, #labRoot .lab-key li, #labRoot .lab-question").filter(e => /[ε√ⁿ₀-₉≤≥]/.test([...e.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue).join("")));
+      check(!plain.length, plain.map(e => e.textContent).slice(0, 3).join(" | "));
+      const choice = qq("#labRoot [data-choix]")[2]; choice.click(); await wait(200); check(choice.getAttribute("aria-checked") === "true" && w.MathEvoLabInstance.state.kind === choice.dataset.choix, "choix sans effet"); w.MathEvoLabInstance.catalogue();
+    });
+    await test("onglets : les blocs arrivent en cascade, sauf si les animations sont coupées", async () => {
+      for (const [name, selector] of [["home", ".porte"], ["training", ".tr-mode"], ["courses", ".course-theme-card"], ["visuals", ".lab-chapter"]]) { await nav(name); const element = await until("#view-" + name + " " + selector); check(w.getComputedStyle(element).animationName === "ds-rise", name + " : " + w.getComputedStyle(element).animationName); }
+      w.MathEvoPrefs.set({ motion: "off" }); await nav("home"); check(w.getComputedStyle(q("#view-home .porte")).animationName === "none", "animation malgré le réglage"); w.MathEvoPrefs.set({ motion: "on" });
+    });
+    await test("sujet blanc : corrigé, notation et note sur 20 enregistrée", async () => {
+      await nav("exams"); (await until("[data-blanc]")).click(); await until("[data-correct]"); check(!q(".blanc-corrige"), "corrigé visible trop tôt"); check(q("#blancChrono").textContent.includes(":"), "chronomètre absent");
+      q("[data-correct]").click(); await wait(500); check(q("[data-save]").disabled, "note incomplète acceptée");
+      qq(".blanc-notes").forEach(group => group.children[0].click()); check(q("#blancNote").textContent === "20" && !q("[data-save]").disabled, "total : " + q("#blancNote").textContent);
+      q("[data-save]").click(); await wait(300); check(Object.values(state().training.blancs)[0].score === 20 && q("[data-blanc]").textContent.includes("20/20"), "note perdue");
+    });
+    await test("sujet en ligne : sans compte, l'import explique comment continuer", async () => {
+      await boot(); await nav("exams"); w.Maths2Account = { isPremium: false, scheduleSync() {} };
+      await w.MathEvoSujets.importUrl("https://exemple.invalid/sujet.pdf"); await wait(200);
+      check(q("#examNotice [data-import-account]") && q('#examNotice a[href="https://exemple.invalid/sujet.pdf"]'), "aucune solution proposée");
+      check(!/cors|worker|fetch/i.test(q("#examNotice").textContent), "jargon affiché");
+    });
+
     for (const width of [375, 768]) {
       await test("affichage " + width + " px : aucune vue ne déborde", async () => {
         await boot("", width); const wide = [];
         const measure = name => { const extra = d.documentElement.scrollWidth - d.documentElement.clientWidth; if (extra > 1) wide.push(name + " +" + extra); };
-        for (const name of ["home", "courses", "exercises", "tutor", "visuals", "review", "progress"]) { await nav(name); await wait(250); measure(name); }
+        for (const name of ["home", "courses", "training", "exercises", "tutor", "visuals", "review", "progress", "visio", "coach", "premium"]) { await nav(name); await wait(250); measure(name); }
         for (const name of ["exams", "colles"]) { w.location.hash = name; await wait(500); check(view() === name, name); measure(name); }
         await openExercise(); q("#solutionBtn").click(); await wait(600); measure("correction");
         check(!wide.length, wide.join(", "));

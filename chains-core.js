@@ -4,7 +4,8 @@
 (() => {
 "use strict";
 const DIFFICULTY = { F: "Facile", I: "Intermédiaire", A: "Avancé" };
-const KINDS = { app: "Application", comp: "Compréhension", dem: "Démonstration", meth: "Choix de méthode", piege: "Piège classique", syn: "Synthèse" };
+const KINDS = { app: "Application", comp: "Compréhension", dem: "Démonstration", meth: "Choix de méthode", piege: "Piège classique", syn: "Synthèse",
+  pb: "Problème", vf: "Vrai ou faux", ouv: "Problème ouvert", algo: "Algorithmique", err: "Trouver l’erreur" };
 window.CHAINS = {};
 
 const topicOf = id => {
@@ -90,7 +91,7 @@ function add(topicId, items) {
 
 /* Écriture compacte, un exercice par ligne :
    difficulté :: nature :: titre :: énoncé :: indice 1 :: indice 2 :: étape ;; étape */
-const CODES = { a: "app", c: "comp", d: "dem", m: "meth", p: "piege", s: "syn" };
+const CODES = { a: "app", c: "comp", d: "dem", m: "meth", p: "piege", s: "syn", b: "pb", v: "vf", o: "ouv", y: "algo", e: "err" };
 const rows = text => text.split("\n").map(line => line.trim()).filter(Boolean).map(line => {
   const part = line.split(" :: ");
   if (part.length !== 7 || !DIFFICULTY[part[0]] || !CODES[part[1]]) throw new Error("Ligne mal formée : " + line.slice(0, 80));
@@ -112,7 +113,18 @@ function fill(topicId, text, skip = []) {
   window.CHAINS[topicId] = { type, items: [...reuse, ...written].sort((a, b) => rank(a) - rank(b)) };
 }
 
-window.MathEvoContentKit = Object.freeze({ course, extend, chain, add, fill });
+/* Problèmes complets, ajoutés à la suite d'un thème (fichiers problemes-*.js). Même écriture compacte ; « ¶ » passe à la
+   ligne dans l'énoncé. Les identifiants commencent par « p- » : ils ne changent pas ceux des exercices déjà publiés. */
+function problems(topicId, text) {
+  const t = topicOf(topicId), data = window.CHAINS[topicId], order = Object.values(DIFFICULTY);
+  const known = window.EXERCISES.filter(e => e.id.startsWith("p-" + topicId + "-")).length;
+  const added = rows(text).map((item, i) => create(t, "p-" + topicId + "-" + (known + i + 1), item.map(part => typeof part === "string" ? part.replace(/\s*¶\s*/g, "\n\n") : part)));
+  if (!data) return;
+  const rank = id => order.indexOf(window.EXERCISES.find(e => e.id === id).difficulty);
+  data.items = [...data.items, ...added].sort((a, b) => rank(a) - rank(b));
+}
+
+window.MathEvoContentKit = Object.freeze({ course, extend, chain, add, fill, problems });
 
 /* ───────── Parcours Maths Expertes (option de Terminale) ───────── */
 // Les nombres complexes et les formules d'addition relèvent de l'option, pas de la spécialité.

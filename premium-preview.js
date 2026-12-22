@@ -6,6 +6,9 @@
   const stillness = () => doc.documentElement.dataset.motion === "off" || root.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const esc = value => String(value).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let built = false;
+  const icon = name => root.MathEvoIcon ? root.MathEvoIcon(name) : "";
+  const ICONES = { premium: "tuteur", coach: "boussole", elite: "couronne" };
+  const ICONES_SERVICES = { plan: "calendrier", questions: "bulle", bilan: "camera", bacs: "copie", live: "groupe", parents: "coeur", garantie: "bouclier" };
 
   const head = (icon, kicker, title, text) =>
     '<header class="pv-head"><span class="pv-icon" aria-hidden="true">' + icon + '</span><div><div class="pv-kicker">' + kicker + '</div><h3>' + title + '</h3><p>' + text + '</p></div></header>';
@@ -22,15 +25,17 @@
     const L = root.MathEvoPlans; if (!L) return "";
     const card = id => {
       const p = L.PLANS[id];
-      return '<article class="pv-plan p-' + id + '" id="pvPlan-' + id + '"><span class="pv-kick">' + p.kicker + '</span><h4>' + p.glyph + " " + p.name + '</h4><div class="pv-pr">' + (p.from ? "dès " : "") + p.price + ' <small>/ mois</small></div>' +
-        '<span class="founder-badge pv-founder" data-founder="' + id + '">Les ' + L.FOUNDERS.places + " premiers clients : −" + L.FOUNDERS.percent + " %</span>" +
-        '<p class="pv-pitch">' + esc(p.pitch) + "</p><ul>" + p.features.map(f => "<li>" + esc(f) + "</li>").join("") + "</ul></article>";
+      return '<article class="pv-plan p-' + id + '" id="pvPlan-' + id + '">' + (id === "elite" ? '<span class="pv-ruban">Le plus complet</span>' : "") +
+        '<header class="pv-tete"><span class="pv-embleme">' + icon(ICONES[id]) + '</span><div><span class="pv-kick">' + p.kicker + "</span><h4>" + p.name + "</h4></div>" +
+        '<div class="pv-pr">' + (p.from ? "<small>dès</small> " : "") + "<b>" + p.price + "</b> <small>/ mois</small></div>" +
+        '<span class="founder-badge pv-founder" data-founder="' + id + '">Les ' + L.FOUNDERS.places + " premiers clients : −" + L.FOUNDERS.percent + " %</span></header>" +
+        '<div class="pv-corps"><p class="pv-pitch">' + esc(p.pitch) + "</p><ul>" + p.features.map(f => "<li>" + esc(f) + "</li>").join("") + "</ul></div></article>";
     };
-    const services = L.SERVICES.map(s => '<div class="pv-service"><b><span aria-hidden="true">' + s.glyph + "</span>" + esc(s.title) + "</b><p>" + esc(s.text) + '</p><em class="m-' + s.min + '">' + (s.min === "elite" ? "ÉLITE" : "COACH ET ÉLITE") + "</em></div>").join("");
-    return '<section class="pv-offer pv-reveal" id="pvPlans"><div class="pv-kicker">LES ABONNEMENTS</div><h3 style="margin:6px 0 4px;font-size:26px">Choisis ton niveau d\'accompagnement</h3>' +
-      '<p style="margin:0 0 18px;color:#c3cde6">Gratuit pour commencer, Premium pour progresser plus vite, Coach et Élite pour être accompagné. Chaque offre inclut tout ce que donne la précédente.</p>' +
+    const services = L.SERVICES.map(s => '<div class="pv-service"><b><span aria-hidden="true">' + icon(ICONES_SERVICES[s.id]) + "</span>" + esc(s.title) + "</b><p>" + esc(s.text) + '</p><em class="m-' + s.min + '">' + (s.min === "elite" ? "Élite" : "Coach et Élite") + "</em></div>").join("");
+    return '<section class="pv-offer pv-reveal" id="pvPlans"><div class="pv-kicker">LES ABONNEMENTS</div><h3 class="pv-grand">Choisis ton niveau d\'accompagnement</h3>' +
+      '<p class="pv-intro">Gratuit pour commencer, Premium pour progresser plus vite, Coach et Élite pour être accompagné. Chaque offre inclut tout ce que donne la précédente.</p>' +
       '<div class="pv-plans">' + L.order.map(card).join("") + "</div>" +
-      '<h4 style="margin:30px 0 4px;font-size:20px">Le coaching, en sept services</h4><div class="pv-services">' + services + "</div>" +
+      '<h4 class="pv-grand">Le coaching, en sept services</h4><div class="pv-services">' + services + "</div>" +
       '<p class="pv-price" style="margin-top:18px">Premium : 14,99 € par mois avec engagement de 12 mois, 16,99 € sans engagement. Coach et Élite : mensuels, sans engagement.</p>' +
       '<button type="button" class="pv-soon" disabled>Bientôt disponible</button>' +
       '<div class="pv-actions"><button type="button" class="btn ghost" data-pv-go="courses">Continuer avec la version gratuite</button></div></section>';
@@ -89,6 +94,7 @@
     if (!built) {
       built = true;
       host.innerHTML = markup();
+      root.MathEvoRender?.typeset(host);
       host.addEventListener("click", event => {
         const target = event.target.closest("[data-pv-go]");
         if (target) root.location.hash = target.dataset.pvGo;

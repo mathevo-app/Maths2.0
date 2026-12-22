@@ -5,24 +5,18 @@
 (() => {
   "use strict";
   const SYMBOLS = ["∑", "∫", "π", "√", "∞", "Δ", "∂", "θ", "λ", "∇", "≤", "ℝ", "eˣ", "f′", "x²", "≈", "∀", "∃", "ln", "φ"];
-  const COLORS = ["#a99bff", "#6fd8f0", "#8fa8ff", "#f59ad6", "#7ee8b5", "#ffd479"];
+  const COLORS = ["var(--blue)", "var(--ink-3)", "var(--red)", "var(--green)"];   // le stylo quatre couleurs
   // [sélecteur, nombre de symboles]
   const ZONES = [
     [".wrap.hero", 28],        // page d'accueil du site
     [".cta", 12],
-    ["#view-home .hero", 22],  // « Bonjour, prêt à progresser ? »
+    ["#view-home", 26],        // accueil : derrière la page du jour
     [".page-intro", 16]        // bannière de titre de toutes les autres pages
   ];
 
   const style = document.createElement("style");
   style.textContent =
     ".mbg-host{position:relative;isolation:isolate}" +
-    ".page-intro.mbg-host{overflow:hidden;padding:30px 32px;border-radius:22px;border:1px solid rgba(130,151,198,.22);" +
-    "background:radial-gradient(ellipse at 80% 30%,rgba(110,92,230,.30),transparent 55%),linear-gradient(120deg,#131c36,#10192d 50%,#0b2334);" +
-    "box-shadow:0 18px 50px rgba(0,0,0,.22)}" +
-    ".page-intro.mbg-host h1{margin-top:8px;color:#fff}.page-intro.mbg-host p{margin-bottom:0;color:#c3cee6}" +
-    "#view-exercises .page-intro.mbg-host{padding:20px 24px}" +
-    "@media(max-width:700px){.page-intro.mbg-host{padding:22px 18px}}" +
     ".mbg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;--hn:300}" +
     ".wrap.hero>.mbg{left:calc(50% - 50vw);right:calc(50% - 50vw)}" +
     // Halo qui suit la souris.
@@ -31,7 +25,7 @@
     ".mbg.lit::before{opacity:1}" +
     // Chute : --hn = hauteur de la zone, --v = vitesse (px/s), --p = avancement initial (0 à 1). La chute utilise
     // la propriété « translate », le relief de la souris la propriété « transform » : les deux se cumulent.
-    ".mbg i{position:absolute;top:0;font-style:normal;color:var(--c);opacity:var(--o);font-family:Georgia,'Times New Roman',serif;line-height:1;" +
+    ".mbg i{position:absolute;top:0;font-style:normal;color:var(--c);opacity:var(--o);font-family:'MathEvo Maths Italique','MathEvo Maths',Georgia,serif;line-height:1;" +
     "translate:0 calc(var(--p) * var(--hn) * 1px);" +
     "transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--r,0deg)) scale(var(--k,1));transition:transform .45s cubic-bezier(.2,.9,.3,1.25),opacity .35s;" +
     "animation:mbg-fall calc((var(--hn) + 240) / var(--v) * 1s) linear calc(var(--p) * -1 * (var(--hn) + 240) / var(--v) * 1s) infinite}" +
@@ -64,7 +58,7 @@
       const x = ((n % columns) + .1 + Math.random() * .7) / columns * 100;
       const depth = Math.random();                 // 0 : lointain et lent, 1 : au premier plan et rapide
       // Plus discrets à gauche, là où se trouve le texte.
-      const opacity = (.22 + depth * .36) * (x < 52 ? .55 : 1);
+      const opacity = (.07 + depth * .15) * (x < 52 ? .55 : 1);
       const item = document.createElement("i");
       item.dataset.s = SYMBOLS[(n * 7 + count) % SYMBOLS.length];
       item.style.cssText = "left:" + Math.min(x, 94).toFixed(1) + "%;font-size:" + Math.round(28 + depth * 46) +

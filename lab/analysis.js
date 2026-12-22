@@ -25,7 +25,7 @@
       P.axes({ xLabel: "n", yLabel: "uₙ" });
       const b = P.bounds();
       if (q.limit !== null) {
-        P.polygon([[b.xmin, q.limit - s.epsilon], [b.xmax, q.limit - s.epsilon], [b.xmax, q.limit + s.epsilon], [b.xmin, q.limit + s.epsilon]], { fill: "rgba(255,194,71,.14)" });
+        P.polygon([[b.xmin, q.limit - s.epsilon], [b.xmax, q.limit - s.epsilon], [b.xmax, q.limit + s.epsilon], [b.xmin, q.limit + s.epsilon]], { fill: "amber/.14" });
         for (const y of [q.limit - s.epsilon, q.limit + s.epsilon]) P.line([b.xmin, y], [b.xmax, y], { color: C.amber, width: 1, dash: [6, 4] });
         P.line([b.xmin, q.limit], [b.xmax, q.limit], { color: C.amber, width: 1.5 });
       }
@@ -65,14 +65,14 @@
         const c = M.LIMIT_CASES[s.kind], check = M.epsilonDelta(s.kind, s.delta, s.epsilon);
         P.axes();
         const b = P.bounds(), { a, L, f } = c;
-        P.polygon([[b.xmin, L - s.epsilon], [b.xmax, L - s.epsilon], [b.xmax, L + s.epsilon], [b.xmin, L + s.epsilon]], { fill: "rgba(255,194,71,.13)" });
-        P.polygon([[a - s.delta, b.ymin], [a + s.delta, b.ymin], [a + s.delta, b.ymax], [a - s.delta, b.ymax]], { fill: "rgba(56,214,255,.13)" });
+        P.polygon([[b.xmin, L - s.epsilon], [b.xmax, L - s.epsilon], [b.xmax, L + s.epsilon], [b.xmin, L + s.epsilon]], { fill: "amber/.13" });
+        P.polygon([[a - s.delta, b.ymin], [a + s.delta, b.ymin], [a + s.delta, b.ymax], [a - s.delta, b.ymax]], { fill: "blue/.13" });
         for (const y of [L - s.epsilon, L + s.epsilon]) P.line([b.xmin, y], [b.xmax, y], { color: C.amber, width: 1, dash: [6, 4] });
         for (const x of [a - s.delta, a + s.delta]) P.line([x, b.ymin], [x, b.ymax], { color: C.blue, width: 1, dash: [4, 4] });
         const parts = s.kind === "jump" ? [[-Infinity, 1], [1 + 1e-7, Infinity]] : [[-Infinity, a - 1e-5], [a + 1e-5, Infinity]];
         const inside = x => Math.abs(f(x) - L) < s.epsilon;
         for (const [from, to] of parts) {
-          P.fn(f, { from, to, color: "#8290e0", width: 2 });
+          P.fn(f, { from, to, color: "slate", width: 2 });
           P.fn(x => Math.abs(x - a) < s.delta && inside(x) ? f(x) : NaN, { from, to, color: C.green, width: 4 });
           P.fn(x => Math.abs(x - a) < s.delta && !inside(x) ? f(x) : NaN, { from, to, color: C.red, width: 4 });
         }
@@ -185,12 +185,12 @@
       const f = M.CURVES[s.kind].f, h = (s.b - s.a) / s.n;
       P.axes();
       if (s.area && s.a !== s.b) {
-        for (let i = 0; i < 160; i++) { const x0 = s.a + (s.b - s.a) * i / 160, x1 = s.a + (s.b - s.a) * (i + 1) / 160; P.polygon([[x0, 0], [x0, f(x0)], [x1, f(x1)], [x1, 0]], { fill: f((x0 + x1) / 2) >= 0 ? "rgba(56,214,255,.2)" : "rgba(182,125,255,.22)" }); }
+        for (let i = 0; i < 160; i++) { const x0 = s.a + (s.b - s.a) * i / 160, x1 = s.a + (s.b - s.a) * (i + 1) / 160; P.polygon([[x0, 0], [x0, f(x0)], [x1, f(x1)], [x1, 0]], { fill: f((x0 + x1) / 2) >= 0 ? "blue/.2" : "violet/.22" }); }
       }
       if (s.a !== s.b) for (let i = 0; i < s.n; i++) {
         const x0 = s.a + i * h, x1 = x0 + h;
         const left = s.method === "trapezoid" ? f(x0) : f(s.method === "left" ? x0 : s.method === "right" ? x1 : x0 + h / 2), right = s.method === "trapezoid" ? f(x1) : left;
-        P.polygon([[x0, 0], [x0, left], [x1, right], [x1, 0]], { fill: (left + right) >= 0 ? "rgba(255,194,71,.24)" : "rgba(255,92,141,.24)", color: C.amber, width: 1 });
+        P.polygon([[x0, 0], [x0, left], [x1, right], [x1, 0]], { fill: (left + right) >= 0 ? "amber/.24" : "red/.24", color: C.amber, width: 1 });
       }
       P.fn(f, { color: C.blue, width: 3 });
     },
@@ -229,10 +229,10 @@
       P.axes();
       const b = P.bounds();
       if (s.radius && Number.isFinite(t.radius)) {
-        P.polygon([[-1, b.ymin], [1, b.ymin], [1, b.ymax], [-1, b.ymax]], { fill: "rgba(61,255,169,.08)" });
+        P.polygon([[-1, b.ymin], [1, b.ymin], [1, b.ymax], [-1, b.ymax]], { fill: "green/.08" });
         for (const x of [-1, 1]) P.line([x, b.ymin], [x, b.ymax], { color: C.green, width: 1, dash: [5, 4] });
       }
-      if (s.previous) for (let k = Math.max(0, s.order - 4); k < s.order; k++) P.fn(x => M.taylorValue(s.kind, k, x), { color: "rgba(182,125,255,.5)", width: 1.4 });
+      if (s.previous) for (let k = Math.max(0, s.order - 4); k < s.order; k++) P.fn(x => M.taylorValue(s.kind, k, x), { color: "violet/.5", width: 1.4 });
       P.fn(t.f, { color: C.blue, width: 3 });
       P.fn(x => M.taylorValue(s.kind, s.order, x), { color: C.amber, width: 2.4 });
       const real = t.f(s.x0), approx = M.taylorValue(s.kind, s.order, s.x0);
@@ -283,7 +283,7 @@
       P.axes({ xLabel: "n", yLabel: "Sₙ" });
       if (limit !== null) { const b = P.bounds(); P.line([b.xmin, limit], [b.xmax, limit], { color: C.amber, width: 1.5, dash: [6, 4] }); }
       if (s.terms) for (const d of list) P.line([d.n, 0], [d.n, d.term], { color: C.violet, width: 3 });
-      P.polyline(list.map(d => [d.n, d.sum]), { color: "rgba(56,214,255,.5)", width: 1.2 });
+      P.polyline(list.map(d => [d.n, d.sum]), { color: "blue/.5", width: 1.2 });
       for (const d of list) P.point([d.n, d.sum], { color: C.blue, r: 3 });
     },
     info(s) {
@@ -462,7 +462,7 @@
       const f = M.CURVES[s.kind].f, a = Math.min(s.from, s.to), b = Math.max(s.from, s.to);
       P.axes();
       const bounds = P.bounds();
-      P.fn(f, { color: "#5d6cc0", width: 1.6, dash: [5, 4] });
+      P.fn(f, { color: "slate", width: 1.6, dash: [5, 4] });
       if (b > a) P.fn(f, { from: a, to: b, color: C.blue, width: 3.5 });
       P.line([bounds.xmin, s.y], [bounds.xmax, s.y], { color: C.amber, width: 2 });
       for (const x of M.antecedents(f, s.y, a, b)) { P.line([x, s.y], [x, 0], { color: C.green, width: 1.4, dash: [4, 3] }); P.point([x, s.y], { color: C.green, r: 6 }); P.point([x, 0], { color: C.green, r: 4 }); }
@@ -511,10 +511,10 @@
       const b = P.bounds(), step = (b.xmax - b.xmin) / 22;
       for (let x = Math.ceil(b.xmin / step) * step; x <= b.xmax; x += step) for (let y = Math.ceil(b.ymin / step) * step; y <= b.ymax; y += step) {
         const m = f(x, y), length = step * 0.34 / Math.hypot(1, m);
-        if (Number.isFinite(m)) P.line([x - length, y - length * m], [x + length, y + length * m], { color: "#5d6cc0", width: 1.2 });
+        if (Number.isFinite(m)) P.line([x - length, y - length * m], [x + length, y + length * m], { color: "slate", width: 1.2 });
       }
       const solve = (y0, style) => { for (const end of [b.xmax, b.xmin]) P.polyline(M.rungeKutta(f, s.x0, y0, end, 400).filter(p => p[1] > b.ymin - 4 && p[1] < b.ymax + 4), style); };
-      if (s.family) for (const shift of [-2, -1, 1, 2]) solve(s.y0 + shift, { color: "rgba(182,125,255,.65)", width: 1.6 });
+      if (s.family) for (const shift of [-2, -1, 1, 2]) solve(s.y0 + shift, { color: "violet/.65", width: 1.6 });
       solve(s.y0, { color: C.amber, width: 3 });
     },
     handles: s => [{ id: "start", x: s.x0, y: s.y0, color: C.amber, move: (x, y) => { s.x0 = Number(clamp(x, -4, 4).toFixed(1)); s.y0 = Number(clamp(y, -3, 4).toFixed(1)); } }],
@@ -525,7 +525,7 @@
       else steps.push("La courbe est une approximation numérique. Les constantes y = 0 et y = 3 sont des solutions d'équilibre.");
       return { formulas: [spec.tex + R`,\quad y(${tx(s.x0, 1)})=${tx(s.y0, 1)}`, ...(spec.solution && !(s.kind === "relax" && Math.abs(s.a) < 1e-9) ? [spec.solution] : [])], steps, status: null };
     },
-    legend: [[C.amber, "solution choisie"], [C.violet, "autres solutions"], ["#5d6cc0", "pentes imposées"]],
+    legend: [[C.amber, "solution choisie"], [C.violet, "autres solutions"], ["slate", "pentes imposées"]],
     question: "Pour y′ = ay avec a < 0, vers quoi tendent toutes les solutions quand x → +∞ ?",
     insight: "Résoudre, c'est trouver les courbes tangentes au champ en chacun de leurs points."
   });
@@ -619,11 +619,11 @@
       const { f, grad } = M.SURFACES[s.kind];
       if (s.map) for (let i = 0; i < 36; i++) for (let j = 0; j < 36; j++) {
         const x = -3 + i / 6, y = -3 + j / 6, v = clamp(f(x + 1 / 12, y + 1 / 12) / 2.2, -1, 1);
-        P.polygon([[x, y], [x + 1 / 6, y], [x + 1 / 6, y + 1 / 6], [x, y + 1 / 6]], { fill: "hsla(" + Math.round(v < 0 ? 215 + 45 * v : (215 + 170 * v) % 360) + ",90%,55%," + (0.14 + 0.3 * Math.abs(v)) + ")" });
+        P.polygon([[x, y], [x + 1 / 6, y], [x + 1 / 6, y + 1 / 6], [x, y + 1 / 6]], { fill: (v < 0 ? "blue/" : "amber/") + (0.05 + 0.32 * Math.abs(v)).toFixed(3) });
       }
       P.axes();
       // Les lignes de fond ne dépendent que de la fonction : elles sont calculées une seule fois.
-      P.segments(backgroundContours(s.kind), { color: "rgba(176,196,255,.45)", width: 1, glow: false });
+      P.segments(backgroundContours(s.kind), { color: "slate/.45", width: 1 });
       P.segments(M.contour(f, f(s.a, s.b) + 1e-9, [-3, 3, -3, 3], 72), { color: C.white, width: 2.8 });
       const [gx, gy] = grad(s.a, s.b), t = s.direction * Math.PI / 180;
       P.arrow([s.a, s.b], [s.a + gx * 0.8, s.b + gy * 0.8], { color: C.amber, label: "∇f" });
