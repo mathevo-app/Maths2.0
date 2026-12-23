@@ -183,10 +183,14 @@
     const host = document.getElementById("masteryList");
     const adaptive = ctx.getAdaptive();
     if (!host || !adaptive) return;
-    host.innerHTML = A.overview(adaptive, ctx.topics).map(x =>
-      '<details class="ad-mastery"><summary><span><b>' + ctx.esc(x.topic.title) + '</b><small>' + ctx.esc(x.topic.category) + ' · ' + ctx.esc(x.topic.level) + '</small></span>' + chip(ctx, x.mastery.level) + '</summary><p>' +
+    // Les chapitres du niveau de l'élève d'abord ; les autres niveaux restent accessibles, repliés.
+    const V = window.MathEvoVignettes, own = new Set((window.MathEvoApp?.program?.() || []).map(t => t.id)), kept = host.querySelector(".ad-autres")?.open;
+    const row = x =>
+      '<details class="ad-mastery"><summary><i class="tuile ' + V.duTheme(x.topic).classe + '">' + V.svg(x.topic.id) + '</i><span><b>' + ctx.esc(x.topic.title) + '</b><small>' + ctx.esc(x.topic.category) + ' · ' + ctx.esc(x.topic.level) + '</small></span>' + chip(ctx, x.mastery.level) + '</summary><p>' +
       ctx.esc(A.describeEvidence(x.mastery)) + (x.mastery.evidence.recallCount ? " " + x.mastery.evidence.recallCount + " rappel(s) en révision (ils ne comptent pas comme preuve de maîtrise)." : "") +
-      '</p>' + profileDetails(ctx, x) + '<p><b>Prochaine étape :</b> ' + ctx.esc(A.nextStep(x.mastery)) + '</p></details>').join("");
+      '</p>' + profileDetails(ctx, x) + '<p><b>Prochaine étape :</b> ' + ctx.esc(A.nextStep(x.mastery)) + '</p></details>';
+    const all = A.overview(adaptive, ctx.topics), mine = own.size ? all.filter(x => own.has(x.topic.id)) : all, others = all.filter(x => !mine.includes(x));
+    host.innerHTML = mine.map(row).join("") + (others.length ? '<details class="ad-autres"' + (kept ? " open" : "") + '><summary>Les autres niveaux</summary>' + others.map(row).join("") + '</details>' : "");
   }
 
   // Après une tentative non réussie seul : l'étudiant qualifie lui-même ce qui a bloqué.

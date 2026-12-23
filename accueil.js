@@ -1,5 +1,5 @@
-/* Accueil : la page du jour. On ouvre l'application, on répond à une vraie question de son niveau, puis on choisit
-   où aller. Le programme du niveau et sa progression sont affichés dessous. */
+/* Accueil : où aller d'abord (quatre entrées), puis la question du jour, puis le programme du niveau rangé par domaine.
+   Chaque partie porte son titre ; un domaine garde partout la même couleur et chaque chapitre son dessin (vignettes.js). */
 (function (root) {
 "use strict";
 const doc = root.document, icon = root.MathEvoIcon;
@@ -14,6 +14,9 @@ const EXAMS = {
   "Première": { titre: "L’épreuve anticipée de maths", texte: "2 heures, coefficient 2, sans calculatrice.", parts: [["Automatismes", "Un QCM, 6 points"], ["Exercices", "Deux ou trois exercices indépendants, 14 points"]] },
   "Terminale": { titre: "Le bac de spécialité", texte: "4 heures, noté sur 20, coefficient 16.", parts: [["Exercices indépendants", "Analyse, probabilités, géométrie dans l’espace"], ["Rédaction", "Chaque résultat se justifie : les points sont dans le raisonnement"]] }
 };
+const V = root.MathEvoVignettes, phone = () => doc.documentElement.dataset.device === "phone";
+// Domaines du programme : dépliés sur grand écran, repliés sur téléphone ; le choix de l’élève est gardé pendant la visite.
+const opened = new Map();
 let question = null, questionLevel = null, answered = false;
 
 const dayKey = (shift = 0) => { const d = new Date(); d.setDate(d.getDate() + shift); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -70,13 +73,14 @@ function render() {
   const signature = [level, name, hello, date, language()].join("|");
   if (host.dataset.signature === signature) { const side = host.querySelector(".jour-but"); if (side) side.outerHTML = goal(); renderProgram(level); return; }
   host.dataset.signature = signature;
-  host.innerHTML = '<div class="jour"><div class="jour-page"><p class="jour-date" id="todayLabel">' + esc(date[0].toUpperCase() + date.slice(1)) + '</p>' +
-      '<h1 id="homeGreeting">' + hello + (name ? " " + esc(name) : "") + '.</h1>' +
+  const portes = '<nav class="portes" aria-label="Que veux-tu faire ?">' + doors(level).map(([view, ico, title, text]) => '<button type="button" class="porte" data-home-go="' + view + '"><span class="porte-ico">' + icon(ico) + '</span><b>' + title + '</b><span>' + text + '</span></button>').join("") + '</nav>';
+  host.innerHTML = '<header class="jour-tete"><p class="jour-date" id="todayLabel">' + esc(date[0].toUpperCase() + date.slice(1)) + '</p>' +
+      '<h1 id="homeGreeting">' + hello + (name ? " " + esc(name) : "") + '.</h1></header>' +
+    (level ? portes : "") + '<div class="jour"><div class="jour-page">' +
       (level
-        ? '<p class="jour-phrase">On commence par une question ? <span id="homeQuestionTitle"></span></p><div id="homeQuestion"></div>'
-        : '<p class="jour-phrase">Dis-moi où tu en es, et tout s’adapte à ton programme.</p><div class="jour-niveaux" role="group" aria-label="Ton niveau">' + LEVELS.map(([id, label]) => '<button type="button" data-home-level="' + id + '">' + label + '</button>').join("") + '</div>') +
-    '</div>' + goal() + '</div>' +
-    '<nav class="portes" aria-label="Que veux-tu faire ?">' + doors(level).map(([view, ico, title, text]) => '<button type="button" class="porte" data-home-go="' + view + '">' + icon(ico) + '<b>' + title + '</b><span>' + text + '</span></button>').join("") + '</nav>';
+        ? '<h2 class="feuille-titre">Question du jour</h2><p class="jour-phrase" id="homeQuestionTitle"></p><div id="homeQuestion"></div>'
+        : '<h2 class="feuille-titre">Ton niveau</h2><p class="jour-phrase">Dis-moi où tu en es, et tout s’adapte à ton programme.</p><div class="jour-niveaux" role="group" aria-label="Ton niveau">' + LEVELS.map(([id, label]) => '<button type="button" data-home-level="' + id + '">' + label + '</button>').join("") + '</div>') +
+    '</div>' + goal() + '</div>' + (level ? "" : portes);
   host.querySelectorAll("[data-home-level]").forEach(b => { b.onclick = () => App().setLevel(b.dataset.homeLevel); });
   const go = { courses: () => App().openCourses(), exercises: () => App().openExercises(), exams: () => App().openExams(), training: () => root.MathEvoNav.go("training") };
   host.querySelectorAll("[data-home-go]").forEach(b => { b.onclick = () => go[b.dataset.homeGo](); });
@@ -94,13 +98,14 @@ function renderProgram(level) {
   if (!program.length) { host.innerHTML = ""; return; }
   const groups = new Map();
   program.forEach(t => { if (!groups.has(t.group)) groups.set(t.group, []); groups.get(t.group).push(t); });
-  const exam = EXAMS[level];
-  host.innerHTML = '<div class="section-heading"><h2>Ton programme' + (level === "3ème" ? " de 3ème" : level === "L1" ? " de Licence 1" : level === "Sup" || level === "Spé" ? " de Prépa " + level : " de " + level) + '</h2></div>' +
-    [...groups].map(([group, topics]) => '<section class="prog-groupe"><h3>' + esc(group) + '</h3><div class="prog-liste">' + topics.map(t => {
+  const exam = EXAMS[level], begun = program.filter(t => t.done).length;
+  host.innerHTML = '<div class="section-heading"><h2>Ton programme' + (level === "3ème" ? " de 3ème" : level === "L1" ? " de Licence 1" : level === "Sup" || level === "Spé" ? " de Prépa " + level : " de " + level) + '</h2><span class="subtle">Chapitres commencés : ' + begun + " / " + program.length + '</span></div>' +
+    [...groups].sort((a, b) => V.noms.indexOf(a[0]) - V.noms.indexOf(b[0])).map(([group, topics]) => { const d = V.domaine(group), sum = key => topics.reduce((a, t) => a + t[key], 0), all = Math.round(100 * sum("done") / (sum("total") || 1)); return '<details class="prog-groupe ' + d.classe + '" data-group="' + esc(group) + '"' + (opened.get(group) ?? !phone() ? " open" : "") + '><summary><span class="dom-symb" aria-hidden="true">' + d.symbole + '</span><span class="dom-nom"><h3>' + esc(group) + '</h3><small>' + topics.length + (topics.length > 1 ? " chapitres" : " chapitre") + '</small></span><span class="dom-part"><b>' + all + ' %</b><span class="prog-barre" aria-hidden="true"><i style="width:' + all + '%"></i></span></span></summary><div class="prog-liste">' + topics.map(t => {
       const percent = t.total ? Math.round(100 * t.done / t.total) : 0;
-      return '<button type="button" class="prog-chapitre" data-topic="' + esc(t.id) + '"><span class="prog-titre">' + esc(t.title) + '</span><span class="prog-etat">' + (t.done ? t.done + " / " + t.total : t.total + " exercices") + '</span><span class="prog-barre" aria-hidden="true"><i style="width:' + percent + '%"></i></span></button>';
-    }).join("") + '</div></section>').join("") +
+      return '<button type="button" class="prog-chapitre" data-topic="' + esc(t.id) + '"><span class="tuile">' + V.svg(t.id) + '</span><span class="prog-titre">' + esc(t.title) + '</span><span class="prog-etat">' + (t.done ? t.done + " / " + t.total : t.total + " exercices") + '</span><span class="prog-barre" aria-hidden="true"><i style="width:' + percent + '%"></i></span></button>';
+    }).join("") + '</div></details>'; }).join("") +
     (exam ? '<section class="epreuve"><div><h2>' + exam.titre + '</h2><p>' + exam.texte + '</p><button type="button" class="btn ghost" data-epreuve>M’y préparer</button></div><ol>' + exam.parts.map(([a, b]) => '<li><b>' + a + '</b><span>' + b + '</span></li>').join("") + '</ol></section>' : "");
+  host.querySelectorAll("details[data-group]>summary").forEach(s => s.addEventListener("click", () => opened.set(s.parentElement.dataset.group, !s.parentElement.open)));
   host.querySelectorAll("[data-topic]").forEach(b => { b.onclick = () => App().openCourseTheme(b.dataset.topic, "course"); });
   const go = host.querySelector("[data-epreuve]"); if (go) go.onclick = () => App().openExams();
 }

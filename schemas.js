@@ -204,7 +204,7 @@ const figure = f => '<figure class="schema" role="group" aria-label="' + attr("S
 // Figures d'une partie du cours, prêtes à être insérées puis composées par MathJax.
 const pour = (theme, section) => (catalogue.get(theme) || []).filter(f => f.s === section).map(figure).join("");
 
-const api = { dessin, rangee, arbre, tableau, patates, graphe, p3, binome, insecable, ajoute, pour, catalogue };
+const api = { dessin, rangee, arbre, tableau, patates, graphe, p3, binome, insecable, ajoute, pour, figure, catalogue };
 root.MathEvoSchemas = api;
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

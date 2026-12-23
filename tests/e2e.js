@@ -817,6 +817,21 @@
       q('#mathPad [data-pad="abc"]').click(); await wait(200); check(pad().hidden && q("#trQuestion input").inputMode === "text" && q("#trQuestion .tq-pave"), "retour au clavier du téléphone impossible");
       q("#trQuestion .tq-pave").click(); await wait(200); check(!pad().hidden, "pavé perdu"); w.localStorage.removeItem("mathevo_clavier"); await boot();
     });
+    await test("repères : la barre du téléphone dit où l'on est et sa flèche remonte d'un cran", async () => {
+      await boot("", 375); await setLevel("Terminale"); const place = async () => { await wait(250); return [q("#lieuTitre").textContent, q("#lieuDetail").textContent, !q("#lieuRetour").hidden].join("|"); };
+      check(await place() === "Accueil|Terminale|false", "accueil : " + await place());
+      await nav("exercises"); q("[data-ex-category='Analyse']").click(); q("[data-ex-diff='Facile']").click(); check(await place() === "Exercices|Terminale · Analyse · Facile|true", "exercices : " + await place());
+      q("#lieuRetour").click(); await wait(250); q("#lieuRetour").click(); check(await place() === "Exercices|Terminale|false", "retour : " + await place());
+      await nav("courses"); q("[data-course-category='Analyse']").click(); await wait(250); q("#lieuRetour").click(); await wait(250); check(!q("#courseThemes").hidden, "la flèche des cours ne revient pas aux domaines");
+      await nav("exams"); await wait(200); check(q('.dv-tab.active')?.dataset.dvView === "menu", "aucun onglet allumé sur Examens");
+    });
+    await test("entraînement : recherche, domaines et schéma du cours", async () => {
+      await nav("training"); const input = await until("#trSearch"), seen = () => qq(".tr-comp").filter(b => b.getClientRects().length).map(b => b.dataset.skill);
+      input.value = "RACINES trinome"; input.dispatchEvent(new w.Event("input")); check(seen().join() === "racines-trinome", "recherche : " + seen().join());
+      input.value = ""; input.dispatchEvent(new w.Event("input")); q('[data-domaine="Probabilités"]').click(); check(qq(".tr-groupe").filter(g => !g.hidden).every(g => g.dataset.domain === "Probabilités"), "filtre inefficace");
+      q('[data-skill="racines-trinome"]').click(); await wait(300); q("#trQuestion [data-schema]").click(); await until("#trQuestion .tq-schema .sl mjx-container"); check(q("#trQuestion .tq-schema svg path"), "schéma absent");
+      q("[data-quit]").click(); await wait(200); check(q('[data-chapter="pre-quadratic"]').open || q(".tr-modes"), "chapitre refermé"); await boot();
+    });
     await test("cours : les schémas sont en place, étiquetés en LaTeX", async () => {
       await boot(); const missing = [];
       for (const id of ["b3-thales", "term-probability", "exp-graphs", "limits", "spe-normed"]) {

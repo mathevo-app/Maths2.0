@@ -1,0 +1,205 @@
+/* Repères : où suis-je, où aller. Chargé après cahier.css.
+   Une couleur par domaine (Analyse bleu, Algèbre violet, Probabilités ambre, Géométrie vert), la même sur tous les écrans. */
+:root{--d:var(--blue);--d-fond:var(--blue-soft);--d-trait:var(--blue-line)}
+.d-ana{--d:var(--blue);--d-fond:var(--blue-soft);--d-trait:var(--blue-line)}
+.d-alg{--d:var(--purple);--d-fond:var(--purple-soft);--d-trait:var(--purple-line)}
+.d-pro{--d:var(--amber);--d-fond:var(--amber-soft);--d-trait:var(--amber-line)}
+.d-geo{--d:var(--green);--d-fond:var(--green-soft);--d-trait:var(--green-line)}
+.vig{display:block;width:100%;height:100%;color:var(--d)}
+.vig *{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.vig .va{stroke-width:1.2;opacity:.42}
+.vig .vd{stroke-width:1.5;stroke-dasharray:3 3.4;opacity:.7}.vig .vd.fort{stroke-width:2;opacity:.85}
+.vig .vf{fill:currentColor;fill-opacity:.2;stroke:none}.vig .vf.bord{stroke:currentColor;stroke-width:2}.vig .vf.plein{fill-opacity:.75}
+.vig .vp{fill:currentColor;stroke:none}.vig .vo{fill:var(--surface)}
+.vig .gros{stroke-width:4}
+.tuile{display:grid;place-items:center;flex:none;width:58px;height:48px;padding:4px;border-radius:12px;background:var(--d-fond);color:var(--d)}
+
+/* ---------- Domaines : le symbole coloré, puis ses chapitres ---------- */
+.course-theme-card[data-dom="alg"]{--d:var(--purple);--d-fond:var(--purple-soft);--d-trait:var(--purple-line)}
+.course-theme-card[data-dom="pro"]{--d:var(--amber);--d-fond:var(--amber-soft);--d-trait:var(--amber-line)}
+.course-theme-card[data-dom] .course-theme-symbol{background:var(--d-fond)!important;color:var(--d)!important}
+.dom-symb{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:12px;background:var(--d-fond);color:var(--d);font-size:23px;line-height:1}
+.prog-groupe,.tr-groupe{margin:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+.prog-groupe{margin-bottom:14px}
+:is(.prog-groupe,.tr-groupe)>summary{display:flex;align-items:center;gap:14px;min-height:66px;padding:10px 46px 10px 12px;position:relative;cursor:pointer;list-style:none;border-radius:var(--radius)}
+:is(.prog-groupe,.tr-groupe)>summary::-webkit-details-marker{display:none}
+:is(.prog-groupe,.tr-groupe)>summary::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;margin-top:-7px;border:solid var(--ink-3);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+:is(.prog-groupe,.tr-groupe)[open]>summary::after{transform:rotate(-135deg);margin-top:-2px}
+:is(.prog-groupe,.tr-groupe)>summary:hover{background:var(--surface-2)}
+:is(.prog-groupe,.tr-groupe)>summary h3{margin:0;font-size:16.5px;font-weight:500;line-height:1.3;color:var(--ink)}
+.prog-groupe>summary h3{font-size:18px}
+:is(.dom-nom,.tr-nom){flex:1;min-width:0;overflow-wrap:break-word}
+:is(.dom-nom,.tr-nom) small{display:block;margin-top:2px;font-size:14px;color:var(--ink-2)}
+.dom-part{flex:none;display:grid;gap:4px;width:96px;text-align:right;font-size:14px;color:var(--ink-2)}
+.dom-part .prog-barre{margin:0}
+.home-program .section-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px}
+.home-program .prog-liste{padding:4px 12px 14px}
+.prog-chapitre{grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;align-content:center;padding:10px 14px 10px 10px;box-shadow:none}
+.prog-chapitre .tuile{grid-row:1/4}
+.prog-chapitre .prog-titre{align-self:end}.prog-chapitre :is(.prog-etat,.prog-barre){grid-column:2}
+.prog-chapitre .prog-barre{margin-top:3px}
+.prog-barre i{background:var(--green-fill)}
+
+/* ---------- Accueil ---------- */
+.home{margin-top:22px}
+.jour-tete{display:grid;justify-items:start}
+.jour-tete h1{margin:0;font-size:clamp(28px,3.6vw,40px);line-height:1.2}
+.jour-page{min-height:0}
+.jour-page .feuille-titre{margin-bottom:8px;font-weight:400!important}
+.jour-page .jour-phrase{color:var(--ink-3);font-size:15px;margin-bottom:10px}
+#homeQuestionTitle:not(:empty)::before{content:none}
+.porte{position:relative}
+.porte-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--blue-soft);margin-bottom:4px}
+.porte .porte-ico .ico{margin:0}
+
+/* ---------- Entraînement infini ---------- */
+.tr-niveau{margin-bottom:6px}
+.tr-niveau-actuel{display:none}
+.tr-niveaux{margin-bottom:0}
+.tr-titre.premier{margin-top:22px}
+.tr-reprendre{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:10px 16px 10px 10px;text-align:left;border:1px solid var(--d-trait);border-radius:var(--radius);background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.tr-reprendre>span:nth-child(2){flex:1;min-width:0}
+.tr-reprendre small{display:block;font-size:14px;color:var(--ink-2)}.tr-reprendre b{font-size:16.5px}
+.tr-reprendre>.ico{color:var(--d)}
+.tr-filtre{position:sticky;top:64px;z-index:6;display:flex;flex-wrap:wrap;gap:10px;margin:0 -6px 6px;padding:10px 6px;background:var(--page)}
+.tr-filtre input{flex:1 1 240px;min-width:0;min-height:46px;padding:10px 16px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puces button{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:46px;padding:8px 15px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:500;white-space:nowrap}
+.puces button i{font-style:normal;font-size:17px;line-height:1;color:var(--d)}
+.puces button:hover{border-color:var(--d)}
+.puces button.active{background:var(--d-fond);border-color:var(--d);color:var(--d);box-shadow:inset 0 0 0 1px var(--d)}
+.tr-partie{margin-top:14px}
+.tr-partie-titre{margin:0 0 10px;font-size:17px;font-weight:500;color:var(--ink-2)}
+.tr-chapitres{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px;align-items:start}
+.tr-groupe[open]{border-color:var(--d-trait)}
+@media(min-width:801px){.tr-groupe[open]{grid-column:1/-1}}
+.tr-jauge{display:flex;gap:4px;flex:none;max-width:76px;flex-wrap:wrap;justify-content:flex-end}
+.tr-jauge i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--line-2);background:var(--surface)}
+.tr-jauge .vu{border-color:var(--d);background:linear-gradient(90deg,var(--d) 50%,transparent 50%)}.tr-jauge .ok{border-color:var(--green-fill);background:var(--green-fill)}
+.tr-groupe .tr-liste{padding:4px 12px 0}
+.tr-groupe .tr-comp:hover{border-color:var(--d-trait);background:var(--d-fond)}
+.tr-pied{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px 12px 14px}
+.tr-pied .text-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.tr-pied .ico{width:20px;height:20px}
+.tr-ou{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.tr-ou small{display:block;font-size:14px;color:var(--ink-2)}.tr-ou b{font-size:16.5px}
+.tr-rang{margin-left:auto;font-weight:500;color:var(--ink)}
+.tq-schema{margin-top:12px}.tq-schema .schema{margin:0 0 6px}
+.tq-actions{flex-wrap:wrap;gap:4px 20px}
+
+/* ---------- Listes de cours et d'exercices ---------- */
+.course-item .tuile{font-size:20px}
+.exercise-theme-title .tuile{width:52px;height:43px}
+
+/* ---------- Sommaire des longues pages ---------- */
+.sommaire{position:sticky;top:64px;z-index:6;margin:0 -6px 16px;padding:10px 6px;background:var(--page)}
+.sommaire button{min-height:42px;font-size:14.5px}
+
+/* ---------- Barre du haut, téléphone ---------- */
+.lieu{display:none}
+html[data-device="phone"] :is(.mobile-menu,.breadcrumb){display:none}
+html[data-device="phone"] .lieu{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.lieu-ico,.lieu-retour{display:grid;place-items:center;flex:none;width:42px;height:42px;border:0;border-radius:12px;background:var(--blue-soft);color:var(--blue);padding:0}
+.lieu-retour{border:1px solid var(--line-2);background:var(--surface);color:var(--ink)}
+:is(.lieu-ico,.lieu-retour)[hidden]{display:none}
+.lieu-texte{min-width:0;display:grid;line-height:1.25}
+.lieu-texte :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lieu-texte b{font-size:16.5px;color:var(--ink)}.lieu-texte small{font-size:13.5px;color:var(--ink-2)}.lieu-texte small:empty{display:none}
+/* « Mon compte » devient une icône : la place va au nom de la page. Le texte reste lu par les lecteurs d'écran. */
+html[data-device="phone"] .account-button{position:relative;width:42px!important;min-width:42px!important;padding:0;overflow:hidden;color:transparent;white-space:nowrap;text-indent:60px}
+html[data-device="phone"] .account-button::before{content:"";position:absolute;inset:10px;background:var(--page);-webkit-mask:var(--qui) center/contain no-repeat;mask:var(--qui) center/contain no-repeat}
+:root{--qui:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 20c1.300-3.600 4.300-5.500 8-5.500s6.700 1.900 8 5.500'/%3E%3C/svg%3E")}
+html[data-device="phone"] .top-actions{gap:6px}
+html[data-device="phone"] .streak{padding:0 11px}
+
+/* ---------- Téléphone : tout ce qui compte tient dans l'écran ---------- */
+html[data-device="phone"] .page-intro{margin:16px 0 14px;padding:0}
+html[data-device="phone"] .page-intro p{font-size:15.5px;line-height:1.5}
+html[data-device="phone"] .home{margin-top:16px;gap:16px}
+html[data-device="phone"] .jour-tete h1{font-size:27px}
+html[data-device="phone"] .jour-date{margin-bottom:6px;font-size:17px;line-height:28px}
+html[data-device="phone"] .portes{gap:10px}
+html[data-device="phone"] .porte{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 10px;padding:12px}
+html[data-device="phone"] .porte-ico{margin:0;width:40px;height:40px}
+html[data-device="phone"] .porte b{font-size:15.5px}
+html[data-device="phone"] .porte>span:last-child{display:none}
+html[data-device="phone"] .home-program .section-heading{margin-top:28px}
+html[data-device="phone"] :is(.tr-filtre,.sommaire){top:58px;margin-left:-16px;margin-right:-16px;padding:8px 16px}
+html[data-device="phone"] .puces{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+/* Seuls les domaines restent collés en haut ; la recherche défile avec la page. */
+html[data-device="phone"] .tr-filtre{display:contents}
+html[data-device="phone"] .tr-filtre input{display:block;width:100%}
+html[data-device="phone"] .tr-filtre .puces{position:sticky;top:58px;z-index:6;padding-top:8px;padding-bottom:8px;background:var(--page)}
+html[data-device="phone"] .puces button{min-height:42px;padding:6px 13px}
+html[data-device="phone"] .tr-niveau-actuel{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:8px 16px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px;text-align:left}
+.tr-niveau-actuel span{color:var(--ink-2)}.tr-niveau-actuel i{margin-left:auto;font-style:normal;font-size:15px;color:var(--blue)}
+html[data-device="phone"] .tr-niveau:not(.ouvert) .tr-niveaux{display:none}
+html[data-device="phone"] .tr-niveaux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px;overflow:visible}
+html[data-device="phone"] .tr-modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html[data-device="phone"] .tr-mode{padding:14px}
+html[data-device="phone"] .tr-mode.principal{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center}
+html[data-device="phone"] .tr-mode.principal .ico{grid-row:1/3;margin:0;width:30px;height:30px}
+html[data-device="phone"] .tr-titre{margin:24px 0 10px;font-size:20px}
+html[data-device="phone"] .tr-titre.premier{margin-top:18px}
+html[data-device="phone"] .en-seance .tr-seance,html[data-device="phone"] .en-seance{margin-top:0}
+html[data-device="phone"] .tr-barre{flex-wrap:wrap;gap:8px 12px;padding-top:12px;margin-bottom:12px}
+/* La flèche du haut remplace « Quitter », qui reste dans la page pour les autres écrans. */
+html[data-device="phone"] .tr-seance [data-quit]{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;padding:0}
+html[data-device="phone"] .tr-rang{margin-left:0}
+html[data-device="phone"] .tr-carreaux.grand{margin-left:auto}
+@media(max-width:380px){.dom-part{width:64px}.tr-jauge{max-width:48px}}
+
+/* ---------- Menu du téléphone : toutes les pages d'un coup d'œil, sur deux colonnes ---------- */
+html[data-device="phone"] .sidebar{width:min(calc(100vw - 36px),420px);padding:14px 14px calc(78px + env(safe-area-inset-bottom))}
+html[data-device="phone"] .brand{padding-bottom:10px!important}
+html[data-device="phone"] .nav-level{margin-bottom:8px;padding:6px 12px}
+html[data-device="phone"] .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+html[data-device="phone"] .nav-title{grid-column:1/-1;margin:6px 4px -2px}
+html[data-device="phone"] .nav>.nav-link:first-child{grid-column:1/-1}
+html[data-device="phone"] .nav .nav-link{min-height:50px;width:100%;margin:0;padding:6px 10px;gap:10px;border:1px solid var(--line);font-size:15px;line-height:1.2;color:var(--ink)}
+html[data-device="phone"] .nav .nav-link.active{border-color:var(--blue-line);color:var(--blue)}
+html[data-device="phone"] .nav .nav-link:not(.active,.nav-premium)>span:first-child{color:var(--blue)}
+html[data-device="phone"] .nav-sub{display:none!important}
+html[data-device="phone"] .nav .nav-parent::before{content:none}
+html[data-device="phone"] .nav .nav-link.nav-premium{position:static;grid-column:1/-1;border-color:var(--amber-line);box-shadow:none}
+
+/* ---------- Finitions ---------- */
+html[data-device="phone"] .view{padding-top:4px}
+html[data-device="phone"] #view-home{padding-top:0}
+.mastery-caption b{color:var(--ink)}
+.tr-legende{display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0 0;font-size:14px;color:var(--ink-2)}
+.tr-legende>span{display:inline-flex;align-items:center;gap:7px}
+.tr-legende i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--line-2);background:var(--surface)}
+.tr-legende .vu{border-color:var(--blue);background:linear-gradient(90deg,var(--blue) 50%,transparent 50%)}.tr-legende .ok{border-color:var(--green-fill);background:var(--green-fill)}
+html[data-device="phone"] .tq-actions{gap:2px 18px}
+html[data-device="phone"] .tq-actions .ico{display:none}
+html[data-device="phone"] .nav .nav-link:is([data-view="review"],[data-view="exams"]:has(+[hidden])){grid-column:1/-1}
+html[data-device="phone"] body.sidebar-open .dv-tab.active:not([data-dv-view="menu"]){background:none;color:var(--ink-2)}
+html[data-device="phone"] body.sidebar-open .dv-tab[data-dv-view="menu"]{background:var(--blue-soft);color:var(--blue)}
+.ad-mastery>summary{gap:12px}.ad-mastery>summary>.tuile{width:46px;height:38px;padding:3px;border-radius:10px}.ad-mastery>summary>span:not(.ad-chip){flex:1;min-width:0}
+.ad-autres{margin-top:14px}.ad-autres>summary{padding:12px 4px;cursor:pointer;font-weight:500;color:var(--blue)}
+:is(.prog-groupe,.tr-groupe)>summary h3{text-wrap:wrap}
+.tr-pied .text-btn{font-size:15px}
+/* Téléphone : la flèche de la barre du haut remplace les boutons « retour » des sous-pages (ils restent actifs, hors de vue). */
+html[data-device="phone"] :is(#exerciseBack,#courseBackList,#exerciseTopicBack,#exerciseBackThemes,#reviewBackModes,#labBack){position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden;opacity:0;pointer-events:none}
+html[data-device="phone"][data-sous-page="1"] .view.active>.page-intro{display:none}
+html[data-device="phone"][data-sous-page="1"] .view.active{padding-top:14px}
+html[data-device="phone"] #exerciseList .exercise-theme-title{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;padding:10px 38px 10px 12px;position:relative}
+html[data-device="phone"] #exerciseList .exercise-theme-title .tuile{grid-row:1/5}
+html[data-device="phone"] #exerciseList .exercise-theme-title>:not(.tuile){grid-column:2;justify-self:start}
+html[data-device="phone"] #exerciseList summary.exercise-theme-title::after{position:absolute;right:16px;top:50%;transform:translateY(-50%)}
+.tr-comp[hidden]{display:none}
+/* Mots longs (allemand surtout) : coupés proprement au lieu de déborder. */
+:is(.tr-nom,.dom-nom,.tr-comp,.tr-mode,.porte,.prog-titre){overflow-wrap:break-word;hyphens:auto}
+.tr-mode>*{max-width:100%}
+/* Dans un chapitre de cours, sur téléphone : le cours commence tout en haut. */
+html[data-device="phone"] #view-courses:has(.course-detail-open) :is(.course-library-toolbar,#courseBackThemes){display:none}
+/* Tablette : l'objectif du jour garde un titre lisible, la semaine passe dessous. */
+@media(min-width:641px) and (max-width:1180px){
+  .jour-but{grid-template-columns:auto minmax(0,1fr)}
+  .semaine{grid-column:1/-1;grid-row:auto;padding-top:14px;border-top:1px solid var(--line)}
+}
+@media(min-width:801px) and (max-width:1000px){.daily-panel{flex-direction:column;align-items:stretch}}
+html[data-device="phone"] .main{overflow-x:clip}
+/* Entrées de l'accueil sur téléphone étroit : « Comprendre » tient sur une ligne. */
+@media(max-width:389px){html[data-device="phone"] .porte{padding:11px 8px;gap:0 8px}html[data-device="phone"] .porte-ico{width:36px;height:36px}html[data-device="phone"] .porte b{font-size:15px}}

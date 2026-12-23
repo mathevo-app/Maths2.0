@@ -33,6 +33,7 @@ function queue(ids, count) {
 const HINTS = {
   nombre: "Au clavier, tape par exemple <kbd>3/4</kbd> <kbd>-2,5</kbd> <kbd>sqrt(2)</kbd> <kbd>2pi/3</kbd>", expr: "Au clavier, tape par exemple <kbd>3x^2-2x</kbd> <kbd>e^(2x)</kbd> <kbd>ln(x)</kbd> <kbd>sqrt(x)</kbd>", liste: "Sépare les valeurs par un point-virgule : <kbd>2 ; -3</kbd>", complexe: "Écris la réponse sous cette forme : <kbd>3-2i</kbd>"
 };
+const schemasDe = topic => root.MathEvoSchemas?.catalogue.get(topic) || [];
 const says = text => /[$\\]/.test(text) ? rich(text) : esc(text);
 
 function mount(host, q, options) {
@@ -45,8 +46,8 @@ function mount(host, q, options) {
       : '<form class="tq-form" novalidate><label class="tq-label" for="tq-' + q.seed + '">Ta réponse</label><div class="tq-line"><div class="tq-champ"><input id="tq-' + q.seed + '" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="tqh-' + q.seed + '"><div class="tq-ecran" aria-hidden="true" hidden></div></div><button type="submit" class="btn primary">Valider</button></div>' +
         '<div class="tq-keys" role="group" aria-label="Touches mathématiques"></div>' +
         '<p class="tq-aide-saisie" id="tqh-' + q.seed + '">' + HINTS[q.type] + '</p></form>') +
-    '<div class="tq-actions"><button type="button" class="text-btn" data-hint>' + icon("ampoule") + ' Un indice</button><button type="button" class="text-btn" data-giveup>Je ne sais pas</button></div>' +
-    '<div class="tq-indice" hidden></div><div class="tq-retour" role="status"></div></div>';
+    '<div class="tq-actions"><button type="button" class="text-btn" data-hint>' + icon("ampoule") + ' Un indice</button>' + (schemasDe(q.topic).length ? '<button type="button" class="text-btn" data-schema>' + icon("labo") + ' Un schéma</button>' : "") + '<button type="button" class="text-btn" data-giveup>Je ne sais pas</button></div>' +
+    '<div class="tq-indice" hidden></div><div class="tq-schema" hidden></div><div class="tq-retour" role="status"></div></div>';
   const $ = s => host.querySelector(s), input = $("input"), retour = $(".tq-retour");
 
   function finish(ok, message) {
@@ -88,6 +89,10 @@ function mount(host, q, options) {
   }
   host.querySelectorAll("[data-choice]").forEach(b => { b.onclick = () => { if (done) return; b.classList.add("choisi"); submit(b.dataset.choice); }; });
   $("[data-hint]").onclick = () => { helped = true; const box = $(".tq-indice"); box.hidden = false; box.innerHTML = rich(q.aide); typeset(box); $("[data-hint]").hidden = true; };
+  // Les schémas du cours du chapitre, l'un après l'autre : une aide pour se représenter la notion.
+  const drawings = schemasDe(q.topic); let shown = 0;
+  const draw = () => { const box = $(".tq-schema"); box.hidden = false; box.innerHTML = root.MathEvoSchemas.figure(drawings[shown % drawings.length]) + (drawings.length > 1 ? '<button type="button" class="text-btn" data-autre>Un autre schéma</button>' : ""); typeset(box); const other = box.querySelector("[data-autre]"); if (other) other.onclick = () => { shown++; draw(); }; };
+  if ($("[data-schema]")) $("[data-schema]").onclick = () => { helped = true; $("[data-schema]").hidden = true; draw(); };
   $("[data-giveup]").onclick = () => { if (!done) { tries = 2; finish(false, ""); } };
   // Les touches et l'aide de saisie restent du texte : seuls l'énoncé et les choix contiennent des formules.
   typeset($(".tq-enonce"));
@@ -106,33 +111,92 @@ function dots(id) {
   return '<span class="tr-carreaux" role="img" aria-label="' + (shown.length ? shown.filter(Boolean).length + " réussite(s) sur les " + shown.length + " dernières" : "pas encore commencé") + '">' + Array.from({ length: 5 }, (_, i) => '<i class="' + (shown[i] === undefined ? "" : shown[i] ? "ok" : "non") + '"></i>').join("") + '</span>';
 }
 
-function renderHome() {
+/* Les chapitres du niveau d'abord, puis les bases vues les années d'avant. Un chapitre se déplie pour montrer ses compétences. */
+const V = root.MathEvoVignettes;
+const OWN = { "3ème": ["3ème"], Seconde: ["Seconde"], "Première": ["Première", "Lycée"], Terminale: ["Terminale", "Lycée"], "Maths Expertes": ["Maths Expertes"], L1: ["L1"], Sup: ["L1", "Prépa"], "Spé": ["Spé", "Prépa"] };
+const PROGRAMME = { "3ème": "Le programme de 3ème", Seconde: "Le programme de Seconde", "Première": "Le programme de Première", Terminale: "Le programme de Terminale", "Maths Expertes": "Le programme de Maths expertes", L1: "Le programme de Licence 1", Sup: "Le programme de Prépa Sup", "Spé": "Le programme de Prépa Spé" };
+const topicOf = id => (root.TOPICS || []).find(t => t.id === id);
+const plain = text => String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[$\\{}]/g, "").toLowerCase();
+const nameOf = l => LABELS[l] || l;
+const unfolded = new Set();
+let domain = "", search = "", picking = false, lastChapter = "";
+
+const solid = id => { const s = stat(id); return s.last.length >= 3 && rate(id) >= .7; };
+function chapterMarkup([id, items]) {
+  const t = topicOf(id), name = t?.title || "Bases", good = items.filter(s => solid(s.id)).length, seen = items.some(s => stat(s.id).n);
+  return '<details class="tr-groupe ' + V.duTheme(t).classe + '" data-chapter="' + esc(id) + '" data-domain="' + esc(t?.strand || t?.category || "") + '" data-words="' + esc(plain(name)) + '"' + (unfolded.has(id) ? " open" : "") + '>' +
+    '<summary><span class="tuile">' + V.svg(id) + '</span><span class="tr-nom"><h3>' + titre(name) + '</h3><small>' + (seen ? "<span>Compétences solides : " + good + " / " + items.length + "</span>" : items.length + (items.length > 1 ? " compétences" : " compétence")) + '</small></span><span class="tr-jauge" aria-hidden="true">' + items.map(s => '<i class="' + (solid(s.id) ? "ok" : stat(s.id).n ? "vu" : "") + '"></i>').join("") + '</span></summary>' +
+    '<div class="tr-liste">' + items.map(s => '<button type="button" class="tr-comp" data-skill="' + s.id + '" data-words="' + esc(plain(s.titre)) + '"><span>' + titre(s.titre) + '</span>' + dots(s.id) + '</button>').join("") + '</div>' +
+    '<div class="tr-pied">' + (items.length > 1 ? '<button type="button" class="btn ghost" data-whole="' + esc(id) + '">' + icon("melange") + '<span>Tout le chapitre</span></button>' : "") + (t ? '<button type="button" class="text-btn" data-lesson="' + esc(id) + '">' + icon("livre") + '<span>Voir le cours</span></button>' : "") + '</div></details>';
+}
+
+// Filtre par domaine et recherche : seuls les chapitres concernés restent affichés.
+function sift() {
+  const box = host(), words = plain(search).split(/\s+/).filter(Boolean); let total = 0;
+  box.querySelectorAll(".tr-groupe").forEach(group => {
+    const inName = words.every(w => group.dataset.words.includes(w)); let hits = 0;
+    group.querySelectorAll(".tr-comp").forEach(b => { const ok = !words.length || inName || words.every(w => (group.dataset.words + " " + b.dataset.words).includes(w)); b.hidden = !ok; if (ok) hits++; });
+    group.hidden = !hits || (!!domain && !words.length && group.dataset.domain !== domain);
+    group.open = words.length ? hits > 0 : unfolded.has(group.dataset.chapter);
+    if (!group.hidden) total++;
+  });
+  box.querySelectorAll(".tr-partie").forEach(part => { part.hidden = !part.querySelector(".tr-groupe:not([hidden])"); });
+  box.querySelectorAll("[data-domaine]").forEach(b => { const on = !words.length && b.dataset.domaine === domain; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); });
+  box.querySelector(".tr-rien").hidden = total > 0;
+}
+
+function renderHome(options) {
   stopClock(); session = null; busy(false);
   const box = host(); if (!box) return;
   const mine = App().level();
   if (!level) level = mine || "Première";
-  const list = skillsOf(level), groups = new Map();
-  list.forEach(s => { const key = topicTitle(s.topic) || "Bases"; if (!groups.has(key)) groups.set(key, []); groups.get(key).push(s); });
+  const list = skillsOf(level), chapters = new Map(), order = new Map((root.TOPICS || []).map((t, i) => [t.id, i]));
+  list.forEach(s => { if (!chapters.has(s.topic)) chapters.set(s.topic, []); chapters.get(s.topic).push(s); });
+  const rank = id => { const t = topicOf(id); return Math.max(0, V.noms.indexOf(t?.strand || t?.category)) * 1000 + (order.get(id) ?? 999); };
+  const sorted = [...chapters].sort((a, b) => rank(a[0]) - rank(b[0]));
+  const isOwn = ([id]) => (OWN[level] || [level]).includes(topicOf(id)?.level), own = sorted.filter(isOwn), past = sorted.filter(c => !isOwn(c));
+  const domains = [...new Set(sorted.map(([id]) => { const t = topicOf(id); return t?.strand || t?.category; }).filter(Boolean))];
+  if (!domains.includes(domain)) domain = "";
   const weak = list.filter(s => { const r = rate(s.id); return r !== null && r < .7; });
-  box.innerHTML = '<div class="tr-niveaux" role="group" aria-label="Niveau">' + E.LEVELS.map(l => '<button type="button" data-level="' + l + '"' + (l === level ? ' class="active" aria-pressed="true"' : "") + '>' + (LABELS[l] || l) + '</button>').join("") + '</div>' +
-    '<div class="tr-modes">' +
+  const recent = list.filter(s => stat(s.id).t).sort((a, b) => stat(b.id).t - stat(a.id).t)[0];
+  const part = (title, items) => items.length ? '<section class="tr-partie"><h3 class="tr-partie-titre">' + title + '</h3><div class="tr-chapitres">' + items.map(chapterMarkup).join("") + '</div></section>' : "";
+  box.innerHTML = '<div class="tr-niveau' + (picking ? " ouvert" : "") + '"><button type="button" class="tr-niveau-actuel" aria-expanded="' + picking + '" aria-controls="trNiveaux"><span>Niveau :</span> <b>' + nameOf(level) + '</b><i>Changer</i></button>' +
+    '<div class="tr-niveaux" id="trNiveaux" role="group" aria-label="Niveau">' + E.LEVELS.map(l => '<button type="button" data-level="' + l + '"' + (l === level ? ' class="active" aria-pressed="true"' : "") + '>' + nameOf(l) + '</button>').join("") + '</div></div>' +
+    '<h2 class="tr-titre premier">Lance une série</h2><div class="tr-modes">' +
       '<button type="button" class="tr-mode principal" data-mode="mix">' + icon("melange") + '<b>Mélange</b><span>10 questions sur tout le programme</span></button>' +
       '<button type="button" class="tr-mode" data-mode="clock">' + icon("chrono") + '<b>3 minutes chrono</b><span>' + (store().best?.[level] ? "Ton record : " + store().best[level] + " bonne(s) réponse(s)" : "Le plus de bonnes réponses possible") + '</span></button>' +
       '<button type="button" class="tr-mode" data-mode="weak"' + (weak.length ? "" : " disabled") + '>' + icon("cible") + '<b>Mes points faibles</b><span>' + (weak.length ? weak.length + " compétence(s) à consolider" : "Fais d’abord quelques questions") + '</span></button>' +
     '</div>' +
-    '<h2 class="tr-titre">Ou choisis une compétence</h2>' +
-    [...groups].map(([name, items]) => '<section class="tr-groupe"><h3>' + titre(name) + '</h3><div class="tr-liste">' + items.map(s => '<button type="button" class="tr-comp" data-skill="' + s.id + '"><span>' + titre(s.titre) + '</span>' + dots(s.id) + '</button>').join("") + '</div></section>').join("");
-  box.querySelectorAll("[data-level]").forEach(b => { b.onclick = () => { level = b.dataset.level; renderHome(); }; });
+    (recent ? '<button type="button" class="tr-reprendre ' + V.duTheme(topicOf(recent.topic)).classe + '" data-skill="' + recent.id + '"><span class="tuile">' + V.svg(recent.topic) + '</span><span><small>Reprendre</small><b>' + titre(recent.titre) + '</b></span>' + icon("fleche") + '</button>' : "") +
+    '<h2 class="tr-titre">Ou choisis un chapitre</h2>' +
+    '<div class="tr-filtre"><input type="search" id="trSearch" placeholder="Chercher une compétence…" aria-label="Chercher une compétence" autocomplete="off" value="' + esc(search) + '">' +
+      (domains.length > 1 ? '<div class="puces" role="group" aria-label="Domaine"><button type="button" data-domaine="">Tout</button>' + domains.map(d => { const o = V.domaine(d); return '<button type="button" class="' + o.classe + '" data-domaine="' + esc(d) + '"><i aria-hidden="true">' + o.symbole + '</i><span>' + esc(d) + '</span></button>'; }).join("") + '</div>' : "") + '</div>' +
+    '<p class="tr-legende"><span><i></i><span>à découvrir</span></span><span><i class="vu"></i><span>en cours</span></span><span><i class="ok"></i><span>solide</span></span></p>' +
+    part(PROGRAMME[level] || "Le programme", own) + part("Les bases des années d’avant", past) +
+    '<p class="tr-rien subtle" hidden>Aucune compétence ne correspond à ta recherche.</p>';
+  box.querySelector(".tr-niveau-actuel").onclick = event => { picking = !picking; box.querySelector(".tr-niveau").classList.toggle("ouvert", picking); event.currentTarget.setAttribute("aria-expanded", picking); };
+  box.querySelectorAll("[data-level]").forEach(b => { b.onclick = () => { level = b.dataset.level; picking = false; domain = search = ""; renderHome(); }; });
   box.querySelectorAll("[data-skill]").forEach(b => { b.onclick = () => start({ mode: "skill", ids: [b.dataset.skill] }); });
-  box.querySelectorAll(".tr-groupe").forEach(typeset);
+  box.querySelectorAll("[data-whole]").forEach(b => { b.onclick = () => start({ mode: "chapter", ids: chapters.get(b.dataset.whole).map(s => s.id) }); });
+  box.querySelectorAll("[data-lesson]").forEach(b => { b.onclick = () => App().openCourseTheme(b.dataset.lesson, "course"); });
+  box.querySelectorAll("[data-domaine]").forEach(b => { b.onclick = () => { domain = b.dataset.domaine; search = box.querySelector("#trSearch").value = ""; sift(); }; });
+  box.querySelectorAll(".tr-groupe>summary").forEach(s => s.addEventListener("click", () => { const g = s.parentElement; if (search) return; if (g.open) unfolded.delete(g.dataset.chapter); else unfolded.add(g.dataset.chapter); }));
+  box.querySelector("#trSearch").oninput = event => { search = event.target.value; sift(); };
+  sift();
+  box.querySelectorAll(".tr-groupe,.tr-reprendre").forEach(typeset);
   const ids = list.map(s => s.id);
   box.querySelector('[data-mode="mix"]').onclick = () => start({ mode: "mix", ids });
   box.querySelector('[data-mode="clock"]').onclick = () => start({ mode: "clock", ids });
   box.querySelector('[data-mode="weak"]').onclick = () => start({ mode: "weak", ids: weak.map(s => s.id) });
+  // Au retour d'une séance, on retrouve le chapitre d'où l'on vient, déplié.
+  const back = options?.back && lastChapter && box.querySelector('[data-chapter="' + lastChapter + '"]');
+  if (back && !back.hidden) back.scrollIntoView({ block: "center", behavior: "instant" }); else if (options?.back) root.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function start({ mode, ids }) {
-  const count = mode === "clock" ? 60 : 10;
+  const count = mode === "clock" ? 60 : 10, topics = [...new Set(ids.map(id => E.skills.find(s => s.id === id)?.topic))];
+  lastChapter = topics.length === 1 && (mode === "skill" || mode === "chapter") ? topics[0] : "";
+  if (lastChapter) unfolded.add(lastChapter);
   session = { mode, ids, plan: mode === "skill" ? Array(count).fill(ids[0]) : queue(ids, count), index: 0, results: [], until: mode === "clock" ? Date.now() + 180000 : 0 };
   stopClock();
   if (mode === "clock") clock = setInterval(() => {
@@ -147,6 +211,7 @@ function start({ mode, ids }) {
 // Pendant une séance, le titre de la page s'efface : il ne reste que la question.
 const busy = on => doc.getElementById("view-training")?.classList.toggle("en-seance", on);
 
+const MODES = { mix: "Mélange", clock: "3 minutes chrono", weak: "Mes points faibles", chapter: "Tout le chapitre", skill: "Chapitre" };
 function show() {
   busy(true);
   const s = session, box = host(), id = s.plan[s.index];
@@ -154,15 +219,16 @@ function show() {
   const q = make(id), good = s.results.filter(r => r.ok).length;
   box.innerHTML = '<div class="tr-seance"><div class="tr-barre"><button type="button" class="text-btn" data-quit>← Quitter</button>' +
     (s.mode === "clock" ? '<span class="tr-score"><b>' + good + '</b> juste(s)</span><span class="tr-chrono" id="trChrono">3:00</span>'
-      : '<span class="tr-carreaux grand" role="img" aria-label="Question ' + (s.index + 1) + ' sur ' + s.plan.length + '">' + s.plan.map((_, i) => '<i class="' + (s.results[i] ? (s.results[i].ok ? "ok" : "non") : i === s.index ? "ici" : "") + '"></i>').join("") + '</span>') + '</div>' +
+      : '<span class="tr-rang">Question ' + (s.index + 1) + " / " + s.plan.length + '</span><span class="tr-carreaux grand" role="img" aria-label="Question ' + (s.index + 1) + ' sur ' + s.plan.length + '">' + s.plan.map((_, i) => '<i class="' + (s.results[i] ? (s.results[i].ok ? "ok" : "non") : i === s.index ? "ici" : "") + '"></i>').join("") + '</span>') + '</div>' +
+    '<p class="tr-ou ' + V.duTheme(topicOf(q.topic)).classe + '"><span class="tuile">' + V.svg(q.topic) + '</span><span><small>' + (MODES[s.mode] || "Chapitre") + '</small><b>' + titre(topicTitle(q.topic) || "Bases") + '</b></span></p>' +
     '<article class="feuille"><p class="feuille-titre">' + titre(q.titre) + '</p><div id="trQuestion"></div></article></div>';
-  typeset(box.querySelector(".feuille-titre"));
-  box.querySelector("[data-quit]").onclick = () => { if (s.results.length) finish(); else renderHome(); };
+  typeset(box.querySelector(".feuille-titre")); typeset(box.querySelector(".tr-ou"));
+  box.querySelector("[data-quit]").onclick = () => { if (s.results.length) finish(); else renderHome({ back: true }); };
   mount(doc.getElementById("trQuestion"), q, {
     record: (question, ok, autonomous) => { record(question, ok, autonomous); s.results.push({ id: question.id, titre: question.titre, ok }); },
     next: () => { s.index++; show(); },
     nextLabel: s.index + 1 >= s.plan.length ? "Voir mon bilan" : "Question suivante",
-    again: s.mode === "mix" || s.mode === "weak" ? () => { s.plan.splice(s.index + 1, 0, q.id); s.index++; show(); } : null
+    again: s.mode === "mix" || s.mode === "weak" || s.mode === "chapter" ? () => { s.plan.splice(s.index + 1, 0, q.id); s.index++; show(); } : null
   });
   if (s.index) root.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -181,17 +247,20 @@ function finish() {
   const again = { mode: s.mode, ids: s.ids };
   session = null;
   box.querySelector("[data-redo]").onclick = () => start(again);
-  box.querySelector("[data-home]").onclick = renderHome;
+  box.querySelector("[data-home]").onclick = () => renderHome({ back: true });
   box.querySelectorAll("[data-skill]").forEach(b => { b.onclick = () => start({ mode: "skill", ids: [b.dataset.skill] }); });
   root.scrollTo({ top: 0, behavior: "instant" });
 }
 
 root.MathEvoTraining = {
   show: () => { if (!session) { level = App().level() || level; renderHome(); } },
+  // Où en est l'élève, pour la barre du haut.
+  level: () => nameOf(level),
+  inSession: () => !!session,
   leave: () => { stopClock(); session = null; },
   // Séance sur un chapitre, depuis un cours ou un exercice.
   forTopic: id => E.skills.filter(s => s.topic === id),
-  startTopic: id => { const ids = E.skills.filter(s => s.topic === id).map(s => s.id); if (!ids.length) return false; level = App().level() || E.skills.find(s => s.id === ids[0]).niveaux[0]; start({ mode: ids.length > 1 ? "mix" : "skill", ids }); return true; },
+  startTopic: id => { const ids = E.skills.filter(s => s.topic === id).map(s => s.id); if (!ids.length) return false; level = App().level() || E.skills.find(s => s.id === ids[0]).niveaux[0]; start({ mode: ids.length > 1 ? "chapter" : "skill", ids }); return true; },
   skillsOf, mount, make, record,
   daily: lvl => make(queue(skillsOf(lvl).map(s => s.id), 1)[0])
 };

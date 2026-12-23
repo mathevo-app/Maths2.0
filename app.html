@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="coaching.css?v=065fec2e">
   <link rel="stylesheet" href="exercise-pages.css?v=3d4aa723">
   <link rel="stylesheet" href="cahier.css?v=e2501300">
+  <link rel="stylesheet" href="reperes.css?v=905d95a6">
   <script>window.MATHS4_AI_ENDPOINT="https://shiny-credit-68ac.mathevoapp.workers.dev/api/tutor";</script>
   <script>
 window.MathJax = {
@@ -106,6 +107,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <main class="main">
     <header class="topbar">
       <button class="mobile-menu" id="mobileMenu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 7h15M4.500 12h15M4.500 17h15"/></svg></button>
+      <div class="lieu" id="lieu"><button type="button" class="lieu-retour" id="lieuRetour" aria-label="Retour" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span class="lieu-ico" id="lieuIcone" aria-hidden="true"></span><span class="lieu-texte" role="status"><b id="lieuTitre">Accueil</b><small id="lieuDetail"></small></span></div>
       <div class="breadcrumb"><span>MathEvo</span><i>/</i><b id="crumb">Accueil</b></div>
       <div class="top-actions"><button class="icon-btn mode-toggle" id="modeToggle" type="button" aria-label="Passer en mode nuit" title="Mode clair ou nuit"><svg class="ico ico-lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.200A8 8 0 0 1 9.800 4.500a8 8 0 1 0 9.700 9.700z"/></svg><svg class="ico ico-soleil" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.800"/><path d="M12 3.500v2M12 18.500v2M3.500 12h2M18.500 12h2M6 6l1.400 1.400M16.600 16.600 18 18M18 6l-1.400 1.400M7.400 16.600 6 18"/></svg></button><button id="themeOpen" type="button" hidden>Choisir le papier</button><button class="icon-btn report-top" type="button" data-report="bug" title="Signaler une erreur" aria-label="Signaler une erreur">⚑</button><button class="account-button" id="accountOpen" type="button">Mon compte</button><span class="streak" title="Jours de suite sur MathEvo"><b id="streak">0</b> <span id="streakLabel">jour</span></span><span class="data-controls" hidden><button type="button" id="exportData" tabindex="-1">Exporter</button><input type="file" id="importData" accept="application/json,.json" tabindex="-1"><button type="button" id="resetData" tabindex="-1">Réinitialiser</button></span></div>
     </header>
@@ -127,9 +129,9 @@ window.__mathJaxReady = new Promise(resolve => {
       <div class="course-library-toolbar"><input id="courseSearch" placeholder="Rechercher directement un cours…"></div>
       <div id="courseThemes" class="course-themes">
         <button class="course-theme-card" data-course-category="Brevet"><span class="course-theme-symbol">③</span><span><b>3ème · Brevet</b><small>Nombres, fonctions, géométrie, algorithmique</small></span><i>→</i></button>
-        <button class="course-theme-card" data-course-category="Analyse"><span class="course-theme-symbol">∫</span><span><b>Analyse</b><small>Limites, continuité, dérivation, intégration, suites et séries…</small></span><i>→</i></button>
-        <button class="course-theme-card" data-course-category="Algèbre"><span class="course-theme-symbol">∑</span><span><b>Algèbre</b><small>Espaces vectoriels, matrices, applications linéaires, complexes…</small></span><i>→</i></button>
-        <button class="course-theme-card" data-course-category="Probabilités"><span class="course-theme-symbol">ℙ</span><span><b>Probabilités</b><small>Statistiques, événements, conditionnement, variables aléatoires, loi binomiale…</small></span><i>→</i></button>
+        <button class="course-theme-card" data-course-category="Analyse" data-dom="ana"><span class="course-theme-symbol">∫</span><span><b>Analyse</b><small>Limites, continuité, dérivation, intégration, suites et séries…</small></span><i>→</i></button>
+        <button class="course-theme-card" data-course-category="Algèbre" data-dom="alg"><span class="course-theme-symbol">∑</span><span><b>Algèbre</b><small>Espaces vectoriels, matrices, applications linéaires, complexes…</small></span><i>→</i></button>
+        <button class="course-theme-card" data-course-category="Probabilités" data-dom="pro"><span class="course-theme-symbol">ℙ</span><span><b>Probabilités</b><small>Statistiques, événements, conditionnement, variables aléatoires, loi binomiale…</small></span><i>→</i></button>
       </div>
       <div id="courseTopicsView" hidden>
         <button class="course-back" id="courseBackThemes">← Retour aux domaines</button>
@@ -227,9 +229,9 @@ window.__mathJaxReady = new Promise(resolve => {
       <div class="page-intro"><div class="eyebrow">ENTRAÎNEMENT ET MÉMORISATION</div><h1>Révisions</h1><p>Choisis un domaine, puis ton niveau. Travaille tes automatismes ou consolide les définitions et résultats essentiels.</p></div>
       <div id="reviewThemes" class="course-themes">
         <button class="course-theme-card" type="button" data-review-category="Brevet"><span class="course-theme-symbol">③</span><span><b>3ème · Brevet</b><small>Nombres, fonctions, géométrie, algorithmique</small></span><i>→</i></button>
-        <button class="course-theme-card" type="button" data-review-category="Analyse"><span class="course-theme-symbol">∫</span><span><b>Analyse</b><small>Limites, continuité, dérivation, intégration, suites et séries…</small></span><i>→</i></button>
-        <button class="course-theme-card" type="button" data-review-category="Algèbre"><span class="course-theme-symbol">∑</span><span><b>Algèbre</b><small>Espaces vectoriels, matrices, applications linéaires, complexes…</small></span><i>→</i></button>
-        <button class="course-theme-card" type="button" data-review-category="Probabilités"><span class="course-theme-symbol">ℙ</span><span><b>Probabilités</b><small>Statistiques, événements, conditionnement, variables aléatoires, loi binomiale…</small></span><i>→</i></button>
+        <button class="course-theme-card" type="button" data-review-category="Analyse" data-dom="ana"><span class="course-theme-symbol">∫</span><span><b>Analyse</b><small>Limites, continuité, dérivation, intégration, suites et séries…</small></span><i>→</i></button>
+        <button class="course-theme-card" type="button" data-review-category="Algèbre" data-dom="alg"><span class="course-theme-symbol">∑</span><span><b>Algèbre</b><small>Espaces vectoriels, matrices, applications linéaires, complexes…</small></span><i>→</i></button>
+        <button class="course-theme-card" type="button" data-review-category="Probabilités" data-dom="pro"><span class="course-theme-symbol">ℙ</span><span><b>Probabilités</b><small>Statistiques, événements, conditionnement, variables aléatoires, loi binomiale…</small></span><i>→</i></button>
       </div>
       <div id="reviewTopicsView" hidden>
         <button class="course-back" id="reviewBackThemes">← Retour aux domaines</button>
@@ -381,9 +383,10 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="adaptive-engine/engine.js?v=1c8d7528"></script>
   <script defer src="adaptive-engine/mathevo-adapter.js?v=6a07bc0d"></script>
   <script defer src="adaptive-engine/proof.js?v=55b4cea6"></script>
-  <script defer src="adaptive-ui.js?v=682c66f2"></script>
+  <script defer src="adaptive-ui.js?v=b80f31b8"></script>
   <script defer src="store.js?v=9f1a9517"></script>
   <script defer src="icones.js?v=70b279db"></script>
+  <script defer src="vignettes.js?v=d5e10c24"></script>
   <script defer src="lab/math.js?v=fbc148b0"></script>
   <script defer src="entrainement.js?v=d81b834d"></script>
   <script defer src="entrainement-lycee.js?v=1bef6771"></script>
@@ -397,7 +400,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="formules.js?v=a07a6258"></script>
   <script defer src="math-render.js?v=1ba943c7"></script>
   <script defer src="videos.js?v=9a911185"></script>
-  <script defer src="schemas.js?v=23e10dc2"></script>
+  <script defer src="schemas.js?v=5b952fdf"></script>
   <script defer src="schemas-lycee.js?v=e47311b0"></script>
   <script defer src="schemas-sup.js?v=257acae9"></script>
   <script defer src="figures.js?v=34da1fcc"></script>
@@ -406,7 +409,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="course-pages.js?v=389a765a"></script>
   <script defer src="lab-loader.js?v=b77287b9"></script>
   <script defer src="locales.js?v=c3c0617a"></script>
-  <script defer src="locales-extra.js?v=46339087"></script>
+  <script defer src="locales-extra.js?v=09e263e6"></script>
   <script defer src="i18n.js?v=cacff095"></script>
   <script defer src="content-i18n/en.js?v=cf3492d4"></script>
   <script defer src="content-i18n/es.js?v=74aa7d22"></script>
@@ -418,19 +421,20 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="premium-preview.js?v=2ea5bc29"></script>
   <script defer src="sujets.js?v=f81aaaba"></script>
   <script defer src="sujets-blancs.js?v=fc6701de"></script>
-  <script defer src="app.js?v=41e115c0"></script>
+  <script defer src="app.js?v=af4ca0f1"></script>
   <script defer src="clavier.js?v=e288492c"></script>
-  <script defer src="entrainement-page.js?v=b2b90ba3"></script>
-  <script defer src="accueil.js?v=8c0fb915"></script>
+  <script defer src="entrainement-page.js?v=8489f13b"></script>
+  <script defer src="accueil.js?v=947544fe"></script>
   <script defer src="onboarding.js?v=29148980"></script>
   <script defer src="account.js?v=ee25fc1b"></script>
   <script defer src="transitions.js?v=40c2aaad"></script>
-  <script defer src="devices.js?v=62d0897d"></script>
+  <script defer src="devices.js?v=30b40416"></script>
   <script defer src="visio.js?v=594179e1"></script>
   <script defer src="coaching-content.js?v=1556951e"></script>
   <script defer src="coaching.js?v=e3f6e4fe"></script>
   <script defer src="settings.js?v=a784e4ba"></script>
   <script defer src="math-bg.js?v=9d6542bc"></script>
+  <script defer src="reperes.js?v=02c7c433"></script>
   <script defer src="ui-polish.js?v=0b88004e"></script>
   <script defer src="plein-ecran.js?v=19adda4c"></script>
 

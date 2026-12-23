@@ -126,7 +126,7 @@ function recordTraining({id,topic:topicId,ok,autonomous}){
  s.last=[...(Array.isArray(s.last)?s.last:[]),ok?1:0].slice(-10);
  if(!ok)s.d=Math.max(1,(s.d||1)-1);
  else if(autonomous&&s.last.slice(-2).join("")==="11")s.d=Math.min(3,(s.d||1)+1);
- skills[id]=s;
+ s.t=Date.now();skills[id]=s;
  if(ok)countToday();
  state.reviewCount++;
  if(topic(topicId))recordEvidence({topic:topicId,itemId:"train:"+id,score:ok?1:0,source:"recall"});
@@ -238,7 +238,7 @@ function applyExerciseLevel(){
 function syncNav(){
  const view=currentView(),parts=[VIEW_NAMES[view]||view];
  if(view==="courses")parts.push(activeCourseLevel,activeCourseCategory===BREVET?null:activeCourseCategory);
- if(view==="exercises")parts.push(activeExerciseTrack||activeExerciseLevel,activeExerciseCategory===BREVET?null:activeExerciseCategory,activeExerciseStage==="browser"?activeExerciseDifficulty:null);
+ if(view==="exercises")parts.push(activeExerciseTrack||activeExerciseLevel,activeExerciseStage==="browser"&&activeExerciseCategory!==BREVET?activeExerciseCategory:null,activeExerciseStage==="browser"?activeExerciseDifficulty:null);
  if(view==="review")parts.push(activeReviewLevel,activeReviewCategory===BREVET?null:activeReviewCategory);
  const crumb=$("#crumb"),text=parts.filter(Boolean).join(" · ");
  if(crumb&&crumb.dataset.source!==text){crumb.dataset.source=text;crumb.textContent=text;}
@@ -388,7 +388,7 @@ function courseLevelOf(t){return t.level==="Lycée"||t.level==="Terminale"?"Term
 function courseTrackMatches(t,level){if(level==="Sup")return t.level==="L1"||t.level==="Prépa";if(level==="Spé")return t.level==="Spé"||t.level==="Prépa";return courseLevelOf(t)===level;}
 const LYCEE_LEVELS=["Seconde","Première","Terminale","Maths Expertes"];
 const TERMINALE_TRACKS=["Terminale","Maths Expertes"];
-const THEME=window.MathEvoTheme;
+const THEME=window.MathEvoTheme,VIG=window.MathEvoVignettes;
 const isPrepaTopic=t=>["L1","Prépa","Spé"].includes(t.level);
 const DOMAINS=["Analyse","Algèbre","Probabilités"],PROBA="Probabilités";
 const DOMAIN_SYMBOLS={"Brevet":"③","Analyse":"∫","Algèbre":"∑","Probabilités":"ℙ"};
@@ -441,7 +441,7 @@ function renderCourses(){
  back.textContent=activeCourseLevel&&!q&&activeCourseCategory!==BREVET?"← Choisir un niveau":"← Retour aux domaines";
  const filtered=TOPICS.filter(t=>(!q||(t.title+" "+t.summary+" "+(t.chapter||"")).toLowerCase().includes(q))&&(!activeCourseCategory||q||t.category===activeCourseCategory||(activeCourseLevel==="Maths Expertes"&&activeCourseCategory!==PROBA))&&(!activeCourseLevel||q||courseTrackMatches(t,activeCourseLevel)));
  let strandShown="";
- listHost.innerHTML=filtered.map(t=>{const heading=activeCourseCategory===BREVET&&!q&&t.strand!==strandShown?'<div class="course-level-intro brevet-strand"><b>'+esc(strandShown=t.strand)+'</b><span>3ème</span></div>':"";return heading+`<button class="course-item ${activeTopic===t.id?"selected":""}" data-topic="${t.id}"><span class="course-symbol">${DOMAIN_SYMBOLS[t.category]||"∑"}</span><span><b>${esc(t.title)}</b><small>${esc(t.category)} · ${esc(["Sup","Spé"].includes(activeCourseLevel)?activeCourseLevel:courseLevelOf(t))}</small></span><i>${mastered(t.id)?"✓":"→"}</i></button>`;}).join("")||'<p class="subtle">Aucune notion disponible à ce niveau pour le moment.</p>';
+ listHost.innerHTML=filtered.map(t=>{const heading=activeCourseCategory===BREVET&&!q&&t.strand!==strandShown?'<div class="course-level-intro brevet-strand"><b>'+esc(strandShown=t.strand)+'</b><span>3ème</span></div>':"";return heading+`<button class="course-item ${activeTopic===t.id?"selected":""}" data-topic="${t.id}"><span class="tuile ${VIG.duTheme(t).classe}">${VIG.svg(t.id)||VIG.duTheme(t).symbole}</span><span><b>${esc(t.title)}</b><small>${esc(t.category)} · ${esc(["Sup","Spé"].includes(activeCourseLevel)?activeCourseLevel:courseLevelOf(t))}</small></span><i>${mastered(t.id)?"✓":"→"}</i></button>`;}).join("")||'<p class="subtle">Aucune notion disponible à ce niveau pour le moment.</p>';
  if(TERMINALE_TRACKS.includes(activeCourseLevel)&&!q&&!activeTopic)listHost.insertAdjacentHTML("afterbegin",THEME.levelTabs(activeCourseLevel));
  $$("#courseList [data-topic]").forEach(b=>b.onclick=()=>openTopic(b.dataset.topic));
  $$("#courseList [data-level-tab]").forEach(b=>b.onclick=()=>{activeCourseLevel=b.dataset.levelTab;activeTopic=null;renderCourses();animateContent(listHost)});
@@ -516,6 +516,7 @@ function renderExercises(){
  [levelPicker,trackPicker,themes,topicsView].forEach(el=>{if(el)el.hidden=true;});
  pageIntro("exercises","Choisis une difficulté, puis un thème. Chaque exercice a ses indices et sa correction détaillée.");
  if(activeExerciseStage==="levels"&&!browseLevels&&!pendingDomain&&myLevel())applyExerciseLevel();
+ if(!isCollege()){const intro=$("#view-exercises .page-intro p"),text=myLevel()&&activeExerciseStage!=="levels"?"Choisis un domaine, puis une difficulté. Chaque exercice a ses indices et sa correction détaillée.":pageIntros.exercises;if(intro&&text&&intro.textContent!==text)intro.textContent=text;}
  const topicList=$("#exerciseTopicList"),workspace=$("#exerciseWorkspace");
  if(activeExerciseStage==="levels"){
   levelPicker.hidden=false;
@@ -546,7 +547,7 @@ function renderExercises(){
   themes.hidden=false;
   const tabs=TERMINALE_TRACKS.includes(activeExerciseLevel)?THEME.levelTabs(activeExerciseLevel):"";
   if(activeExerciseLevel==="Maths Expertes"){
-   const cards=TOPICS.filter(t=>t.level==="Maths Expertes").map(t=>{const data=THEME.theme(t,EXERCISES,window.CHAINS),count=data?data.items.length+1:0;return '<button type="button" class="course-theme-card exercise-level-card" data-expert-theme="'+t.id+'"><span class="course-theme-symbol">∑</span><span><b>'+esc(t.title)+'</b><small>Cours, exercice type et entraînement</small></span><i>'+count+' exercice(s) →</i></button>';}).join("");
+   const cards=TOPICS.filter(t=>t.level==="Maths Expertes").map(t=>{const data=THEME.theme(t,EXERCISES,window.CHAINS),count=data?data.items.length+1:0;return '<button type="button" class="course-theme-card exercise-level-card" data-expert-theme="'+t.id+'"><span class="tuile d-alg">'+VIG.svg(t.id)+'</span><span><b>'+esc(t.title)+'</b><small>Cours, exercice type et entraînement</small></span><i>'+count+' exercice(s) →</i></button>';}).join("");
    themes.innerHTML='<button type="button" class="course-back study-flow-back" data-ex-back-levels>← Retour aux niveaux</button>'+tabs+'<div class="exercise-level-intro"><b>Choisis un thème</b><span>Maths Expertes</span></div>'+cards+'<button type="button" class="course-theme-card exercise-level-card" data-ex-category="Algèbre"><span class="course-theme-symbol">⌘</span><span><b>Tous les exercices</b><small>Classés par difficulté</small></span><i>'+EXERCISES.filter(e=>exerciseLevelOf(e)==="Maths Expertes").length+' exercice(s) →</i></button>';
    return;
   }
@@ -556,10 +557,10 @@ function renderExercises(){
    {name:PROBA,icon:"ℙ",desc:"Événements, variables aléatoires, loi binomiale…"}
   ];
   const levelMatch=e=>activeExerciseLevel==="Prépa"?exerciseTrackMatches(e,activeExerciseTrack):exerciseLevelOf(e)===activeExerciseLevel;
-  const backLabel=activeExerciseLevel==="Prépa"?"← Retour à Sup / Spé":"← Retour aux niveaux";
+  const backLabel=activeExerciseLevel==="Prépa"?"← Retour à Sup / Spé":"← Changer de niveau";
   themes.innerHTML='<button type="button" class="course-back study-flow-back" data-ex-back-levels>'+backLabel+'</button>'+tabs+'<div class="exercise-level-intro"><b>Choisis un domaine</b><span>'+esc(activeExerciseTrack||activeExerciseLevel)+'</span></div>'+categories.filter(c=>!STORE_BUILD||hasExercises(c.name)).map(c=>{
    const count=EXERCISES.filter(e=>e.category===c.name&&levelMatch(e)).length;
-   return '<button type="button" class="course-theme-card exercise-level-card" data-ex-category="'+c.name+'"'+(count?'':' disabled')+'><span class="course-theme-symbol">'+c.icon+'</span><span><b>'+c.name+'</b><small>'+c.desc+'</small></span><i>'+(count?count+' exercice(s) →':'Contenu à venir')+'</i></button>';
+   return '<button type="button" class="course-theme-card exercise-level-card" data-ex-category="'+c.name+'" data-dom="'+VIG.domaine(c.name).classe.slice(2)+'"'+(count?'':' disabled')+'><span class="course-theme-symbol">'+c.icon+'</span><span><b>'+c.name+'</b><small>'+c.desc+'</small></span><i>'+(count?count+' exercice(s) →':'Contenu à venir')+'</i></button>';
   }).join("")+(STORE_BUILD&&activeExerciseLevel==="Seconde"?"":'<button type="button" class="course-theme-card exercise-level-card study-exam-entry" data-ex-open-exams><span class="course-theme-symbol">▣</span><span><b>Examens</b><small>'+(STORE_BUILD?"Annales officielles et sujets importés":activeExerciseLevel==="Seconde"?"Un sujet de Seconde inédit, créé par l’IA pour ton niveau (Premium)":LYCEE_LEVELS.includes(activeExerciseLevel)?"Annales du bac et sujets inédits créés par l’IA":"Annales, sujets importés et examens blancs")+'</small></span><i>Accéder aux examens →</i></button>')+(activeExerciseLevel==="Prépa"&&!STORE_BUILD?'<button type="button" class="course-theme-card exercise-level-card study-action-card" data-ex-open-colles><span class="course-theme-symbol teacher-board-icon"><svg viewBox="0 0 48 48" role="img" aria-label="Professeur devant un tableau"><rect x="4" y="5" width="40" height="27" rx="3"></rect><path d="M9 12h16M9 17h11M9 22h7M4 36h40"></path><circle cx="34" cy="14" r="4"></circle><path d="M34 19v12m0-7-7 5m7-5 5 4m-5 3-5 8m5-8 6 8M27 29l-5-7"></path></svg></span><span><b>Colles</b><small>Préparer un oral au tableau et s\'entraîner avec un sujet</small></span><i>Explorer →</i></button>':"");
   return;
  }
@@ -585,7 +586,7 @@ function exerciseGroups(list,searching){
  return [...groups].map(([id,items],index)=>{
   const strand=topic(id)?.strand,title=topic(id)?.title||"",solved=items.filter(e=>state.solved.includes(e.id)).length;
   const level=adaptiveOn()?ADAPT.estimate(state.adaptive,id).level:"unassessed";
-  return '<details class="exercise-theme" data-theme-topic="'+esc(id)+'"'+(searching||openThemes.has(id)?' open':'')+'><summary class="exercise-theme-title"><span class="exercise-theme-number">'+(index+1)+'</span><span class="exercise-theme-name">'+esc(title)+(strand?'<em class="theme-strand" data-strand="'+esc(strand)+'">'+esc(strand)+'</em>':'')+'</span><small>'+solved+' / '+items.length+' réussi(s)</small>'+(level!=="unassessed"?'<span class="ad-chip ad-'+level+'">'+esc(ADAPT.MASTERY_LABELS[level])+'</span>':'')+'</summary>'+
+  return '<details class="exercise-theme" data-theme-topic="'+esc(id)+'"'+(searching||openThemes.has(id)?' open':'')+'><summary class="exercise-theme-title"><span class="tuile '+VIG.duTheme(topic(id)).classe+'">'+(VIG.svg(id)||index+1)+'</span><span class="exercise-theme-name">'+esc(title)+(strand?'<em class="theme-strand" data-strand="'+esc(strand)+'">'+esc(strand)+'</em>':'')+'</span><small>'+solved+' / '+items.length+' réussi(s)</small>'+(level!=="unassessed"?'<span class="ad-chip ad-'+level+'">'+esc(ADAPT.MASTERY_LABELS[level])+'</span>':'')+'</summary>'+
    items.map(e=>'<button class="exercise-item '+(activeExercise===e.id?"selected":"")+'" data-ex="'+e.id+'"><span class="difficulty '+e.difficulty.toLowerCase()+'">'+e.difficulty+'</span><b>'+esc(e.title)+'</b><i>'+(state.solved.includes(e.id)?"✓":"→")+'</i></button>').join("")+'</details>';
  }).join("");
 }

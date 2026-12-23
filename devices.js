@@ -49,7 +49,9 @@
     const device = effective();
     html.dataset.device = device;
     html.dataset.deviceMode = cfg.mode;
-    $$(".dv-tab").forEach(tab => tab.classList.toggle("active", tab.dataset.dvView === currentView()));
+    // Une page qui n'a pas son onglet en bas (examens, révisions…) est rangée sous « Menu ».
+    const view = currentView(), tabs = $$(".dv-tab"), here = tabs.some(tab => tab.dataset.dvView === view) ? view : "menu";
+    tabs.forEach(tab => { const on = tab.dataset.dvView === here; tab.classList.toggle("active", on); if (on) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current"); });
     decorateExercise();
   }
   const currentView = () => ($(".view.active")?.id || "view-home").replace("view-", "");
