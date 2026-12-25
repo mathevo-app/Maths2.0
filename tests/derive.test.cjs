@@ -41,3 +41,8 @@ test("annonces : 84 niveaux, dans Premium et au-dessus, jamais « offert »", ()
   const ligne = P.COMPARATIF.flatMap(g => g[1]).find(l => l[0].startsWith("DÉRIVE")); assert.deepEqual(ligne.slice(1), [0, 1, 1, 1]);
   assert.equal(A.RESERVES.derive, "premium"); assert.ok(P.PLANS.premium.features.some(f => f.startsWith("DÉRIVE")));
 });
+
+test("l'image du jeu est gardée hors ligne, à la même adresse partout : la fenêtre ne montre jamais un cadre vide", () => {
+  const image = lis("acces.js").match(/assets\/derive\.jpg\?v=\w+/)[0], garde = JSON.parse(lis("sw.js").match(/const CORE = (\[[^\]]*\]);/)[1]);
+  assert.ok(garde.includes("./" + image)); assert.ok(lis("premium-preview.js").includes('src="' + image + '"')); assert.ok(fs.statSync(path.join(racine, "assets/derive.jpg")).size < 60000);
+});

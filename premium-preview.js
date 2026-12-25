@@ -66,7 +66,7 @@
   /* Le jeu : l'image mène au jeu pour un abonné, à l'explication pour les autres (acces.js). */
   const derive = () => '<article class="pv-card pv-reveal pv-large pv-derive"><div>' + head(icon("derive"), "LE JEU", "DÉRIVE : les maths se pilotent", "Tu surfes la courbe d’une fonction, tu voles sur des vecteurs, tu traverses la 4e dimension. Chaque geste est une idée de maths.") +
     '<ul class="pv-coches">' + ["84 niveaux en 3D, de la Première à la L1", "Une jauge de vie, et les bonnes réponses expliquées", "Sur ordinateur et sur téléphone, même sans internet"].map(t => "<li>" + icon("coche") + "<span>" + t + "</span></li>").join("") + '</ul></div>' +
-    '<button type="button" class="pv-jeu" data-reserve="derive"><img src="assets/derive.jpg" width="960" height="420" alt="Le jeu : un surfeur glisse sur une dune qui est la courbe d’une fonction" loading="lazy"><span>Jouer</span></button></article>';
+    '<button type="button" class="pv-jeu" data-reserve="derive"><img src="assets/derive.jpg?v=1" width="960" height="420" alt="Le jeu : un surfeur glisse sur une dune qui est la courbe d’une fonction" loading="lazy"><span>Jouer</span></button></article>';
 
   function markup() {
     const { count, picked } = advanced();

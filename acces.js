@@ -82,7 +82,7 @@ const SERVICES = {
   derive: {
     palier: "premium", nom: "MathEvo Premium", titre: "DÉRIVE demande l’abonnement MathEvo Premium",
     texte: "Surfe la courbe d’une fonction, vole sur des vecteurs, traverse la 4e dimension : 84 niveaux où chaque geste est une idée de maths.",
-    image: "assets/derive.jpg", va: () => { root.location.href = "derive/"; }
+    image: "assets/derive.jpg?v=1", va: () => { root.location.href = "derive/"; }
   },
   suivi: {
     palier: "coach", nom: "MathEvo Coach", titre: "Le suivi parents demande MathEvo Coach",

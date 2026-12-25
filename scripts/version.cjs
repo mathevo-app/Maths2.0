@@ -38,7 +38,7 @@ write("parents/sw.js", read("parents/sw.js").replace(/const CACHE = "[^"]*", COR
 /* Fichiers gardés pour le mode hors ligne : tout ce que charge app.html, plus les pages et les polices. */
 const loaded = [...app.matchAll(/(?:src|href)="([^"]+\.(?:js|css)\?v=[^"]+)"/g)].map(m => m[1]).filter(local);
 const fonts = fs.readdirSync(path.join(root, "assets", "fonts")).filter(f => f.endsWith(".woff2")).map(f => "assets/fonts/" + f);
-const fixed = ["", "index.html", "app.html", "app-notebook.html", "landing.html", "privacy.html", "legal.html", "manifest.webmanifest", "assets/icon.svg", "assets/icon-192.png", "assets/apple-touch-icon.png"];
+const fixed = ["", "index.html", "app.html", "app-notebook.html", "landing.html", "privacy.html", "legal.html", "manifest.webmanifest", "assets/icon.svg", "assets/icon-192.png", "assets/apple-touch-icon.png", read("acces.js").match(/assets\/derive\.jpg\?v=\w+/)[0]];
 const core = [...new Set([...fixed, ...loaded, ...LAB.map(f => f + "?v=" + labVersion), ...fonts])].map(f => "./" + f);
 let sw = read("sw.js").replace(/const CORE = \[[^\]]*\];/, "const CORE = " + JSON.stringify(core) + ";");
 const find = name => core.find(url => url.startsWith("./" + name));
