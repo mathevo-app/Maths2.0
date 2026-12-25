@@ -6,6 +6,8 @@ const E = root.MathEvoEntrainement || require("./entrainement.js");
 const { skill, choix } = E, { gcd, reduce, F, dec, pm, par, sum, poly, val, fact, close, slope, vec } = E.outils;
 const R = String.raw, C = "3ème", S = "Seconde", P = "Première", T = "Terminale";
 const near = (a, b, t) => close(a, b, t || 1e-6);
+// Coefficient devant une lettre ou une parenthèse : 1 et -1 ne s'écrivent pas.
+const k1 = c => c === 1 ? "" : c === -1 ? "-" : c;
 
 /* ───────── 3ème ───────── */
 skill("fractions-somme", [C, S], "b3-calcul", "Additionner des fractions", (r, d) => {
@@ -31,7 +33,7 @@ skill("priorites", C, "b3-calcul", "Respecter les priorités avec des relatifs",
     pieges: [[(a - b) * (c - e), "La multiplication est prioritaire : on ne commence pas par la soustraction de gauche."], [a + b * (c - e), "Attention au signe : on soustrait un produit négatif."]], verif: () => v === a - b * c + b * e };
 });
 skill("puissances", [C, S, P], "b3-puissances", "Calculer avec les puissances", (r, d) => {
-  const base = r.pick([2, 3, 5, 7, 10]), m = r.int(-4 - d, 7), n = r.int(-5, 7), p = r.int(-4, 6), k = m + n - p;
+  const base = r.pick([2, 3, 5, 7, 10]), net = v => v !== 0 && v !== 1, m = r.until(() => r.int(-4 - d, 7), net), n = r.until(() => r.int(-5, 7), net), p = r.until(() => r.int(-4, 6), net), k = m + n - p;
   return { q: R`Écrire $\dfrac{${base}^{${m}}\times${base}^{${n}}}{${base}^{${p}}}$ sous la forme $${base}^{k}$. Que vaut $k$ ?`, type: "nombre", rep: k, tex: String(k), aide: "Au numérateur on ajoute les exposants ; pour un quotient on les soustrait.",
     etapes: [R`Numérateur : $${base}^{${m}}\times${base}^{${n}}=${base}^{${m + n}}$.`, R`Quotient : $k=${m + n}-${par(p)}=${k}$.`], pieges: [[m * n - p, "Dans un produit de puissances d’un même nombre, on ajoute les exposants, on ne les multiplie pas."], [m + n + p, "Diviser par une puissance, c’est soustraire son exposant."]],
     verif: () => near(base ** m * base ** n / base ** p, base ** k) };
@@ -141,7 +143,7 @@ skill("pythagore", C, "b3-pythagore", "Calculer une longueur avec Pythagore", (r
     etapes: hyp ? [R`$BC^2=AB^2+AC^2=${dec(A * A)}+${dec(B * B)}=${dec(H * H)}$.`, R`$BC=\sqrt{${dec(H * H)}}=${dec(H)}$ cm.`] : [R`$AC^2=BC^2-AB^2=${dec(H * H)}-${dec(A * A)}=${dec(B * B)}$.`, R`$AC=\sqrt{${dec(B * B)}}=${dec(B)}$ cm.`], pieges: hyp ? [[A + B, "On additionne les carrés, pas les longueurs."]] : [], verif: () => near(A * A + B * B, H * H) };
 });
 skill("reciproque-pythagore", C, "b3-pythagore", "Triangle rectangle ou non ?", (r, d) => {
-  const [a, b, c] = r.pick(TRIPLES), right = r.next() < .5, x = right ? c : c + r.pick([-1, 1]), ok = a * a + b * b === x * x;
+  const k = r.int(1, 4), [a, b, c] = r.pick(TRIPLES).map(v => v * k), right = r.next() < .5, x = right ? c : c + r.pick([-1, 1]), ok = a * a + b * b === x * x;
   return { q: R`Un triangle a pour côtés $${a}$ cm, $${b}$ cm et $${x}$ cm. Est-il rectangle ?`, type: "choix", tex: ok ? R`\text{oui}` : R`\text{non}`,
     choix: choix(r, ok ? [R`Oui, car $${a}^2+${b}^2=${x}^2$`] : [R`Non, car $${a}^2+${b}^2\neq${x}^2$`], ok ? [[R`Non, car $${a}+${b}\neq${x}$`, "On compare des carrés, pas les longueurs."], ["On ne peut pas savoir sans mesurer un angle", "Avec les trois longueurs, l’égalité de Pythagore suffit pour conclure."]] : [[R`Oui, car $${a}^2+${b}^2=${x}^2$`, R`Calcule : $${a * a}+${b * b}=${a * a + b * b}$ et $${x}^2=${x * x}$.`], ["On ne peut pas savoir sans mesurer un angle", "Avec les trois longueurs, l’égalité de Pythagore suffit pour conclure."]]),
     aide: "Compare le carré du plus grand côté à la somme des carrés des deux autres.", etapes: [R`Plus grand côté : $${x}^2=${x * x}$. Somme des carrés des deux autres : $${a * a}+${b * b}=${a * a + b * b}$.`, ok ? "Il y a égalité : d’après la réciproque de Pythagore, le triangle est rectangle." : "Il n’y a pas égalité : d’après la contraposée de Pythagore, le triangle n’est pas rectangle."], verif: () => ok === right };
@@ -202,7 +204,7 @@ skill("inequation", S, "sec-equations", "Résoudre une inéquation", (r, d) => {
 skill("systeme", [S, P], "sec-equations", "Résoudre un système de deux équations", (r, d) => {
   const x = r.int(-6, 6), y = r.int(-6, 6), [a, b, c, e] = r.until(() => [r.nz(-5, 5), r.nz(-5, 5), r.nz(-5, 5), r.nz(-5, 5)], m => m[0] * m[3] - m[1] * m[2] !== 0), D = a * e - b * c, u = a * x + b * y, v = c * x + e * y;
   return { q: R`Résoudre $\begin{cases}${sum([[a, "x"], [b, "y"]])}=${u}\\${sum([[c, "x"], [e, "y"]])}=${v}\end{cases}$. Écris $x$ puis $y$, séparés par « ; ».`, type: "liste", ordre: true, rep: [x, y], tex: R`(${x}\,;\,${y})`, aide: "Multiplie les équations pour éliminer une inconnue, puis additionne.",
-    etapes: [R`Pour éliminer $y$ : on multiplie la première équation par $${e}$, la seconde par $${b}$, et on soustrait : $${D}x=${u * e - v * b}$, donc $x=${x}$.`, R`On remplace dans la première équation : $${b}y=${u - a * x}$, donc $y=${y}$.`], verif: () => a * x + b * y === u && c * x + e * y === v && D * x === u * e - v * b };
+    etapes: [R`Pour éliminer $y$ : on multiplie la première équation par $${e}$, la seconde par $${b}$, et on soustrait : $${sum([[D, "x"]])}=${u * e - v * b}$${D === 1 ? "." : ", donc $x=" + x + "$."}`, R`On remplace dans la première équation : $${sum([[b, "y"]])}=${u - a * x}$${b === 1 ? "." : ", donc $y=" + y + "$."}`], verif: () => a * x + b * y === u && c * x + e * y === v && D * x === u * e - v * b };
 });
 skill("vecteur-coordonnees", S, "sec-vectors", "Coordonnées d’un vecteur", (r, d) => {
   const A = [r.int(-7, 7), r.int(-7, 7)], B = r.until(() => [r.int(-7, 7), r.int(-7, 7)], b => b[0] !== A[0] || b[1] !== A[1]), v = [B[0] - A[0], B[1] - A[1]];
@@ -217,7 +219,7 @@ skill("distance-points", [S, P], "sec-vectors", "Distance entre deux points", (r
 skill("colineaires", S, "sec-vectors", "Rendre deux vecteurs colinéaires", (r, d) => {
   const a = r.nz(-6, 6), b = r.nz(-6, 6), k = r.until(() => r.nz(-4, 4), v => v !== 1), c = k * a;
   return { q: R`Pour quelle valeur de $m$ les vecteurs $\vec u${vec(a, b)}$ et $\vec v${vec(c, "m")}$ sont-ils colinéaires ?`, type: "nombre", rep: k * b, tex: String(k * b), aide: "Leur déterminant doit être nul.",
-    etapes: [R`Déterminant : $${a}\times m-${par(b)}\times${par(c)}=0$.`, R`$${a}m=${b * c}$, donc $m=${k * b}$.`], pieges: [[-a * c / b, "Ce calcul rend les vecteurs orthogonaux, pas colinéaires."]].filter(([v]) => !near(v, k * b)), verif: () => a * (k * b) - b * c === 0 };
+    etapes: [R`Déterminant : $${sum([[a, "m"]])}-${par(b)}\times${par(c)}=0$.`, a === 1 ? R`Donc $m=${k * b}$.` : R`$${sum([[a, "m"]])}=${b * c}$, donc $m=${k * b}$.`], pieges: [[-a * c / b, "Ce calcul rend les vecteurs orthogonaux, pas colinéaires."]].filter(([v]) => !near(v, k * b)), verif: () => a * (k * b) - b * c === 0 };
 });
 skill("milieu", S, "sec-vectors", "Coordonnées du milieu", (r, d) => {
   const A = [r.int(-9, 9), r.int(-9, 9)], B = [r.int(-9, 9), r.int(-9, 9)], M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
@@ -226,7 +228,7 @@ skill("milieu", S, "sec-vectors", "Coordonnées du milieu", (r, d) => {
 });
 skill("equation-droite", [S, P], "sec-vectors", "Ordonnée à l’origine d’une droite", (r, d) => {
   const m = r.nz(-5, 5), x = r.nz(-5, 5), p = r.int(-9, 9), y = m * x + p;
-  return { fig: ["droite", m, p, x], q: R`Une droite de coefficient directeur $${m}$ passe par $A(${x}\,;\,${y})$. Quelle est son ordonnée à l’origine ?`, type: "nombre", rep: p, tex: String(p), aide: R`L’équation est $y=${m}x+p$ : remplace par les coordonnées de $A$.`,
+  return { fig: ["droite", m, p, x], q: R`Une droite de coefficient directeur $${m}$ passe par $A(${x}\,;\,${y})$. Quelle est son ordonnée à l’origine ?`, type: "nombre", rep: p, tex: String(p), aide: R`L’équation est $y=${sum([[m, "x"]])}+p$ : remplace par les coordonnées de $A$.`,
     etapes: [R`$${y}=${m}\times${par(x)}+p$.`, R`$p=${y}-${par(m * x)}=${p}$.`], verif: () => m * x + p === y };
 });
 skill("carre-antecedents", S, "sec-functions", "Résoudre x² = k", (r, d) => {
@@ -236,7 +238,7 @@ skill("carre-antecedents", S, "sec-functions", "Résoudre x² = k", (r, d) => {
 });
 skill("inverse-equation", S, "sec-functions", "Résoudre a/x = b", (r, d) => {
   const x = r.nz(-9, 9), b = r.nz(-8, 8), a = b * x;
-  return { q: R`Résoudre $\dfrac{${a}}{x}=${b}$.`, type: "nombre", rep: x, tex: String(x), aide: R`Multiplie les deux membres par $x$, qui n’est pas nul.`, etapes: [R`Pour $x\neq0$ : $${a}=${b}x$.`, R`$x=${x}$.`], pieges: [[b / a, "Tu as inversé le quotient."]].filter(([v]) => !near(v, x)), verif: () => near(a / x, b) };
+  return { q: R`Résoudre $\dfrac{${a}}{x}=${b}$.`, type: "nombre", rep: x, tex: String(x), aide: R`Multiplie les deux membres par $x$, qui n’est pas nul.`, etapes: b === 1 ? [R`Pour $x\neq0$, on obtient directement $x=${x}$.`] : [R`Pour $x\neq0$ : $${a}=${sum([[b, "x"]])}$.`, R`$x=${x}$.`], pieges: [[b / a, "Tu as inversé le quotient."]].filter(([v]) => !near(v, x)), verif: () => near(a / x, b) };
 });
 skill("evolutions-successives", [S, P], "sec-probability", "Taux global de deux évolutions", (r, d) => {
   const a = r.pick([10, 20, 25, 30, 40, 50, -10, -20, -25, -50]), b = r.pick([10, 20, -10, -20, 50, -50]), t = ((1 + a / 100) * (1 + b / 100) - 1) * 100, say = v => (v > 0 ? "une hausse" : "une baisse") + R` de $${Math.abs(v)}\,\%$`;
@@ -244,9 +246,10 @@ skill("evolutions-successives", [S, P], "sec-probability", "Taux global de deux 
     etapes: [R`Coefficient global : $${dec(1 + a / 100)}\times${dec(1 + b / 100)}=${dec(1 + t / 100)}$.`, R`Taux global : $${dec(1 + t / 100)}-1=${dec(t / 100)}$, soit $${dec(t)}\,\%$.`], pieges: [[a + b, "Les taux ne s’additionnent pas : le second s’applique à une valeur déjà modifiée."]], verif: () => { const v = 1000 * (1 + a / 100); return near((v + v * b / 100 - 1000) / 10, t); } };
 });
 skill("taux-reciproque", [S, P], "sec-probability", "Taux d’évolution réciproque", (r, d) => {
-  const [a, t] = r.pick([[25, -20], [-20, 25], [100, -50], [-50, 100], [60, -37.5], [-60, 150], [-75, 300], [300, -75], [-90, 900], [-36, 56.25]]);
-  return { q: R`Un prix ${a > 0 ? "augmente" : "baisse"} de $${Math.abs(a)}\,\%$. Quel taux, en %, le ramène à sa valeur de départ ? (négatif pour une baisse)`, type: "nombre", rep: t, tex: dec(t) + R`\,\%`, aide: "Le coefficient réciproque est l’inverse du coefficient multiplicateur.",
-    etapes: [R`Coefficient : $${dec(1 + a / 100)}$. Coefficient réciproque : $\dfrac{1}{${dec(1 + a / 100)}}=${dec(1 + t / 100)}$.`, R`Taux réciproque : $${dec(1 + t / 100)}-1=${dec(t / 100)}$, soit $${dec(t)}\,\%$.`], pieges: [[-a, "Le même pourcentage en sens inverse ne ramène pas au départ : il s’applique à une autre valeur."]], verif: () => near((1 + a / 100) * (1 + t / 100), 1) };
+  const net = d === 1 || r.next() < .35, a = net ? r.pick([25, -20, 100, -50, 60, -60, -75, 300, -36, 150, -37.5, 400, -80]) : r.pick([5, 8, 10, 12, 15, 22, 30, 35, 40, 45, 70]) * r.pick([1, -1]);
+  const inv = 1 / (1 + a / 100), t = Math.round((inv - 1) * 1e8) / 1e6, vu = net ? t : Math.round(t * 10) / 10, c5 = dec(Math.round(inv * 1e5) / 1e5);
+  return { q: R`Un prix ${a > 0 ? "augmente" : "baisse"} de $${dec(Math.abs(a))}\,\%$. Quel taux, en %, le ramène à sa valeur de départ ? (négatif pour une baisse${net ? "" : ", arrondi au dixième"})`, type: "nombre", rep: t, ...(net ? {} : { arrondi: 1 }), tex: dec(vu) + R`\,\%`, aide: "Le coefficient réciproque est l’inverse du coefficient multiplicateur.",
+    etapes: [R`Coefficient : $${dec(1 + a / 100)}$. Coefficient réciproque : $\dfrac{1}{${dec(1 + a / 100)}}${net ? "=" : R`\approx`}${c5}$.`, R`Taux réciproque : $${c5}-1$, soit ${net ? "" : "environ "}$${dec(vu)}\,\%$.`], pieges: [[-a, "Le même pourcentage en sens inverse ne ramène pas au départ : il s’applique à une autre valeur."]].filter(([v]) => Math.abs(v - t) > .06), verif: () => near((1 + a / 100) * (1 + t / 100), 1, 1e-6) };
 });
 skill("proportion-de-proportion", [S, P], "sec-probability", "Proportion d’une proportion", (r, d) => {
   const a = r.pick([20, 25, 30, 40, 50, 60, 80]), b = r.pick([10, 15, 20, 30, 40, 50, 75]), t = a * b / 100;
@@ -325,7 +328,7 @@ skill("nombre-derive", P, "pre-derivative", "Coefficient directeur d’une tange
 });
 skill("tangente", [P, T], "pre-derivative", "Équation d’une tangente", (r, d) => {
   const a = r.nz(-3, 3), b = r.nz(-5, 5), c = r.int(-5, 5), x = r.nz(-3, 3), m = 2 * a * x + b, y = val([a, b, c], x), p = y - m * x;
-  return { fig: ["tangente", [a, b, c], x], q: R`Donner l’équation réduite de la tangente à la courbe de $f(x)=${poly([a, b, c])}$ au point d’abscisse $${x}$, sous la forme $y=\dots$`, type: "expr", rep: "(" + m + ")*x+(" + p + ")", tex: "y=" + poly([m, p]), aide: R`$y=f'(a)(x-a)+f(a)$.`, etapes: [R`$f(${x})=${y}$ et $f'(x)=${poly([2 * a, b])}$, donc $f'(${x})=${m}$.`, R`$y=${m}(x${pm(-x)})${pm(y)}=${poly([m, p])}$.`], verif: () => near(m * x + p, y) && near(slope(t => val([a, b, c], t), x), m, 1e-5) };
+  return { fig: ["tangente", [a, b, c], x], q: R`Donner l’équation réduite de la tangente à la courbe de $f(x)=${poly([a, b, c])}$ au point d’abscisse $${x}$, sous la forme $y=\dots$`, type: "expr", rep: "(" + m + ")*x+(" + p + ")", tex: "y=" + poly([m, p]), aide: R`$y=f'(a)(x-a)+f(a)$.`, etapes: [R`$f(${x})=${y}$ et $f'(x)=${poly([2 * a, b])}$, donc $f'(${x})=${m}$.`, m ? R`$y=${k1(m)}(x${pm(-x)})${y ? pm(y) : ""}=${poly([m, p])}$.` : R`La pente est nulle : la tangente est horizontale, $y=${p}$.`], verif: () => near(m * x + p, y) && near(slope(t => val([a, b, c], t), x), m, 1e-5) };
 });
 skill("extremum", P, "pre-derivative", "Où est l’extremum ?", (r, d) => {
   const x1 = r.int(-4, 2), x2 = x1 + r.int(1, 5) * 2, co = [2, -3 * (x1 + x2), 6 * x1 * x2, r.int(-5, 5)], max = r.next() < .5;
@@ -342,15 +345,16 @@ skill("exp-equation", [P, T], "pre-exponential", "Résoudre une équation avec e
 });
 skill("exp-derivee", [P, T], "pre-exponential", "Dériver un produit avec exp", (r, d) => {
   const a = r.nz(-4, 4), b = r.nz(-7, 7), k = d === 1 ? 1 : r.nz(-3, 3), e = k === 1 ? "e^x" : R`e^{${poly([k, 0])}}`;
-  return { q: R`Dériver $f(x)=(${poly([a, b])})${e}$.`, type: "expr", rep: "((" + a * k + ")*x+(" + (a + b * k) + "))*exp((" + k + ")*x)", tex: R`(${poly([a * k, a + b * k])})${e}`, aide: R`$(uv)'=u'v+uv'$, et $e^{kx}$ a pour dérivée $ke^{kx}$.`, etapes: [R`$u=${poly([a, b])}$, $u'=${a}$, $v=${e}$, $v'=${k === 1 ? "" : k === -1 ? "-" : k}${e}$.`, R`$f'(x)=${a}${e}${k < 0 ? "-" : "+"}${Math.abs(k) === 1 ? "" : Math.abs(k)}(${poly([a, b])})${e}=(${poly([a * k, a + b * k])})${e}$.`], verif: () => [.4, -.9].every(x => near(slope(t => (a * t + b) * Math.exp(k * t), x), (a * k * x + a + b * k) * Math.exp(k * x), 1e-5)) };
+  return { q: R`Dériver $f(x)=(${poly([a, b])})${e}$.`, type: "expr", rep: "((" + a * k + ")*x+(" + (a + b * k) + "))*exp((" + k + ")*x)", tex: R`(${poly([a * k, a + b * k])})${e}`, aide: R`$(uv)'=u'v+uv'$, et $e^{kx}$ a pour dérivée $ke^{kx}$.`, etapes: [R`$u=${poly([a, b])}$, $u'=${a}$, $v=${e}$, $v'=${k === 1 ? "" : k === -1 ? "-" : k}${e}$.`, R`$f'(x)=${k1(a)}${e}${k < 0 ? "-" : "+"}${Math.abs(k) === 1 ? "" : Math.abs(k)}(${poly([a, b])})${e}=(${poly([a * k, a + b * k])})${e}$.`], verif: () => [.4, -.9].every(x => near(slope(t => (a * t + b) * Math.exp(k * t), x), (a * k * x + a + b * k) * Math.exp(k * x), 1e-5)) };
 });
 const ANGLES = [[0, 1, "0", "1", "0"], [1, 6, R`\dfrac{\pi}{6}`, R`\dfrac{\sqrt3}{2}`, R`\dfrac12`], [1, 4, R`\dfrac{\pi}{4}`, R`\dfrac{\sqrt2}{2}`, R`\dfrac{\sqrt2}{2}`], [1, 3, R`\dfrac{\pi}{3}`, R`\dfrac12`, R`\dfrac{\sqrt3}{2}`], [1, 2, R`\dfrac{\pi}{2}`, "0", "1"], [2, 3, R`\dfrac{2\pi}{3}`, R`-\dfrac12`, R`\dfrac{\sqrt3}{2}`], [3, 4, R`\dfrac{3\pi}{4}`, R`-\dfrac{\sqrt2}{2}`, R`\dfrac{\sqrt2}{2}`], [5, 6, R`\dfrac{5\pi}{6}`, R`-\dfrac{\sqrt3}{2}`, R`\dfrac12`], [1, 1, R`\pi`, "-1", "0"], [-1, 3, R`-\dfrac{\pi}{3}`, R`\dfrac12`, R`-\dfrac{\sqrt3}{2}`], [-1, 6, R`-\dfrac{\pi}{6}`, R`\dfrac{\sqrt3}{2}`, R`-\dfrac12`], [-1, 4, R`-\dfrac{\pi}{4}`, R`\dfrac{\sqrt2}{2}`, R`-\dfrac{\sqrt2}{2}`]];
 skill("trigo-valeurs", [P, T], "trigonometry", "Valeurs exactes de cos et sin", (r, d) => {
   const [n, q, tex, c, s] = r.pick(d === 1 ? ANGLES.slice(0, 5) : ANGLES), cos = r.next() < .5, v = Math[cos ? "cos" : "sin"](n * Math.PI / q);
   return { fig: ["angle", n * 180 / q, tex, [Math.cos(n * Math.PI / q), cos ? c : ""], [Math.sin(n * Math.PI / q), cos ? "" : s]], q: R`Donner la valeur exacte de $\${f}\left(${tex}\right)$.`.replace("\\${f}", cos ? "\\cos" : "\\sin"), type: "nombre", rep: Math.abs(v) < 1e-12 ? 0 : v, tex: cos ? c : s, aide: "Place l’angle sur le cercle : le cosinus est l’abscisse, le sinus l’ordonnée.", etapes: [R`Sur le cercle trigonométrique, le point associé à $${tex}$ a pour coordonnées $\left(${c}\,;\,${s}\right)$.`, R`La valeur cherchée est $${cos ? c : s}$.`], verif: () => { const read = t => { const m = t.replace(/\\dfrac\{([^}]*\d?)\}\{(\d)\}/, "($1)/$2").replace(/\\dfrac12/, "1/2").replace(/\\sqrt(\d)/, "sqrt($1)"); return E.compile(m)({ x: 0 }); }; return near(read(cos ? c : s), v, 1e-9); } };
 });
-skill("radians", [P, T], "trigonometry", "Convertir des degrés en radians", (r, d) => {
-  const deg = r.pick([15, 18, 20, 36, 40, 45, 72, 75, 105, 120, 135, 150, 210, 225, 240, 270, 300, 330]), [n, q] = reduce(deg, 180), tex = R`${q === 1 ? (n === 1 ? "" : n) + R`\pi` : R`\dfrac{${n === 1 ? "" : n}\pi}{${q}}`}`;
+skill("radians", [P, T], "trigonometry", "Passer des degrés aux radians", (r, d) => {
+  const deg = r.pick([15, 18, 20, 30, 36, 40, 45, 60, 72, 75, 90, 105, 120, 135, 150, 210, 225, 240, 270, 300, 315, 330]) * (d === 3 && r.next() < .4 ? -1 : 1), [n, q] = reduce(deg, 180), tex = q === 1 ? k1(n) + R`\pi` : (n < 0 ? "-" : "") + R`\dfrac{${k1(Math.abs(n))}\pi}{${q}}`;
+  if (r.next() < .4) return { q: R`Convertir $${tex}$ radians en degrés.`, type: "nombre", rep: deg, tex: deg + R`^\circ`, aide: R`$\pi$ radians correspondent à $180^\circ$ : remplace $\pi$ par $180$.`, etapes: [R`On remplace $\pi$ par $180$ : $${n < 0 ? "-" : ""}\dfrac{${Math.abs(n) === 1 ? "" : Math.abs(n) + R`\times`}180}{${q}}=${deg}^\circ$.`], pieges: [[-deg, "Vérifie le signe de l’angle."]], verif: () => near(n / q * 180, deg) };
   return { q: R`Convertir $${deg}^\circ$ en radians (valeur exacte, écris pi pour $\pi$).`, type: "nombre", rep: deg * Math.PI / 180, tex, aide: R`$180^\circ$ correspond à $\pi$ radians.`, etapes: [R`$${deg}\times\dfrac{\pi}{180}=${tex}$.`], verif: () => near(n / q * 180, deg) };
 });
 skill("produit-scalaire", [P, T], "pre-scalar", "Produit scalaire avec des coordonnées", (r, d) => {
@@ -359,9 +363,13 @@ skill("produit-scalaire", [P, T], "pre-scalar", "Produit scalaire avec des coord
 });
 skill("orthogonaux", P, "pre-scalar", "Rendre deux vecteurs orthogonaux", (r, d) => {
   const b = r.nz(-5, 5), m = r.nz(-6, 6), c = r.nz(-5, 5), a = -b * m; // a·1… : (a ; b·c) et (c ; m)
-  return { fig: ["vecteurs", [a, b * c], [c, m], "Avec la valeur trouvée, les deux vecteurs forment un angle droit."], q: R`Pour quelle valeur de $m$ les vecteurs $\vec u${vec(a, b * c)}$ et $\vec v${vec(c, "m")}$ sont-ils orthogonaux ?`, type: "nombre", rep: m, tex: String(m), aide: "Leur produit scalaire doit être nul.", etapes: [R`$\vec u\cdot\vec v=${a * c}${pm(b * c)}m=0$.`, R`$m=${m}$.`], verif: () => a * c + b * c * m === 0 };
+  return { fig: ["vecteurs", [a, b * c], [c, m], "Avec la valeur trouvée, les deux vecteurs forment un angle droit."], q: R`Pour quelle valeur de $m$ les vecteurs $\vec u${vec(a, b * c)}$ et $\vec v${vec(c, "m")}$ sont-ils orthogonaux ?`, type: "nombre", rep: m, tex: String(m), aide: "Leur produit scalaire doit être nul.", etapes: [R`$\vec u\cdot\vec v=${sum([[a * c, ""], [b * c, "m"]])}=0$.`, R`$m=${m}$.`], verif: () => a * c + b * c * m === 0 };
 });
 skill("al-kashi", P, "pre-scalar", "Utiliser la formule d’Al-Kashi", (r, d) => {
+  if (d > 1) {
+    const b = r.int(3, 12), c = r.until(() => r.int(3, 12), v => v !== b), ang = r.pick([25, 35, 40, 50, 55, 65, 70, 80, 100, 110, 130, 140]), carre = b * b + c * c - 2 * b * c * Math.cos(ang * Math.PI / 180), a = Math.sqrt(carre), a1 = Math.round(a * 10) / 10;
+    return { fig: ["alkashi", c, b, ang, dec(a1)], q: R`Dans le triangle $ABC$, $AB=${b}$, $AC=${c}$ et $\widehat{BAC}=${ang}^\circ$. Calculer $BC$, arrondi au dixième.`, type: "nombre", arrondi: 1, rep: a, tex: dec(a1), aide: R`$BC^2=AB^2+AC^2-2\,AB\times AC\cos\widehat{BAC}$.`, etapes: [R`$BC^2=${b * b}+${c * c}-${2 * b * c}\cos${ang}^\circ\approx${dec(Math.round(carre * 100) / 100)}$.`, R`$BC\approx${dec(a1)}$.`], pieges: [[Math.sqrt(b * b + c * c), "Tu as oublié le terme en cosinus : Pythagore ne vaut que pour un angle droit."]].filter(([v]) => Math.abs(v - a) > .06), verif: () => { const x = c * Math.cos(ang * Math.PI / 180) - b, y = c * Math.sin(ang * Math.PI / 180); return near(Math.hypot(x, y), a); } };
+  }
   const [b, c, a, ang] = r.pick([[3, 8, 7, 60], [5, 8, 7, 60], [7, 15, 13, 60], [8, 15, 13, 60], [5, 21, 19, 60], [16, 21, 19, 60], [3, 5, 7, 120], [7, 8, 13, 120], [5, 16, 19, 120], [7, 33, 37, 120]]);
   return { fig: ["alkashi", c, b, ang], q: R`Dans le triangle $ABC$, $AB=${b}$, $AC=${c}$ et $\widehat{BAC}=${ang}^\circ$. Calculer $BC$.`, type: "nombre", rep: a, tex: String(a), aide: R`$BC^2=AB^2+AC^2-2\,AB\times AC\cos\widehat{BAC}$.`, etapes: [R`$\cos${ang}^\circ=${ang === 60 ? R`\dfrac12` : R`-\dfrac12`}$, donc $BC^2=${b * b}+${c * c}${ang === 60 ? "-" : "+"}${b * c}=${a * a}$.`, R`$BC=${a}$.`], verif: () => near(b * b + c * c - 2 * b * c * Math.cos(ang * Math.PI / 180), a * a) };
 });

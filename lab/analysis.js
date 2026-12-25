@@ -121,7 +121,7 @@
 
   /* ---------- Dérivée et approximation affine ---------- */
   add({
-    id: "derivative", video: "derivative", category: "Analyse", level: "Terminale", chapter: "Continuité et dérivation", title: "Sécante, tangente et approximation affine",
+    id: "derivative", video: "derivative", category: "Analyse", level: "Première", chapter: "Continuité et dérivation", title: "Sécante, tangente et approximation affine",
     desc: "Déplace le point a, fais tendre h vers 0, puis zoome : une fonction dérivable ressemble à sa tangente.",
     controls: [
       { key: "kind", type: "select", label: "Fonction", value: "square", options: curveOptions, resetView: true },
@@ -366,7 +366,7 @@
   }
   const valueOf = (s, key, x) => { const c = compiled(s, key); return c.f ? c.f({ x, a: s.a, b: s.b }) : NaN; };
   add({
-    id: "explorer", category: "Analyse", level: "Terminale", chapter: "Fonctions", title: "Explorateur de fonctions",
+    id: "explorer", category: "Analyse", level: "Seconde", chapter: "Fonctions", title: "Explorateur de fonctions",
     desc: "Saisis jusqu'à trois formules avec les paramètres a et b, compare les courbes et lis valeurs et pentes.",
     controls: [
       { key: "f", type: "text", label: "f(x) =", value: "a*sin(x)" }, { key: "g", type: "text", label: "g(x) =", value: "x/b" }, { key: "k", type: "text", label: "h(x) =", value: "" },
@@ -411,7 +411,7 @@
   const EXACT = { 0: ["1", "0"], 30: [R`\frac{\sqrt3}{2}`, R`\frac12`], 45: [R`\frac{\sqrt2}{2}`, R`\frac{\sqrt2}{2}`], 60: [R`\frac12`, R`\frac{\sqrt3}{2}`], 90: ["0", "1"], 120: [R`-\frac12`, R`\frac{\sqrt3}{2}`], 135: [R`-\frac{\sqrt2}{2}`, R`\frac{\sqrt2}{2}`], 150: [R`-\frac{\sqrt3}{2}`, R`\frac12`], 180: ["-1", "0"], 210: [R`-\frac{\sqrt3}{2}`, R`-\frac12`], 225: [R`-\frac{\sqrt2}{2}`, R`-\frac{\sqrt2}{2}`], 240: [R`-\frac12`, R`-\frac{\sqrt3}{2}`], 270: ["0", "-1"], 300: [R`\frac12`, R`-\frac{\sqrt3}{2}`], 315: [R`\frac{\sqrt2}{2}`, R`-\frac{\sqrt2}{2}`], 330: [R`\frac{\sqrt3}{2}`, R`-\frac12`], 360: ["1", "0"] };
   const radians = deg => { if (deg === 0) return "0"; const gcd = (a, b) => b ? gcd(b, a % b) : a, g = gcd(deg, 180), n = deg / g, d = 180 / g; return d === 1 ? (n === 1 ? R`\pi` : n + R`\pi`) : R`\frac{${n === 1 ? "" : n}\pi}{${d}}`; };
   add({
-    id: "trig", category: "Analyse", level: "Terminale", chapter: "Fonctions", title: "Cercle trigonométrique et courbes",
+    id: "trig", category: "Analyse", level: "Première", chapter: "Fonctions", title: "Cercle trigonométrique et courbes",
     desc: "Fais tourner le point : l'abscisse trace le cosinus et l'ordonnée le sinus.",
     controls: [
       { key: "angle", type: "range", label: "Angle θ (degrés)", min: 0, max: 360, step: 1, value: 45, animate: true, duration: 12, format: v => v + "°", onChange: s => { s.remarkable = s.angle in EXACT ? String(s.angle) : ""; } },
@@ -449,7 +449,7 @@
 
   /* ---------- Injectivité ---------- */
   add({
-    id: "injectivity", category: "Analyse", level: "Terminale", chapter: "Fonctions", title: "Injectivité, surjectivité et intervalle de départ",
+    id: "injectivity", category: "Analyse", level: "L1", chapter: "Fonctions", title: "Injectivité, surjectivité et intervalle de départ",
     desc: "Déplace la droite horizontale et restreins le domaine pour compter les antécédents.",
     controls: [
       { key: "kind", type: "select", label: "Fonction", value: "square", options: curveOptions, resetView: true },
@@ -532,7 +532,7 @@
 
   /* ---------- Hélice complexe ---------- */
   add({
-    id: "complex3d", video: "euler", category: "Analyse", level: "Terminale", chapter: "Nombres complexes", title: "Exponentielle complexe : rotation et hélice", three: true,
+    id: "complex3d", video: "euler", category: "Algèbre", level: "Maths expertes", chapter: "Nombres complexes", title: "Exponentielle complexe : rotation et hélice", three: true,
     desc: "Le point e^{iωt} tourne ; déroulé selon le temps, il dessine une hélice dont les ombres sont cos et sin.",
     controls: [
       { key: "omega", type: "range", label: "Vitesse angulaire ω", min: -3, max: 3, step: 0.1, value: 1.5 },

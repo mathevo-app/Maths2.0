@@ -198,7 +198,7 @@ async function importUrl(raw, title) {
     const name = title || decodeURIComponent(url.pathname.split("/").pop() || url.hostname).replace(/\.pdf$/i, "").replace(/[-_]+/g, " ") || url.hostname;
     const file = await direct(url.href);
     const found = file ? { file } : await throughServer(url.href);
-    if (found.links) { status(found.links.length + " sujet(s) trouvé(s) sur cette page."); choices(found.links); }
+    if (found.links) { status(found.links.length + (found.links.length > 1 ? " sujets trouvés" : " sujet trouvé") + " sur cette page."); choices(found.links); }
     else await open(found.file, { title: name, url: url.href });
   } catch (error) {
     status("Import impossible"); notice(error.message || "Import impossible.", error.action, url.href);

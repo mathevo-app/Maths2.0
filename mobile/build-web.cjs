@@ -43,7 +43,6 @@ replace("app.html", '<script src="prefs.js', '<script src="native-flag.js"></scr
 replace("app.html", /<script defer src="app\.js/, '<script defer src="store-content.js"></script>\n  <script defer src="app.js');
 replace("app.html", '<script defer src="ui-polish.js', '<script defer src="native.js"></script>\n  <script defer src="ui-polish.js');
 replace("app.html", "</head>", '  <link rel="stylesheet" href="native.css">\n</head>');
-replace("app.html", "<option>Avancé</option>", "");
 // Apple refuse les versions d'essai : aucune mention de bêta dans l'application.
 replace("app.html", "BÊTA TEST", "TON AVIS");
 replace("app.html", /<script defer src="premium-preview\.js[^>]*><\/script>/, "");

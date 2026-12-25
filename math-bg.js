@@ -117,6 +117,7 @@
     host.addEventListener("pointercancel", leave);
   }
 
-  for (const [selector, count] of ZONES)
-    document.querySelectorAll(selector).forEach(host => decorate(host, count));
+  // Un décor : il attend que la page soit prête.
+  const start = () => { for (const [selector, count] of ZONES) document.querySelectorAll(selector).forEach(host => decorate(host, count)); };
+  if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 1500 }); else setTimeout(start, 300);
 })();

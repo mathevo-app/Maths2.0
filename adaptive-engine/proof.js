@@ -49,7 +49,7 @@
     if (!lines.length) return { ok: false, lines, reason: "La retranscription est vide." };
     if (lines.length > MAX_LINES) return { ok: false, lines, reason: "Limite de " + MAX_LINES + " lignes : envoie la démonstration en plusieurs parties." };
     const markers = markersIn(text);
-    if (markers.length) return { ok: false, lines, markers, reason: "Remplace d'abord " + markers.length + " passage(s) douteux par ce que tu as écrit : " + markers.slice(0, 3).join(" ") };
+    if (markers.length) return { ok: false, lines, markers, reason: "Remplace d'abord " + (markers.length > 1 ? "les " + markers.length + " passages douteux" : "le passage douteux") + " par ce que tu as écrit : " + markers.slice(0, 3).join(" ") };
     return { ok: true, lines, markers: [] };
   }
 

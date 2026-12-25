@@ -8,7 +8,7 @@
 @keyframes cc-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 
 /* ---------- accueil : les trois abonnements sur une ligne ---------- */
-.plan-teasers{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0 0;align-items:stretch}
+.plan-teasers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:18px 0 0;align-items:stretch}
 .plan-teaser{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;padding:17px 18px;text-align:left;color:var(--ink);border:1.5px solid transparent;border-radius:20px;cursor:pointer;transition:transform .25s,box-shadow .25s}
 .plan-teaser:hover{transform:translateY(-4px)}
 .plan-teaser b,.plan-teaser small{display:block}
@@ -72,7 +72,7 @@ html[data-motion="off"] .plan-teaser,html[data-motion="off"] .plan-teaser *,html
 .pv-plan.p-elite h4{color:inherit}
 .pv-plan.p-elite li::before{color:var(--amber)}
 .pv-plan .pv-founder{align-self:flex-start;margin:0 0 4px}
-.pv-services{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:18px;text-align:left}
+.pv-services{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:18px;text-align:left}
 .pv-service{padding:15px 16px;border:1px solid var(--line);border-radius:18px;background:var(--tint)}
 .pv-service b{display:flex;align-items:center;gap:9px;font-size:15.5px}
 .pv-service b span{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--blue-fill);color:var(--on-fill);font-size:16px}

@@ -173,7 +173,7 @@ html[data-device="phone"] #view-home{padding-top:0}
 .tr-legende .vu{border-color:var(--blue);background:linear-gradient(90deg,var(--blue) 50%,transparent 50%)}.tr-legende .ok{border-color:var(--green-fill);background:var(--green-fill)}
 html[data-device="phone"] .tq-actions{gap:2px 18px}
 html[data-device="phone"] .tq-actions .ico{display:none}
-html[data-device="phone"] .nav .nav-link:is([data-view="review"],[data-view="exams"]:has(+[hidden])){grid-column:1/-1}
+html[data-device="phone"] .nav .nav-link:is([data-view="review"],#navColles){grid-column:1/-1}
 html[data-device="phone"] body.sidebar-open .dv-tab.active:not([data-dv-view="menu"]){background:none;color:var(--ink-2)}
 html[data-device="phone"] body.sidebar-open .dv-tab[data-dv-view="menu"]{background:var(--blue-soft);color:var(--blue)}
 .ad-mastery>summary{gap:12px}.ad-mastery>summary>.tuile{width:46px;height:38px;padding:3px;border-radius:10px}.ad-mastery>summary>span:not(.ad-chip){flex:1;min-width:0}

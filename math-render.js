@@ -102,9 +102,48 @@ const typeset=el=>{
   mathifyTextNodes(el);
   if(!mj?.typesetPromise){console.error("MathJax n'est pas disponible : les formules ne peuvent pas être rendues.");return;}
   try{mj.typesetClear?.([el]);}catch(e){}
-  return mj.typesetPromise([el]);
+  return mj.typesetPromise([el]).then(()=>{colle(el);ajuste(el);});
  }).catch(error=>console.error("Erreur de rendu LaTeX :",error));
 };
+/* Une ponctuation ne passe jamais seule à la ligne après une formule : elle y reste attachée. */
+const colle=el=>{
+ el.querySelectorAll("mjx-container").forEach(m=>{
+  const suite=m.nextSibling;if(m.getAttribute("display")==="true"||m.parentElement?.classList.contains("nb")||suite?.nodeType!==3)return;
+  const signe=/^(?:[.,;:!?)\]»…]+|[ \u00a0\u202f][?!:;»])/.exec(suite.nodeValue);if(!signe)return;
+  const span=document.createElement("span");span.className="nb";suite.nodeValue=suite.nodeValue.slice(signe[0].length);m.before(span);span.append(m,signe[0]);
+ });
+};
+/* Une formule plus large que son cadre passe à la ligne devant ses signes (lignes.js). S'il n'y a rien à couper, elle est un peu
+   réduite sur téléphone, puis elle défile. Les morceaux qui dépassent encore sont recoupés au tour suivant. */
+const SOURCES=new WeakMap(),FIXES=".schema,.tq-keys,.tq-ecran,.mp,.flashcard-face,.ctl-frise,button .sl";
+const largeur=m=>m.querySelector("svg")?.getBoundingClientRect().width||0,deborde=m=>{const place=m.clientWidth;return place>40&&largeur(m)>place+1;};
+function decoupe(m,source){
+ const {tex,metriques,centree,niveau=0}=source,compose=morceau=>{const {em,ex,containerWidth,lineWidth,scale}=metriques;return window.MathJax.tex2svg(morceau,{display:centree,em,ex,containerWidth,lineWidth,scale});};
+ if(centree){
+  for(let n=niveau+1;n<=4;n++){const lignes=window.MathEvoLignes.empile(tex,n);if(!lignes)continue;const neuf=compose(lignes);SOURCES.set(neuf,{...source,niveau:n});m.replaceWith(neuf);return[neuf];}
+  return null;
+ }
+ const morceaux=window.MathEvoLignes.coupe(tex);if(!morceaux)return null;
+ const neufs=morceaux.map(x=>{const neuf=compose(x);SOURCES.set(neuf,{tex:x,metriques,centree});return neuf;}),ancre=m.parentElement.classList.contains("nb")?m.parentElement:m;
+ neufs.slice(0,-1).forEach(neuf=>ancre.before(neuf," "));m.replaceWith(neufs.at(-1));
+ return neufs;
+}
+const ajuste=el=>{
+ if(!el?.isConnected||!window.MathJax?.tex2svg||!window.MathEvoLignes)return;
+ let liste=[...el.querySelectorAll("mjx-container")].filter(m=>!m.closest(FIXES)),origine=null;const restes=[];
+ for(let tour=0;tour<6;tour++){
+  const larges=liste.filter(deborde);if(!larges.length)break;
+  origine??=new Map(window.MathJax.startup.document.getMathItemsWithin([el]).map(i=>[i.typesetRoot,{tex:i.math,metriques:i.metrics,centree:i.display}]));
+  liste=larges.flatMap(m=>{
+   const source=SOURCES.get(m)||origine.get(m);let neufs=null;
+   try{neufs=source&&decoupe(m,source);}catch(error){/* la formule d'origine reste affichée */}
+   if(!neufs)restes.push(m);return neufs||[];
+  });
+ }
+ if(window.innerWidth<720)restes.filter(deborde).map(m=>[m,m.clientWidth/largeur(m)]).forEach(([m,part])=>{const taille=parseFloat(m.style.fontSize)||100;m.style.fontSize=Math.max(Math.min(taille,75),Math.floor(taille*part)-1)+"%";});
+};
+// Un texte replié n'a pas de largeur : il est ajusté quand on l'ouvre, et l'écran affiché l'est à nouveau quand on tourne le téléphone.
+let tourne=0;if(window.addEventListener){document.addEventListener("toggle",event=>{if(event.target.open)ajuste(event.target);},true);window.addEventListener("resize",()=>{clearTimeout(tourne);tourne=setTimeout(()=>ajuste(document.querySelector(".view.active")),250);});}
 const typesetExercise=el=>{
  if(!el)return Promise.resolve();
  const ready=window.__mathJaxReady||Promise.resolve(window.MathJax||null);
@@ -112,12 +151,12 @@ const typesetExercise=el=>{
   if(el.isConnected===false)return;
   if(!mj?.typesetPromise){console.error("MathJax indisponible : rendu des exercices impossible.");return;}
   try{mj.typesetClear?.([el]);}catch(e){}
-  return mj.typesetPromise([el]);
+  return mj.typesetPromise([el]).then(()=>{colle(el);ajuste(el);});
  }).catch(error=>console.error("Erreur MathJax dans un exercice :",error));
 };
-const richText=value=>esc(value).replace(/^#{1,6}[ \t]+(.+)$/gm,'<h3 class="chat-response-heading">$1</h3>').replace(/\*\*(.+?)\*\*/gs,"<strong>$1</strong>").replace(/\n{2,}/g,"</p><p>").replace(/\n/g,"<br>");
+const richText=value=>insecables(esc(value)).replace(/^#{1,6}[ \t]+(.+)$/gm,'<h3 class="chat-response-heading">$1</h3>').replace(/\*\*(.+?)\*\*/gs,"<strong>$1</strong>").replace(/\n{2,}/g,"</p><p>").replace(/\n/g,"<br>");
 const lessonText=value=>{
- const inline=part=>esc(part).replace(/\*\*(.+?)\*\*/gs,"<strong>$1</strong>").replace(/\n/g,"<br>");
+ const inline=part=>insecables(esc(part)).replace(/\*\*(.+?)\*\*/gs,"<strong>$1</strong>").replace(/\n/g,"<br>");
  const blocks=String(value??"").trim().split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
  return blocks.map(block=>{
   const heading=block.match(/^#{1,4}\s+(.+)$/);
@@ -137,6 +176,8 @@ const proofMarkup=value=>{
  }).join("")+'</ol>';
 };
 
+// Espaces insécables du français : jamais un « ? » ou un « : » seul en début de ligne. Les formules ne sont pas touchées.
+const insecables=html=>html.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/g).map((part,i)=>i%2?part:part.replace(/ (?=[?!:;»%€])/g,"\u00a0").replace(/« /g,"«\u00a0")).join("");
 // Programme : ⟦ligne⏎ligne⟧ est affiché tel quel, sans conversion mathématique.
 const codeBlock=code=>'<pre class="code">'+esc(code.replace(/⏎/g,"\n"))+'</pre>';
 const exerciseRichText=value=>{
@@ -160,16 +201,17 @@ const exerciseRichText=value=>{
   }
   return esc(mathifySegment(part,i>0));
  }).join("").replace(/\*\*(.+?)\*\*/gs,"<strong>$1</strong>");
- return html.trim()?"<p>"+html.replace(/\n{2,}/g,"</p><p>").replace(/\n/g," ")+"</p>":"";
+ return html.trim()?"<p>"+insecables(html).replace(/\n{2,}/g,"</p><p>").replace(/\n/g," ")+"</p>":"";
 };
 
 // Texte d'interface (libellés, consignes) : formules en LaTeX, prêtes à être composées.
-const mathText=value=>esc(mathifySegment(String(value??"")));
+// Une formule déjà écrite entre \( et \) reste telle quelle ; seul le texte autour est analysé.
+const mathText=value=>insecables(String(value??"").split(/(\\\([\s\S]*?\\\))/).map((part,i)=>esc(i%2?part:mathifySegment(part,i>0))).join(""));
 
 // Symboles décoratifs des cartes (∫, ∑, ℙ…) : le vrai caractère LaTeX, dès que MathJax est prêt.
 const GLYPHES={"∑":"\\sum","∫":"\\int","ℙ":"\\mathbb{P}","ℂ":"\\mathbb{C}","π":"\\pi","∞":"\\infty"};
 const glyphes=()=>document.querySelectorAll(".course-theme-symbol,.course-symbol,.pv-glyph").forEach(e=>{const tex=GLYPHES[e.textContent.trim()];if(tex&&!e.firstElementChild)try{const node=window.MathJax.tex2svg(tex,{display:false});node.querySelector("mjx-assistive-mml")?.remove();e.replaceChildren(node);}catch(error){/* le caractère d'origine reste affiché */}});
 if(window.MutationObserver)(window.__mathJaxReady||Promise.resolve()).then(()=>{let attente=0;const plusTard=()=>{if(!attente)attente=requestAnimationFrame(()=>{attente=0;glyphes();});};plusTard();new MutationObserver(plusTard).observe(document.body,{childList:true,subtree:true});});
 
-window.MathEvoRender=Object.freeze({mathText,mathifySegment,esc,mathifyTextNodes,typeset,typesetExercise,richText,lessonText,proofMarkup,exerciseRichText});
+window.MathEvoRender=Object.freeze({ajuste,mathText,mathifySegment,esc,mathifyTextNodes,typeset,typesetExercise,richText,lessonText,proofMarkup,exerciseRichText});
 })();

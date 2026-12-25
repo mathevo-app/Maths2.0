@@ -5,13 +5,16 @@ const assert = require("node:assert/strict");
 const E = require("../entrainement.js");
 require("../entrainement-lycee.js");
 require("../entrainement-sup.js");
+for (const file of ["3eme", "lycee", "terminale", "sup"]) require("../entrainement-plus-" + file + ".js");
+// Commandes LaTeX que MathJax connaît : une commande collée au mot suivant (« \capJ ») serait affichée en rouge.
+const COMMANDES = new Set(("alpha approx begin beta big bigcap bigcup bigl bigr binom boxed cap cdot cdots chi circ cos cup dbinom ddots deg Delta delta det dfrac dim displaystyle div dots ell emptyset end equiv exists exp forall frac gamma Gamma ge geqslant hline iff implies in infty int ker Lambda lambda langle ldots left leqslant lim ln log lvert Lvert lVert rVert mapsto mathbb mathcal mathrm mathbf max min mid mu nabla ne neq notin oint operatorname overline overrightarrow parallel partial perp phi pi pm pmod prod quad qquad rangle rho right rvert setminus sigma Sigma sim sin sqrt subset subseteq sum sup inf arcsin arccos arctan tan text textstyle tfrac theta Theta times to top underbrace varepsilon varnothing varphi vdots vec vee wedge widehat xi zeta omega Omega ch sh th gcd nmid longmapsto rightarrow Rightarrow Leftrightarrow cdotp").split(" "));
 const math = require("../lab/math.js");
 void math;
 
 test("catalogue : identifiants uniques, niveaux et notions connus", () => {
   const ids = E.skills.map(s => s.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.ok(ids.length >= 130, ids.length + " compétences");
+  assert.ok(ids.length >= 350, ids.length + " compétences");
   for (const s of E.skills) assert.ok(s.niveaux.length && s.niveaux.every(n => E.LEVELS.includes(n)), s.id);
   for (const level of E.LEVELS) assert.ok(E.skills.filter(s => s.niveaux.includes(level)).length >= 8, "trop peu de compétences : " + level);
 });
@@ -22,6 +25,7 @@ for (const s of E.skills) test("compétence " + s.id, () => {
     const text = [q.q, q.tex, q.aide, ...q.etapes, ...(q.choix || []).flatMap(c => [c.texte, c.note])].join(" ");
     assert.ok(!/undefined|NaN|Infinity|\$\{|\[object|--|\+-|\+\s*\+/.test(text), "texte mal formé, " + where);
     assert.equal((text.match(/\$/g) || []).length % 2, 0, "formule non fermée, " + where);
+    for (const [, name] of text.replace(/\\\\/g, " ").matchAll(/\\([a-zA-Z]+)/g)) assert.ok(COMMANDES.has(name), "commande LaTeX inconnue \\" + name + ", " + where);
     assert.equal(q.verif(), true, "réponse fausse, " + where);
     if (q.type === "choix") {
       assert.equal(q.choix.filter(c => c.ok).length, 1, where);

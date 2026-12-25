@@ -76,20 +76,13 @@
     doc.body.appendChild(bar);
   }
 
-  // Adapte la page d'un exercice à l'appareil : réponse courte sur téléphone, rédaction sur tablette, raccourcis sur ordinateur.
+  // Adapte la page d'un exercice à l'appareil : rédaction en plein écran sur tablette, raccourcis sur ordinateur.
   function decorateExercise() {
     const detail = $("#exerciseDetail");
     const details = detail && $(".exercise-notebook-details", detail);
     if (!detail || !details) return;
     const device = effective();
-    $$(".dv-note, .dv-write-cta, .dv-keys", detail).forEach(node => { if (node.dataset.dvDevice !== device) node.remove(); });
-    if (device === "phone" && !$(".dv-note", detail)) {
-      const quick = /Facile/.test($(".detail-top .tag", detail)?.textContent || "");
-      const note = make('<p class="dv-note" data-dv-device="phone">' + (quick
-        ? "Exercice rapide : cherche de tête, puis affiche l'indice ou la correction pour t'évaluer."
-        : "Cet exercice demande de la réflexion : lis l'énoncé et les indices ici, puis rédige-le sur tablette ou ordinateur.") + '</p>');
-      ($(".detail-top", detail) || detail.firstElementChild).after(note);
-    }
+    $$(".dv-write-cta, .dv-keys", detail).forEach(node => { if (node.dataset.dvDevice !== device) node.remove(); });
     if (device === "tablet" && !$(".dv-write-cta", detail)) {
       if (!details.dataset.dvSeen) { details.dataset.dvSeen = "1"; details.open = true; }
       const cta = make('<button type="button" class="btn primary dv-write-cta" data-dv-device="tablet">✎ Écrire ma démarche en plein écran</button>');
@@ -97,7 +90,7 @@
       details.before(cta);
     }
     if (device === "desktop" && !$(".dv-keys", detail)) {
-      details.before(make('<p class="dv-keys" data-dv-device="desktop">Raccourcis : <kbd>H</kbd> indice · <kbd>S</kbd> correction · <kbd>N</kbd> notes manuscrites · <kbd>F</kbd> plein écran</p>'));
+      (details.closest(".ex-travail") || details).after(make('<p class="dv-keys" data-dv-device="desktop">Raccourcis : <kbd>H</kbd> indice · <kbd>S</kbd> correction · <kbd>N</kbd> notes manuscrites · <kbd>F</kbd> plein écran</p>'));
     }
   }
 
@@ -235,7 +228,12 @@
     banner.hidden = !off;
     $("[data-dv-banner-text]", banner).textContent = cfg.offline ? "Mode hors ligne activé : cours, exercices, révisions et feuilles de notes fonctionnent." : "Pas de connexion : tout ce qui est déjà chargé reste utilisable.";
     $$(ONLINE_ONLY).forEach(node => node.setAttribute("aria-disabled", off ? "true" : "false"));
-    $$("[data-dv-net]").forEach(node => { node.textContent = off ? (cfg.offline ? "hors ligne (forcé)" : "hors ligne") : "en ligne"; });
+    showNetwork();
+  }
+  // Écrit seulement si le texte change : sinon l'observateur ci-dessous se relancerait sans fin.
+  function showNetwork() {
+    const text = isOffline() ? (cfg.offline ? "hors ligne (forcé)" : "hors ligne") : "en ligne";
+    $$("[data-dv-net]").forEach(node => { if (node.dataset.dvNet !== text) { node.dataset.dvNet = text; node.textContent = text; } });
   }
   doc.addEventListener("click", event => {
     if (!isOffline()) return;
@@ -322,10 +320,10 @@
     const detectedLabel = LABELS[detected()];
     const options = [["auto", "Automatique (" + detectedLabel + ")"], ["phone", "Téléphone"], ["tablet", "Tablette"], ["desktop", "Ordinateur"]]
       .map(([value, text]) => '<option value="' + value + '"' + (cfg.mode === value ? " selected" : "") + '>' + text + '</option>').join("");
-    return '<label class="setting-select">Mode d’affichage<select id="dvMode" data-no-i18n>' + options + '</select></label>' +
+    return '<label class="setting-select">Mode d’affichage<select id="dvMode">' + options + '</select></label>' +
       '<ul class="dv-modes"><li><b>Téléphone</b> : navigation en bas, séances éclair, exercices courts, sans rédaction longue.</li>' +
       '<li><b>Tablette</b> : rédaction au stylet sur la feuille, en plein écran, avec l’énoncé au-dessus.</li>' +
-      '<li><b>Ordinateur</b> : grands écrans, raccourcis clavier (H, S, N, F) et feuille en plein écran.</li></ul>';
+      '<li><b>Ordinateur</b> : grands écrans, raccourcis clavier et feuille en plein écran.</li></ul>';
   };
   const offlineHtml = () => '<p>État : <b data-dv-net></b></p><p class="subtle" data-dv-cache>Vérification…</p>' +
     '<label class="setting-option dv-force"><input type="checkbox" id="dvForceOffline"' + (cfg.offline ? " checked" : "") + '><span>Forcer le mode hors ligne : aucune requête vers un autre site, seuls tes cours, exercices, révisions et notes restent actifs.</span></label>' +
@@ -358,7 +356,7 @@
     new MutationObserver(() => {
       if (pending) return;
       pending = true;
-      root.requestAnimationFrame(() => { pending = false; decorateNotebooks(); decorateExercise(); applyOffline(); });
+      root.requestAnimationFrame(() => { pending = false; decorateNotebooks(); decorateExercise(); if (isOffline()) applyOffline(); else showNetwork(); });
     }).observe(doc.body, { childList: true, subtree: true });
     $$(".view").forEach(view => new MutationObserver(() => applyDevice()).observe(view, { attributes: true, attributeFilter: ["class"] }));
     let timer = null;

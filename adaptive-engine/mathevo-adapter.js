@@ -253,8 +253,8 @@
   function describeEvidence(mastery) {
     const e = mastery.evidence;
     if (!e.total) return "Aucune tentative évaluée.";
-    return e.total + " tentative(s) évaluée(s), dont " + e.independentCorrect + " réussite(s) autonome(s) sur " +
-      e.independentItems + " exercice(s) différent(s)" + (e.verifiedByAi ? ", " + e.verifiedByAi + " bilan(s) IA confirmé(s) par toi" : "") + "." +
+    const nb = (n, un, des) => n + " " + (n > 1 ? des : un);
+    return nb(e.total, "tentative évaluée", "tentatives évaluées") + ", dont " + nb(e.independentCorrect, "réussite autonome", "réussites autonomes") + (e.independentItems ? " sur " + nb(e.independentItems, "exercice", "exercices différents") : "") + (e.verifiedByAi ? ", " + nb(e.verifiedByAi, "bilan IA confirmé", "bilans IA confirmés") + " par toi" : "") + "." +
       (mastery.isolatedSuccess ? " Une seule réussite autonome ne suffit pas à conclure." : "");
   }
 
@@ -264,7 +264,7 @@
     if (mastery.level === "emerging") return "Reprends le cours et la méthode, puis refais un exercice sans aide.";
     if (mastery.level === "developing") {
       return e.independentItems < 2
-        ? "Pour la notion « acquise » : " + (2 - e.independentItems) + " réussite(s) autonome(s) sur un autre exercice."
+        ? "Pour la notion « acquise » : " + (e.independentItems ? "une réussite autonome sur un autre exercice." : "deux réussites autonomes sur deux exercices différents.")
         : "Termine par une réussite pour stabiliser la notion.";
     }
     if (mastery.level === "proficient") return "Pour la maîtrise durable : une nouvelle réussite autonome au moins " + PARAMS.defaults.retentionGapDays + " jours après les premières, sur un exercice intermédiaire ou plus, un examen ou une colle.";

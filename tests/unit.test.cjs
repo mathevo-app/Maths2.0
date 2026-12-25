@@ -37,6 +37,26 @@ test("une sauvegarde illisible est mise de côté, pas perdue", () => {
   }
 });
 
+test("une valeur inattendue dans la sauvegarde est écartée, le reste est intact", () => {
+  const training = {
+    skills: { a: { n: 3, ok: 2, last: [1, 0, 1], d: 2, t: 5 } }, days: { "2026-12-24": 4 }, best: { Terminale: 12 }, corrigees: 2, jour: { k: "2026-12-24", lv: "Terminale", ok: true, s: 20 },
+    lus: { "term-logarithm": { v: [0, 1], n: 6 } }, fiches: { "term-logarithm": { t: 5, su: 3, n: 8 } }, preuves: { "term-logarithm/x": { t: 5, ok: false } }, tampons: { "term-logarithm": 5 }, blancs: { "bac-1": { score: 12, at: 5 } },
+    carnet: { "a:7": { id: "a", s: 7, d: 1, r: "3", t: 5, j: 20000, p: 1, n: 1 } }, controles: [{ t: 5, n: 12.5, nom: "Contrôle", f: "controle", ch: ["term-logarithm"], q: [["a", 7, 1, 2, "3"]] }], vraies: [{ t: 5, d: "2026-12-20", n: 14, ch: [] }], futur: { x: 1 }
+  };
+  const ouvre = t => Store.load(memory({ [Store.KEY]: JSON.stringify({ ...blank(), training: t }) }), blank).state.training;
+  assert.deepEqual(ouvre(training), training, "une sauvegarde correcte ressort identique");
+  for (const cle of Object.keys(training).filter(k => k !== "futur")) for (const absurde of ["x", 5, [null], [5, "a", {}], { a: null }, { a: "x" }, { a: {} }, [{ t: "x", n: "y", ch: 5 }]]) {
+    const t = ouvre({ ...training, [cle]: absurde }); if (cle === "corrigees" && absurde === 5) continue;
+    for (const autre of Object.keys(training)) if (autre !== cle) assert.deepEqual(t[autre], training[autre], cle + " ne doit pas toucher " + autre);
+    if (Array.isArray(training[cle])) assert.deepEqual(t[cle], [], cle + " ← " + JSON.stringify(absurde));
+    else if (["skills", "lus", "fiches", "carnet", "blancs", "days", "best", "tampons"].includes(cle)) assert.deepEqual(t[cle], {}, cle + " ← " + JSON.stringify(absurde));
+  }
+  for (const absurde of ["x", 5, [], null]) assert.deepEqual(ouvre(absurde), { skills: {}, days: {}, best: {} });
+  // Une liste remplacée par autre chose reprend sa valeur de départ.
+  const abime = Store.load(memory({ [Store.KEY]: JSON.stringify({ solved: "x", attempts: [1], reviews: null, drafts: { e: "texte" }, streak: 3 }) }), blank).state;
+  assert.deepEqual(abime, { ...blank(), drafts: { e: "texte" }, streak: 3 });
+});
+
 test("un stockage saturé est signalé sans lever d'exception", () => {
   assert.equal(Store.persist(memory({}, { full: true }), blank()).ok, false);
 });
@@ -46,6 +66,16 @@ test("les champs automatiques et les carnets vides ne comptent pas comme du trav
   assert.equal(Store.hasContent(empty), false);
   assert.equal(Store.fingerprint(empty), Store.fingerprint(blank()));
   assert.equal(Store.hasContent({ ...blank(), solved: ["a"] }), true);
+});
+
+test("synchronisation : les nouvelles activités comptent, sans changer l’empreinte des comptes existants", () => {
+  const ancien = { solved: ["x-1"], training: { skills: { signes: { n: 3 } }, days: { "2026-12-20": 4 }, best: { mix: 8 } } };
+  // Une activité vide ne compte pas : un compte déjà synchronisé n’a rien à renvoyer.
+  assert.equal(Store.fingerprint(ancien), Store.fingerprint({ ...ancien, training: { ...ancien.training, lus: {}, controles: [], carnet: {}, fiches: {} } }));
+  for (const [cle, valeur] of [["lus", { "term-sequences": { v: [0], n: 9 } }], ["controles", [{ n: 14 }]], ["vraies", [{ n: 12 }]], ["fiches", { limits: 1 }], ["preuves", { p1: 1 }], ["tampons", { limits: 1 }], ["carnet", { "a:1": { id: "a" } }]]) {
+    assert.notEqual(Store.fingerprint(ancien), Store.fingerprint({ ...ancien, training: { ...ancien.training, [cle]: valeur } }), cle);
+    assert.equal(Store.hasContent({ training: { [cle]: valeur } }), true, cle);
+  }
 });
 
 test("synchronisation : un appareil vide n'écrase jamais le compte", () => {

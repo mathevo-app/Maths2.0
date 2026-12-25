@@ -261,7 +261,7 @@ const auto = {
   pythagore: (b, h, t, trouve) => [() => rectangle(b, h, { t, trouve }), "L’hypoténuse, le plus grand côté, est en face de l’angle droit. En vert, la longueur trouvée."],
   thales: (L, trouve) => [() => thales(L, { trouve }), "Les deux triangles ont les mêmes angles : leurs côtés sont proportionnels. En vert, la longueur trouvée."],
   trigo: (deg, t, trouve, ang) => [() => rectangle(Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180), { t, trouve, ang: ["B", ang, trouve === undefined ? "green" : "amber"] }), "Vus depuis l’angle $\\widehat{B}$ : $[AB]$ est le côté adjacent, $[AC]$ le côté opposé et $[BC]$ l’hypoténuse."],
-  alkashi: (b, c, deg) => [() => alkashi(b, c, deg), "Le côté cherché, en vert, est en face de l’angle connu."],
+  alkashi: (b, c, deg, a) => [() => alkashi(b, c, deg, a ? { a } : {}), "Le côté cherché, en vert, est en face de l’angle connu."],
   urne: (l, x) => [() => parts(l, { unites: 1 }), x || "Chaque case représente une boule : la probabilité est la part de cases favorables."],
   arbre: (a, b, c, l) => [() => deux(a, b, c), f => l || "En vert, les chemins qui mènent à $B$ : on multiplie le long d’un chemin, puis on additionne. $P(B)=" + f.total + "$."],
   tirages: (r, n, meme) => [() => proba([["R", r + "/" + (r + n), [["R", r + "/" + (r + n), meme ? 1 : 0], ["N", null, meme ? 0 : 1]]], ["N", null, [["R", r + "/" + (r + n), meme ? 0 : 1], ["N", null, 0]]]]), f => "On multiplie le long de chaque chemin vert, puis on additionne : $" + f.total + "$."],

@@ -14,6 +14,7 @@
   const rich = v => (root.MathEvoRender && root.MathEvoRender.richText) ? root.MathEvoRender.richText(String(v)) : esc(v);
   const $ = (sel, scope) => (scope || doc).querySelector(sel);
   const DAY = 86400000;
+  const nb = (n, un, des) => n + " " + (n > 1 ? des : un);
 
   /* ---------- règles par palier (identiques à COACH_RULES du Worker) ---------- */
   const LIMITS = { question: { coach: 5, elite: 15 }, bilan: { elite: 1 }, copie: { elite: 1 }, garantie: { elite: 1 } };
@@ -241,7 +242,7 @@
     return '<section class="cc-card"><div class="cc-row" style="gap:20px;flex-wrap:nowrap"><div class="cc-ring" style="--p:' + pct + '"><b>' + pct + '%</b></div><div style="flex:1"><div class="cc-eyebrow">TON PLAN DE TRAVAIL</div><h3>' + (left !== null ? left + " jour" + (left > 1 ? "s" : "") + " avant ton examen" : "Un plan jour par jour") + "</h3>" +
       '<p class="cc-muted">Réalisé jusqu\'ici : ' + pct + " % des séances prévues. Ajusté le " + fmt(new Date(p.adjustedAt), { day: "numeric", month: "long" }) + (tier() === "elite" ? ", et affiné avec Fabien lors de ton bilan." : ".") + '</p><div class="cc-row"><button type="button" class="cc-btn small" data-act="plan-adjust">Ajuster maintenant</button><button type="button" class="cc-btn small ghost" data-act="plan-edit">Mes paramètres</button></div></div></div>' + status() + "</section>" +
       '<section class="cc-card"><div class="cc-week">CETTE SEMAINE</div>' + (thisWeek.length ? thisWeek.map(t => taskRow(t, t0)).join("") : '<p class="cc-muted">Rien de prévu cette semaine : profites-en pour réviser.</p>') + "</section>" +
-      (Object.keys(byWeek).length ? '<section class="cc-card"><div class="cc-week">SEMAINES SUIVANTES</div>' + Object.keys(byWeek).sort().slice(0, 12).map((w, i) => "<details" + (i === 0 ? " open" : "") + '><summary style="cursor:pointer;margin:6px 0 10px;font-weight:700">Semaine du ' + esc(fmt(parseYmd(w), { day: "numeric", month: "long" })) + ' <span class="cc-muted">· ' + byWeek[w].length + " séance(s)</span></summary>" + byWeek[w].map(t => taskRow(t, t0)).join("") + "</details>").join("") + "</section>" : "") +
+      (Object.keys(byWeek).length ? '<section class="cc-card"><div class="cc-week">SEMAINES SUIVANTES</div>' + Object.keys(byWeek).sort().slice(0, 12).map((w, i) => "<details" + (i === 0 ? " open" : "") + '><summary style="cursor:pointer;margin:6px 0 10px;font-weight:700">Semaine du ' + esc(fmt(parseYmd(w), { day: "numeric", month: "long" })) + ' <span class="cc-muted">· ' + nb(byWeek[w].length, "séance", "séances") + "</span></summary>" + byWeek[w].map(t => taskRow(t, t0)).join("") + "</details>").join("") + "</section>" : "") +
       (p.outside && p.outside.length ? '<section class="cc-card"><p class="cc-muted">Pas la place de tout voir avant ta date : <b>' + p.outside.slice(0, 6).map(esc).join(", ") + "</b>" + (p.outside.length > 6 ? "…" : "") + ". Ajoute un jour de travail pour les intégrer.</p></section>" : "");
   }
 
@@ -268,7 +269,7 @@
   const DAYNAMES = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
   function prepText() {
     const s = buildSnapshot();
-    return ["FICHE DE PRÉPARATION DU BILAN", "Prénom : " + (s.firstName || "—") + " · niveau : " + (s.level || "—"), "Activité : " + s.streak + " jour(s) de suite, " + s.solvedWeek + " action(s) cette semaine, " + s.solvedTotal + " exercice(s) réussi(s) au total",
+    return ["FICHE DE PRÉPARATION DU BILAN", "Prénom : " + (s.firstName || "—") + " · niveau : " + (s.level || "—"), "Activité : " + nb(s.streak, "jour", "jours") + " de suite, " + nb(s.solvedWeek, "action", "actions") + " cette semaine, " + nb(s.solvedTotal, "exercice réussi", "exercices réussis") + " au total",
       "Maîtrise des notions du niveau : " + s.masteryPct + " %", "Plan de travail réalisé : " + (s.planPct === null ? "pas de plan" : s.planPct + " %"), "Points forts : " + (s.strong.join(", ") || "—"), "À consolider : " + (s.fragile.join(", ") || "—"),
       "Bacs blancs : " + (s.bacs.map(b => b.title + " " + b.score + "/20").join(" ; ") || "aucun")].join("\n");
   }
@@ -313,7 +314,7 @@
   }
   function bacSubject(bac, withSolutions) {
     return bac.exercises.map(ex => '<article class="cc-ex"><div class="cc-eyebrow">' + esc(ex.theme.toUpperCase()) + " · " + ex.points + " POINTS</div><h3>" + esc(ex.title) + "</h3><p>" + rich(ex.intro) + "</p>" +
-      ex.questions.map(q => '<div class="cc-q"><div class="cc-qh"><span>QUESTION ' + q.id + ' · ' + esc(q.skill.toUpperCase()) + "</span><span>" + String(q.pts).replace(".", ",") + " pt" + (q.pts > 1 ? "s" : "") + "</span></div><div>" + rich(q.text) + "</div>" +
+      ex.questions.map(q => '<div class="cc-q"><div class="cc-qh"><span>QUESTION ' + q.id + ' · ' + esc(q.skill.toUpperCase()) + "</span><span>" + String(q.pts).replace(".", ",") + " pt" + (q.pts >= 2 ? "s" : "") + "</span></div><div>" + rich(q.text) + "</div>" +
         (withSolutions ? '<div class="cc-sol">' + solHtml(q.sol) + '</div><div class="cc-eval" data-key="' + evalKey(ex, q) + '"><button type="button" data-act="eval" data-v="1">✓ Réussi</button><button type="button" data-act="eval" data-v="0.5">◐ En partie</button><button type="button" data-act="eval" data-v="0">✗ Raté</button></div>' : "") + "</div>").join("") + "</article>").join("");
   }
   function bacRun(bac) {
@@ -389,7 +390,7 @@
   function panelParents() {
     if (!has("coach")) return locked("parents");
     const l = ui.parent, s = buildSnapshot();
-    const preview = '<div class="cc-preview"><div class="cc-eyebrow">CE QUE VOIENT TES PARENTS</div><b>' + esc(s.firstName || "Ton résumé") + "</b><p style='margin:6px 0 0'>" + s.streak + " jour(s) de suite · " + s.solvedWeek + " action(s) cette semaine · maîtrise " + s.masteryPct + " %" + (s.planPct !== null ? " · plan réalisé " + s.planPct + " %" : "") + (s.fragile.length ? "<br>À consolider : " + esc(s.fragile.join(", ")) : "") + "</p></div>";
+    const preview = '<div class="cc-preview"><div class="cc-eyebrow">CE QUE VOIENT TES PARENTS</div><b>' + esc(s.firstName || "Ton résumé") + "</b><p style='margin:6px 0 0'>" + nb(s.streak, "jour", "jours") + " de suite · " + nb(s.solvedWeek, "action", "actions") + " cette semaine · maîtrise " + s.masteryPct + " %" + (s.planPct !== null ? " · plan réalisé " + s.planPct + " %" : "") + (s.fragile.length ? "<br>À consolider : " + esc(s.fragile.join(", ")) : "") + "</p></div>";
     if (!l) return '<section class="cc-card"><div class="cc-eyebrow">ESPACE PARENTS</div><h3>Rassure tes parents, sans partager ton compte</h3><p>Tu génères un lien secret. Ils y voient ton résumé (régularité, progression, notions à consolider), jamais ton mot de passe ni tes copies. Tu peux le désactiver à tout moment.</p>' + preview +
       '<div class="cc-field" style="margin-top:14px"><label for="ccPEmail">E-mail d\'un parent (facultatif)</label><input type="email" id="ccPEmail" placeholder="parent@exemple.fr" autocomplete="off"></div><div class="cc-field"><label><input type="checkbox" id="ccPWeekly"> Envoyer un point par e-mail chaque semaine</label></div><button type="button" class="cc-btn" data-act="parent-create">Créer le lien</button>' + status() + "</section>";
     const url = parentUrl(l.token);
@@ -407,8 +408,8 @@
     const att = bacAttempts().filter(a => a.at > since), gain = att.length >= 2 ? att[att.length - 1].score - att[0].score : null;
     const criteria = [
       { ok: pct !== null && pct >= G.planPct, label: "Au moins " + G.planPct + " % de ton plan réalisé", detail: "Aujourd'hui : " + (pct === null ? "pas encore de plan" : pct + " %") },
-      { ok: bilans >= G.bilans, label: G.bilans + " bilans mensuels suivis avec Fabien", detail: bilans + " bilan(s) réalisé(s) sur " + G.months + " mois" },
-      { ok: att.length >= G.bacs, label: G.bacs + " bacs blancs passés et enregistrés", detail: att.length + " enregistré(s) sur " + G.months + " mois" }
+      { ok: bilans >= G.bilans, label: G.bilans + " bilans mensuels suivis avec Fabien", detail: nb(bilans, "bilan réalisé", "bilans réalisés") + " sur " + G.months + " mois" },
+      { ok: att.length >= G.bacs, label: G.bacs + " bacs blancs passés et enregistrés", detail: nb(att.length, "enregistré", "enregistrés") + " sur " + G.months + " mois" }
     ];
     const met = criteria.every(c => c.ok);
     return { G, criteria, met, gain, att, eligible: met && gain !== null && gain < G.minGain, achieved: met && gain !== null && gain >= G.minGain, pct, bilans };
@@ -417,12 +418,12 @@
     if (!has("elite")) return locked("garantie");
     const g = guaranteeState(), th = threadsOf("garantie")[0];
     const crit = g.criteria.map(c => '<div class="cc-crit' + (c.ok ? " ok" : "") + '"><span class="cc-ok">' + (c.ok ? "✓" : "·") + "</span><div>" + esc(c.label) + "<small>" + esc(c.detail) + "</small></div></div>").join("");
-    const gainTxt = g.gain === null ? "Passe au moins 2 bacs blancs pour mesurer ta progression." : "Ta progression entre ton premier et ton dernier bac blanc : <b>" + (g.gain >= 0 ? "+" : "") + g.gain.toFixed(1).replace(".", ",") + " point(s)</b> sur 20 (objectif : +" + g.G.minGain + ").";
+    const gainTxt = g.gain === null ? "Passe au moins 2 bacs blancs pour mesurer ta progression." : "Ta progression entre ton premier et ton dernier bac blanc : <b>" + (g.gain >= 0 ? "+" : "") + g.gain.toFixed(1).replace(".", ",") + (Math.abs(g.gain) >= 2 ? " points" : " point") + "</b> sur 20 (objectif : +" + g.G.minGain + ").";
     let action = "";
     if (th) action = '<div class="cc-thread"><header><b>Ta demande de garantie</b><span class="cc-pill ' + th.status + '">' + (th.status === "done" ? "TRAITÉE" : "EN COURS D'EXAMEN") + "</span></header>" + (th.reply ? '<div class="cc-reply"><b>RÉPONSE DE FABIEN</b>' + esc(th.reply) + "</div>" : '<p class="cc-muted">Fabien examine ton dossier (ton plan, tes bilans et tes bacs blancs).</p>') + "</div>";
     else if (g.eligible) action = '<p>Tu as respecté le programme, mais ton score n\'a pas progressé comme prévu : le mois suivant peut t\'être offert.</p><button type="button" class="cc-btn gold" data-act="garantie-send">Demander mon mois offert</button>';
-    else if (g.achieved) action = '<p>🎉 <b>Objectif atteint.</b> Ta note a progressé de ' + g.gain.toFixed(1).replace(".", ",") + " point(s). Continue sur cette lancée !</p>";
-    else action = '<p class="cc-muted">La demande s\'ouvre quand les trois conditions sont remplies et que ta progression est inférieure à +' + g.G.minGain + " point(s).</p>";
+    else if (g.achieved) action = '<p>🎉 <b>Objectif atteint.</b> Ta note a progressé de ' + g.gain.toFixed(1).replace(".", ",") + (Math.abs(g.gain) >= 2 ? " points" : " point") + ". Continue sur cette lancée !</p>";
+    else action = '<p class="cc-muted">La demande s\'ouvre quand les trois conditions sont remplies et que ta progression est inférieure à +' + g.G.minGain + (g.G.minGain >= 2 ? " points" : " point") + ".</p>";
     return '<section class="cc-card cc-gold-card"><div class="cc-eyebrow">GARANTIE PROGRESSION</div><h3>Tu travailles, ta note monte. Sinon, le mois suivant est offert.</h3><p>' + esc(g.G.summary) + "</p>" + crit + "<p>" + gainTxt + "</p>" + action + status() + '<p class="cc-muted" style="margin-top:12px">Conditions complètes : voir les conditions générales de vente.</p></section>';
   }
 
@@ -441,7 +442,7 @@
   function panelOwner() {
     if (!isOwner()) return "";
     const o = ui.owner; if (!o) return '<section class="cc-card"><p>Chargement…</p></section>';
-    return '<section class="cc-card"><div class="cc-eyebrow">ESPACE FABIEN</div><h3>' + o.threads.length + " demande(s) en attente</h3>" + (o.threads.length ? o.threads.map(adminThread).join("") : '<p class="cc-muted">Tout est à jour.</p>') + status() + "</section>" +
+    return '<section class="cc-card"><div class="cc-eyebrow">ESPACE FABIEN</div><h3>' + nb(o.threads.length, "demande", "demandes") + " en attente</h3>" + (o.threads.length ? o.threads.map(adminThread).join("") : '<p class="cc-muted">Tout est à jour.</p>') + status() + "</section>" +
       '<section class="cc-card"><h3>Programmer une séance en direct</h3><div class="cc-grid2"><div class="cc-field"><label>Titre</label><input type="text" id="ccLTitle" maxlength="120"></div><div class="cc-field"><label>Date et heure</label><input type="datetime-local" id="ccLWhen"></div><div class="cc-field"><label>Durée (min)</label><input type="number" id="ccLDur" value="60" min="10" max="240"></div><div class="cc-field"><label>Niveau</label><input type="text" id="ccLLevel" placeholder="Terminale"></div></div><div class="cc-field"><label>Lien de connexion (https)</label><input type="url" id="ccLJoin" placeholder="https://meet.google.com/…"></div><div class="cc-field"><label>Description</label><textarea id="ccLDesc" maxlength="600" style="min-height:60px"></textarea></div><button type="button" class="cc-btn" data-act="admin-live">Programmer</button></section>' +
       '<section class="cc-card"><h3>Séances</h3>' + (o.sessions.length ? o.sessions.map(s => '<div class="cc-row" style="justify-content:space-between;padding:8px 0;border-top:1px dashed rgba(148,163,220,.2)"><span><b>' + esc(s.title) + '</b> <span class="cc-muted">· ' + esc(when(s.starts_at)) + (s.replay_url ? " · replay ✓" : "") + '</span></span><span class="cc-row"><button type="button" class="cc-btn small ghost" data-act="admin-replay" data-id="' + s.id + '">Replay</button><button type="button" class="cc-btn small ghost" data-act="admin-del" data-id="' + s.id + '">Supprimer</button></span></div>').join("") : '<p class="cc-muted">Aucune séance.</p>') + "</section>";
   }

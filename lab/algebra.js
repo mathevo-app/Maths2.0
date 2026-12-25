@@ -29,7 +29,7 @@
 
   /* ---------- Vecteurs et sous-espaces ---------- */
   add({
-    id: "vectors", category: "Algèbre", level: "Terminale", chapter: "Vecteurs et espaces vectoriels", title: "Combinaisons linéaires et sous-espace engendré",
+    id: "vectors", category: "Algèbre", level: "L1", chapter: "Vecteurs et espaces vectoriels", title: "Combinaisons linéaires et sous-espace engendré",
     desc: "Déplace u et v, règle α et β, et observe l'ensemble de toutes les combinaisons.",
     state: () => ({ u: [2, 1], v: [-1, 2] }),
     controls: [

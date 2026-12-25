@@ -3,16 +3,33 @@
   "use strict";
   const registry = [];
   const register = experience => registry.push(experience);
+  /* Petits outils communs aux expériences du collège, du lycée et du supérieur. */
+  const { COLORS, format } = root.MathEvoPlot, tx = (v, d = 2) => format(v, d).replace(",", "{,}").replace(/\s/g, "\\,").replace("non défini", "\\text{non défini}"), borne = (v, a, b) => Math.max(a, Math.min(b, v)), exact = (v, d = 2) => Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-6;
+  const outils = Object.freeze({
+    C: COLORS, R: String.raw, tx, borne, f2: (v, d = 2) => format(v, d),
+    // Valeur ramenée au cran le plus proche, entre deux bornes.
+    cran: (v, pas, a, b) => borne(Number((Math.round(v / pas) * pas).toFixed(6)), a, b) || 0,
+    // « = 5 » si l'arrondi est exact, « ≈ 3,73 » sinon.
+    exact, vaut: (v, d = 2) => (exact(v, d) ? "=" : "\\approx ") + tx(v, d), dit: (v, d = 2) => (exact(v, d) ? "= " : "≈ ") + format(v, d),
+    // mx + p, écrit comme en classe : « -x + 3 », « 2x », « 5 ».
+    affine: (m, p, x = "x") => m === 0 ? tx(p) : (m === 1 ? "" : m === -1 ? "-" : tx(m)) + x + (p === 0 ? "" : (p > 0 ? "+" : "-") + tx(Math.abs(p))),
+    plus: v => (v < 0 ? "-" : "+") + tx(Math.abs(v)), entre: v => v < 0 ? "(" + tx(v) + ")" : tx(v),
+    vecteur: v => "\\begin{pmatrix}" + tx(v[0]) + "\\\\ " + tx(v[1]) + "\\end{pmatrix}",
+    cercle: (centre, r, de = 0, a = 2 * Math.PI, n = 72) => Array.from({ length: n + 1 }, (_, i) => { const t = de + (a - de) * i / n; return [centre[0] + r * Math.cos(t), centre[1] + r * Math.sin(t)]; }),
+    // Codage de l'angle droit au sommet S, entre les directions u et v.
+    droit(P, S, u, v, t = .35) { const a = Math.hypot(...u) || 1, b = Math.hypot(...v) || 1, p = [u[0] / a * t, u[1] / a * t], q = [v[0] / b * t, v[1] / b * t]; P.polyline([[S[0] + p[0], S[1] + p[1]], [S[0] + p[0] + q[0], S[1] + p[1] + q[1]], [S[0] + q[0], S[1] + q[1]]], { color: COLORS.text, width: 1.6 }); }
+  });
   // Réglages utilisés seulement pour les vignettes : un instant parlant de chaque expérience.
   const PREVIEWS = { sequence: { rank: 9 }, integral: { n: 12 }, taylor: { order: 7 }, fourier: { n: 8 }, diagonalization: { step: 2 }, schmidt: { step: 3 }, complex3d: { omega: 2 } };
   const stillness = () => root.document.documentElement.dataset.motion === "off" || root.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-  function create({ host, esc, typeset }) {
+  function create({ host, esc, typeset, niveau = () => "", chapitres = () => [], ouvreChapitre = () => {} }) {
     const { Plot2D, Plot3D, format, ink } = root.MathEvoPlot;
-    let current = null, state = null, plot = null, canvas = null, frame = 0, formulaTimer = 0, animation = null, category = "Analyse", observer = null, lastWidth = 0, intro = null, thumbs = null;
+    let current = null, state = null, plot = null, canvas = null, frame = 0, formulaTimer = 0, animation = null, groupe = "", observer = null, lastWidth = 0, intro = null, thumbs = null;
     const $ = selector => host.querySelector(selector);
     // Libellés, légendes et calculs : les formules sont écrites en LaTeX (formules.js).
-    const math = text => root.MathEvoRender?.mathText ? root.MathEvoRender.mathText(text) : esc(text);
+    const langue = text => root.MathEvoI18n?.texte?.(text) ?? text;
+    const math = text => root.MathEvoRender?.mathText ? root.MathEvoRender.mathText(langue(text)) : esc(langue(text));
     const compose = (...selectors) => selectors.forEach(s => { const element = $(s); if (element) typeset(element); });
 
     const defaults = experience => {
@@ -21,21 +38,37 @@
       return Object.assign(s, experience.state ? experience.state() : {});
     };
 
+    const GROUPES = [["college", "Collège", ["3ème"]], ["lycee", "Lycée", ["Seconde", "Première", "Terminale", "Maths expertes"]], ["superieur", "Supérieur", ["L1", "L2", "Spé"]]];
+    const groupeDe = level => (GROUPES.find(g => g[2].includes(level)) || GROUPES[2])[0];
+    const TEINTES = { Analyse: "d-ana", "Algèbre": "d-alg", "Géométrie": "d-geo", "Probabilités": "d-pro" };
+    const plat = text => String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const carte = e => '<button type="button" class="lab-card ' + (TEINTES[e.category] || "") + '" data-lab-open="' + e.id + '"><span class="lab-thumb-wrap" aria-hidden="true"><canvas class="lab-thumb" data-thumb="' + e.id + '"></canvas></span><b>' + math(e.title) + '</b><small>' + math(e.desc) + '</small><i>' + esc(e.chapter) + (e.three ? " · 3D" : "") + '</i></button>';
+    const section = (titre, list) => '<section class="lab-chapter"><h3>' + esc(titre) + '</h3><div class="lab-cards">' + list.map(carte).join("") + '</div></section>';
+
     function catalogue() {
       close();
-      const chapters = new Map();
-      registry.filter(e => e.category === category).forEach(e => { if (!chapters.has(e.chapter)) chapters.set(e.chapter, []); chapters.get(e.chapter).push(e); });
-      host.innerHTML = '<div class="lab-tabs" role="tablist">' + ["Analyse", "Algèbre"].map(name => '<button type="button" role="tab" aria-selected="' + (name === category) + '" class="lab-tab' + (name === category ? " active" : "") + '" data-lab-category="' + name + '">' + name + ' <small>' + registry.filter(e => e.category === name).length + '</small></button>').join("") + '</div>' +
-        '<input type="search" class="lab-search" placeholder="Rechercher une expérience…" aria-label="Rechercher une expérience">' +
-        '<div class="lab-catalogue">' + [...chapters].map(([chapter, list]) => '<section class="lab-chapter"><h3>' + esc(chapter) + '</h3><div class="lab-cards">' + list.map(e => '<button type="button" class="lab-card" data-lab-open="' + e.id + '" data-cherche="' + esc((e.title + " " + e.desc + " " + e.level).toLowerCase()) + '"><span class="lab-thumb-wrap" aria-hidden="true"><canvas class="lab-thumb" data-thumb="' + e.id + '"></canvas></span><b>' + math(e.title) + '</b><small>' + math(e.desc) + '</small><i>' + esc(e.level) + (e.three ? " · 3D" : "") + '</i></button>').join("") + '</div></section>').join("") + '</div>';
-      paintThumbs(); compose(".lab-catalogue");
-      host.querySelectorAll("[data-lab-category]").forEach(b => b.onclick = () => { category = b.dataset.labCategory; catalogue(); });
-      host.querySelectorAll("[data-lab-open]").forEach(b => b.onclick = () => open(b.dataset.labOpen));
-      $(".lab-search").oninput = event => {
-        const wanted = event.target.value.trim().toLowerCase();
-        host.querySelectorAll(".lab-card").forEach(card => { card.hidden = !!wanted && !card.dataset.cherche.includes(wanted); });
-        host.querySelectorAll(".lab-chapter").forEach(section => { section.hidden = ![...section.querySelectorAll(".lab-card")].some(card => !card.hidden); });
+      if (!groupe) groupe = niveau() === "3ème" ? "college" : ["Seconde", "Première", "Terminale"].includes(niveau()) || !niveau() ? "lycee" : "superieur";
+      host.innerHTML = '<div class="lab-tabs" role="tablist" aria-label="Niveau des expériences">' + GROUPES.map(([id, nom]) => '<button type="button" role="tab" aria-selected="' + (id === groupe) + '" class="lab-tab' + (id === groupe ? " active" : "") + '" data-lab-groupe="' + id + '">' + nom + ' <small>' + registry.filter(e => groupeDe(e.level) === id).length + '</small></button>').join("") + '</div>' +
+        '<input type="search" class="lab-search" placeholder="Rechercher une expérience…" aria-label="Rechercher une expérience"><div class="lab-catalogue"></div>';
+      const zone = $(".lab-catalogue"), affiche = wanted => {
+        // Un mot long est cherché par son début : « dérivée » trouve aussi « dérivation » et « dérivable ».
+        const mots = (root.MathEvoChapitres?.motsDe(wanted) || plat(wanted).split(/\s+/).filter(Boolean)).map(m => m.length >= 6 ? m.slice(0, -2) : m);
+        if (mots.length) {
+          const list = registry.filter(e => { const texte = plat([e.title, e.desc, e.level, e.chapter, e.category, ...chapitres(e.id).map(c => c.title)].join(" ")); return mots.every(m => texte.includes(m)); });
+          zone.innerHTML = list.length ? section(list.length + (list.length > 1 ? " expériences trouvées" : " expérience trouvée"), list) : '<p class="subtle">Aucune expérience ne correspond. Essaie un mot du cours, comme « dérivée » ou « cercle ».</p>';
+        } else {
+          // Au collège et au lycée, une section par classe, la sienne en premier ; au-delà, une section par domaine.
+          const cle = groupe === "superieur" ? e => e.category : e => e.level, list = registry.filter(e => groupeDe(e.level) === groupe), titres = [...new Set(list.map(cle))];
+          const ordre = GROUPES.find(g => g[0] === groupe)[2], rang = t => t === niveau() ? -1 : ordre.includes(t) ? ordre.indexOf(t) : 99;
+          titres.sort((a, b) => rang(a) - rang(b));
+          zone.innerHTML = titres.map(t => section(t, list.filter(e => cle(e) === t))).join("");
+        }
+        paintThumbs(); compose(".lab-catalogue");
+        zone.querySelectorAll("[data-lab-open]").forEach(b => { b.onclick = () => open(b.dataset.labOpen); });
       };
+      host.querySelectorAll("[data-lab-groupe]").forEach(b => b.onclick = () => { groupe = b.dataset.labGroupe; catalogue(); });
+      $(".lab-search").oninput = event => affiche(event.target.value);
+      affiche("");
     }
 
     // Vignette : la vraie expérience dessinée en petit, sans texte ni gestes.
@@ -182,9 +215,10 @@
       const experience = registry.find(e => e.id === id);
       if (!experience) return false;
       close();
-      current = experience; category = experience.category; state = defaults(experience);
+      current = experience; groupe = groupeDe(experience.level); state = defaults(experience);
       host.innerHTML = '<button type="button" class="course-back" id="labBack">← Toutes les expériences</button>' +
         '<div class="lab-head"><div><div class="eyebrow">' + esc(experience.category + " · " + experience.level + " · " + experience.chapter) + '</div><h2>' + math(experience.title) + '</h2><p>' + math(experience.desc) + '</p></div></div>' +
+        (chapitres(id).length ? '<p class="lab-liens"><span>Dans le cours</span>' + chapitres(id).slice(0, 4).map(c => '<button type="button" data-lab-cours="' + esc(c.id) + '">' + esc(c.title) + '<small>' + esc(c.level) + '</small></button>').join("") + '</p>' : "") +
         '<div class="lab-layout"><div class="lab-stage"><div class="lab-toolbar" aria-label="Affichage"><button type="button" data-view-action="in" aria-label="Zoom avant">＋</button><button type="button" data-view-action="out" aria-label="Zoom arrière">－</button>' +
         (experience.three ? '<button type="button" data-view-action="left" aria-label="Tourner à gauche">⟲</button><button type="button" data-view-action="right" aria-label="Tourner à droite">⟳</button><button type="button" data-view-action="up" aria-label="Voir de plus haut">↑</button><button type="button" data-view-action="down" aria-label="Voir de plus bas">↓</button>' : "") +
         '<button type="button" data-view-action="reset">Recentrer</button></div><div class="lab-canvas-wrap"><canvas class="lab-canvas" id="labGraph" tabindex="0" role="img" aria-label="' + esc("Graphique interactif : " + experience.title) + '"></canvas></div>' +
@@ -205,6 +239,7 @@
       host.querySelectorAll("[data-choix]").forEach(b => { b.onclick = () => { const select = b.closest(".lab-choix").querySelector("select"); select.value = b.dataset.choix; select.dispatchEvent(new Event("change", { bubbles: true })); }; });
       if ($(".lab-video")) (root.MathEvoRender?.typeset || typeset)($(".lab-video"));
       $("#labBack").onclick = catalogue;
+      host.querySelectorAll("[data-lab-cours]").forEach(b => { b.onclick = () => ouvreChapitre(b.dataset.labCours); });
       $("#labReset").onclick = () => open(id);
       host.querySelectorAll("[data-view-action]").forEach(button => button.onclick = () => view(button.dataset.viewAction));
       host.querySelectorAll("[data-key]").forEach(input => {
@@ -271,5 +306,5 @@
     return api;
   }
 
-  root.MathEvoLab = Object.freeze({ register, create, experiences: registry });
+  root.MathEvoLab = Object.freeze({ register, create, outils, experiences: registry });
 })(typeof globalThis !== "undefined" ? globalThis : this);

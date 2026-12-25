@@ -49,7 +49,7 @@ html[data-level]:not([data-level=""]):not([data-level="3ème"]) [data-review-cat
 .brevet-strand-block h3{margin:0;font-size:18px;color:var(--c)}
 .brevet-strand-block header p{margin:0;font-size:14px;color:var(--ink-2)}
 .brevet-nombres{--c:#ffb38a}.brevet-fonctions{--c:#c7b3ff}.brevet-geometrie{--c:#7ee8d0}.brevet-algo{--c:#7fd2ff}
-.brevet-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.brevet-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
 .brevet-theme{display:flex;gap:13px;align-items:center;text-align:left;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:transform .18s ease,border-color .18s ease}
 .brevet-theme:hover{transform:translateY(-2px);border-color:var(--c)}
 .brevet-theme-icon{flex:0 0 52px;display:grid;place-items:center;height:52px;border-radius:16px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);font-size:16px;font-weight:600}

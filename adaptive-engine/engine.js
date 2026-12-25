@@ -344,7 +344,7 @@
           ? { code: "fragile", points: weights.fragile, label: "Tes dernières tentatives montrent que cette compétence est fragile." }
           : { code: "developing", points: weights.developing, label: "La maîtrise n'est pas encore stable : il manque des réussites autonomes sur des exercices différents." }];
         if (dependents[id]) {
-          factors.push({ code: "blocking", points: Math.min(weights.blockedMax, weights.perBlocked * dependents[id]), label: dependents[id] + " notion(s) du programme s'appuient sur elle." });
+          factors.push({ code: "blocking", points: Math.min(weights.blockedMax, weights.perBlocked * dependents[id]), label: dependents[id] > 1 ? dependents[id] + " notions du programme s'appuient sur elle." : "Une notion du programme s'appuie sur elle." });
         }
         const idle = Math.floor((now - Date.parse(m.evidence.lastWorkedAt)) / DAY);
         if (idle >= weights.oldGapDays) factors.push({ code: "old", points: weights.oldGap, label: "Lacune ancienne : pas retravaillée depuis " + DAYS_FR(idle) + "." });
@@ -364,7 +364,7 @@
         } else propose(id, "practice", factors);
       } else if (m.level === "unassessed" && scope.has(id) && !blockerOf(item, "unassessed")) {
         propose(id, "diagnostic", [
-          { code: "diagnostic", points: weights.diagnostic, label: "Il manque des preuves pour estimer cette compétence : commencer par un diagnostic court." },
+          { code: "diagnostic", points: weights.diagnostic, label: "Tu n’as pas encore travaillé ce chapitre : un exercice court montre où tu en es." },
           ...context(id)
         ]);
       } else if (m.level === "proficient") {

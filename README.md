@@ -1,7 +1,7 @@
 # MathEvo — Learning Studio
 
 ## Présentation
-MathEvo est une application web progressive (PWA) en français pour apprendre, pratiquer et visualiser les mathématiques du lycée à l'université.
+MathEvo est une application web progressive (PWA) en français pour apprendre, pratiquer et visualiser les mathématiques de la 3ème à la prépa.
 
 - La racine du site (`index.html`) renvoie directement vers l'application.
 - \`app.html\` ouvre directement l'espace de travail.
@@ -10,17 +10,30 @@ MathEvo est une application web progressive (PWA) en français pour apprendre, p
 
 ## Contenu pédagogique actuel
 - **76 notions**, de la 3ème à la prépa Spé.
-- **2 253 exercices** avec indices et correction en étapes, dont 311 problèmes complets (`problemes-*.js`), et **571 flashcards**.
-- **Entraînement infini** : 133 compétences dont les questions sont fabriquées à la demande et corrigées tout de suite (`entrainement*.js`).
-- **7 sujets blancs** complets avec corrigé, barème et auto-notation (`sujets-blancs.js`), et un atelier pour travailler sur un sujet trouvé en ligne (`sujets.js`).
-- **14 visualisations interactives** : suites, limites, continuité, dérivation, intégrales, développements limités, injectivité, déterminants, Gram–Schmidt, Fourier, trigonométrie, valeurs propres, surfaces 3D et exponentielle complexe.
-- **7 vidéos Manim** placées dans les cours concernés et sous les expériences du labo (description dans `videos.js`).
+- **2 253 exercices** avec indices et correction en étapes, dont 511 avancés et 311 problèmes complets (`problemes-*.js`), et **571 flashcards**.
+- **Entraînement infini** : 358 compétences, pour les 76 notions, dont les questions sont fabriquées à la demande et corrigées tout de suite (`entrainement*.js`).
+- **Contrôles blancs** tirés de l'entraînement : copie chronométrée, notée sur 20, corrigée au stylo rouge, refaite avec d'autres nombres et imprimable (`controles.js`).
+- **Carnet d'erreurs** : chaque question manquée revient après 1, 3 et 7 jours (`carnet.js`).
+- **76 fiches de révision** (697 formules et propriétés), avec un formulaire où chercher, un mode « Me tester » et l'impression (`fiches*.js`).
+- **65 démonstrations** à reconstituer, avec des intrus expliqués (`preuves*.js`).
+- **13 sujets blancs** complets avec corrigé, barème et auto-notation (`sujets-blancs.js`, `sujets-blancs-2.js`), et un atelier pour travailler sur un sujet trouvé en ligne (`sujets.js`).
+- **62 expériences** au laboratoire visuel, du collège à la prépa ; chaque notion mène à la sienne (`lab/`).
+- **9 vidéos Manim** placées dans les cours concernés et sous les expériences du labo (description dans `videos.js`).
 - Parcours de révision espacée, suivi de progression, sauvegarde locale, import et export JSON, tuteur IA facultatif.
 
 Les corrections sont structurées dans l'interface à partir des réponses rédigées ; leur exactitude mathématique et leur niveau de détail doivent encore faire l'objet d'une relecture pédagogique indépendante avant une commercialisation.
 
+## Gratuit et Premium
+- **Gratuit** : cours, fiches, démonstrations, laboratoire, entraînement infini, exercices faciles et intermédiaires, carnet d'erreurs, défis, interros éclair sans limite, un contrôle ou un devoir par semaine (du lundi au dimanche) et sept sujets complets.
+- **Premium** ajoute : contrôles et devoirs sans limite, les six autres sujets complets (`premium: true` dans `sujets-blancs-2.js`), l'impression, les exercices avancés et les fonctions d'IA.
+- `config.js` décide quand ces limites s'appliquent. Vente fermée (`salesEnabled:false`) et `premiumOffert:true` : contrôles, sujets et impression restent ouverts à tous, avec la mention « Premium, offert en ce moment ». Vente ouverte, ou `premiumOffert:false` : la version gratuite est limitée.
+- Pour voir la version limitée en local : `app.html?essai=gratuit`. Le nombre de contrôles par semaine est `PAR_SEMAINE` dans `acces.js` ; le tableau de la page Abonnements (`plans.js`) doit annoncer la même chose, `tests/acces.test.cjs` le vérifie.
+
 ## Navigation et expérience
-- Les cours sont organisés par domaine, niveau et notion.
+- Les cours sont organisés par domaine, niveau et notion ; chaque chapitre se travaille en quatre étapes : comprendre, s'entraîner, approfondir, se tester (`parcours.js`).
+- L'accueil propose la question du jour, l'objectif et le plan de travail jusqu'au prochain contrôle (`accueil.js`, `agenda.js`).
+- La recherche (Ctrl + K) trouve un chapitre, une formule, une compétence, un exercice, une démonstration ou une expérience (`recherche.js`).
+- Un défi envoyé à un ami contient les mêmes questions et le score à battre ; tout tient dans le lien, rien ne passe par un serveur (`defis.js`).
 - Chaque fiche de cours distingue définitions, propriétés, théorèmes/démonstrations, exemple, méthodes et erreurs classiques.
 - Les prérequis permettent de naviguer directement vers les notions nécessaires.
 - Les exercices proposent deux indices ou plus et une correction découpée en étapes.
@@ -62,22 +75,29 @@ Cette version est une bêta technique avancée, mais pas encore prête pour une 
 | Fichier | Responsabilité |
 | --- | --- |
 | `app.js` | Vues, navigation, cours, exercices, révisions, tuteur. |
-| `accueil.js` | Page du jour : question, objectif, programme du niveau. |
-| `entrainement.js`, `entrainement-lycee.js`, `entrainement-sup.js` | Moteur et catalogue de l'entraînement infini (fonctions pures). |
+| `accueil.js`, `agenda.js` | Page du jour : question, objectif, programme du niveau ; date et chapitres du prochain contrôle. |
+| `parcours.js`, `chapitres.js` | Les quatre étapes d'un chapitre ; bibliothèque des chapitres, partagée par plusieurs pages. |
+| `entrainement.js`, `entrainement-lycee.js`, `entrainement-sup.js`, `entrainement-plus-*.js` | Moteur et catalogue de l'entraînement infini (fonctions pures). |
 | `entrainement-page.js` | Page de l'entraînement, question et correction. |
+| `controles.js`, `carnet.js`, `defis.js`, `impression.js` | Contrôles blancs, carnet d'erreurs, défis par lien (et petites fenêtres), impression. |
+| `acces.js`, `plans.js`, `premium-preview.js` | Limites de la version gratuite, contenu des abonnements, page Abonnements. |
+| `fiches.js`, `fiches-page.js`, `fiches-{college,lycee,sup}.js` | Fiches de révision : lecture et recherche, page, contenus. |
+| `preuves.js`, `preuves-page.js`, `preuves-contenu.js` | Démonstrations à reconstituer. |
+| `revisions.js`, `progression.js`, `recherche.js` | Page Révisions, page « Ma progression », recherche partout. |
 | `clavier.js` | Clavier mathématique : touches et réponse en LaTeX, pavé sur téléphone. |
-| `sujets.js`, `sujets-blancs.js` | Import et découpage de sujets, sujets blancs corrigés. |
+| `sujets.js`, `sujets-blancs.js`, `sujets-blancs-2.js` | Import et découpage de sujets, sujets blancs corrigés. |
 | `schemas.js`, `schemas-lycee.js`, `schemas-sup.js` | Schémas des cours : moteur de figures (SVG et étiquettes LaTeX) et figures par notion. |
-| `math-render.js`, `formules.js` | Rendu des textes et des formules ; détection des maths écrites en texte ordinaire. |
+| `math-render.js`, `formules.js`, `lignes.js` | Rendu des textes et des formules ; détection des maths écrites en texte ordinaire ; retour à la ligne des formules trop larges. |
 | `lab-loader.js`, `lab/` | Labo visuel chargé à la demande : calculs (`math.js`), moteur 2D/3D (`plot.js`), interface (`shell.js`), expériences. |
-| `store.js` | Sauvegarde locale, copies de secours, règle de synchronisation. |
+| `store.js` | Sauvegarde locale, copies de secours, règle de synchronisation ; écarte les valeurs inattendues au chargement. |
+| `locales.js`, `locales-extra.js`, `locales-atelier.js` | Traductions de l'interface (six colonnes : fr, en, es, pt, de, it). |
 | `account.js` | Comptes, abonnement, synchronisation. |
 | `adaptive-engine/`, `adaptive-ui.js` | Parcours adaptatif et bilans Proof. |
 | `backend/` | Worker de paiement et schéma SQL (déploiement séparé). |
 
 `app-notebook.html` et `landing.html` ne sont plus que des redirections. Après toute modification d'un fichier, lancer `node scripts/version.cjs` : les numéros de version et la liste des fichiers hors ligne sont calculés d'après le contenu (le contrôle qualité vérifie leur cohérence).
 
-**Habillage « Cahier ».** Les couleurs, polices et formes sont définies dans `cahier.css`, chargé en dernier, avec un thème clair et un thème nuit. Les autres feuilles n'utilisent que ses jetons (`var(--surface)`, `var(--blue)`…) : ne pas y écrire de couleur en dur. Les polices (Inter et Playwrite France, licence OFL ; KaTeX pour les nombres du labo, licence MIT) sont dans `assets/fonts`.
+**Habillage « Cahier ».** Les couleurs, polices et formes sont définies dans `cahier.css`, avec un thème clair et un thème nuit ; les pages plus récentes (contrôles, fiches, démonstrations, progression…) sont dans `atelier.css`, chargé en dernier. Les autres feuilles n'utilisent que ses jetons (`var(--surface)`, `var(--blue)`…) : ne pas y écrire de couleur en dur. Les polices (Inter et Playwrite France, licence OFL ; KaTeX pour les nombres du labo, licence MIT) sont dans `assets/fonts`.
 
 ## Tests
 
@@ -85,7 +105,7 @@ Cette version est une bêta technique avancée, mais pas encore prête pour une 
 node scripts/validate-content.cjs
 node adaptive-engine/tests.js
 node adaptive-engine/integration-tests.js
-node --test tests/unit.test.cjs tests/account.test.cjs tests/proof.test.cjs tests/lab.test.cjs
+node --test tests/*.test.cjs
 ```
 
 Parcours navigateur : servir le dépôt sur `localhost`, puis ouvrir `/tests/e2e.html` (refuse tout autre hôte ; l'IA est simulée). Ils ne sont pas lancés par la CI.
@@ -100,10 +120,7 @@ Parcours navigateur : servir le dépôt sur `localhost`, puis ouvrir `/tests/e2e
 - **Tuteur** (`tutor.js`, `tutor-tools.js`) : messages d'erreur, verdict « résultat / raisonnement », contrôle numérique des calculs annoncés par l'IA (ce n'est pas une preuve). Le serveur en ligne n'est pas dans ce dépôt ; une proposition non déployée est décrite dans `backend/TUTEUR.md`.
 - **Langues** : seule la langue des explications du tuteur se choisit (français ou anglais, `state.prefs.tutorLanguage`). Pour la suite, garder quatre réglages indépendants : langue de l'interface, langue des explications, langue des contenus, programme (`state.adaptive.level`). L'interface et les contenus sont encore écrits en français dans le code ; les identifiants de notions, d'exercices et de questions sont indépendants de la langue et doivent le rester.
 
-```bash
-node --test tests/unit.test.cjs tests/account.test.cjs tests/proof.test.cjs tests/lab.test.cjs tests/profiles.test.cjs tests/tutor.test.cjs
-```
 
 
 ## Coach et Élite
-Les abonnements Coach et Élite, l'espace Coaching et l'espace parents sont décrits dans [COACHING.md](COACHING.md).
+Les abonnements Coach et Élite, l'espace Coaching et l'espace parents sont décrits dans [COACHING.md](backend/COACHING.md).

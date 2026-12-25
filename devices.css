@@ -82,7 +82,7 @@ html[data-offline="on"] :is(#askTutor,#sendProofReview,#submitIntelligentExam,#s
 .dv-hub{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:18px;background:var(--surface-2)}
 .dv-hub-card{width:min(640px,100%);max-height:92vh;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--panel,var(--surface));color:var(--text,var(--ink))}
 .dv-hub-card h2{margin:6px 0 14px;font-size:20px}
-.dv-hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.dv-hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px;margin-bottom:14px}
 .dv-hub-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:92px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--tint);color:inherit;text-align:left}
 .dv-hub-item:hover{border-color:var(--blue-line);background:var(--blue-soft)}
 .dv-hub-item span{font-size:20px}

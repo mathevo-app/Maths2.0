@@ -35,10 +35,32 @@
     return '<section class="pv-offer pv-reveal" id="pvPlans"><div class="pv-kicker">LES ABONNEMENTS</div><h3 class="pv-grand">Choisis ton niveau d\'accompagnement</h3>' +
       '<p class="pv-intro">Gratuit pour commencer, Premium pour progresser plus vite, Coach et Élite pour être accompagné. Chaque offre inclut tout ce que donne la précédente.</p>' +
       '<div class="pv-plans">' + L.order.map(card).join("") + "</div>" +
-      '<h4 class="pv-grand">Le coaching, en sept services</h4><div class="pv-services">' + services + "</div>" +
       '<p class="pv-price" style="margin-top:18px">Premium : 14,99 € par mois avec engagement de 12 mois, 16,99 € sans engagement. Coach et Élite : mensuels, sans engagement.</p>' +
       '<button type="button" class="pv-soon" disabled>Bientôt disponible</button>' +
-      '<div class="pv-actions"><button type="button" class="btn ghost" data-pv-go="courses">Continuer avec la version gratuite</button></div></section>';
+      '<div class="pv-actions"><button type="button" class="btn ghost" data-pv-go="courses">Continuer avec la version gratuite</button></div></section>' +
+      comparatif(L) + '<section class="pv-offer pv-reveal pv-coaching"><h4 class="pv-grand">Le coaching, en sept services</h4><div class="pv-services">' + services + "</div></section>";
+  }
+
+  // Les quatre formules côte à côte, avec les nombres réellement comptés dans le contenu.
+  function comparatif(L) {
+    const total = (root.EXERCISES || []).length, avances = advanced().count, n = v => Number(v || 0).toLocaleString("fr-FR");
+    const sujets = root.MathEvoSujetsBlancs?.SUJETS || [], offert = root.MathEvoAcces?.offertATous() === true;
+    const nombres = { sujets: n(sujets.length), libres: n(sujets.filter(s => !s.premium).length), chapitres: n(root.TOPICS?.length), experiences: n(L.EXPERIENCES), competences: n(root.MathEvoEntrainement?.skills.length), exercices: n(total - avances), avances: n(avances) };
+    const compte = t => t.replace(/\{(\w+)\}/g, (_, k) => nombres[k]);
+    const cellule = (v, etoile) => "<td>" + (v === L.SANS_LIMITE ? '<span class="pv-infini">' + icon("infini") + '<span class="sr">Sans limite</span></span>' : v === 1 ? '<span class="pv-oui">' + icon("coche") + '<span class="sr">Inclus</span></span>' : v ? "<span>" + esc(compte(v)) + "</span>" : '<span class="pv-non"><span aria-hidden="true">–</span><span class="sr">Non inclus</span></span>') + (etoile ? ' <span class="pv-etoile" aria-hidden="true">✦</span>' : "") + "</td>";
+    return '<section class="pv-offer pv-reveal pv-compare"><h4 class="pv-grand">Comparer les formules</h4>' + (offert ? '<p class="pv-legende"><span class="pv-etoile" aria-hidden="true">✦</span> <span>Offert sans limite à tous, en attendant l’ouverture des abonnements.</span></p>' : "") + '<table><thead><tr><td></td>' + ["Gratuit", "Premium", "Coach", "Élite"].map(x => '<th scope="col">' + x + "</th>").join("") + "</tr></thead>" +
+      L.COMPARATIF.map(([groupe, lignes]) => '<tbody><tr class="pv-groupe"><th colspan="5" scope="rowgroup">' + esc(groupe) + "</th></tr>" + lignes.map(([nom, ...v]) => '<tr><th scope="row">' + esc(compte(nom)) + "</th>" + v.slice(0, 4).map((x, i) => cellule(x, offert && v[4] && !i)).join("") + "</tr>").join("") + "</tbody>").join("") + "</table></section>";
+  }
+
+  /* Une copie de démonstration : trois réponses, les coches du correcteur, puis la note (6 + 7 + 0 = 13). */
+  function controles() {
+    const rich = t => root.MathEvoRender.exerciseRichText(t).replace(/^<p>|<\/p>$/g, ""), rouge = d => '<svg class="rouge" viewBox="0 0 30 26" aria-hidden="true">' + d + "</svg>";
+    const COCHE = rouge('<path d="M3 14.500C6.500 17 9 21 10.500 24 14 14 19.500 6.500 27.500 2"/>'), CROIX = rouge('<path d="M5 3.500C11 9 18 16 25 23"/><path d="M25 3C18.500 9.500 11.500 16.500 5 23.500"/>');
+    const copie = [["Développer", "$(x+3)^2$", "$x^2+6x+9$", "6/6"], ["Dériver", "$x\\,\\mathrm{e}^x$", "$(x+1)\\,\\mathrm{e}^x$", "7/7"], ["Résoudre", "$2x-5=9$", "$x=2$", "0/7", "$x=7$"]];
+    return '<article class="pv-card pv-reveal pv-large"><div>' + head(icon("note"), "CONTRÔLES BLANCS", "Autant de contrôles que tu veux", "Un sujet neuf à chaque fois, noté sur 20 et corrigé au stylo rouge.") +
+      '<ul class="pv-coches">' + ["Contrôles et devoirs surveillés sans limite", "Tous les sujets complets, avec corrigé et barème", "Fiches, contrôles et corrigés à imprimer"].map(t => "<li>" + icon("coche") + "<span>" + t + "</span></li>").join("") + "</ul>" + (root.MathEvoAcces?.offertATous() ? '<span class="ac-marque">Premium, offert en ce moment</span>' : "") + "</div>" +
+      '<div class="pv-stage pv-copie"><div class="copie-note" role="img" aria-label="Exemple de note : 13 sur 20"><svg class="copie-rond" viewBox="0 0 200 130" aria-hidden="true"><path d="M150 17C104 3 41 12 19 47c-19 32 12 66 71 70 56 4 96-22 95-57C184 28 140 9 92 12"/></svg><b>13</b><small>/20</small></div><ol>' +
+      copie.map(([consigne, q, r, pts, juste], i) => '<li style="--i:' + i + '"><div><span>' + consigne + ' :</span> ' + rich(q) + '</div><p class="' + (juste ? "non" : "ok") + '">' + (juste ? CROIX : COCHE) + "<span>" + rich(r) + "</span>" + (juste ? '<b>' + rich(juste) + "</b>" : "") + "<i>" + pts + "</i></p></li>").join("") + "</ol></div></article>";
   }
 
   function markup() {
@@ -60,6 +82,8 @@
         '<p>Un tuteur qui te fait trouver, un plan de travail sur mesure, Fabien à portée de question, des bacs blancs corrigés. Choisis ton niveau d’accompagnement : voici ce que chaque abonnement apporte.</p>' +
       '</section>' +
 
+      plansMarkup() +
+      '<h4 class="pv-grand pv-titre">Premium, en exemples</h4>' + controles() +
       '<article class="pv-card pv-reveal">' + head("✳", "TUTEUR IA", "Il te fait trouver, il ne fait pas à ta place", "Des indices progressifs, au rythme de ton raisonnement.") +
         '<div class="pv-stage pv-chat">' + chat.map(([who, text], i) => '<p class="pv-msg ' + who + '" style="--i:' + i + '">' + text + '</p>').join("") + '</div></article>' +
 
@@ -84,7 +108,6 @@
         '<div class="pv-stage pv-scan"><div class="pv-paper"><u style="--w:78%"></u><u style="--w:64%"></u><u style="--w:86%"></u><u class="bad" style="--w:52%"></u><u style="--w:70%"></u><u style="--w:40%"></u><span class="pv-beam"></span></div>' +
         '<div class="pv-note">⚠ Ligne 4 : le signe change quand on divise par un nombre négatif.</div></div></article>' +
 
-      plansMarkup() +
       '<p class="pv-disclaimer">Les écrans ci-dessus sont des exemples illustratifs. Les fonctions d’IA sont en bêta, dépendent de la disponibilité du service et peuvent se tromper.</p>';
   }
 

@@ -50,13 +50,14 @@
     await nav("home"); q("#dailyStart").click(); await wait(500);
     // Sans profil adaptatif, le bouton ouvre la liste : on choisit alors un exercice comme un élève.
     if (!q("#selfAnswer")) {
-      for (const selector of ["[data-ex-back-levels]", "[data-ex-level='L1']", "[data-ex-category='Analyse']", "[data-ex-diff='Facile']", "#exerciseList [data-ex]"]) {
-        q(selector)?.click(); await wait(200);
-      }
+      await nav("exercises");
+      for (const selector of ["#exerciseNiveaux [data-niveau='L1']", "[data-ex-topic='limits']", "#exerciseList .ex-cartes [data-ex]"]) { q(selector)?.click(); await wait(250); }
       await wait(300);
     }
     check(q("#selfAnswer"), "aucun exercice ouvert");
   }
+  const openCourse = async id => { await nav("courses"); const title = w.TOPICS.find(t => t.id === id).title; const search = q("#courseSearch"); search.value = title; search.dispatchEvent(new w.Event("input")); await wait(120); q('[data-topic="' + id + '"]').click(); await wait(500); };
+  const setLevel = async level => { q("#navLevel").value = level; q("#navLevel").dispatchEvent(new w.Event("change")); await wait(400); };
   async function attachProofPhoto() {
     const canvas = d.createElement("canvas"); canvas.width = 40; canvas.height = 40;
     const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
@@ -115,13 +116,15 @@
     });
     await test("le sélecteur de difficulté change la liste", async () => {
       await openExercise(); q("#exerciseBack").click(); await wait(200);
-      const select = q("#exerciseDifficulty"); select.value = "Intermédiaire"; select.dispatchEvent(new w.Event("change")); await wait(300);
+      const all = qq("#exerciseList .exercise-item").length; q('#exerciseFiltres [data-ex-diff="Intermédiaire"]').click(); await wait(300);
       const shown = qq("#exerciseList .difficulty").map(e => e.textContent);
-      check(shown.length && shown.every(t => t === "Intermédiaire"), "liste : " + shown.join(","));
+      check(shown.length && shown.length < all && shown.every(t => t === "Intermédiaire"), "liste : " + shown.join(","));
+      check(q('#exerciseFiltres [data-ex-diff="Intermédiaire"]').getAttribute("aria-pressed") === "true", "filtre non signalé");
     });
     await test("exercices avancés verrouillés sans Premium", async () => {
-      const select = q("#exerciseDifficulty"); select.value = "Avancé"; select.dispatchEvent(new w.Event("change")); await wait(300);
-      check(q("#premiumUnlock"), "verrou absent"); check(!q("#exerciseList .exercise-item"), "exercices visibles");
+      q('#exerciseFiltres [data-ex-diff="Avancé"]').click(); await wait(300);
+      const cards = qq("#exerciseList .exercise-item"); check(cards.length && cards.every(c => c.classList.contains("ferme") && c.textContent.includes("Premium")), "verrou absent");
+      cards[0].click(); await wait(500); check(view() === "premium" && !q("#selfAnswer"), "un exercice avancé s'ouvre sans Premium : " + view());
     });
 
     await test("une photo de preuve ne part pas avec le tuteur", async () => {
@@ -207,18 +210,15 @@
     });
     await test("nouveaux exercices : énoncé, indices et correction rendus", async () => {
       const problems = []; await boot(); premium();
-      for (const e of w.EXERCISES.filter(x => x.id.startsWith("adv-"))) {
-        await nav("courses"); const input = q("#courseSearch"); const t = w.TOPICS.find(x => x.id === e.topic); input.value = t.title; input.dispatchEvent(new w.Event("input")); await wait(40);
-        q('[data-topic="' + t.id + '"]').click(); await wait(150); q("#topicExercise").click(); await wait(200);
-        q("#exerciseBack")?.click(); await wait(100);
-        const select = q("#exerciseDifficulty"); select.value = "Avancé"; select.dispatchEvent(new w.Event("change")); await wait(150);
-        const button = q('#exerciseList [data-ex="' + e.id + '"]'); if (!button) { problems.push(e.id + " absent de la liste"); continue; }
-        button.click(); await wait(450); q("#hintBtn").click(); q("#hintBtn").click(); q("#solutionBtn").click(); await wait(500);
+      for (const e of w.EXERCISES.filter(x => x.id.startsWith("adv-") || /^x-(pre|term|sec|b3)-.*-7$/.test(x.id)).slice(0, 40)) {
+        w.MathEvoApp.openExercise(e.id); await until("#solutionBtn"); await wait(250); for (let n = 0; n < (e.hints || []).length; n++) q("#hintBtn").click();
+        q("#solutionBtn").click(); await wait(200); q("#solutionBox [data-tout]")?.click(); await wait(450);
         const box = q("#exerciseDetail");
+        if (q("#solutionBox").hidden || qq("#solutionBox .sol-pas").some(p => p.hidden)) problems.push(e.id + " : correction incomplète");
         if (box.querySelector("mjx-merror, [data-mjx-error]")) problems.push(e.id + " : formule en erreur");
         const copy = box.cloneNode(true); copy.querySelectorAll("mjx-container, textarea").forEach(n => n.remove());
-        const left = copy.querySelector(".question-box").textContent + copy.querySelector("#solutionBox").textContent;
-        if (/\\[a-zA-Z]{2,}|\$/.test(left)) problems.push(e.id + " : LaTeX brut");
+        const left = copy.querySelector(".question-box").textContent + copy.querySelector("#solutionBox").textContent + (copy.querySelector("#hintBox")?.textContent || "");
+        if (/\\[a-zA-Z]{2,}|\$/.test(left)) problems.push(e.id + " : LaTeX brut " + left.match(/.{0,20}(\\[a-zA-Z]{2,}|\$).{0,20}/)[0]);
       }
       check(!problems.length, problems.slice(0, 8).join(" ; "));
     });
@@ -279,7 +279,7 @@
       const other = w.EXERCISES.find(e => e.topic === "limits" && e.difficulty === "Facile" && !pick.includes(e));
       q("#exerciseBack").click(); await wait(200); await nav("courses"); await nav("progress"); await nav("home");
       q('[data-ad-course="limits"]')?.click(); await wait(400); q("#courseDetail [data-ex], #courseDetail #topicPractice")?.click();
-      if (!q(".ad-support-autonomy")) { await nav("exercises"); q('#exerciseList [data-ex="' + (other || pick[0]).id + '"]')?.click(); await wait(400); }
+      if (!q(".ad-support-autonomy")) { w.MathEvoApp.openExercise((other || pick[0]).id); await wait(500); }
       check(q(".ad-support-autonomy, .ad-support-transfer"), "mode autonomie non affiché : " + q(".ad-support")?.textContent);
       q("#hintBtn").click(); await wait(100); check(q("#hintBox").hidden, "indice affiché sans confirmation");
       q("#hintBtn").click(); await wait(200); check(!q("#hintBox").hidden, "indice inaccessible");
@@ -324,16 +324,18 @@
     const control = key => q('[data-control="' + key + '"]');
     const definition = key => lab.current.controls.find(c => c.key === key);
     // Contrôles qui n'agissent que dans une situation précise : on l'installe avant de les tester.
-    const prerequisites = { "taylor.radius": { kind: "log" }, "fourier.A": { kind: "exponential" }, "series.p": { kind: "riemann" }, "limit.epsilon": {}, "explorer.b": {}, "eigen.lines": {} };
+    const prerequisites = { "taylor.radius": { kind: "log" }, "fourier.A": { kind: "exponential" }, "series.p": { kind: "riemann" } };
+    const before = (item, c) => prerequisites[item.id + "." + c.key] || c.prerequis || {};
 
     await test("labo : catalogue, onglets, recherche et chargement à la demande", async () => {
       await boot(); check(!w.MathEvoLab, "le labo est chargé avant d'être ouvert");
-      await openLab(); const analysis = qq(".lab-card").length; q('[data-lab-category="Algèbre"]').click(); await wait(100); const algebra = qq(".lab-card").length;
-      check(analysis === 15 && algebra === 10, "cartes : " + analysis + " + " + algebra);
-      input(q(".lab-search"), "gram"); check(qq(".lab-card").filter(c => !c.hidden).length === 1, "recherche");
+      await openLab(); const counts = []; for (const group of ["college", "lycee", "superieur"]) { q('[data-lab-groupe="' + group + '"]').click(); await wait(100); counts.push(qq(".lab-card").length); }
+      check(counts.reduce((a, b) => a + b) === lab.list().length && counts.every(n => n >= 15), "cartes : " + counts.join(" + ") + " pour " + lab.list().length);
+      input(q(".lab-search"), "gram schmidt"); check(qq(".lab-card").length === 1, "recherche"); input(q(".lab-search"), "derivee"); check(qq(".lab-card").length > 1, "recherche sans accent"); input(q(".lab-search"), "zzz"); check(!qq(".lab-card").length && q(".lab-catalogue").textContent.includes("Aucune expérience"), "recherche vide");
+      input(q(".lab-search"), ""); lab.open("pythagore"); await wait(200); q("[data-lab-cours]").click(); await wait(500); check(view() === "courses" && q("#courseDetail h2").textContent.includes("Pythagore"), "le lien vers le cours ne mène nulle part");
     });
 
-    await test("labo : les 25 expériences s'ouvrent, dessinent et affichent des formules valides", async () => {
+    await test("labo : les expériences s'ouvrent, dessinent et affichent des formules valides", async () => {
       await openLab(); const problems = [];
       for (const item of lab.list()) {
         if (!lab.open(item.id)) { problems.push(item.id + " introuvable"); continue; }
@@ -355,16 +357,16 @@
         lab.open(item.id);
         for (const c of lab.current.controls) {
           lab.open(item.id); w.confirm = () => true;
-          for (const [key, value] of Object.entries(prerequisites[item.id + "." + c.key] || {})) { lab.set(key, value); }
+          for (const [key, value] of Object.entries(before(item, c))) { lab.set(key, value); }
           const box = control(c.key); if (!box || box.hidden) { dead.push(item.id + "." + c.key + " masqué"); continue; }
-          const before = picture();
+          const initial = picture();
           if (c.type === "range") { const current = Number(lab.state[c.key]); const target = Math.abs(c.max - current) > Math.abs(current - c.min) ? c.max : c.min; input(box.querySelector("input"), target); }
           else if (c.type === "select") { const select = box.querySelector("select"); const other = [...select.options].map(o => o.value).find(v => v !== select.value); input(select, other, "change"); }
           else if (c.type === "toggle") box.querySelector("input").click();
           else if (c.type === "text") input(box.querySelector("input"), "x^2-1");
           else if (c.type === "matrix") input(box.querySelectorAll("input")[0], "-3");
           tested++;
-          if (picture() === before) dead.push(item.id + "." + c.key);
+          if (picture() === initial) dead.push(item.id + "." + c.key);
           if (c.type === "matrix") {
             for (let index = 1; index < 4; index++) { const previous = picture(); input(box.querySelectorAll("input")[index], String(-3 - index)); tested++; if (picture() === previous) dead.push(item.id + "." + c.key + "[" + index + "]"); }
             const presets = box.querySelector("[data-preset]");
@@ -454,9 +456,9 @@
       await openLab(); const failed = [];
       for (const item of lab.list()) {
         lab.open(item.id); const button = q("[data-play]"); if (!button) continue;
-        const key = button.dataset.play, start = lab.state[key]; button.click(); await wait(1500);
+        const key = button.dataset.play, start = lab.state[key]; button.click(); for (let n = 0; n < 15 && lab.state[key] === start; n++) await wait(100);
         if (lab.state[key] === start) failed.push(item.id + " immobile");
-        button.click(); const paused = lab.state[key]; await wait(200); if (lab.state[key] !== paused) failed.push(item.id + " pause inopérante");
+        button.click(); const paused = lab.state[key]; await wait(120); if (lab.state[key] !== paused) failed.push(item.id + " pause inopérante");
       }
       lab.open("sequence"); q("[data-play]").click(); await nav("home"); check(!lab.animating(), "animation active après avoir quitté le labo");
       check(!failed.length, failed.join(", "));
@@ -488,7 +490,7 @@
       check(times[0].ms < 60, "dessin trop lent : " + times.slice(0, 4).map(t => t.id + " " + t.ms.toFixed(1) + " ms").join(", "));
     });
 
-    await test("labo : 25 expériences sans débordement à 375 px", async () => {
+    await test("labo : 62 expériences sans débordement à 375 px", async () => {
       await boot("", 375); await openLab(); const wide = [];
       for (const item of lab.list()) {
         lab.open(item.id); lab.flush(); await wait(150);
@@ -499,11 +501,11 @@
     });
 
     await test("cours : chaque lien vers le labo ouvre la bonne expérience", async () => {
-      await forgetLevel();
-      await nav("courses"); q('#courseThemes [data-course-category="Analyse"]').click(); await wait(150); q('[data-course-level="L1"]').click(); await wait(150);
-      q('[data-topic="limits"]').click(); await wait(500); check(q("#topicVisual"), "bouton absent"); q("#topicVisual").click();
-      for (let n = 0; n < 50 && !w.MathEvoLabInstance?.current; n++) await wait(100);
-      check(view() === "visuals" && w.MathEvoLabInstance.current?.id === "limit", "expérience ouverte : " + w.MathEvoLabInstance?.current?.id);
+      for (const [id, experience] of [["limits", "limit"], ["b3-pythagore", "pythagore"], ["pre-probability", "depistage"], ["term-vectors", "espace"]]) {
+        await boot(); await openCourse(id); check(q("#topicVisual"), id + " : bouton absent"); q("#topicVisual").click();
+        for (let n = 0; n < 50 && w.MathEvoLabInstance?.current?.id !== experience; n++) await wait(100);
+        check(view() === "visuals" && w.MathEvoLabInstance.current?.id === experience, id + " : expérience ouverte " + w.MathEvoLabInstance?.current?.id);
+      }
     });
 
     await test("vidéos : l'onglet Animations a disparu et l'ancien lien mène au labo", async () => {
@@ -543,7 +545,6 @@
     });
     /* ---------- Mission produit : tuteur, diagnostic, tableau de bord ---------- */
     const send = async text => { q("#chatInput").value = text; q("#sendChat").click(); await wait(700); };
-    const openCourse = async id => { await nav("courses"); const title = w.TOPICS.find(t => t.id === id).title; const search = q("#courseSearch"); search.value = title; search.dispatchEvent(new w.Event("input")); await wait(120); q('[data-topic="' + id + '"]').click(); await wait(500); };
     // Répond à toutes les questions d'un diagnostic ; « failStep » : numéro d'étape à rater.
     async function runDiagnostic(host, failStep) {
       for (let n = 0; n < 12 && q(host + " .skill-choice:not(:disabled)"); n++) {
@@ -616,10 +617,10 @@
       q("#tutorContext [data-context-remove]").click(); aiCalls.length = 0; await send("question libre"); check(!aiCalls[0].context && q("#tutorContext").hidden, "contexte non retiré");
     });
     await test("mission : révisions de compréhension jusqu'au bilan", async () => {
-      await forgetLevel(); await nav("review"); q('[data-review-category="Algèbre"]').click(); await wait(150); q('[data-review-level="L1"]').click(); await wait(150);
+      await forgetLevel(); await nav("review"); q('#reviewNiveaux [data-niveau="L1"]').click(); await wait(200);
       q('[data-review-mode="comprehension"]').click(); await wait(300);
       for (let n = 0; n < 10 && q("#reviewCard .skill-choice:not(:disabled)"); n++) { q("#reviewCard .skill-choice[data-correct]").click(); await wait(80); q("#reviewCard [data-skill-next]").click(); await wait(150); }
-      check(q("#reviewCard").textContent.includes("8 réponse(s) juste(s) sur 8"), "bilan : " + q("#reviewCard").textContent.slice(0, 120));
+      check(q("#reviewCard").textContent.includes("8 réponses justes sur 8"), "bilan : " + q("#reviewCard").textContent.slice(0, 120));
     });
     await test("mission : tuteur, diagnostic et tableau de bord sans débordement à 375 px", async () => {
       await boot("", 375); premium(); const wide = [];
@@ -653,7 +654,7 @@
       await pick("theme", "system"); check(["light", "dark"].includes(html().dataset.theme), "thème système");
       await pick("theme", "dark"); await pick("contrast", "normal"); await pick("text", "normal"); await pick("motion", "on");
       check(w.getComputedStyle(html()).filter === "none", "filtre resté actif");
-      const head = d.head.innerHTML; check(head.indexOf("prefs.js") < head.indexOf("style.css"), "préférences appliquées après le style");
+      check(q('head script[src^="prefs.js"]').compareDocumentPosition(q('head link[href^="style.css"]')) & 4, "préférences appliquées après le style");
     });
     await test("paramètres : cinq langues traduites, retour exact au français, choix conservé", async () => {
       await boot("#settings"); const french = () => qq(".nav-link").map(b => b.textContent.trim()).join("|") + q("#view-settings h1").textContent;
@@ -703,62 +704,53 @@
       localStorage.setItem("mathevo_prefs_v1", JSON.stringify({ language: "fr" })); await boot();
       check(!wide.length, wide.join(", "));
     });
-    await test("exercices : classés par thème pour chaque niveau, domaine et difficulté", async () => {
+    await test("exercices : chaque niveau montre ses chapitres, chaque chapitre ses exercices du plus simple au plus difficile", async () => {
       await boot(); premium(); w.document.dispatchEvent(new w.CustomEvent("maths2:subscription-updated"));
-      const problems = []; let lists = 0, themed = 0;
-      const ids = new Map(w.EXERCISES.map(e => [e.id, e.topic]));
-      for (const [level, track] of [["Terminale"], ["L1"], ["Prépa", "Sup"], ["Prépa", "Spé"]]) {
-        for (const category of ["Analyse", "Algèbre"]) {
-          await nav("home"); await nav("exercises");
-          for (let n = 0; n < 6 && !q("[data-ex-level]")?.offsetParent; n++) { (qq("[data-ex-back-levels],[data-ex-back-categories],#exerciseBackThemes").find(b => b.offsetParent))?.click(); await wait(120); }
-          q('[data-ex-level="' + level + '"]')?.click(); await wait(120);
-          if (track) { q('[data-ex-track="' + track + '"]')?.click(); await wait(120); }
-          q('[data-ex-category="' + category + '"]')?.click(); await wait(120);
-          for (const diff of ["Facile", "Intermédiaire", "Avancé"]) {
-            const select = q("#exerciseDifficulty"); const card = q('[data-ex-diff="' + diff + '"]');
-            if (card?.offsetParent) card.click(); else { select.value = diff; select.dispatchEvent(new w.Event("change")); }
-            await wait(150); lists++;
-            const items = qq("#exerciseList [data-ex]"), sections = qq("#exerciseList .exercise-theme"), label = [level, track, category, diff].filter(Boolean).join(" ");
-            if (!items.length) continue;
-            themed++;
-            const names = sections.map(s => s.dataset.themeTopic);
-            if (new Set(names).size !== names.length) problems.push(label + " : thème répété");
-            if (sections.reduce((n, s) => n + s.querySelectorAll("[data-ex]").length, 0) !== items.length) problems.push(label + " : exercice hors thème");
-            for (const section of sections) for (const item of section.querySelectorAll("[data-ex]")) if (ids.get(item.dataset.ex) !== section.dataset.themeTopic) problems.push(label + " : " + item.dataset.ex + " mal classé");
-            const position = id => names.indexOf(id);
-            for (const [before, after] of [["limits", "continuity"], ["continuity", "derivative"], ["derivative", "integrals"], ["vector-spaces", "linear-maps"], ["linear-maps", "eigenvalues"]]) if (position(before) >= 0 && position(after) >= 0 && position(before) > position(after)) problems.push(label + " : ordre " + before + "/" + after);
-          }
+      const problems = [], topicOf = new Map(w.EXERCISES.map(e => [e.id, e.topic])), rank = { Facile: 0, "Intermédiaire": 1, "Avancé": 2 }; let seen = 0;
+      for (const [level] of w.MathEvoChapitres.NIVEAUX) {
+        await nav("home"); await nav("exercises"); q("#exerciseBackThemes")?.offsetParent && q("#exerciseBackThemes").click(); await wait(100);
+        q('#exerciseNiveaux [data-niveau="' + level + '"]').click(); await wait(150);
+        const wanted = w.MathEvoChapitres.range(w.TOPICS, level).flatMap(g => g[1]).map(t => t.id), shown = qq("#exerciseThemes [data-ex-topic]").map(b => b.dataset.exTopic);
+        if (wanted.length !== shown.length || wanted.some(id => !shown.includes(id))) problems.push(level + " : " + shown.length + " chapitres au lieu de " + wanted.length);
+        for (const id of [shown[0], shown[Math.floor(shown.length / 2)], shown.at(-1)]) {
+          q('#exerciseThemes [data-ex-topic="' + id + '"]').click(); await wait(200); seen++;
+          const cards = qq("#exerciseList .ex-cartes [data-ex]"), levels = cards.map(c => rank[c.querySelector(".difficulty").textContent]);
+          if (cards.length < 5 || cards.some(c => topicOf.get(c.dataset.ex) !== id)) problems.push(id + " : liste fausse (" + cards.length + ")");
+          if (levels.some((x, i) => i && x < levels[i - 1])) problems.push(id + " : ordre de difficulté");
+          if (q("#exerciseList mjx-merror")) problems.push(id + " : formule en erreur");
+          q("#exerciseBackThemes").click(); await wait(120);
         }
       }
-      check(themed >= 12, "trop peu de listes vérifiées : " + themed + " / " + lists);
-      check(!problems.length, problems.slice(0, 6).join(" ; "));
+      check(seen === 21, "chapitres ouverts : " + seen); check(!problems.length, problems.slice(0, 6).join(" ; "));
     });
     await test("exercices : liste classée sans débordement à 375 px, exercice ouvrable", async () => {
       await boot("", 375); await openExercise(); q("#exerciseBack").click(); await wait(300);
-      check(q("#exerciseList .exercise-theme-title"), "aucun titre de thème");
+      check(q("#exerciseTopicHeading h2").textContent.length > 3 && qq("#exerciseFiltres [data-ex-diff]").length > 1, "chapitre ou filtres absents");
       check(d.documentElement.scrollWidth - d.documentElement.clientWidth <= 1, "débordement");
       q("#exerciseList [data-ex]").click(); await wait(300); check(q("#selfAnswer"), "exercice non ouvert"); await boot();
     });
-    await test("exercices : thèmes repliés au départ, dépliés au clic, ouverts par la recherche", async () => {
-      await boot(); await openExercise(); q("#exerciseBack").click(); await wait(200); await boot();
-      await nav("exercises");
-      for (let n = 0; n < 6 && !q('[data-ex-level="L1"]')?.offsetParent; n++) { qq("[data-ex-back-levels],[data-ex-back-categories],#exerciseBackThemes").find(b => b.offsetParent)?.click(); await wait(150); }
-      q('[data-ex-level="L1"]').click(); await wait(150); q('[data-ex-category="Analyse"]').click(); await wait(150); q('[data-ex-diff="Facile"]').click(); await wait(300);
-      const themes = () => qq("#exerciseList details.exercise-theme"), shown = () => qq("#exerciseList .exercise-item").filter(item => item.checkVisibility()).length;
-      check(themes().length > 1 && themes().every(t => !t.open), "thèmes déjà ouverts");
-      check(qq("#exerciseList details:not([open])").length === themes().length, "état initial");
-      themes()[0].querySelector("summary").click(); await wait(200); check(themes()[0].open && !themes()[1].open, "clic sans effet");
-      const count = themes()[0].querySelectorAll("[data-ex]").length; check(shown() === count, "exercices visibles : " + shown() + "/" + count);
-      themes()[0].querySelector("[data-ex]").click(); await wait(300); check(q("#selfAnswer") && themes()[0].open, "thème refermé après ouverture d'un exercice");
-      themes()[0].querySelector("summary").click(); await wait(200); check(!themes()[0].open, "impossible de replier");
-      const search = q("#exerciseSearch"); search.value = "continuité"; search.dispatchEvent(new w.Event("input")); await wait(300);
-      check(themes().length && themes().every(t => t.open), "résultats de recherche cachés"); search.value = ""; search.dispatchEvent(new w.Event("input")); await wait(300);
-      check(themes().every(t => !t.open), "recherche mémorisée à tort");
+    await test("exercices : la recherche trouve un énoncé, un domaine filtre la grille, la flèche revient au chapitre", async () => {
+      await boot(); await setLevel("Terminale"); await nav("exercises"); const search = q("#exerciseSearch"), type = async text => { search.value = text; search.dispatchEvent(new w.Event("input")); await wait(350); };
+      const all = qq("#exerciseThemes [data-ex-topic]").length; q('#exerciseThemes [data-dom-choix="Probabilités"]').click(); await wait(200);
+      check(qq("#exerciseThemes [data-ex-topic]").length < all, "filtre par domaine sans effet"); q('#exerciseThemes [data-dom-choix=""]').click(); await wait(200);
+      await type("DERIVEE"); check(qq("#exerciseThemes [data-ex]").length > 3, "recherche sans accent : aucun résultat"); await type("zzzz"); check(!q("#exerciseThemes [data-ex]") && q("#exerciseThemes .bib-vide"), "message absent"); await type("");
+      check(qq("#exerciseThemes [data-ex-topic]").length === all, "recherche mémorisée à tort");
+      q('#exerciseThemes [data-ex-topic="term-sequences"]').click(); await wait(250); q("#exerciseList .ex-cartes [data-ex]").click(); await wait(400); check(q("#selfAnswer"), "exercice non ouvert");
+      const number = () => q("#exerciseDetail").textContent.match(/Exercice (\d+)/)?.[1], first = Number(number()); q('#exerciseDetail [data-nav="next"]').click(); await wait(400); check(q("#selfAnswer") && Number(number()) === first + 1, "exercice suivant : " + first + " puis " + number()); q("#exerciseBack").click(); await wait(300); check(qq("#exerciseList .exercise-item").length > 3 && !q("#selfAnswer"), "retour au chapitre");
     });
     await test("révisions : une carte mémoire se retourne et s'évalue", async () => {
-      await forgetLevel(); await nav("review"); q('[data-review-category="Analyse"]').click(); await wait(150); q('[data-review-level="L1"]').click(); await wait(150);
-      q('[data-review-mode="memorisation"]').click(); await wait(300); const before = state().reviewCount || 0;
-      q("#flipCard").click(); q('#reviewCard [data-quality="3"]').click(); await wait(300); check(state().reviewCount === before + 1, "révision non comptée");
+      await forgetLevel(); await nav("review"); check(!q("[data-review-mode]"), "révision proposée sans niveau"); q('#reviewNiveaux [data-niveau="L1"]').click(); await wait(200);
+      const select = q("#reviewPortee"), whole = Number(q('[data-review-mode="memorisation"] i').textContent.match(/\d+/)[0]); select.value = "t:limits"; select.dispatchEvent(new w.Event("change")); await wait(200);
+      check(Number(q('[data-review-mode="memorisation"] i').textContent.match(/\d+/)[0]) < whole, "le chapitre choisi ne change rien");
+      q('[data-review-mode="memorisation"]').click(); await wait(300); const before = state().reviewCount || 0, total = Number(q(".review-counter").textContent.match(/\/ (\d+)/)[1]);
+      check(q(".review-counter").textContent.includes("Limites"), "autre chapitre : " + q(".review-counter").textContent);
+      for (let n = 0; n < total; n++) { q("#flipCard").click(); q('#reviewCard [data-quality="' + (n ? 3 : 1) + '"]').click(); await wait(60); }
+      await wait(200); check(state().reviewCount === before + total, "révision non comptée"); check(q(".rv-score").textContent.replace(/\s+/g, " ").trim() === (total - 1) + " sur " + total, "bilan : " + q(".rv-score")?.textContent);
+      q("[data-refaire]").click(); await wait(200); check(q(".review-counter").textContent.includes("1 / 1"), "les cartes manquées ne reviennent pas"); q("#reviewBackModes").click(); await wait(200);
+      check(q("#reviewStart").checkVisibility() && !q("#reviewSession").checkVisibility(), "retour impossible");
+      // Une carte arrivée à échéance est proposée dès l'ouverture.
+      frame.src = "about:blank"; await wait(200); const saved = state(); Object.values(saved.cardReviews).forEach(c => { c.due = 1; }); localStorage.setItem("maths4_studio_v1", JSON.stringify(saved)); await boot(); await nav("review");
+      check(q('[data-rv="cartes"]') && q(".rv-jour").textContent.includes(total + " cartes à revoir"), "cartes à revoir absentes : " + q(".rv-jour").textContent.slice(0, 80)); q('[data-rv="cartes"]').click(); await wait(300); check(q("#flipCard"), "séance non lancée");
     });
 
     await test("sauvegarde illisible : copie conservée et application utilisable", async () => {
@@ -769,7 +761,6 @@
     });
 
     /* ---------- Accueil, entraînement infini et sujets (22 déc. 2026) ---------- */
-    const setLevel = async level => { q("#navLevel").value = level; q("#navLevel").dispatchEvent(new w.Event("change")); await wait(400); };
     const expected = item => item.type === "liste" ? item.rep.join(" ; ") : item.type === "complexe" ? item.rep[0] + "+" + item.rep[1] + "i" : String(item.rep);
     const today = () => Object.values(state().training?.days || {}).reduce((a, b) => a + b, 0);
     await test("accueil : une question du niveau de l'élève, corrigée sur place", async () => {
@@ -820,9 +811,9 @@
     await test("repères : la barre du téléphone dit où l'on est et sa flèche remonte d'un cran", async () => {
       await boot("", 375); await setLevel("Terminale"); const place = async () => { await wait(250); return [q("#lieuTitre").textContent, q("#lieuDetail").textContent, !q("#lieuRetour").hidden].join("|"); };
       check(await place() === "Accueil|Terminale|false", "accueil : " + await place());
-      await nav("exercises"); q("[data-ex-category='Analyse']").click(); q("[data-ex-diff='Facile']").click(); check(await place() === "Exercices|Terminale · Analyse · Facile|true", "exercices : " + await place());
-      q("#lieuRetour").click(); await wait(250); q("#lieuRetour").click(); check(await place() === "Exercices|Terminale|false", "retour : " + await place());
-      await nav("courses"); q("[data-course-category='Analyse']").click(); await wait(250); q("#lieuRetour").click(); await wait(250); check(!q("#courseThemes").hidden, "la flèche des cours ne revient pas aux domaines");
+      await nav("exercises"); q("[data-ex-topic='term-sequences']").click(); check(await place() === "Exercices|Terminale · Suites numériques|true", "exercices : " + await place());
+      q("#lieuRetour").click(); check(await place() === "Exercices|Terminale|false", "retour : " + await place());
+      await nav("courses"); q("[data-topic='term-sequences']").click(); check(await place() === "Cours|Suites numériques|true", "cours : " + await place()); q("#lieuRetour").click(); check(await place() === "Cours|Terminale|false" && q("#courseThemes").checkVisibility(), "la flèche des cours ne revient pas aux chapitres");
       await nav("exams"); await wait(200); check(q('.dv-tab.active')?.dataset.dvView === "menu", "aucun onglet allumé sur Examens");
     });
     await test("entraînement : recherche, domaines et schéma du cours", async () => {
@@ -849,9 +840,9 @@
     });
     await test("corrections : les figures sont à leur place et composées", async () => {
       await boot(); w.MathEvoApp.setLevel("Première"); w.MathEvoApp.openExercise ? w.MathEvoApp.openExercise("c-pre-quadratic-8") : (w.location.hash = "exercise/c-pre-quadratic-8");
-      (await until("#solutionBtn")).click(); const figure = await until("#solutionBox .schema-correction"); await until("#solutionBox .sl mjx-container");
+      (await until("#solutionBtn")).click(); await wait(200); q("#solutionBox [data-tout]")?.click(); const figure = await until("#solutionBox .schema-correction"); await until("#solutionBox .sl mjx-container");
       check(figure.querySelectorAll(".schema-dessin").length === 2, "tableau et parabole attendus");
-      check(figure.nextElementSibling?.classList.contains("solution-narrative"), "la conclusion doit suivre la figure");
+      const step = figure.closest(".sol-pas"); check(step && step.textContent.replace(figure.textContent, "").trim().length > 10 && q("#solutionBox .sol-fin").checkVisibility(), "la figure doit être dans une étape, et la vérification à la fin");
     });
     await test("tuteur : le plein écran s'ouvre, se ferme et suit l'onglet", async () => {
       await boot("#tutor", 390); q("#view-tutor").classList.remove("tutor-locked"); await wait(100);
@@ -872,7 +863,7 @@
       await boot();
     });
     await test("onglets : les blocs arrivent en cascade, sauf si les animations sont coupées", async () => {
-      for (const [name, selector] of [["home", ".porte"], ["training", ".tr-mode"], ["courses", ".course-theme-card"], ["visuals", ".lab-chapter"]]) { await nav(name); const element = await until("#view-" + name + " " + selector); check(w.getComputedStyle(element).animationName === "ds-rise", name + " : " + w.getComputedStyle(element).animationName); }
+      for (const [name, selector] of [["home", ".porte"], ["training", ".tr-mode"], ["courses", ".bib-groupe"], ["review", ".rv-mode"], ["progress", ".pg-carte"], ["controles", ".cb-format"], ["visuals", ".lab-chapter"]]) { await nav(name); const element = await until("#view-" + name + " " + selector); check(w.getComputedStyle(element).animationName === "ds-rise", name + " : " + w.getComputedStyle(element).animationName); }
       w.MathEvoPrefs.set({ motion: "off" }); await nav("home"); check(w.getComputedStyle(q("#view-home .porte")).animationName === "none", "animation malgré le réglage"); w.MathEvoPrefs.set({ motion: "on" });
     });
     await test("sujet blanc : corrigé, notation et note sur 20 enregistrée", async () => {
@@ -888,11 +879,123 @@
       check(!/cors|worker|fetch/i.test(q("#examNotice").textContent), "jargon affiché");
     });
 
+    // Remplit la copie affichée ; « faux(i) » dit quelles questions rater.
+    const fillPaper = async wrong => {
+      const paper = JSON.parse(localStorage.getItem("mathevo_copie_v1")), E = w.MathEvoEntrainement;
+      qq(".cq").forEach((box, i) => { const x = paper.items[i], item = E.question(x.id, x.seed, x.d);
+        if (item.type === "choix") { const k = item.choix.findIndex(c => !!c.ok === !wrong(i)); box.querySelectorAll("[data-choix]")[k].click(); }
+        else { const field = box.querySelector("input"); field.value = wrong(i) ? "123456" : expected(item); field.dispatchEvent(new w.Event("input", { bubbles: true })); } });
+      await wait(200); return paper;
+    };
+    await test("contrôle blanc : copie rendue, note exacte, erreurs au carnet, jumeau", async () => {
+      await boot(); await setLevel("Terminale"); await nav("controles"); q('[data-chap="term-logarithm"]').click(); q('[data-format="' + w.MathEvoControles.FORMATS[0].id + '"]').click(); q("[data-distribuer]").click(); await until(".cq");
+      check(q("#cbTemps").textContent.includes(":"), "chronomètre absent"); const paper = await fillPaper(i => i === 0);
+      const total = paper.items.reduce((sum, x) => sum + x.pts, 0); check(total === 20, "barème : " + total);
+      // La copie survit à un rechargement.
+      await boot(); await nav("controles"); check(q("[data-reprendre]"), "copie perdue au rechargement"); q("[data-reprendre]").click(); await wait(400); check(qq(".cq").length === paper.items.length, "copie incomplète");
+      q("[data-rendre]").click(); await wait(1800); const mark = state().training.controles.at(-1);
+      check(mark.n === 20 - paper.items[0].pts, "note : " + mark.n + " au lieu de " + (20 - paper.items[0].pts)); check(qq(".cq.corrige.ok").length === paper.items.length - 1 && q(".cq.corrige.non"), "corrigé faux");
+      check(Object.keys(state().training.carnet || {}).length === 1, "erreur absente du carnet"); check(!q(".copie mjx-merror"), "formule en erreur");
+      q("[data-jumeau]").click(); await wait(700); const twin = JSON.parse(localStorage.getItem("mathevo_copie_v1")); check(twin.items.every((x, i) => x.id === paper.items[i].id && x.seed !== paper.items[i].seed), "le jumeau n'a pas les mêmes compétences avec d'autres nombres");
+      q("[data-quitter]").click(); await wait(300);
+    });
+    /* Premium : trois états (acces.js). La progression d'avant est remise en place ensuite. */
+    const aCote = async fn => {
+      const saved = localStorage.getItem("maths4_studio_v1");
+      try { await boot(); await setLevel("Terminale"); await fn(); }
+      finally { frame.src = "about:blank"; await wait(200); localStorage.removeItem("mathevo_copie_v1"); if (saved === null) localStorage.removeItem("maths4_studio_v1"); else localStorage.setItem("maths4_studio_v1", saved); await boot(); }
+    };
+    const vente = () => { w.MATHS2_CONFIG.salesEnabled = true; d.dispatchEvent(new w.CustomEvent("maths2:subscription-updated")); };
+    const visible = s => !!q(s)?.checkVisibility(), fenetre = () => q(".ac-fenetre");
+    await test("premium : vente fermée, tout reste ouvert à tous et c'est écrit", async () => aCote(async () => {
+      let printed = 0; w.print = () => { printed++; };
+      await nav("controles"); check(q(".ac-phrase").textContent.includes("offerte à tous"), "offre non dite"); check(!q(".cb-format.ferme") && !visible(".ac-cadenas"), "quelque chose est verrouillé");
+      q("[data-imprimer]").click(); await wait(900); check(printed === 1 && !fenetre(), "impression refusée"); w.dispatchEvent(new w.Event("afterprint"));
+      for (let n = 0; n < 2; n++) { q('[data-format="controle"]').click(); q("[data-distribuer]").click(); await until(".cq"); q("[data-rendre]").click(); await wait(700); check(q(".corrigee"), "contrôle " + (n + 1) + " refusé"); q("[data-nouveau]").click(); await wait(200); }
+      await nav("exams"); check(q('[data-blanc="bac-2"] .ac-marque').textContent.includes("offert") && !q('[data-blanc="bac-1"] .ac-marque'), "étiquettes : " + q("#blancs").textContent);
+      q('[data-blanc="bac-2"]').click(); await wait(300); check(q("[data-correct]") && !fenetre(), "sujet offert refusé"); q("[data-leave]").click();
+      await nav("premium"); await until(".pv-compare"); check(q(".pv-legende") && qq(".pv-compare table .pv-etoile").length === 3, "tableau : " + qq(".pv-compare table .pv-etoile").length + " étoiles");
+    }));
+    await test("premium : vente ouverte, la version gratuite a un contrôle par semaine et une autre voie à chaque refus", async () => aCote(async () => {
+      let printed = 0; w.print = () => { printed++; }; vente();
+      await nav("controles"); check(q(".ac-phrase").textContent.includes("par semaine") && !q(".cb-format.ferme"), "limite non annoncée"); check(visible(".ac-cadenas"), "cadenas absent du bouton d'impression");
+      q("[data-imprimer]").click(); await wait(300); check(fenetre()?.textContent.includes("impression") && !printed, "impression permise"); q(".at-fermer").click();
+      q('[data-format="controle"]').click(); q("[data-distribuer]").click(); await until(".cq"); check(qq(".cq").length === 10, "premier contrôle refusé"); q("[data-rendre]").click(); await wait(700);
+      q("[data-jumeau]").click(); await wait(300); check(fenetre()?.textContent.includes("lundi"), "deuxième contrôle permis"); check(q(".corrigee"), "la correction a disparu"); q(".at-fermer").click();
+      q("[data-nouveau]").click(); await wait(200); check(qq(".cb-format.ferme").length === 2 && q('[data-format="eclair"]').getAttribute("aria-checked") === "true", "formats : " + q(".cb-formats").textContent);
+      q('[data-format="devoir"]').click(); await wait(200); check(fenetre(), "devoir permis"); q(".ac-fenetre [data-autre]").click(); await until(".cq"); check(!fenetre() && qq(".cq").length === 5, "pas d'interro éclair à la place"); q("[data-rendre]").click(); await wait(700);
+      q("[data-jumeau]").click(); await wait(400); check(!fenetre() && qq(".cq").length === 5 && !q(".corrigee"), "les interros éclair doivent rester sans limite"); q("[data-quitter]").click();
+      await nav("exams"); q('[data-blanc="bac-2"]').click(); await wait(300); check(fenetre() && !q("[data-correct]"), "sujet Premium ouvert"); q(".at-fermer").click(); q('[data-blanc="bac-1"]').click(); await wait(300); check(q("[data-correct]"), "sujet gratuit refusé"); q("[data-leave]").click();
+      w.MathEvoApp.openCourseTheme("term-logarithm", "test"); await until('[data-lance="controle"]'); check(q('[data-lance="controle"]').classList.contains("ferme"), "chapitre : contrôle non verrouillé"); q('[data-lance="controle"]').click(); await wait(200); check(fenetre(), "chapitre : contrôle permis");
+      q(".ac-fenetre [data-voir]").click(); await wait(500); check(!fenetre() && (view() === "premium" || visible(".account-dialog")), "« Voir Premium » ne mène nulle part : " + view());
+    }));
+    await test("premium : un abonné n'a ni limite ni étiquette, même confirmé après l'ouverture", async () => aCote(async () => {
+      let printed = 0; w.print = () => { printed++; }; vente(); await nav("controles"); check(q(".ac-phrase"), "limite absente avant la confirmation");
+      premium(); d.dispatchEvent(new w.CustomEvent("maths2:subscription-updated")); await wait(300);
+      check(!q(".ac-phrase") && !visible(".ac-cadenas") && w.document.documentElement.dataset.acces === "ouvert", "la page n'a pas suivi l'abonnement");
+      for (let n = 0; n < 2; n++) { q('[data-format="devoir"]').click(); q("[data-distribuer]").click(); await until(".cq"); check(qq(".cq").length === 16, "devoir refusé"); q("[data-rendre]").click(); await wait(900); q("[data-nouveau]").click(); await wait(200); }
+      check(!q(".cb-format.ferme"), "abonné limité"); q("[data-imprimer]").click(); await wait(900); check(printed === 1 && !fenetre(), "impression refusée à un abonné"); w.dispatchEvent(new w.Event("afterprint"));
+      await nav("exams"); check(!q("#blancs .ac-marque"), "étiquette inutile"); q('[data-blanc="bac-2"]').click(); await wait(300); check(q("[data-correct]"), "sujet refusé à un abonné"); q("[data-leave]").click();
+    }));
+    await test("carnet : une erreur revient, se refait et disparaît de la liste du jour", async () => {
+      await boot(); frame.src = "about:blank"; await wait(200); const saved = state(); Object.values(saved.training.carnet).forEach(e => { e.j = 1; }); localStorage.setItem("maths4_studio_v1", JSON.stringify(saved)); await boot();
+      check(q("[data-home-carnet]"), "l'accueil ne rappelle pas l'erreur"); q("[data-home-carnet]").click(); await wait(400); check(view() === "training" && qq(".ce-erreur").length === 1, "carnet non ouvert");
+      q(".ce [data-tout]").click(); const field = await until("#trQuestion"); check(field, "séance non lancée");
+      const session = () => q("#trQuestion"); q("#trQuestion [data-giveup]").click(); await wait(300); check(session().querySelector(".est-faux"), "correction absente"); q("[data-quit]")?.click(); await wait(300);
+    });
+    await test("fiches : liste, recherche, test de mémoire", async () => {
+      await boot(); await setLevel("Terminale"); await nav("fiches"); check(qq("#fiGrille [data-fiche]").length === 16 || qq("#view-fiches .prog-chapitre").length === 16, "fiches de Terminale : " + qq("#view-fiches .prog-chapitre").length);
+      const search = q("#fiCherche"); search.value = "dérivée du logarithme"; search.dispatchEvent(new w.Event("input")); await wait(500); check(q("#fiGrille mjx-container"), "recherche de formule sans résultat"); search.value = ""; search.dispatchEvent(new w.Event("input")); await wait(200);
+      w.MathEvoFiches.ouvre("term-logarithm"); await until("#view-fiches .fi-corps mjx-container"); const lines = qq("#view-fiches .fi-ligne").length; check(lines >= 6 && !q("#view-fiches mjx-merror"), "fiche : " + lines + " lignes");
+      q("[data-tester]").click(); await wait(200); check(qq(".fi-cache").length === lines, "formules non cachées");
+      for (let n = 0; n < lines; n++) { q(".fi-ligne:not(.vue) .fi-cache").click(); await wait(30); q('.fi-ligne.vue:not(.sue):not(.ratee) .fi-juge [data-su="' + (n ? 1 : 0) + '"]').click(); await wait(30); }
+      await wait(200); check(q(".fi-bilan") && !q(".fi-bilan").hidden && q(".fi-bilan").textContent.includes(String(lines - 1)), "bilan du test : " + q(".fi-bilan")?.textContent);
+    });
+    await test("démonstrations : étape au mauvais endroit refusée, bonne copie acceptée et retenue", async () => {
+      await boot(); await nav("preuves"); check(qq("#view-preuves .pv-carte").length >= 5, "liste vide"); w.MathEvoPreuves.ouvre("term-sequences/bernoulli"); await until("#pvPile .pv-bande"); const put = key => q('#pvPile .pv-bande[data-cle="' + key + '"]').click();
+      check(!q("#view-preuves mjx-merror"), "formule en erreur"); put("1"); await wait(60); q("[data-verifier]").click(); await wait(400); check(q("#pvVerdict").classList.contains("aie"), "un mauvais départ est accepté");
+      qq("#pvCopie .pv-bande").forEach(b => b.click()); await wait(100); const steps = qq("#pvPile .pv-bande").map(b => b.dataset.cle).filter(k => /^\d+$/.test(k)).sort((a, b) => a - b); for (const k of steps) { put(k); await wait(30); }
+      q("[data-verifier]").click(); await wait(500); check(q("#pvFin").textContent.length > 40 && Object.keys(state().training.preuves || {}).length === 1, "démonstration juste non reconnue : " + q("#pvVerdict").textContent);
+    });
+    await test("recherche : raccourci clavier, chapitre, formule et page", async () => {
+      await boot(); await setLevel("Terminale"); d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true })); const field = await until(".rc-barre input"); check(field, "Ctrl+K sans effet");
+      const type = async text => { field.value = text; field.dispatchEvent(new w.Event("input")); await wait(500); }; await type("logarithme"); check(q(".rc-liste, .rc-resultats, [role=listbox]").textContent.includes("Logarithme népérien"), "chapitre introuvable");
+      await type("contrôle"); field.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); await wait(500); check(view() === "controles", "Entrée n'ouvre pas le premier résultat : " + view()); check(!q(".rc-barre input")?.checkVisibility(), "fenêtre restée ouverte");
+    });
+    await test("prochain contrôle : date et chapitres donnent un plan sur l'accueil", async () => {
+      await boot(); await setLevel("Terminale"); await nav("home"); q('.ag-carte[data-agenda="ouvre"]').click(); const date = await until("#agDate"); const day = new Date(Date.now() + 6 * 86400000); date.value = day.getFullYear() + "-" + String(day.getMonth() + 1).padStart(2, "0") + "-" + String(day.getDate()).padStart(2, "0"); date.dispatchEvent(new w.Event("change", { bubbles: true })); date.dispatchEvent(new w.Event("input", { bubbles: true }));
+      qq(".ag-fenetre [data-chap]").slice(0, 2).forEach(b => b.click()); q(".ag-fenetre [data-ok]").click(); await wait(500);
+      check(q(".ag-plan") && q(".ag-plan").textContent.includes("étapes sur 8"), "plan absent : " + q(".ag-plan")?.textContent.slice(0, 90)); check(q(".ag-jours").textContent.includes("6"), "compte à rebours : " + q(".ag-jours").textContent);
+      check(state().adaptive.goals.topics.length === 2, "objectifs non enregistrés"); q(".ag-plan [data-agenda-etape]").click(); await wait(600); check(view() !== "home", "l'étape du jour n'ouvre rien");
+    });
+    await test("progression : note de classe ajoutée, courbe et tableau des chapitres", async () => {
+      await boot(); await setLevel("Terminale"); await nav("progress"); check(qq("#progressRoot .pg-case, #progressRoot table button").length >= 64, "tableau des chapitres incomplet"); q("[data-pg='note']").click(); const field = await until("#pgNote"); field.value = "13.5"; q(".at-fenetre [data-ok]").click(); await wait(500);
+      check(state().training.vraies.at(-1).n === 13.5, "note non enregistrée"); check(q("#pgNotes").textContent.includes("13,5"), "note non affichée");
+      q("[data-pg='note']").click(); (await until("#pgNote")).value = "16"; q("#pgDate").value = "2026-10-02"; q(".at-fenetre [data-ok]").click(); await wait(500); check(q("#pgNotes .pg-graphe svg path.trace"), "courbe absente avec deux notes");
+      for (let n = 0; n < 2; n++) { const table = q("#pgNotes details"); table.open = true; q("[data-pg='retire']").click(); await wait(300); } check(!(state().training.vraies || []).length, "note non retirée");
+    });
+    await test("défi : le lien reçu redonne les mêmes questions et désigne le vainqueur", async () => {
+      await boot(); const items = ["ln-equation", "seuil", "ln-simplifier"].map((id, i) => ({ id, d: 1, seed: 1000 + i })), code = w.MathEvoDefis.code({ items, niveau: "Terminale", juste: 1, secondes: 90, nom: "Léa" });
+      frame.src = "about:blank"; await wait(150); await new Promise(resolve => { frame.onload = resolve; frame.src = "../app.html?defi=" + code; }); w = frame.contentWindow; d = frame.contentDocument; await wait(1600); const go = [...d.querySelectorAll(".btn.primary")].find(b => b.textContent.includes("Relever le défi")); check(go && d.body.textContent.includes("Léa te défie"), "défi non affiché"); go.click();
+      for (let n = 0; n < 3; n++) { await until("#trQuestion input, #trQuestion [data-choice]"); await wait(150); const item = w.MathEvoEntrainement.question(items[n].id, items[n].seed, 1); check(q("#trQuestion .tq-enonce"), "question absente"); if (item.type === "choix") q('#trQuestion [data-choice="' + item.choix.findIndex(c => c.ok) + '"]').click(); else { q("#trQuestion input").value = expected(item); q("#trQuestion form").requestSubmit(); } await wait(300); check(q("#trQuestion .est-juste"), "la question " + (n + 1) + " n'est pas celle du défi"); q("#trQuestion [data-next]").click(); await wait(400); }
+      check(q("#trainingRoot").textContent.includes("Léa"), "résultat du défi absent"); await boot();
+    });
+    await test("parcours : pages lues, étapes et chapitre qui avance", async () => {
+      await boot(); await setLevel("Terminale"); await openCourse("term-logarithm"); const pages = qq("#courseDetail .course-page").length; check(pages > 3, "cours en une seule page"); for (let n = 0; n < pages; n++) { q(".course-page-next").click(); await wait(60); }
+      await wait(700); check(state().training.lus?.["term-logarithm"]?.v.length === pages, "pages lues : " + JSON.stringify(state().training?.lus) + " / " + pages); await wait(300); check(q('#courseDetail [data-theme-tab="skills"]').classList.contains("active"), "la dernière page ne mène pas à l'entraînement");
+      q('#courseDetail [data-theme-tab="practice"]').click(); await wait(400); check(q("#courseDetail [data-type-solution], #courseDetail [data-tous-exercices]"), "étape Approfondir vide"); q('#courseDetail [data-theme-tab="test"]').click(); await wait(400); check(q("#courseDetail [data-distribuer], #courseDetail .btn.primary"), "étape Se tester vide");
+    });
+    await test("téléphone : les longues égalités passent à la ligne au lieu de défiler", async () => {
+      await boot("", 360); await nav("exams"); w.MathEvoApp.setLevel("Terminale"); await nav("exams"); (await until('[data-blanc="bac-2"]')).click(); (await until("[data-correct]")).click(); await wait(2500);
+      const wide = qq("#blancs mjx-container").filter(m => m.clientWidth > 40 && (m.querySelector("svg")?.getBoundingClientRect().width || 0) > m.clientWidth + 1); check(wide.length <= 2, wide.length + " formules débordent"); await boot();
+    });
+
     for (const width of [375, 768]) {
       await test("affichage " + width + " px : aucune vue ne déborde", async () => {
         await boot("", width); const wide = [];
         const measure = name => { const extra = d.documentElement.scrollWidth - d.documentElement.clientWidth; if (extra > 1) wide.push(name + " +" + extra); };
-        for (const name of ["home", "courses", "training", "exercises", "tutor", "visuals", "review", "progress", "visio", "coach", "premium"]) { await nav(name); await wait(250); measure(name); }
+        for (const name of ["home", "courses", "fiches", "preuves", "training", "exercises", "controles", "tutor", "visuals", "review", "progress", "visio", "coach", "premium"]) { await nav(name); await wait(250); measure(name); }
+        w.MathEvoFiches.ouvre("term-vectors"); await wait(700); measure("fiche"); w.MathEvoPreuves.ouvre(w.MathEvoPreuves.duTheme("term-logarithm")[0].id); await wait(700); measure("démonstration");
         for (const name of ["exams", "colles"]) { w.location.hash = name; await wait(500); check(view() === name, name); measure(name); }
         await openExercise(); q("#solutionBtn").click(); await wait(600); measure("correction");
         check(!wide.length, wide.join(", "));

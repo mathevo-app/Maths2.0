@@ -30,6 +30,7 @@ body.intro-open{overflow:hidden}
 #intro h2 em{font-style:normal;background:linear-gradient(100deg,#a996ff,#5fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #intro .in-lead{margin:14px 0 0;max-width:520px;font-size:clamp(16px,2.6vw,19px);line-height:1.55;color:#b6c0e0}
 #intro .in-lead strong{color:#fff;font-weight:600}
+#intro :is(.in-lead,.in-card small,.in-card b){text-wrap:balance}
 #intro .in-kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8fa2d8}
 
 #intro .in-orb{position:relative;width:104px;height:104px;margin-bottom:22px;border-radius:50%;display:grid;place-items:center;font-size:46px;background:linear-gradient(145deg,rgba(143,123,255,.35),rgba(79,227,193,.18));border:1px solid rgba(255,255,255,.18);box-shadow:0 0 60px rgba(125,108,255,.45),inset 0 0 30px rgba(255,255,255,.08)}

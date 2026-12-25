@@ -7,6 +7,7 @@
   const SCORE_OPTIONS = [["1", "Réussi seul"], ["0.5", "Partiel ou avec aide"], ["0", "Non réussi"]];
   const chip = (ctx, level) => '<span class="ad-chip ad-' + level + '">' + ctx.esc(A.MASTERY_LABELS[level]) + '</span>';
   const percent = value => Math.round(value * 100) + " %";
+  const nb = (n, un, des) => n + " " + (n > 1 ? des : un);
   const shortDate = t => new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
   const duration = seconds => seconds < 90 ? seconds + " s" : Math.round(seconds / 60) + " min";
   // Détail du calcul affiché à l'étudiant : chaque priorité vient de raisons lisibles.
@@ -57,7 +58,7 @@
       if (!chapters.has(key)) chapters.set(key, []);
       chapters.get(key).push(x);
     });
-    return '<article class="panel ad-card"><div class="eyebrow">OÙ J’EN SUIS</div><h3>' + evaluated + ' notion(s) évaluée(s) sur ' + scoped.length + '</h3>' + bar +
+    return '<article class="panel ad-card"><div class="eyebrow">OÙ J’EN SUIS</div><h3>' + nb(evaluated, "notion évaluée", "notions évaluées") + ' sur ' + scoped.length + '</h3>' + bar +
       '<ul class="ad-legend">' + LEVEL_ORDER.map(l => '<li><i class="ad-' + l + '"></i>' + ctx.esc(A.MASTERY_LABELS[l]) + ' <b>' + counts[l] + '</b></li>').join("") + '</ul>' +
       '<details class="ad-details"><summary>Maîtrise par chapitre</summary>' + [...chapters].map(([name, items]) =>
         '<div class="ad-chapter"><b>' + ctx.esc(name) + '</b>' + items.map(x => '<button type="button" class="ad-row" data-ad-course="' + ctx.esc(x.topic.id) + '"><span>' + ctx.esc(x.topic.title) + '</span>' + chip(ctx, x.mastery.level) + '</button>').join("") + '</div>').join("") +
@@ -73,7 +74,7 @@
       body += fragile.map(x => {
         const missing = (x.topic.prerequisites || []).map(id => byId[id]).filter(p => p && !["proficient", "secure"].includes(p.mastery.level));
         return '<div class="ad-gap"><button type="button" class="ad-row" data-ad-course="' + ctx.esc(x.topic.id) + '"><span>' + ctx.esc(x.topic.title) + '</span>' + chip(ctx, "emerging") + '</button><small>' +
-          (x.blocks ? '<b>Compétence bloquante :</b> ' + x.blocks + ' notion(s) en dépendent. ' : '') + ctx.esc(A.describeEvidence(x.mastery)) + (missing.length ? ' Prérequis à vérifier : ' + ctx.esc(missing.map(p => p.topic.title).join(", ")) + '.' : '') + '</small></div>';
+          (x.blocks ? '<b>Compétence bloquante :</b> ' + (x.blocks > 1 ? x.blocks + ' notions en dépendent. ' : 'une notion en dépend. ') : '') + ctx.esc(A.describeEvidence(x.mastery)) + (missing.length ? ' Prérequis à vérifier : ' + ctx.esc(missing.map(p => p.topic.title).join(", ")) + '.' : '') + '</small></div>';
       }).join("");
     }
     if (errors.length) {
@@ -98,14 +99,14 @@
       ? '<b>' + percent(kept.rate) + '</b> de réussite autonome après au moins 3 jours (' + kept.autonomous + ' sur ' + kept.attempts + ').'
       : 'Rétention : pas encore assez de tentatives espacées d’au moins 3 jours (' + kept.attempts + ' sur 3 nécessaires).';
     return '<article class="panel ad-card"><div class="eyebrow">MA PROGRESSION DURABLE</div><h3>Est-ce que je retiens ?</h3><p class="ad-retention">' + retentionText + '</p>' + chart +
-      '<p class="subtle">' + dueCount + ' révision(s) à faire aujourd’hui.</p></article>';
+      '<p class="subtle">' + nb(dueCount, "révision", "révisions") + ' à faire aujourd’hui.</p></article>';
   }
 
   function reviewsCard(ctx) {
     const plan = A.reviewPlan(ctx.getReviews(), ctx.topics, Date.now(), 7);
     const list = (items, label) => items.length ? '<h4>' + label + '</h4>' + items.slice(0, 5).map(x =>
       '<button type="button" class="ad-row" data-ad-course="' + ctx.esc(x.topic.id) + '"><span>' + ctx.esc(x.topic.title) + '</span><small>' + ctx.esc(shortDate(x.review.due)) + '</small></button>').join("") +
-      (items.length > 5 ? '<p class="subtle">et ' + (items.length - 5) + ' autre(s).</p>' : '') : '';
+      (items.length > 5 ? '<p class="subtle">et ' + nb(items.length - 5, "autre", "autres") + '.</p>' : '') : '';
     return '<article class="panel ad-card" data-ad-card="reviews"><div class="eyebrow">MES RÉVISIONS</div><h3>' + plan.due.length + ' à faire, ' + plan.upcoming.length + ' dans les 7 jours</h3>' +
       (list(plan.due, "À faire maintenant") + list(plan.upcoming, "À venir") || '<p class="subtle">Les révisions se programment après tes premières évaluations.</p>') + '</article>';
   }
@@ -113,7 +114,7 @@
   function goalsCard(ctx, adaptive) {
     const goals = adaptive.goals || { topics: [], date: "" };
     const rows = A.goalProgress(adaptive, ctx.topics).map(g => '<div class="ad-goal"><div class="ad-goal-head"><button type="button" class="ad-row" data-ad-course="' + ctx.esc(g.topic.id) + '"><span>' + ctx.esc(g.topic.title) + '</span>' + chip(ctx, g.mastery.level) + '</button>' +
-      '<button type="button" class="text-btn" data-ad-goal-remove="' + ctx.esc(g.topic.id) + '" aria-label="' + ctx.esc("Retirer l'objectif " + g.topic.title) + '">Retirer</button></div><small>' + g.done + ' étape(s) acquise(s) sur ' + g.total + ' (prérequis compris).' +
+      '<button type="button" class="text-btn" data-ad-goal-remove="' + ctx.esc(g.topic.id) + '" aria-label="' + ctx.esc("Retirer l'objectif " + g.topic.title) + '">Retirer</button></div><small>' + nb(g.done, "étape acquise", "étapes acquises") + ' sur ' + g.total + ' (prérequis compris).' +
       (g.next ? ' Prochaine : ' + ctx.esc(g.next.title) + '.' : ' Objectif atteint.') + '</small></div>').join("");
     const choices = ctx.topics.filter(t => !goals.topics.includes(t.id)).map(t => '<option value="' + ctx.esc(t.id) + '">' + ctx.esc(t.title + " · " + t.level) + '</option>').join("");
     return '<article class="panel ad-card" data-ad-card="goals"><div class="eyebrow">MES OBJECTIFS</div><h3>Ce que je vise</h3>' + (rows || '<p class="subtle">Choisis une notion à maîtriser : les recommandations suivront son chemin de prérequis.</p>') +
@@ -170,7 +171,7 @@
       ["Réussites", e.correct + ", dont " + e.independentCorrect + " seul"],
       ["Erreurs", String(e.failures)],
       ["Types d’erreurs", errors || "aucun signalé"],
-      ["Temps médian", e.medianDurationSec === null ? "non mesuré" : duration(e.medianDurationSec) + " sur " + e.timedCount + " exercice(s)"],
+      ["Temps médian", e.medianDurationSec === null ? "non mesuré" : duration(e.medianDurationSec) + " sur " + nb(e.timedCount, "exercice", "exercices")],
       ["Confiance dans l’estimation", A.CONFIDENCE_LABELS[m.confidence]],
       ["Dernier travail", e.lastWorkedAt ? shortDate(e.lastWorkedAt) : "–"],
       ["Stabilité", review?.stability ? "environ " + Math.round(review.stability) + " j" : "pas encore estimée"],
@@ -187,7 +188,7 @@
     const V = window.MathEvoVignettes, own = new Set((window.MathEvoApp?.program?.() || []).map(t => t.id)), kept = host.querySelector(".ad-autres")?.open;
     const row = x =>
       '<details class="ad-mastery"><summary><i class="tuile ' + V.duTheme(x.topic).classe + '">' + V.svg(x.topic.id) + '</i><span><b>' + ctx.esc(x.topic.title) + '</b><small>' + ctx.esc(x.topic.category) + ' · ' + ctx.esc(x.topic.level) + '</small></span>' + chip(ctx, x.mastery.level) + '</summary><p>' +
-      ctx.esc(A.describeEvidence(x.mastery)) + (x.mastery.evidence.recallCount ? " " + x.mastery.evidence.recallCount + " rappel(s) en révision (ils ne comptent pas comme preuve de maîtrise)." : "") +
+      ctx.esc(A.describeEvidence(x.mastery)) + (x.mastery.evidence.recallCount ? " " + nb(x.mastery.evidence.recallCount, "rappel", "rappels") + " en révision, sans valeur de preuve." : "") +
       '</p>' + profileDetails(ctx, x) + '<p><b>Prochaine étape :</b> ' + ctx.esc(A.nextStep(x.mastery)) + '</p></details>';
     const all = A.overview(adaptive, ctx.topics), mine = own.size ? all.filter(x => own.has(x.topic.id)) : all, others = all.filter(x => !mine.includes(x));
     host.innerHTML = mine.map(row).join("") + (others.length ? '<details class="ad-autres"' + (kept ? " open" : "") + '><summary>Les autres niveaux</summary>' + others.map(row).join("") + '</details>' : "");
@@ -217,7 +218,7 @@
       SCORE_OPTIONS.map(([v, l]) => '<option value="' + v + '">' + l + '</option>').join("") + '</select>' + errorChecks(ctx, "result-" + index, []) + '</fieldset>';
     const saved = ctx.getAdaptive().events.filter(e => e.source === source && e.itemId === activity.id);
     host.innerHTML = '<div class="eyebrow">ALIMENTER MON PARCOURS</div><h3>Reporter mon résultat</h3><p class="subtle">Après correction (enseignant, corrigé officiel ou bilan IA), indique honnêtement ton résultat pour chaque notion évaluée.</p>' +
-      (saved.length ? '<p class="ad-saved">✓ Déjà enregistré pour ' + saved.length + ' notion(s). Un nouvel envoi sur la même notion remplace le précédent.</p>' : '') +
+      (saved.length ? '<p class="ad-saved">✓ Déjà enregistré pour ' + nb(saved.length, "notion", "notions") + '. Un nouvel envoi sur la même notion remplace le précédent.</p>' : '') +
       '<div data-result-rows>' + row(0) + '</div><div class="ad-result-actions"><button type="button" class="btn ghost" data-result-add>+ Notion</button><button type="button" class="btn primary" data-result-save>Enregistrer le résultat</button></div>';
     const rows = host.querySelector("[data-result-rows]");
     host.querySelector("[data-result-add]").onclick = () => { if (rows.children.length < 6) rows.insertAdjacentHTML("beforeend", row(rows.children.length)); };

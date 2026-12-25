@@ -1,7 +1,7 @@
 /* Figures des corrections : chacune se calcule, tient dans son cadre et vise un exercice qui existe. */
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const F = require("../figures.js"); require("../figures-lycee.js"); require("../figures-sup.js");
-const E = require("../entrainement.js"); globalThis.MathEvoEntrainement = E; require("../entrainement-lycee.js"); require("../entrainement-sup.js");
+const E = require("../entrainement.js"); globalThis.MathEvoEntrainement = E; require("../entrainement-lycee.js"); require("../entrainement-sup.js"); for (const file of ["3eme", "lycee", "terminale", "sup"]) require("../entrainement-plus-" + file + ".js");
 const root = path.join(__dirname, "..");
 const exercices = (() => {
   const context = { console, setTimeout, clearTimeout }; context.window = context; context.globalThis = context; vm.createContext(context);

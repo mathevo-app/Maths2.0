@@ -35,7 +35,7 @@ html[data-theme="dark"]{
   --surface:#18213a;--surface-2:#121a30;--surface-3:#25304f;--tint:rgba(170,190,255,.07);
   --ink:#eef2ff;--ink-2:#b4bfdf;--ink-3:#93a0c6;
   --line:#2a3557;--line-2:#445079;
-  --blue:#9db4ff;--blue-fill:#4a70ff;--blue-press:#6485ff;--blue-soft:#202d58;--blue-line:#3d5199;
+  --blue:#9db4ff;--blue-fill:#3f66f6;--blue-press:#5a7dff;--blue-soft:#202d58;--blue-line:#3d5199;
   --green:#7fe0b4;--green-fill:#23a177;--green-soft:#14372f;--green-line:#2b6a57;
   --red:#ff9fae;--red-fill:#d9455f;--red-soft:#40202f;--red-line:#7c3a4c;
   --amber:#ffd27a;--amber-fill:#ffc53d;--amber-soft:#3a2f18;--amber-line:#6f5a26;
@@ -54,6 +54,7 @@ h1,h2,h3,h4{text-wrap:balance;letter-spacing:-.012em;line-height:1.25}
 .app-shell :is(h1,h2,h3,h4,strong,b),.nav-level select,.account-button{font-weight:500!important}
 :focus-visible{outline:3px solid var(--blue-fill);outline-offset:2px;border-radius:8px}
 mjx-container{color:inherit!important}
+mjx-assistive-mml{max-width:100%} /* la version lue par les lecteurs d'écran ne doit pas élargir la formule */
 
 /* ---------- Papier : le quadrillage choisi par l'élève, derrière les pages ---------- */
 .main{position:relative}
@@ -259,7 +260,7 @@ input,select,textarea{border-radius:12px}
 .daily-panel .btn{flex:none}
 .prog-groupe{margin-bottom:22px}
 .prog-groupe h3,.tr-groupe h3{margin:0 0 10px;font-size:16px;font-weight:500;color:var(--ink-2)}
-.prog-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(264px,1fr));gap:12px}
+.prog-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,264px),1fr));gap:12px}
 .prog-chapitre{display:grid;gap:4px;align-content:start;padding:14px 16px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);transition:border-color .15s,box-shadow .15s}
 .prog-chapitre:hover{border-color:var(--blue-line);box-shadow:var(--lift)}
 .prog-titre{font-size:15.5px;font-weight:500;line-height:1.35}
@@ -273,7 +274,7 @@ input,select,textarea{border-radius:12px}
 .epreuve li span{font-size:15px;color:var(--ink-2)}
 .home-offers{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);font-size:15px;color:var(--ink-2)}
 .home-offers p{margin:0}
-.home-offers .text-btn{display:inline;padding:0;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.home-offers .text-btn{display:inline;margin:0;padding:0;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- Question et correction ---------- */
 .tq-enonce{font-size:19px;line-height:1.75;margin-bottom:16px;overflow-wrap:anywhere}
@@ -366,7 +367,7 @@ body.pad-ouvert .main{padding-bottom:calc(var(--pad-h,320px) + 24px)!important}
 .tr-mode.principal:hover{background:var(--blue-press)}
 .tr-titre{margin:34px 0 16px;font-size:22px}
 .tr-groupe{margin-bottom:22px}
-.tr-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+.tr-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:10px}
 .tr-comp{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px;padding:10px 16px;text-align:left;font-size:15.5px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
 .tr-comp:hover{border-color:var(--blue-line);background:var(--blue-soft)}
 .tr-carreaux{display:inline-flex;flex:none;border:1px solid var(--line-2);border-radius:4px;overflow:hidden}
@@ -442,7 +443,7 @@ html[data-device="phone"] .topbar{margin:0 -16px;padding-left:16px;padding-right
 .blancs{margin:0 0 20px}
 .blancs h2,.exam-import-panel h2,.studio-tete h2{margin:0 0 4px;font-size:22px}
 .blancs>.subtle,.exam-import-panel>.subtle{margin:0 0 14px;max-width:70ch}
-.sujet-cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.sujet-cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
 .sujet-cartes button,.studio-action{display:grid;gap:3px;padding:14px 16px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);transition:border-color .15s,background-color .15s}
 .sujet-cartes button:hover,.studio-action:hover{border-color:var(--blue-line);background:var(--blue-soft)}
 .sujet-cartes b,.studio-action b{font-size:16px;font-weight:500;line-height:1.35}
@@ -732,7 +733,6 @@ h4.pv-grand{margin-top:44px;font-size:23px}
 .nav .nav-link.nav-premium{position:sticky;bottom:0;z-index:2;flex:none;box-shadow:0 0 0 4px var(--surface),0 13px 0 0 var(--surface),0 -12px 14px 2px var(--surface)}
 html[data-device="phone"] .sidebar{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 /* Téléphone : les trois offres viennent juste sous le titre, avant les démonstrations. */
-@media(max-width:700px){#premiumRoot>.pv-hero{order:-2}#premiumRoot>.pv-offer{order:-1}}
 
 /* Figures des corrections : léger halo de la couleur du fond, pour que les nombres restent lisibles sur une courbe. */
 .schema-correction .sl svg [data-c]{stroke:var(--surface);stroke-width:110;paint-order:stroke}

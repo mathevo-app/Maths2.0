@@ -37,7 +37,9 @@ test("les variables isolées sont converties", () => verifie([
   ["Lire a et b sur un graphique", "Lire ⟦a⟧ et ⟦b⟧ sur un graphique"],
   ["la probabilité de A sachant B vaut", "la probabilité de ⟦A⟧ sachant ⟦B⟧ vaut"],
   ["un n-uplet et la racine n-ième", "un ⟦n⟧-uplet et la racine ⟦n⟧-ième"],
-  ["Précision ε", "Précision ⟦\\varepsilon⟧"]
+  ["Précision ε", "Précision ⟦\\varepsilon⟧"],
+  ["Comme le jour J", "Comme le jour J"],
+  ["Soit J un intervalle", "Soit ⟦J⟧ un intervalle"]
 ]));
 
 test("le français n'est jamais pris pour des maths", () => {

@@ -5,15 +5,17 @@
 const doc = root.document;
 if (!doc) return;
 const $ = (s, scope) => (scope || doc).querySelector(s), icon = root.MathEvoIcon;
-const ICONS = { home: "maison", courses: "livre", visuals: "labo", training: "infini", exercises: "crayon", review: "cartes", exams: "copie", colles: "bulle", progress: "courbe", tutor: "tuteur", visio: "camera", coach: "boussole", premium: "etoile", settings: "reglages" };
+const ICONS = { controles: "note", fiches: "fiche", preuves: "puzzle", home: "maison", courses: "livre", visuals: "labo", training: "infini", exercises: "crayon", review: "cartes", exams: "copie", colles: "bulle", progress: "courbe", tutor: "tuteur", visio: "camera", coach: "boussole", premium: "etoile", settings: "reglages" };
 // Boutons « retour » déjà présents dans les pages, du plus profond au plus général : la flèche du haut appuie dessus.
-const BACK = ["[data-quit]", ".tr-bilan [data-home]", "#exerciseBack", "#courseBackList", "#labBack", "#reviewBackModes", "#exerciseTopicBack", "#exerciseBackThemes", "#courseBackThemes", "#reviewBackThemes"];
+const BACK = ["[data-quit]", "[data-quitter]", "[data-retour]", "[data-leave]", ".tr-bilan [data-home]", "#exerciseBack", "#courseBackList", "#labBack", "#reviewBackModes", "#exerciseBackThemes"];
 const shown = node => !!node && !node.hidden && node.getClientRects().length > 0;
 const levelName = () => { const select = $("#navLevel"); return select?.value ? select.selectedOptions[0].textContent : ""; };
 
 function detail(view) {
   if (view === "training") return root.MathEvoTraining?.inSession() ? $(".tr-ou b")?.textContent : root.MathEvoTraining?.level();
   if (view === "courses" && shown($("#courseDetail"))) return $("#courseDetail h2")?.textContent;
+  if (view === "fiches" && shown($("#fichesRoot .fi-tete h2"))) return $("#fichesRoot .fi-tete h2").textContent;
+  if (view === "preuves" && shown($("#preuvesRoot .ch-tete h2"))) return $("#preuvesRoot .ch-tete h2").textContent;
   if (view === "exercises" && $("#exerciseWorkspace")?.classList.contains("exercise-page-open")) return $("#exerciseDetail h2")?.textContent;
   // Le fil d'Ariane contient déjà le niveau et le domaine choisis.
   return ($("#crumb")?.dataset.source || "").split(" · ").slice(1).join(" · ") || (["tutor", "visio", "coach", "premium", "settings", "visuals"].includes(view) ? "" : levelName());
@@ -38,8 +40,8 @@ function sync() {
 
 /* ---------- Sommaire des longues pages ---------- */
 const SUMMARY = {
-  progress: [["#homeSummary", "En bref"], ["#adaptiveCockpit", "Mon niveau"], [".progress-grid", "Activité"], [".mastery-panel", "Par chapitre"], [".diagnostic-panel", "Diagnostic"]],
-  exams: [["#blancs", "Sujets corrigés"], ["#examsImport", "Importer un sujet"], [".intelligent-exam-panel", "Examen blanc"], [".exam-workspace", "Ma copie"], ["#officialSubjects", "Annales"]]
+  progress: [["#pgBref", "En bref"], ["#pgAnnee", "Mon année"], ["#pgNotes", "Mes notes"], ["#pgCarte", "Par chapitre"], ["#progressDetail", "Analyse détaillée"]],
+  exams: [["#blancs", "Sujets corrigés"], ["#examsImport", "Annales"], [".intelligent-exam-panel", "Avec l’IA"], [".exam-workspace", "Ma copie"], ["#officialSubjects", "Sites officiels"]]
 };
 function summary(view) {
   const page = $("#view-" + view), targets = SUMMARY[view].filter(([s]) => shown($(s, page))), key = targets.map(t => t[1]).join("|");
@@ -76,9 +78,7 @@ root.addEventListener("scroll", () => {
 function init() {
   $("#lieuRetour")?.addEventListener("click", () => {
     const button = backButton(($(".view.active")?.id || "view-home").slice(5)); if (!button) return;
-    // Le niveau de l'élève étant connu, on saute l'écran « Choisir un niveau » et on revient aux domaines.
-    const skip = ["courseBackThemes", "reviewBackThemes"].includes(button.id) && button.textContent.includes("Choisir un niveau") && !!$("#navLevel")?.value;
-    button.click(); if (skip) button.click();
+    button.click();
     sync(); root.scrollTo({ top: 0, behavior: "instant" });
   });
   let timer = 0;

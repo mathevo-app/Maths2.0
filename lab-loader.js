@@ -1,8 +1,8 @@
 /* Labo visuel chargé à la demande. Les vidéos Manim sont décrites dans videos.js. */
 window.MathEvoLabLoader=function(dependencies){
 "use strict";
-const {$,$$,esc,typeset,typesetPlain}=dependencies;
-const VERSION="fbc148b0",FILES=["lab/plot.js","lab/shell.js","lab/analysis.js","lab/algebra.js"];
+const {$,$$,esc,typeset,typesetPlain,niveau,chapitres,ouvreChapitre}=dependencies;
+const VERSION="b30141e9",FILES=["lab/plot.js","lab/shell.js","lab/college.js","lab/lycee.js","lab/analysis.js","lab/algebra.js","lab/sup.js"];
 let lab=null,loading=null;
 const loadScript=src=>new Promise((resolve,reject)=>{
  const script=document.createElement("script");script.src=src+"?v="+VERSION;
@@ -13,7 +13,7 @@ function ensure(){
  if(lab)return Promise.resolve(lab);
  if(!loading)loading=(async()=>{
   for(const file of FILES)await loadScript(file);
-  lab=window.MathEvoLab.create({host:$("#labRoot"),esc,typeset:typesetPlain});
+  lab=window.MathEvoLab.create({host:$("#labRoot"),esc,typeset:typesetPlain,niveau,chapitres,ouvreChapitre});
   window.MathEvoLabInstance=lab;
   return lab;
  })().catch(error=>{

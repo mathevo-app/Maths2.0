@@ -26,6 +26,8 @@ Ajouter les variables :
 Redéployer ensuite `backend/worker.js` **à la main** (les Workers ne suivent pas les pushs). Pour l'e-mail hebdomadaire aux parents : ajouter un **déclencheur cron** au Worker (ex. `0 16 * * 5`, le vendredi).
 
 ## 4. Ouvrir la vente
+Le passage à `salesEnabled:true` active aussi les limites de la version gratuite (un contrôle par semaine, sept sujets complets sur treize, pas d'impression) : voir « Gratuit et Premium » dans le README. Prévenir les élèves quelques jours avant.
+
 Mettre `salesEnabled:true` dans `config.js` seulement quand le médiateur, les CGV et les mentions légales sont prêts (voir BETA_LAUNCH_CHECKLIST.md). Les CGV doivent décrire Coach et Élite : quotas (5 / 15 questions par mois, 1 bilan, 1 copie), délais de réponse (48 h / 24 h) et **les conditions de la garantie progression** (texte dans `plans.js`, constante `GUARANTEE`). La politique de confidentialité doit mentionner l'espace parents (lien secret, résumé de progression) et les copies photographiées envoyées à Fabien.
 
 ## 5. Ce que tu fais au quotidien

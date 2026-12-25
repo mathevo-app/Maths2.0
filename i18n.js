@@ -6,7 +6,7 @@
   const ORDER = ["en", "es", "pt", "de", "it"];
   const NUMBER = /\d+(?:[.,]\d+)?/g;
   // Flèches et puces décoratives conservées autour du texte.
-  const EDGES = /^([\s←✓✗✦◈⌘✳⟳·+＋↗→◐]*)([\s\S]*?)([\s→↗·…]*)$/;
+  const EDGES = /^([\s←✓✗✦◈⌘✳⟳·+＋↗→◐⚑⤢]*)([\s\S]*?)([\s→↗·…]*)$/;
 
   function buildIndex(rows) {
     const index = new Map();
@@ -31,7 +31,7 @@
     const lead = value.match(/^\s*/)[0], tail = value.match(/\s*$/)[0];
     const whole = lookup(value.trim(), column, index);
     if (whole !== null) return lead + whole + tail;
-    const split = value.indexOf(" : ");
+    const split = value.replace(/\u00a0/g, " ").indexOf(" : ");
     if (split > 0) {
       const head = lookup(value.slice(0, split + 2).trim(), column, index);
       const rest = value.slice(split + 3).trim();
@@ -73,6 +73,8 @@
 
   function textNode(node) {
     if (!node.nodeValue.trim() || node.parentElement?.closest(SKIP)) return;
+    // Un morceau de phrase coupé par une formule n'est jamais un libellé : « Vérifier » reste en français dans un énoncé.
+    if (node.parentElement?.querySelector(":scope > mjx-container, :scope > .nb")) return;
     swap(node, "text", node.nodeValue, value => { node.nodeValue = value; });
   }
   function attributes(element) {
@@ -100,6 +102,9 @@
 
   const nativeConfirm = root.confirm;
   root.confirm = message => nativeConfirm.call(root, translate(message, language, index));
+
+  // Pour un titre qui contient des formules : traduit avant d'être composé.
+  api.texte = text => translate(text, language, index);
 
   const titleFr = root.document.title;
   function retitle() { root.document.title = translate(titleFr, language, index); }

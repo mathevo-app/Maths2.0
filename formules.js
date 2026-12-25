@@ -270,6 +270,7 @@ function seul(j, i, x, contexte) {
   if (x.v === "h" && avant?.t === "operateur" && avant.v === "/") return false;
   if (!avant && /^[A-Z]$/.test(x.v) && /^[.)]$/.test(colle?.v || "")) return false;
   if (avant?.t === "mot" && /^(partie|chapitre|tome|annexe|catégorie|vitamine|option|groupe)$/i.test(avant.v)) return false;
+  if (x.v === "J" && avant?.v === "jour") return false; // « le jour J »
   const fin = !suivant || /^[,;:.?!)»”"\]]$/.test(suivant.v);
   if (x.v === "a") {
     if (suivant?.t === "mot" && /^(est|et|ou|sont|si|dans|avec|quand|lorsque|par|sur|puis|vers|donne|divise|vaut|tend|parcourt|appartient|désigne|vérifie|prend|doit|peut|reste|devient|change|augmente|diminue)$/.test(suivant.v)) return !avant || avant.t !== "mot" || APPEL_A.test(avant.v);

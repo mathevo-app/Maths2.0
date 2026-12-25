@@ -302,7 +302,104 @@
     return (ratio < 1.5 ? 1 : ratio < 3.5 ? 2 : ratio < 7.5 ? 5 : 10) * power;
   }
 
+  /* ---------- Collège, lycée, probabilités ---------- */
+  const moyenne = v => v.reduce((a, b) => a + b, 0) / v.length;
+  const mediane = v => { const t = [...v].sort((a, b) => a - b), m = t.length >> 1; return t.length % 2 ? t[m] : (t[m - 1] + t[m]) / 2; };
+  const pgcd = (a, b) => b ? pgcd(b, a % b) : Math.abs(a);
+
+  // Hasard reproductible : une même série redonne toujours les mêmes tirages.
+  function hasard(graine) {
+    let a = Math.imul(graine + 1, 2654435761) >>> 0;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  const EPREUVES = {
+    de: { issues: [1, 2, 3, 4, 5, 6], p: Array(6).fill(1 / 6), tire: r => Math.floor(6 * r()) },
+    somme: { issues: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], p: [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1].map(k => k / 36), tire: r => Math.floor(6 * r()) + Math.floor(6 * r()) },
+    piece: { issues: ["pile", "face"], p: [.5, .5], tire: r => r() < .5 ? 0 : 1 }
+  };
+  function frequences(cle, n, graine) {
+    const e = EPREUVES[cle], r = hasard(graine), vus = e.issues.map(() => 0);
+    for (let k = 0; k < n; k++) vus[e.tire(r)]++;
+    return vus.map(v => v / n);
+  }
+
+  /* Algorithme d'Euclide en images : dans un rectangle a × b, on pose les plus grands carrés possibles, puis on recommence
+     dans ce qui reste. Carrés [x, y, côté, étape], divisions [dividende, diviseur, quotient, reste]. */
+  function euclide(a, b) {
+    const carres = [], divisions = []; let x = 0, y = 0, l = a, h = b;
+    while (l > 0 && h > 0) {
+      const large = l >= h, petit = Math.min(l, h), grand = Math.max(l, h), q = Math.floor(grand / petit);
+      for (let k = 0; k < q; k++) { carres.push([x, y, petit, divisions.length]); if (large) x += petit; else y += petit; }
+      divisions.push([grand, petit, q, grand - q * petit]);
+      if (large) l -= q * petit; else h -= q * petit;
+    }
+    return { carres, divisions, pgcd: divisions[divisions.length - 1][1] };
+  }
+
+  /* Solutions de f(x) ≤ k (« le ») ou f(x) ≥ k (« ge ») : intervalles [gauche, droite, gauche fermée, droite fermée]. */
+  const REFERENCES = {
+    carre: { f: x => x * x, tex: "x^2", domaine: [-Infinity, Infinity] }, inverse: { f: x => 1 / x, tex: "\\dfrac1x", domaine: [-Infinity, Infinity] },
+    racine: { f: x => Math.sqrt(x), tex: "\\sqrt x", domaine: [0, Infinity] }, cube: { f: x => x * x * x, tex: "x^3", domaine: [-Infinity, Infinity] },
+    absolue: { f: x => Math.abs(x), tex: "|x|", domaine: [-Infinity, Infinity] }
+  };
+  function inequation(cle, sens, k) {
+    const I = Infinity, le = sens === "le", tout = [[-I, I, false, false]];
+    if (cle === "carre" || cle === "absolue") {
+      const r = cle === "carre" ? Math.sqrt(k) : k;
+      if (le) return k < 0 ? [] : [[-r || 0, r, true, true]];
+      return k <= 0 ? tout : [[-I, -r, false, true], [r, I, true, false]];
+    }
+    if (cle === "racine") return le ? (k < 0 ? [] : [[0, k * k, true, true]]) : [[k <= 0 ? 0 : k * k, I, true, false]];
+    if (cle === "cube") return le ? [[-I, Math.cbrt(k), false, true]] : [[Math.cbrt(k), I, true, false]];
+    if (k === 0) return le ? [[-I, 0, false, false]] : [[0, I, false, false]];
+    if (le) return k > 0 ? [[-I, 0, false, false], [1 / k, I, true, false]] : [[1 / k, 0, true, false]];
+    return k > 0 ? [[0, 1 / k, false, true]] : [[-I, 1 / k, false, true], [0, I, false, false]];
+  }
+
+  // Points de l'escalier d'une suite uₙ₊₁ = f(uₙ).
+  function recurrence(f, u0, n) { const u = [u0]; for (let k = 0; k < n; k++) u.push(f(u[k])); return u; }
+
+  // Test de dépistage : p = part de malades, se = sensibilité, sp = spécificité.
+  function depistage(p, se, sp) {
+    const vp = p * se, fn = p * (1 - se), fp = (1 - p) * (1 - sp), vn = (1 - p) * sp, positif = vp + fp;
+    return { vp, fn, fp, vn, positif, valeur: positif > 0 ? vp / positif : null };
+  }
+
+  const coefficient = (n, k) => { if (k < 0 || k > n) return 0; let c = 1; for (let i = 1; i <= Math.min(k, n - k); i++) c = Math.round(c * (n - Math.min(k, n - k) + i) / i); return c; };
+  function binomiale(n, p, k) {
+    if (k < 0 || k > n) return 0;
+    if (p <= 0 || p >= 1) return k === (p <= 0 ? 0 : n) ? 1 : 0;
+    let l = k * Math.log(p) + (n - k) * Math.log(1 - p); for (let i = 1; i <= k; i++) l += Math.log((n - k + i) / i);
+    return Math.exp(l);
+  }
+  function poisson(lambda, k) { let l = -lambda + k * Math.log(lambda); for (let i = 2; i <= k; i++) l -= Math.log(i); return Math.exp(l); }
+  const gauss = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
+  // Fonction de répartition de la loi normale centrée réduite, par la méthode de Simpson.
+  function repartition(x) { const b = clampNumber(x, -8, 8), n = 200, h = b / n; let s = gauss(0) + gauss(b); for (let i = 1; i < n; i++) s += gauss(i * h) * (i % 2 ? 4 : 2); return 0.5 + s * h / 3; }
+  const clampNumber = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // Graphes : puissances de la matrice d'adjacence et liste des chaînes d'une longueur donnée.
+  function puissanceMatrice(m, n) {
+    const produit = (a, b) => a.map(l => b[0].map((_, j) => l.reduce((s, x, k) => s + x * b[k][j], 0)));
+    let r = m.map((l, i) => l.map((_, j) => i === j ? 1 : 0)); for (let k = 0; k < n; k++) r = produit(r, m); return r;
+  }
+  function chaines(m, depart, arrivee, n) {
+    let liste = [[depart]]; for (let k = 0; k < n; k++) liste = liste.flatMap(c => m[c[c.length - 1]].flatMap((x, j) => x ? [[...c, j]] : []));
+    return liste.filter(c => c[c.length - 1] === arrivee);
+  }
+
+  const norme = (v, p) => p === Infinity ? Math.max(Math.abs(v[0]), Math.abs(v[1])) : Math.pow(Math.pow(Math.abs(v[0]), p) + Math.pow(Math.abs(v[1]), p), 1 / p);
+  // Aire sous x ↦ 1/x^α entre 1 et A.
+  const aireRiemann = (alpha, A) => Math.abs(alpha - 1) < EPS ? Math.log(A) : (Math.pow(A, 1 - alpha) - 1) / (1 - alpha);
+  // Tracé de la tortue : n fois « avancer, tourner » ; la figure se referme quand les angles tournés font un nombre entier de tours.
+  function tortue(n, pas, angle) {
+    const points = [[0, 0]]; let cap = 0;
+    for (let k = 0; k < n; k++) { const [x, y] = points[k], t = cap * Math.PI / 180; points.push([x + pas * Math.cos(t), y + pas * Math.sin(t)]); cap += angle; }
+    return { points, cap, ferme: angle % 360 !== 0 && n * angle % 360 === 0 };
+  }
+
   const api = Object.freeze({
+    moyenne, mediane, pgcd, EPREUVES, frequences, euclide, REFERENCES, inequation, recurrence, depistage, coefficient, binomiale, poisson, gauss, repartition, puissanceMatrice, chaines, norme, aireRiemann, tortue,
     compile, factorial, riemann, SEQUENCES, minimalRank, LIMIT_CASES, epsilonDelta, CURVES, TAYLOR, taylorValue, SERIES, partialSums, fourierSquare, antecedents,
     SURFACES, contour, rungeKutta, apply, multiply, det, trace, inverse, dot, norm, unit, rank, kernelImage, eigen, diagonalize, matrixPower, project, gramSchmidt, niceStep
   });

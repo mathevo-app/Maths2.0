@@ -9,9 +9,9 @@
   const PLANS = {
     premium: {
       id: "premium", rank: 1, name: "MathEvo Premium", short: "Premium", glyph: "✦", price: "14,99 €", per: "/ mois", from: true,
-      kicker: "OFFRE PREMIUM", tagline: "Tuteur IA, démonstrations relues, examens blancs",
+      kicker: "OFFRE PREMIUM", tagline: "Tuteur IA, contrôles sans limite, exercices avancés",
       pitch: "L'essentiel pour progresser plus vite, avec un tuteur qui te fait trouver.",
-      features: ["Tout le contenu gratuit", "Tuteur IA guidé", "Exercices avancés avec corrections", "MathEvo Proof : démonstrations relues ligne par ligne (bêta)", "Examens blancs et colles préparés avec l’IA (bêta)", "Correction de PDF et de copies photographiées par l’IA"],
+      features: ["Tout le contenu gratuit", "Tuteur IA guidé", "Contrôles blancs sans limite", "Tous les sujets complets", "Exercices avancés avec corrections", "Fiches et corrigés à imprimer", "Démonstrations relues ligne par ligne (bêta)", "Examens blancs et colles préparés avec l’IA (bêta)", "Copies photographiées et PDF lus par l’IA"],
       checkout: null
     },
     coach: {
@@ -29,6 +29,20 @@
       checkout: "elite_monthly"
     }
   };
+
+  /* Tableau « Comparer les formules » : [groupe, [[libellé, gratuit, Premium, Coach, Élite, offert ?], …]].
+     1 : inclus ; 0 : non inclus ; SANS_LIMITE : signe infini ; un autre texte : la précision à afficher. Les nombres entre
+     accolades sont comptés dans le contenu (premium-preview.js) ; celui des expériences, chargées à la demande, est écrit ici et
+     contrôlé par tests/labo.test.cjs. offert : ouvert à tous tant que la vente est fermée (acces.js applique ces limites). */
+  const SANS_LIMITE = "sans limite";
+  const EXPERIENCES = 62;
+  const COMPARATIF = [
+    ["Apprendre", [["{chapitres} chapitres de cours, de la 3ème à la prépa", 1, 1, 1, 1], ["Fiches de révision, avec un mode « Me tester »", 1, 1, 1, 1], ["Démonstrations à reconstituer étape par étape", 1, 1, 1, 1], ["Laboratoire : {experiences} expériences à manipuler", 1, 1, 1, 1]]],
+    ["S’entraîner", [["Entraînement infini sur {competences} compétences", 1, 1, 1, 1], ["{exercices} exercices corrigés pas à pas", 1, 1, 1, 1], ["Carnet d’erreurs, qui ressort la question au bon moment", 1, 1, 1, 1], ["{avances} exercices avancés, avec corrections", 0, 1, 1, 1]]],
+    ["Se tester", [["Interros éclair, notées et corrigées", SANS_LIMITE, SANS_LIMITE, SANS_LIMITE, SANS_LIMITE], ["Contrôles et devoirs surveillés, notés sur 20", "1 par semaine", SANS_LIMITE, SANS_LIMITE, SANS_LIMITE, true], ["Sujets complets corrigés, de la 3ème à la Spé", "{libres}", "{sujets}", "{sujets}", "{sujets}", true], ["Annales officielles", 1, 1, 1, 1], ["Fiches, contrôles et corrigés à imprimer", 0, 1, 1, 1, true], ["Examens blancs et colles préparés avec l’IA (bêta)", 0, 1, 1, 1]]],
+    ["Être aidé", [["Tuteur IA guidé", 0, 1, 1, 1], ["Démonstrations relues ligne par ligne (bêta)", 0, 1, 1, 1], ["Copies photographiées et PDF lus par l’IA", 0, 1, 1, 1]]],
+    ["Être accompagné", [["Plan de travail sur mesure", 0, 0, 1, 1], ["Questions à Fabien", 0, 0, "5 par mois", "15 par mois"], ["Séances en direct", 0, 0, "replays", "direct et replays"], ["Espace parents", 0, 0, 1, 1], ["Bilan mensuel en visio", 0, 0, 0, 1], ["Copie corrigée par Fabien", 0, 0, 0, "1 par mois"], ["Garantie progression (sous conditions)", 0, 0, 0, 1]]]
+  ];
 
   /* Les sept services du coaching, dans l'ordre où l'élève les voit. */
   const SERVICES = [
@@ -51,7 +65,7 @@
   const atLeast = (tier, min) => rank(tier) >= rank(min);
   const founderLine = (left) => left > 0 && left < FOUNDERS.places ? "Plus que " + left + " place" + (left > 1 ? "s" : "") + " à −" + FOUNDERS.percent + " %" : "Les " + FOUNDERS.places + " premiers clients : −" + FOUNDERS.percent + " %";
 
-  const api = Object.freeze({ PLANS, SERVICES, FOUNDERS, GUARANTEE, rank, atLeast, founderLine, order: ["premium", "coach", "elite"] });
+  const api = Object.freeze({ PLANS, SERVICES, COMPARATIF, SANS_LIMITE, EXPERIENCES, FOUNDERS, GUARANTEE, rank, atLeast, founderLine, order: ["premium", "coach", "elite"] });
   root.MathEvoPlans = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

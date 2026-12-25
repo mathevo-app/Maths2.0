@@ -150,8 +150,9 @@
       }
       flush();
     }
+    // « nu » : le papier quadrillé seul, pour une figure ; « y: false » : une droite graduée, sans axe vertical.
     function axes(options = {}) {
-      const b = bounds();
+      const b = bounds(), nu = !!options.nu, sansY = nu || options.y === false;
       const stepX = options.piX ? Math.PI / (view.spanX > 14 ? 1 : 2) : M.niceStep(b.xmax - b.xmin, Math.max(3, width / 85));
       const stepY = M.niceStep(b.ymax - b.ymin, Math.max(3, height / 60));
       const axisY = Math.max(14, Math.min(height - 14, Y(0))), axisX = Math.max(34, Math.min(width - 12, X(0)));
@@ -168,22 +169,23 @@
       }
       for (let k = Math.ceil(b.xmin / stepX); k * stepX <= b.xmax; k++) {
         const x = k * stepX; line([x, b.ymin], [x, b.ymax], { color: COLORS.grid, width: 1 });
-        if (k !== 0 && options.xTicks !== false && X(x) > 16 && X(x) < width - 26) text([X(x), axisY + 13], options.piX ? piLabel(k) : number(x, stepX), { screen: true, axis: true, align: "center", color: COLORS.muted, size: 15 });
+        if ((k !== 0 || sansY) && !nu && options.xTicks !== false && X(x) > 16 && X(x) < width - 26) text([X(x), axisY + 13], options.piX ? piLabel(k) : number(x, stepX), { screen: true, axis: true, align: "center", color: COLORS.muted, size: 15 });
       }
       for (let k = Math.ceil(b.ymin / stepY); k * stepY <= b.ymax; k++) {
         const y = k * stepY; line([b.xmin, y], [b.xmax, y], { color: COLORS.grid, width: 1 });
-        if (k !== 0 && Y(y) > 14 && Y(y) < height - 12) text([X(0) > 0 && X(0) < 38 ? X(0) + 7 : axisX - 7, Y(y)], number(y, stepY), { screen: true, axis: true, align: X(0) > 0 && X(0) < 38 ? "left" : "right", color: COLORS.muted, size: 15 });
+        if (k !== 0 && !sansY && options.yTicks !== false && Y(y) > (X(0) > 0 && X(0) < 38 ? 30 : 14) && Y(y) < height - 12) text([X(0) > 0 && X(0) < 38 ? X(0) + 7 : axisX - 7, Y(y)], number(y, stepY), { screen: true, axis: true, align: X(0) > 0 && X(0) < 38 ? "left" : "right", color: COLORS.muted, size: 15 });
       }
-      line([b.xmin, 0], [b.xmax, 0], { color: COLORS.axis, width: 1.4 }); line([0, b.ymin], [0, b.ymax], { color: COLORS.axis, width: 1.4 });
-      if (!thumb) {
+      if (!nu) line([b.xmin, 0], [b.xmax, 0], { color: COLORS.axis, width: 1.4 });
+      if (!sansY) line([0, b.ymin], [0, b.ymax], { color: COLORS.axis, width: 1.4 });
+      if (!thumb && !nu) {
         // Flèches au bout des axes, quand ils sont visibles.
         ctx.beginPath();
         if (Y(0) > 0 && Y(0) < height) { ctx.moveTo(width - 9, Y(0) - 4.5); ctx.lineTo(width - 1, Y(0)); ctx.lineTo(width - 9, Y(0) + 4.5); }
-        if (X(0) > 0 && X(0) < width) { ctx.moveTo(X(0) - 4.5, 9); ctx.lineTo(X(0), 1); ctx.lineTo(X(0) + 4.5, 9); }
+        if (!sansY && X(0) > 0 && X(0) < width) { ctx.moveTo(X(0) - 4.5, 9); ctx.lineTo(X(0), 1); ctx.lineTo(X(0) + 4.5, 9); }
         ctx.strokeStyle = ink("axis"); ctx.lineWidth = 1.4; ctx.stroke();
       }
-      text([width - 10, axisY - 13], options.xLabel || "x", { screen: true, axis: true, align: "right", color: COLORS.axis, size: 17 });
-      text([axisX + 10, 13], options.yLabel || "y", { screen: true, axis: true, color: COLORS.axis, size: 17 });
+      if (!nu) text([width - 10, axisY - 13], options.xLabel ?? "x", { screen: true, axis: true, align: "right", color: COLORS.axis, size: 17 });
+      if (!sansY) text([axisX + 10, 13], options.yLabel ?? "y", { screen: true, axis: true, color: COLORS.axis, size: 17 });
       unveil();
     }
     // Point à saisir : anneau pâle et pastille, pour donner envie de le déplacer.
@@ -284,6 +286,14 @@
       ctx.font = (style.size || 17) + "px " + letters(value); ctx.textAlign = "left"; ctx.textBaseline = "middle";
       write(ctx, value, q.x + 6, q.y, style.color || COLORS.text);
     }
+    // Solide convexe : contour des points projetés, rempli d'une teinte transparente.
+    function volume(points, style = {}) {
+      const p = points.map(project).sort((a, b) => a.x - b.x || a.y - b.y), cote = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+      const moitie = liste => { const h = []; for (const q of liste) { while (h.length > 1 && cote(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q); } return h.slice(0, -1); };
+      ctx.beginPath(); [...moitie(p), ...moitie([...p].reverse())].forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath();
+      if (style.fill) { ctx.fillStyle = ink(style.fill); ctx.fill(); }
+      if (style.color) pen(ctx, style.color, style.width || 1.6, style.dash);
+    }
     function surface(f, range, cells = 30, alpha = 0.9) {
       const step = (range[1] - range[0]) / cells, faces = [];
       let top = 0.2;
@@ -331,7 +341,7 @@
     // La vue 3D capte les gestes ; la page se fait défiler en dehors du graphique.
     canvas.style.touchAction = "none"; canvas.style.cursor = "grab";
     return {
-      COLORS, format, begin, finish() {}, setReveal: value => { reveal = value; }, line, point, text, surface, axes, rotate, zoom, reset, project, getView: () => ({ ...camera }),
+      COLORS, format, begin, finish() {}, setReveal: value => { reveal = value; }, line, point, text, volume, surface, axes, rotate, zoom, reset, project, getView: () => ({ ...camera }),
       destroy: () => listeners.forEach(([name, f]) => canvas.removeEventListener(name, f))
     };
   }

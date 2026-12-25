@@ -79,15 +79,15 @@ assert.ok(appScript.includes("function openTutorWithContext(message,context=null
 assert.ok(appScript.includes('$$("#tutorModes .mode").forEach'), "Le changement de mode du tuteur doit cibler tous les boutons.");
 assert.ok(appScript.includes("function scheduleCardReview(card,quality){") && appScript.includes("state.cardReviews[key]="), "Chaque flashcard doit conserver son propre calendrier de révision.");
 assert.ok(appScript.includes('go("home",{history:false});typeset(document.body);'), "L'application doit s'ouvrir sur la vue d'ensemble.");
-assert.ok(appScript.includes('listHost.hidden=!!activeTopic') && appScript.includes('course-detail-open'), "La fiche d'un cours doit s'afficher seule après sélection.");
+assert.ok(appScript.includes('grid.hidden=$("#courseTete").hidden=open'), "La fiche d'un cours doit s'afficher seule après sélection.");
 assert.ok(appScript.includes('id="courseBackList"'), "La fiche de cours doit proposer un retour à la liste.");
-assert.ok(appScript.includes('<b>Correction rédigée</b>'), "Les corrections doivent être présentées sans étiquettes Étape 1, Étape 2, etc.");
+assert.ok(appScript.includes('<div class="sol-pas" hidden>') && appScript.includes("data-tout"), "La correction se découvre étape par étape, et peut toujours être affichée en entier.");
 assert.ok(!appScript.includes('<b>Étape ${i+1}</b>'), "Le rendu des corrections ne doit plus générer de numérotation par étapes.");
-assert.ok(appScript.includes('$("#courseDetail [data-course-anchor]").forEach'), "Le sommaire des cours doit utiliser une sélection multiple.");
+assert.ok(appScript.includes("course-sommaire"), "Chaque cours doit garder un sommaire de ses pages.");
 assert.ok(appScript.includes('typeset($("#courseDetail"))'), "Les formules LaTeX des fiches cours doivent être composées.");
 
 // Garde-fous : sélection multiple écrite avec $() et fonctions redéclarées (la dernière écrase la première).
-const scripts = [...modules, "account.js", "store.js", "adaptive-ui.js", "lab/math.js", "lab/plot.js", "lab/shell.js", "lab/analysis.js", "lab/algebra.js"];
+const scripts = [...modules, "account.js", "store.js", "adaptive-ui.js", "lab/math.js", "lab/plot.js", "lab/shell.js", "lab/college.js", "lab/lycee.js", "lab/analysis.js", "lab/algebra.js", "lab/sup.js", "lignes.js", "controles.js", "carnet.js", "defis.js", "parcours.js", "chapitres.js", "fiches.js", "fiches-page.js", "preuves.js", "preuves-page.js", "recherche.js", "agenda.js", "progression.js", "revisions.js", "accueil.js", "entrainement-page.js", "theme-ui.js", "sujets-blancs.js"];
 for (const name of scripts) {
   const source = fs.readFileSync(path.join(root, name), "utf8");
   assert.ok(!/(^|[^$])\$\((?:"[^"]*"|'[^']*')\)\.forEach/.test(source), name + " : utiliser $$() pour parcourir plusieurs éléments.");
@@ -160,17 +160,20 @@ assert.equal(new Set(questionIds).size, questionIds.length, "Identifiants de que
 
 // Labo : identifiants uniques, fiches complètes, et chaque lien depuis un cours mène à une expérience.
 const labContext = vm.createContext({ console });
-for (const name of ["math", "plot", "shell", "analysis", "algebra"]) vm.runInContext(fs.readFileSync(path.join(root, "lab", name + ".js"), "utf8"), labContext, { filename: name });
+const LAB_FILES = ["math", ...[...fs.readFileSync(path.join(root, "lab-loader.js"), "utf8").match(/FILES=\[([^\]]*)\]/)[1].matchAll(/"lab\/([\w-]+)\.js"/g)].map(m => m[1])];
+assert.ok(LAB_FILES.length >= 5 && LAB_FILES.every(name => fs.existsSync(path.join(root, "lab", name + ".js"))), "lab-loader.js : fichier du labo absent.");
+for (const name of LAB_FILES) vm.runInContext(fs.readFileSync(path.join(root, "lab", name + ".js"), "utf8"), labContext, { filename: name });
 const experiences = labContext.MathEvoLab.experiences;
 unique(experiences, "Expériences du labo");
-assert.ok(experiences.length >= 25, "Le labo doit proposer au moins 25 expériences.");
+assert.ok(experiences.length >= 60, "Le labo doit proposer au moins 60 expériences.");
 for (const e of experiences) assert.ok(e.title && e.desc && e.question && e.insight && e.chapter && e.controls.length && e.draw && e.info, "Fiche d'expérience incomplète : " + e.id);
-const links = appScript.match(/const visualByTopic=(\{[^}]*\});/)[1];
-for (const [topicId, experienceId] of Object.entries(vm.runInContext("(" + links + ")", labContext))) {
+const links = vm.runInContext("(" + appScript.match(/const LAB_BY_TOPIC=(\{[^}]*\});/)[1] + ")", labContext);
+assert.equal(Object.keys(links).length, topics.length, "Chaque chapitre doit mener à une expérience du labo.");
+for (const [topicId, experienceId] of Object.entries(links)) {
   assert.ok(topicIds.has(topicId) && experiences.some(e => e.id === experienceId), "Lien cours → labo invalide : " + topicId + " → " + experienceId);
 }
 const loaderVersion = fs.readFileSync(path.join(root, "lab-loader.js"), "utf8").match(/const VERSION="([\w-]+)"/)[1];
-for (const name of ["math", "plot", "shell", "analysis", "algebra"]) assert.ok(core.includes("./lab/" + name + ".js?v=" + loaderVersion), "sw.js : version du labo différente du chargeur (" + name + ")");
+for (const name of LAB_FILES) assert.ok(core.includes("./lab/" + name + ".js?v=" + loaderVersion), "sw.js : version du labo différente du chargeur (" + name + ")");
 
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8"));
 assert.equal(manifest.start_url, "./app.html", "La PWA doit ouvrir directement l'espace de travail.");

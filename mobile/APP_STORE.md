@@ -31,7 +31,7 @@ Identifiant de l'application : `fr.mathevo.app` (définitif après le premier en
 ## Fiche proposée
 
 - **Nom** : MathEvo
-- **Sous-titre** : Maths lycée, licence et prépa
+- **Sous-titre** : Maths, de la 3ème à la prépa
 - **Catégorie** : Éducation
 - **Âge** : 4+
 - **Mots-clés** : maths,mathématiques,prépa,lycée,terminale,exercices,révisions,analyse,algèbre,bac,licence
@@ -40,13 +40,15 @@ Identifiant de l'application : `fr.mathevo.app` (définitif après le premier en
 
 **Description**
 
-> MathEvo t'accompagne en mathématiques, de la Seconde à la prépa.
+> MathEvo t'accompagne en mathématiques, de la 3ème à la prépa.
 >
 > • Des cours structurés : définitions, propriétés et démonstrations
-> • Plus de 1 000 exercices corrigés, faciles et intermédiaires
-> • Des révisions qui reviennent au bon moment
+> • Plus de 1 700 exercices corrigés, faciles et intermédiaires
+> • Un entraînement infini : les nombres changent, la correction est immédiate
+> • Des contrôles blancs notés sur 20, et des fiches de révision
+> • Un carnet d'erreurs et des révisions qui reviennent au bon moment
 > • Un laboratoire visuel et des animations pour comprendre
-> • Un suivi de ta progression, notion par notion
+> • Un suivi de ta progression, chapitre par chapitre
 >
 > Tout fonctionne hors ligne et sans compte. Un compte gratuit permet de retrouver ta progression sur tes autres appareils.
 

@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { SUJETS } = require("../sujets-blancs.js");
+const { SUJETS } = require("../sujets-blancs-2.js"); // la première série et la seconde
 const { split, linesOf, pointsOf } = require("../sujets.js");
 
 const near = (a, b, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b)), a + " ≠ " + b);
@@ -43,6 +43,40 @@ test("sujets blancs : résultats recalculés", () => {
   const J = n => I(x => (1 - x * x) ** n, 0, 1), fact = n => n <= 1 ? 1 : n * fact(n - 1); for (const n of [1, 2, 5]) near(J(n), 4 ** n * fact(n) ** 2 / fact(2 * n + 1)); { let s = 0; for (let n = 0; n < 60; n++) s += J(n) / 2 ** n; near(s, PI / 2); }
   near(1 / 2 + 1 / 2 + 1 / 5, 6 / 5); for (const p of [.3, .7]) { let same = 0, less = 0; for (let a = 1; a < 200; a++) { const w = (1 - p) ** (a - 1) * p; same += w * w; less += w * (1 - p) ** a; } near(same, p / (2 - p)); near(less, (1 - p) / (2 - p)); }
   void tan;
+});
+
+test("sujets blancs, seconde série : résultats recalculés", () => {
+  const close = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), a + " ≠ " + b), fact = n => n < 2 ? 1 : n * fact(n - 1), C = (n, k) => k < 0 || k > n ? 0 : fact(n) / fact(k) / fact(n - k);
+  // Brevet n° 2
+  close(-7 - -3 * 2, -1); close((2 / 5) / (3 / 10), 4 / 3); close(5 * 4 - 3, 2 * 4 + 9); close(2 * 9 * 5, 90); for (const x of [.7, -3]) close((x + 4) * (x - 2), x * x + 2 * x - 8);
+  assert.equal(Math.round(Math.hypot(4.2, .35) * 100), 421); assert.equal(Math.round(.35 / 4.2 * 1000), 83); assert.equal(Math.round(atan(.35 / 4.2) * 1800 / PI), 48);
+  { let n = 1; while (2.5 * n + 30 >= 5 * n) n++; assert.equal(n, 13); } const cross = [14, 17, 15, 12, 19, 16, 15, 21, 15]; close(cross.reduce((a, b) => a + b) / 9, 16); assert.equal(cross.slice().sort((a, b) => a - b)[4], 15); close((144 + 26) / 10, 17);
+  close(I(x => PI * (x / 12 * 3) ** 2, 0, 12), 36 * PI); close(I(x => PI * (9 - x * x), 0, 3), 18 * PI); assert.deepEqual([36 * PI, 54 * PI].map(v => Math.round(v * 10) / 10), [113.1, 169.6]);
+  // Contrôle commun n° 2
+  for (const x of [1.3, -2]) { close((2 * x - 3) ** 2 - (x + 1) * (x - 1), 3 * x * x - 12 * x + 10); close((3 * x - 4) * (3 * x + 4), 9 * x * x - 16); close((x - 1) ** 2 - 4, x * x - 2 * x - 3); close((x - 3) * (x + 1), x * x - 2 * x - 3); }
+  for (const [x, ok] of [[-4, true], [-2, false], [0, false], [1, true], [5, true]]) assert.equal((x - 1) / (2 * x + 6) >= 0, ok);
+  { const [A, B, K, D2] = [[-1, 2], [3, 4], [5, 0], [1, -2]], d = (P, Q) => (P[0] - Q[0]) ** 2 + (P[1] - Q[1]) ** 2; assert.deepEqual([d(A, B), d(B, K), d(K, D2), d(D2, A), d(A, K), d(B, D2)], [20, 20, 20, 20, 40, 40]); for (const P of [A, K]) close(P[1], -P[0] / 3 + 5 / 3); }
+  for (let x = -2; x <= 4; x += .01) assert.equal(x * x - 2 * x - 3 >= -3 - 1e-9, x <= 1e-9 || x >= 2 - 1e-9, "x = " + x);
+  close(60 * 1.2 * .8, 57.6); close(1.25 * .8, 1); close(.16 + .36, .52);
+  // Épreuve anticipée n° 2
+  close(2 / 3 - 1 / 4, 5 / 12); close(cos(2 * PI / 3), -.5); { let u = 500; for (let n = 0; n < 20; n++) { close(u, 300 + 200 * .8 ** n); u = .8 * u + 60; } }
+  { const f = x => (2 * x - 1) * exp(x); for (const x of [-1.2, .4]) close(D(f, x), (2 * x + 1) * exp(x), 1e-6); close(f(-.5), -2 * exp(-.5)); assert.ok(f(-.6) > f(-.5) && f(-.4) > f(-.5)); close(f(0), -1); close(D(f, 0), 1, 1e-6); }
+  { const A = [1, 1], B = [5, 3], K = [2, 5], H = [17 / 5, 11 / 5]; close(4 * 1 + 2 * 4, 12); for (const P of [A, B, H]) close(P[0] - 2 * P[1] + 1, 0); for (const P of [K, H]) close(2 * P[0] + P[1] - 9, 0); close(Math.hypot(H[0] - K[0], H[1] - K[1]), 7 * sqrt(5) / 5); close(Math.abs(4 * 4 - 2 * 1) / 2, 7); }
+  // Bac n° 2
+  { let u = .5; const vus = []; for (let n = 0; n < 25; n++) { vus.push(u); close(u, 3 ** n / (1 + 3 ** n)); assert.ok(u > 0 && u < 1); u = 3 * u / (1 + 2 * u); } close(vus[1], .75); close(vus[2], .9); }
+  { const P = k => C(10, k) * .25 ** k * .75 ** (10 - k), E1 = f => Array.from({ length: 11 }, (_, k) => f(k) * P(k)).reduce((a, b) => a + b), G = k => 2 * k - .5 * (10 - k), m = E1(G); close(E1(k => k), 2.5); close(E1(k => k * k) - 6.25, 1.875); close(P(0), .0563, 1e-2); assert.equal(Math.round(1000 * E1(k => k >= 5 ? 1 : 0)), 78); close(m, 1.25); close(E1(k => (G(k) - m) ** 2), 11.71875); let n = 1; while (11.71875 / (.25 * n) > .05) n++; assert.equal(n, 938); }
+  { const H = [9 / 7, 6 / 7, 3 / 7]; for (const [x, y, z] of [[2, 0, 0], [0, 3, 0], [0, 0, 6], H]) close(3 * x + 2 * y + z, 6); close(Math.hypot(...H), 3 * sqrt(14) / 7); close(Math.hypot(18, 12, 6) / 2, 3 * sqrt(14)); close(3 * sqrt(14) * 3 * sqrt(14) / 7 / 3, 6); }
+  { const f = x => (1 + log(x)) / x; for (const x of [.4, 2.5]) close(D(f, x), -log(x) / x ** 2, 1e-6); close(I(f, 1 / E, E), 2, 1e-7); let c = 0; for (let x = .05; x < 12; x += .001) if ((f(x) - .5) * (f(x + .001) - .5) < 0) c++; assert.equal(c, 2); assert.ok(f(1e6) < .5); }
+  // Partiel de fondements
+  for (let x = -3; x <= 5; x += .01) { const y = x * x - 2 * x, dans = (x > -1 && x < 0) || (x > 2 && x < 3); if (Math.min(...[-1, 0, 2, 3].map(b => Math.abs(x - b))) > 1e-3) assert.equal(y > 0 && y < 3, dans, "x = " + x); }
+  { const mul = ([a, b], [c, d]) => [a * c - b * d, a * d + b * c]; let z = [1, 0]; for (let k = 0; k < 6; k++) z = mul(z, [1, sqrt(3)]); close(z[0], 64); close(z[1], 0); for (const r of [[2, 0], [1, 1]]) { const c = mul(r, r), l = mul([3, 1], r); close(c[0] - l[0] + 2, 0); close(c[1] - l[1] + 2, 0); } for (const r of [[sqrt(3), 1], [-sqrt(3), 1], [0, -2]]) { const c = mul(mul(r, r), r); close(c[0], 0); close(c[1], 8); } }
+  for (const t of [.3, 2]) close(cos(t) ** 3, (cos(3 * t) + 3 * cos(t)) / 4);
+  close(5 * 4 * 3 / (8 * 7 * 6), 5 / 28); close(5 / 8 * 3 / 7 + 3 / 8 * 2 / 7, 3 / 8); close((15 / 56) / (21 / 56), 5 / 7); assert.deepEqual([0, 1, 2, 3].map(k => C(3, k) * C(5, 3 - k)), [10, 30, 15, 1]); close((30 + 30 + 3) / 56, 9 / 8);
+  for (const n of [1, 4, 7]) { let a = 0, b = 0, c = 0; for (let k = 1; k <= n; k++) { a += k * fact(k); c += 1 / (k * (k + 1)); } for (let k = 0; k <= n; k++) b += C(n, k) * 2 ** k; close(a, fact(n + 1) - 1); close(b, 3 ** n); close(c, n / (n + 1)); }
+  // Devoir de Spé n° 2
+  { const S = x => { let s = 0; for (let n = 1; n < 4000; n++) s += x ** n / (n * (n + 1)); return s; }; for (const x of [-.7, .2, .9]) close(S(x), 1 + (1 - x) / x * log(1 - x), 1e-8); close(S(-1), 1 - 2 * log(2), 1e-6); close(S(1), 1, 1e-3); }
+  { const u = [0, 1, 5]; for (let n = 0; n < 12; n++) u.push(6 * u[n + 2] - 11 * u[n + 1] + 6 * u[n]); u.forEach((x, n) => close(x, 3 ** n - 2 ** n)); for (const l of [1, 2, 3]) { close(l ** 3 - 6 * l * l + 11 * l - 6, 0); close(6 - 11 * l + 6 * l * l, l ** 3); } }
+  { const L = 2.3, p = .35, Po = (l, k) => exp(-l) * l ** k / fact(k); for (const k of [0, 2, 4]) { let s = 0; for (let n = k; n < 60; n++) s += Po(L, n) * C(n, k) * p ** k * (1 - p) ** (n - k); close(s, Po(L * p, k)); for (const l of [0, 3]) close(Po(L, k + l) * C(k + l, k) * p ** k * (1 - p) ** l, Po(L * p, k) * Po(L * (1 - p), l)); } }
 });
 
 test("découpage d'un sujet en exercices", () => {

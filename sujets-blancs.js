@@ -191,27 +191,33 @@ const num = x => String(x).replace(".", ",");
 const hours = m => m % 60 ? Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") : m / 60 + " h";
 let open = null, phase = "sujet", clock = null, end = 0, marks = {};
 const stop = () => { clearInterval(clock); clock = null; };
+const ferme = s => !!s.premium && !root.MathEvoAcces.permet("sujet");
 
 function list() {
   const host = $("blancs"); if (!host) return;
   const level = B().level(), mine = SUJETS.filter(s => s.niveaux.includes(level)), done = B().blancs();
   host.hidden = !mine.length;
-  host.innerHTML = '<h2>Un sujet complet, corrigé</h2><p class="subtle">Fais-le dans les conditions de l’épreuve, puis note-toi avec le corrigé.</p><div class="sujet-cartes">' + mine.map(s =>
-    '<button type="button" data-blanc="' + s.id + '"><b>' + esc(s.titre) + '</b><span>' + hours(s.duree) + ' · ' + s.parties.length + ' parties' + (done[s.id] ? ' · ta note : ' + num(done[s.id].score) + '/20' : "") + '</span></button>').join("") + '</div>';
-  host.querySelectorAll("[data-blanc]").forEach(b => { b.onclick = () => { open = SUJETS.find(s => s.id === b.dataset.blanc); phase = "sujet"; marks = {}; end = Date.now() + open.duree * 60000; show(true); }; });
+  $("view-exams").dataset.mode = "";
+  host.innerHTML = '<h2>Sujets complets corrigés</h2><p class="subtle">Dans les conditions de l’épreuve, avec le chronomètre. Tu te notes ensuite avec le corrigé et son barème.</p><div class="sujet-cartes">' + mine.map(s =>
+    '<button type="button" data-blanc="' + s.id + '"' + (done[s.id] ? ' class="fait"' : ferme(s) ? ' class="ferme"' : "") + '><b>' + esc(s.titre) + '</b><span>' + hours(s.duree) + ' · ' + s.parties.length + ' parties</span>' + (s.premium ? root.MathEvoAcces.marque() : "") + (done[s.id] ? '<span class="cb-rond">' + num(done[s.id].score) + '/20</span>' : "") + '</button>').join("") +
+    '<button type="button" class="vers-controles" data-vers-controles><b>Contrôle blanc</b><span>10 à 55 min, sur les chapitres de ton choix</span></button></div>';
+  host.querySelector("[data-vers-controles]").onclick = () => root.MathEvoNav.go("controles");
+  host.querySelectorAll("[data-blanc]").forEach(b => { b.onclick = () => { const s = SUJETS.find(x => x.id === b.dataset.blanc); if (ferme(s)) { root.MathEvoAcces.propose("sujet"); return; } open = s; phase = "sujet"; marks = {}; end = Date.now() + open.duree * 60000; show(true); }; });
 }
 function show(scroll) {
   const host = $("blancs"); if (!host || !open) return;
   stop();
   const correcting = phase === "corrige";
   const total = open.parties.reduce((s, p) => s + p.points, 0);
-  host.hidden = false;
-  host.innerHTML = '<div class="tr-barre"><button type="button" class="text-btn" data-leave>← Quitter le sujet</button>' + (correcting ? '<span class="tr-score">Ta note : <b id="blancNote">0</b>/' + total + '</span>' : '<span class="tr-chrono" id="blancChrono"></span>') + '</div>' +
+  // Pendant un sujet, il ne reste que lui à l'écran.
+  host.hidden = false; $("view-exams").dataset.mode = "blanc";
+  host.innerHTML = '<div class="tr-barre"><button type="button" class="text-btn" data-leave>← Quitter le sujet</button>' + (root.MathEvoImpression?.possible() ? '<button type="button" class="text-btn" data-imprimer><span>Imprimer</span>' + root.MathEvoAcces.cadenas() + '</button>' : "") + (correcting ? '<span class="tr-score">Ta note : <b id="blancNote">0</b>/' + total + '</span>' : '<span class="tr-chrono" id="blancChrono"></span>') + '</div>' +
     '<article class="feuille blanc"><p class="feuille-titre">' + esc(open.titre) + '</p><p>' + hours(open.duree) + ' · ' + esc(open.consigne) + '</p>' +
     open.parties.map((part, i) => '<section class="blanc-partie"><h3>' + esc(part.titre) + ' <small>' + num(part.points) + ' points</small></h3>' + (part.intro ? '<div class="blanc-intro">' + rich(part.intro) + '</div>' : "") + '<ol>' + part.questions.map(([q, points, solution], j) =>
-      '<li><div class="blanc-q">' + rich(q) + '<small>' + num(points) + ' pt' + (points > 1 ? "s" : "") + '</small></div>' + (correcting ? '<div class="blanc-corrige">' + rich(solution) + '</div><div class="blanc-notes" role="group" aria-label="Points obtenus">' + [[1, "Juste"], [.5, "En partie"], [0, "À revoir"]].map(([k, label]) => '<button type="button" data-mark="' + i + "-" + j + '" data-value="' + k * points + '">' + label + '</button>').join("") + '</div>' : "") + '</li>').join("") + '</ol></section>').join("") +
+      '<li><div class="blanc-q">' + rich(q) + '<small>' + num(points) + ' pt' + (points >= 2 ? "s" : "") + '</small></div>' + (correcting ? '<div class="blanc-corrige">' + rich(solution) + '</div><div class="blanc-notes" role="group" aria-label="Points obtenus">' + [[1, "Juste"], [.5, "En partie"], [0, "À revoir"]].map(([k, label]) => '<button type="button" data-mark="' + i + "-" + j + '" data-value="' + k * points + '">' + label + '</button>').join("") + '</div>' : "") + '</li>').join("") + '</ol></section>').join("") +
     '<div class="tq-suite">' + (correcting ? '<button type="button" class="btn primary" data-save disabled>Enregistrer ma note</button>' : '<button type="button" class="btn primary" data-correct>J’ai fini, voir le corrigé</button>') + '</div></article>';
   host.querySelector("[data-leave]").onclick = () => { if (Object.keys(marks).length && !confirm("Quitter sans enregistrer ta note ?")) return; stop(); open = null; list(); };
+  const papier = host.querySelector("[data-imprimer]"); if (papier) papier.onclick = () => imprime(open);
   const correct = host.querySelector("[data-correct]");
   if (correct) correct.onclick = () => { phase = "corrige"; show(true); };
   if (!correcting) {
@@ -225,9 +231,14 @@ function show(scroll) {
     $("blancNote").textContent = num(Math.round(Object.values(marks).reduce((a, c) => a + c, 0) * 100) / 100);
     saveButton.disabled = Object.keys(marks).length < count;
   }; });
-  if (saveButton) saveButton.onclick = () => { const score = Math.round(Object.values(marks).reduce((a, c) => a + c, 0) * 4) / 4; B().recordExam(open.id, score); B().toast("Note enregistrée : " + num(score) + "/20."); marks = {}; open = null; list(); };
+  if (saveButton) saveButton.onclick = () => { const score = Math.round(Object.values(marks).reduce((a, c) => a + c, 0) * 4) / 4; B().recordExam(open.id, score, open.titre); B().toast("Note enregistrée : " + num(score) + "/20."); marks = {}; open = null; list(); };
   typeset(host);
   if (scroll) host.scrollIntoView({ block: "start", behavior: "instant" });
+}
+/* Le sujet, puis son corrigé sur une autre page. */
+function imprime(s) {
+  const total = s.parties.reduce((a, p) => a + p.points, 0), page = corrige => '<article class="imp"><header class="imp-tete"><div><p>Nom : …………………………………</p><p>Durée : ' + hours(s.duree) + '</p></div><h1>' + esc(s.titre) + (corrige ? " · corrigé" : "") + '</h1><div class="imp-note">&nbsp; / ' + total + '</div></header><p>' + esc(s.consigne) + '</p>' + s.parties.map(p => '<section><h2>' + esc(p.titre) + ' (' + num(p.points) + ' points)</h2>' + (p.intro ? rich(p.intro) : "") + '<ol>' + p.questions.map(([q, pts, solution]) => '<li><div class="imp-q"><div>' + rich(q) + '</div><small>' + num(pts) + ' pt' + (pts >= 2 ? "s" : "") + '</small></div>' + (corrige ? '<div class="imp-corrige">' + rich(solution) + '</div>' : "") + '</li>').join("") + '</ol></section>').join("") + '<footer>Sujet MathEvo</footer></article>';
+  root.MathEvoImpression.imprime(page(false) + page(true), s.titre + " MathEvo");
 }
 root.MathEvoSujetsBlancs = { SUJETS, render: () => { if (!open) list(); } };
 })(typeof globalThis !== "undefined" ? globalThis : this);

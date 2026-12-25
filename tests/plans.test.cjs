@@ -45,6 +45,18 @@ async function world({ sub, row, portals = [] } = {}) {
 }
 const stored = (price, over = {}) => ({ stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1", status: "active", price_id: price, ...over });
 
+test("comparatif : une formule plus chère contient toujours ce que contient la précédente", () => {
+  const { COMPARATIF, PLANS } = require("../plans.js"), vus = new Set();
+  for (const [groupe, lignes] of COMPARATIF) for (const [nom, ...v] of lignes) {
+    assert.ok(v.length === 4 || v.length === 5 && v[4] === true && v[0] !== v[1], nom); assert.ok(groupe && !vus.has(nom), nom); vus.add(nom);
+    for (let i = 1; i < 4; i++) assert.ok(!v[i - 1] || v[i], nom + " : perdu en montant de formule");
+    assert.ok(v[3], nom + " : absent de la formule la plus complète");
+  }
+  // Les quotas du tableau sont ceux des cartes.
+  const ligne = nom => COMPARATIF.flatMap(g => g[1]).find(l => l[0] === nom);
+  assert.ok(PLANS.coach.features.some(f => f.startsWith(ligne("Questions à Fabien")[3].replace(" par mois", " questions par mois")))); assert.ok(PLANS.elite.features.some(f => f.startsWith(ligne("Questions à Fabien")[4].replace(" par mois", " questions par mois"))));
+});
+
 test("chaque formule envoie son propre tarif à Stripe", async () => {
   for (const [plan, price] of [["monthly_flex", "price_mf"], ["monthly_commit", "price_mc"], ["annual_flex", "price_af"], ["annual_commit", "price_ac"]]) {
     const w = await world();

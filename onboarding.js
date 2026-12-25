@@ -258,6 +258,7 @@
 
   function finish({ exercise, account }) {
     if (!root) return;
+    write("mathevo_nouveautes", "2026-12"); // tout est nouveau pour un nouveau venu ; écrit avant « save », qui redessine l'accueil
     save();
     write(KEY, "1");
     const closing = root;
@@ -299,6 +300,6 @@
 
   // Pas d'introduction au retour d'un paiement ou d'un lien reçu par e-mail : la personne vient pour autre chose.
   const params = new URLSearchParams(location.search);
-  const busyElsewhere = /access_token|type=recovery|error_description|#account/.test(location.hash) || ["code", "payment", "demoTutor"].some(name => params.has(name));
+  const busyElsewhere = /access_token|type=recovery|error_description|#account/.test(location.hash) || ["code", "payment", "demoTutor"].some(name => params.has(name)) || !!window.MathEvoDefis?.enAttente?.();
   if (params.get("accueil") === "1" || (!read(KEY) && !busyElsewhere)) start();
 })();

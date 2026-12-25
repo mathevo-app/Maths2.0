@@ -8,5 +8,6 @@ window.MATHS2_CONFIG={
  supabaseUrl:"https://oppuxvbxojfqalbvchtq.supabase.co",
  supabaseAnonKey:"sb_publishable_MbjibQDvS64A08v5Qy-oww_uK8EFduq",
  salesEnabled:false, // Vente fermée : « Bientôt disponible » à la place des boutons d'achat. Passer à true pour l'ouvrir.
+ premiumOffert:true, // Tant que la vente est fermée : contrôles sans limite, sujets n° 2 et impression ouverts à tous. false : réservés à Premium tout de suite. Sans effet une fois la vente ouverte.
  workerUrl:"https://mathevo-billing.mathevoapp.workers.dev"
 };

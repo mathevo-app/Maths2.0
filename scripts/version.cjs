@@ -16,7 +16,7 @@ const hash = text => crypto.createHash("sha1").update(text).digest("hex").slice(
 const local = url => !/^(https?:|data:|#)/.test(url);
 
 // Le labo charge ses fichiers lui-même, avec une version commune.
-const LAB = ["math", "plot", "shell", "analysis", "algebra"].map(n => "lab/" + n + ".js");
+const LAB = ["math", "plot", "shell", "college", "lycee", "analysis", "algebra", "sup"].map(n => "lab/" + n + ".js");
 const labVersion = hash(LAB.map(read).join(""));
 write("lab-loader.js", read("lab-loader.js").replace(/VERSION\s*=\s*"[^"]*"/, 'VERSION="' + labVersion + '"'));
 const versionOf = file => LAB.includes(file) ? labVersion : hash(read(file));

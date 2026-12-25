@@ -99,6 +99,13 @@ const rows = text => text.split("\n").map(line => line.trim()).filter(Boolean).m
   return [d, CODES[k], title, question, hint1, hint2, steps.split(" ;; ")];
 });
 
+// Rang de difficulté d'un exercice. La liste ne fait que s'allonger ici : chaque exercice n'est lu qu'une fois.
+const ORDER = Object.values(DIFFICULTY), ranks = new Map(); let read = 0;
+function rank(id) {
+  for (; read < window.EXERCISES.length; read++) { const e = window.EXERCISES[read]; if (!ranks.has(e.id)) ranks.set(e.id, ORDER.indexOf(e.difficulty)); }
+  return ranks.get(id);
+}
+
 /* Complète un thème. La première ligne est l'exercice type ; aux suivantes s'ajoutent les exercices déjà
    écrits pour ce thème (et une seule variante de chaque famille générée), sauf les doublons écartés. */
 function fill(topicId, text, skip = []) {
@@ -108,19 +115,16 @@ function fill(topicId, text, skip = []) {
   const reuse = window.EXERCISES.filter(e => e.topic === topicId && !e.frOnly && (!e.i18n || e.id.endsWith("-0")) &&
     !skip.includes(e.id) && (t.level === "Maths Expertes" || e.level !== "Maths Expertes")).map(e => e.id);
   const [type, ...written] = parsed.map((item, i) => create(t, "c-" + topicId + "-" + i, item));
-  const order = Object.values(DIFFICULTY);
-  const rank = id => order.indexOf(window.EXERCISES.find(e => e.id === id).difficulty);
   window.CHAINS[topicId] = { type, items: [...reuse, ...written].sort((a, b) => rank(a) - rank(b)) };
 }
 
 /* Problèmes complets, ajoutés à la suite d'un thème (fichiers problemes-*.js). Même écriture compacte ; « ¶ » passe à la
    ligne dans l'énoncé. Les identifiants commencent par « p- » : ils ne changent pas ceux des exercices déjà publiés. */
 function problems(topicId, text) {
-  const t = topicOf(topicId), data = window.CHAINS[topicId], order = Object.values(DIFFICULTY);
+  const t = topicOf(topicId), data = window.CHAINS[topicId];
   const known = window.EXERCISES.filter(e => e.id.startsWith("p-" + topicId + "-")).length;
   const added = rows(text).map((item, i) => create(t, "p-" + topicId + "-" + (known + i + 1), item.map(part => typeof part === "string" ? part.replace(/\s*¶\s*/g, "\n\n") : part)));
   if (!data) return;
-  const rank = id => order.indexOf(window.EXERCISES.find(e => e.id === id).difficulty);
   data.items = [...data.items, ...added].sort((a, b) => rank(a) - rank(b));
 }
 
