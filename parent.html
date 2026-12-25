@@ -5,63 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Le point MathEvo</title>
-<style>
-@font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-latin-wght-normal.woff2) format("woff2")}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:28px 18px 60px;font-family:"Inter",system-ui,sans-serif;color:#141d3d;background:#f6f8fd}
-main{max-width:720px;margin:0 auto}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:22px}
-.brand span{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#2450f0;color:#fff}
-.hero,.stat,.card{border:1px solid #dbe2f2;border-radius:16px;background:#fff}
-.hero{padding:26px 24px}
-.hero small{font-size:14px;color:#46517a}
-.hero h1{margin:4px 0 6px;font-size:clamp(26px,6vw,36px);line-height:1.15}
-.hero p{margin:0;color:#46517a;line-height:1.6}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
-.stat{padding:16px}
-.stat b{display:block;font-size:30px;color:#1b45e0}
-.stat span{font-size:14.5px;color:#46517a}
-.card{padding:18px 20px;margin:0 0 12px}
-.card h2{margin:0 0 8px;font-size:17px}
-.card ul{margin:0;padding-left:20px;line-height:1.8;font-size:16px}
-.coach{border-color:#efd07f;background:#fff3d3}
-.muted{color:#46517a;font-size:14px;line-height:1.6}
-.err{padding:22px;border-radius:16px;border:1px solid #f3b6c0;background:#fde8eb;color:#c01f3c}
-</style>
-</head>
-<body>
-<main>
-  <div class="brand"><span>M</span> MathEvo</div>
-  <div id="out"><p class="muted">Chargement…</p></div>
-</main>
-<script src="config.js?v=2b1eaceb"></script>
+<title>Suivi parents — MathEvo</title>
+<!-- Ancienne adresse du suivi des parents : les liens déjà envoyés (parent.html?t=…) continuent de marcher. -->
 <script>
-(async function () {
-  var out = document.getElementById("out");
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var token = new URLSearchParams(location.search).get("t") || "";
-  var base = (window.MATHS2_CONFIG && window.MATHS2_CONFIG.workerUrl || "").replace(/\/$/, "");
-  function fail(msg) { out.innerHTML = '<div class="err">' + esc(msg) + "</div>"; }
-  if (!token || !base) { fail("Ce lien n'est pas valide."); return; }
-  try {
-    var res = await fetch(base + "/api/parent/summary?t=" + encodeURIComponent(token), { referrerPolicy: "no-referrer" });
-    var data = await res.json().catch(function () { return {}; });
-    if (!res.ok) { fail(data.error || "Ce lien n'est plus valable."); return; }
-    var s = data.snapshot || {}, name = s.firstName || "Ton enfant";
-    var upd = data.snapshotAt ? new Date(data.snapshotAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "";
-    var html = '<section class="hero"><small>Le point de la semaine</small><h1>' + esc(name) + " travaille ses maths</h1><p>" + (s.level ? esc(s.level) + " · " : "") + (upd ? "mis à jour le " + esc(upd) : "") + "</p></section>" +
-      '<div class="grid"><div class="stat"><b>' + (s.streak || 0) + '</b><span>jour(s) de suite</span></div><div class="stat"><b>' + (s.solvedWeek || 0) + '</b><span>exercice(s) cette semaine</span></div><div class="stat"><b>' + (s.masteryPct || 0) + '%</b><span>des notions maîtrisées</span></div>' +
-      (s.planPct == null ? "" : '<div class="stat"><b>' + s.planPct + '%</b><span>du plan de travail réalisé</span></div>') + "</div>";
-    if (s.goalDate) html += '<div class="card"><h2>Prochaine échéance</h2><p style="margin:0">Examen le ' + esc(new Date(s.goalDate).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })) + ".</p></div>";
-    if ((s.strong || []).length) html += '<div class="card"><h2>Ce qui est bien en place</h2><ul>' + s.strong.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>";
-    if ((s.fragile || []).length) html += '<div class="card"><h2>À consolider</h2><ul>' + s.fragile.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>";
-    if ((s.bacs || []).length) html += '<div class="card"><h2>Bacs blancs</h2><ul>' + s.bacs.map(function (b) { return "<li>" + esc(b.title) + " : <b>" + esc(String(b.score).replace(".", ",")) + " / 20</b> <span class=\"muted\">(" + esc(b.date) + ")</span></li>"; }).join("") + "</ul></div>";
-    if (data.coachNote) html += '<div class="card coach"><h2>Le mot de Fabien</h2><p style="margin:0;line-height:1.65;white-space:pre-wrap">' + esc(data.coachNote.text) + "</p></div>";
-    html += '<p class="muted">Ce résumé est partagé volontairement par l’élève. Il ne donne accès ni à son compte, ni à ses copies. L’élève peut désactiver ce lien à tout moment depuis MathEvo.</p>';
-    out.innerHTML = html;
-  } catch (e) { fail("Le service ne répond pas pour le moment. Réessaie dans quelques minutes."); }
+(function () {
+  var t = /(?:^|[?&#])t=([0-9a-f]{48})(?:&|$)/i.exec(location.search + "&" + location.hash.slice(1));
+  location.replace("parents/" + (t ? "#t=" + t[1].toLowerCase() : ""));
 })();
 </script>
-</body>
+<style>body{margin:0;padding:28px 18px;font:16px/1.6 system-ui,sans-serif;color:#141d3d;background:#f6f8fd}</style>
+</head>
+<body><p>Le suivi des parents a changé d’adresse. <a href="parents/">L’ouvrir</a></p></body>
 </html>

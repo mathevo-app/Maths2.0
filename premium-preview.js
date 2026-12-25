@@ -45,7 +45,7 @@
   function comparatif(L) {
     const total = (root.EXERCISES || []).length, avances = advanced().count, n = v => Number(v || 0).toLocaleString("fr-FR");
     const sujets = root.MathEvoSujetsBlancs?.SUJETS || [], offert = root.MathEvoAcces?.offertATous() === true;
-    const nombres = { sujets: n(sujets.length), libres: n(sujets.filter(s => !s.premium).length), chapitres: n(root.TOPICS?.length), experiences: n(L.EXPERIENCES), competences: n(root.MathEvoEntrainement?.skills.length), exercices: n(total - avances), avances: n(avances) };
+    const nombres = { sujets: n(sujets.length), libres: n(sujets.filter(s => !s.premium).length), chapitres: n(root.TOPICS?.length), experiences: n(L.EXPERIENCES), niveauxDerive: n(L.NIVEAUX_DERIVE), competences: n(root.MathEvoEntrainement?.skills.length), exercices: n(total - avances), avances: n(avances) };
     const compte = t => t.replace(/\{(\w+)\}/g, (_, k) => nombres[k]);
     const cellule = (v, etoile) => "<td>" + (v === L.SANS_LIMITE ? '<span class="pv-infini">' + icon("infini") + '<span class="sr">Sans limite</span></span>' : v === 1 ? '<span class="pv-oui">' + icon("coche") + '<span class="sr">Inclus</span></span>' : v ? "<span>" + esc(compte(v)) + "</span>" : '<span class="pv-non"><span aria-hidden="true">–</span><span class="sr">Non inclus</span></span>') + (etoile ? ' <span class="pv-etoile" aria-hidden="true">✦</span>' : "") + "</td>";
     return '<section class="pv-offer pv-reveal pv-compare"><h4 class="pv-grand">Comparer les formules</h4>' + (offert ? '<p class="pv-legende"><span class="pv-etoile" aria-hidden="true">✦</span> <span>Offert sans limite à tous, en attendant l’ouverture des abonnements.</span></p>' : "") + '<table><thead><tr><td></td>' + ["Gratuit", "Premium", "Coach", "Élite"].map(x => '<th scope="col">' + x + "</th>").join("") + "</tr></thead>" +
@@ -62,6 +62,11 @@
       '<div class="pv-stage pv-copie"><div class="copie-note" role="img" aria-label="Exemple de note : 13 sur 20"><svg class="copie-rond" viewBox="0 0 200 130" aria-hidden="true"><path d="M150 17C104 3 41 12 19 47c-19 32 12 66 71 70 56 4 96-22 95-57C184 28 140 9 92 12"/></svg><b>13</b><small>/20</small></div><ol>' +
       copie.map(([consigne, q, r, pts, juste], i) => '<li style="--i:' + i + '"><div><span>' + consigne + ' :</span> ' + rich(q) + '</div><p class="' + (juste ? "non" : "ok") + '">' + (juste ? CROIX : COCHE) + "<span>" + rich(r) + "</span>" + (juste ? '<b>' + rich(juste) + "</b>" : "") + "<i>" + pts + "</i></p></li>").join("") + "</ol></div></article>";
   }
+
+  /* Le jeu : l'image mène au jeu pour un abonné, à l'explication pour les autres (acces.js). */
+  const derive = () => '<article class="pv-card pv-reveal pv-large pv-derive"><div>' + head(icon("derive"), "LE JEU", "DÉRIVE : les maths se pilotent", "Tu surfes la courbe d’une fonction, tu voles sur des vecteurs, tu traverses la 4e dimension. Chaque geste est une idée de maths.") +
+    '<ul class="pv-coches">' + ["84 niveaux en 3D, de la Première à la L1", "Une jauge de vie, et les bonnes réponses expliquées", "Sur ordinateur et sur téléphone, même sans internet"].map(t => "<li>" + icon("coche") + "<span>" + t + "</span></li>").join("") + '</ul></div>' +
+    '<button type="button" class="pv-jeu" data-reserve="derive"><img src="assets/derive.jpg" width="960" height="420" alt="Le jeu : un surfeur glisse sur une dune qui est la courbe d’une fonction" loading="lazy"><span>Jouer</span></button></article>';
 
   function markup() {
     const { count, picked } = advanced();
@@ -83,7 +88,7 @@
       '</section>' +
 
       plansMarkup() +
-      '<h4 class="pv-grand pv-titre">Premium, en exemples</h4>' + controles() +
+      '<h4 class="pv-grand pv-titre">Premium, en exemples</h4>' + controles() + derive() +
       '<article class="pv-card pv-reveal">' + head("✳", "TUTEUR IA", "Il te fait trouver, il ne fait pas à ta place", "Des indices progressifs, au rythme de ton raisonnement.") +
         '<div class="pv-stage pv-chat">' + chat.map(([who, text], i) => '<p class="pv-msg ' + who + '" style="--i:' + i + '">' + text + '</p>').join("") + '</div></article>' +
 

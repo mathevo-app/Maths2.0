@@ -1,6 +1,6 @@
 /* Version App Store : ni achat, ni fonction d'IA. */
 html.store-build :is(
-  [data-view="premium"], [data-go="premium"], #view-premium, [data-view="coach"], #view-coach, .plan-teasers, [data-view="tutor"], [data-go="tutor"], [data-view="colles"], [data-ex-open-colles], #view-tutor, #view-colles,
+  [data-view="premium"], [data-go="premium"], #view-premium, [data-view="coach"], #view-coach, [data-view="suivi"], #view-suivi, [data-reserve], .plan-teasers, [data-view="tutor"], [data-go="tutor"], [data-view="colles"], [data-ex-open-colles], #view-tutor, #view-colles,
   #topicTutor, #askTutor, .proof-submit-panel, #proofConfirm, .proof-report-card, #proofPriorities,
   .intelligent-exam-panel, .studio-aide, .home-offers, #submitIntelligentExam, #examCopyFile, label[for="examCopyFile"], #examCopyStatus, #submitExamPhoto, .diagnostic-disclaimer,
   .notebook-send-row,

@@ -5,7 +5,7 @@
 const doc = root.document;
 if (!doc) return;
 const $ = (s, scope) => (scope || doc).querySelector(s), icon = root.MathEvoIcon;
-const ICONS = { controles: "note", fiches: "fiche", preuves: "puzzle", home: "maison", courses: "livre", visuals: "labo", training: "infini", exercises: "crayon", review: "cartes", exams: "copie", colles: "bulle", progress: "courbe", tutor: "tuteur", visio: "camera", coach: "boussole", premium: "etoile", settings: "reglages" };
+const ICONS = { controles: "note", fiches: "fiche", preuves: "puzzle", home: "maison", courses: "livre", visuals: "labo", training: "infini", exercises: "crayon", review: "cartes", exams: "copie", colles: "bulle", progress: "courbe", tutor: "tuteur", visio: "camera", coach: "boussole", suivi: "famille", premium: "etoile", settings: "reglages" };
 // Boutons « retour » déjà présents dans les pages, du plus profond au plus général : la flèche du haut appuie dessus.
 const BACK = ["[data-quit]", "[data-quitter]", "[data-retour]", "[data-leave]", ".tr-bilan [data-home]", "#exerciseBack", "#courseBackList", "#labBack", "#reviewBackModes", "#exerciseBackThemes"];
 const shown = node => !!node && !node.hidden && node.getClientRects().length > 0;
@@ -18,7 +18,7 @@ function detail(view) {
   if (view === "preuves" && shown($("#preuvesRoot .ch-tete h2"))) return $("#preuvesRoot .ch-tete h2").textContent;
   if (view === "exercises" && $("#exerciseWorkspace")?.classList.contains("exercise-page-open")) return $("#exerciseDetail h2")?.textContent;
   // Le fil d'Ariane contient déjà le niveau et le domaine choisis.
-  return ($("#crumb")?.dataset.source || "").split(" · ").slice(1).join(" · ") || (["tutor", "visio", "coach", "premium", "settings", "visuals"].includes(view) ? "" : levelName());
+  return ($("#crumb")?.dataset.source || "").split(" · ").slice(1).join(" · ") || (["tutor", "visio", "coach", "suivi", "premium", "settings", "visuals"].includes(view) ? "" : levelName());
 }
 const backButton = view => { const page = $("#view-" + view); return BACK.map(s => $(s, page)).find(shown); };
 // On n'écrit que ce qui change : la traduction (i18n.js) repasse derrière chaque texte écrit.

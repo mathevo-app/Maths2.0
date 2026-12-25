@@ -30,6 +30,10 @@
  const hideAccount=()=>{modal.hidden=true};
  let client=null,session=null,syncTimer=null,premiumActiveState=false,recovering=false,tierState=null,ownerState=false,offersInfo=null;
  const PL=()=>window.MathEvoPlans;
+ // Où en est la réponse du serveur : « attente », « visiteur » (personne de connecté), « confirme », ou « echec » (service muet, ou hors ligne).
+ // Un service muet n'est pas un refus : acces.js ne dit jamais « il faut Premium » dans ce cas.
+ let verification="attente",verifiePour="";
+ const sessionGardee=()=>{try{return Object.keys(localStorage).some(key=>/^sb-.+-auth-token$/.test(key)&&!!JSON.parse(localStorage.getItem(key))?.user)}catch{return false}};
  const ready=()=>cfg.accountsEnabled===true&&!!(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase?.createClient);
  const message=t=>{if(status)status.textContent=t};
  // Les messages d'abonnement s'affichent près des boutons : en haut de la fenêtre, ils passaient inaperçus.
@@ -118,6 +122,7 @@
  let lastSubFailed=false;
  const refresh=async(s)=>{
    session=s;
+   if(s&&(verification!=="confirme"||verifiePour!==s.user.id))verification="attente";
    // Réglages d'affichage enregistrés avec le compte (aucune donnée sensible).
    if(s)document.dispatchEvent(new CustomEvent("maths2:preferences",{detail:s.user?.user_metadata?.preferences||null}));
    if(s){
@@ -140,6 +145,7 @@
        }
      }
      lastSubFailed=!!subscriptionError;
+     verification=subscription&&!subscriptionError?"confirme":"echec";verifiePour=s.user.id;
      // Version App Store : rien n'y est vendu, donc aucun accès Premium n'y est ouvert.
      const premiumActive=subscription?.active===true&&window.MATHEVO_STORE_BUILD!==true;
      // Un ancien Worker ne renvoie pas « manageable » : on se fie alors au statut.
@@ -173,6 +179,8 @@
      else if(subscriptionError&&!usingCache)message("Compte connecté. Impossible de vérifier le statut Premium pour le moment ("+String(subscriptionError.message||subscriptionError).slice(0,120)+").");
      else message("Compte connecté. La progression reste pour le moment enregistrée sur cet appareil.");
    }else{
+     // Session gardée mais inutilisable (hors ligne, jeton à renouveler) : ce n'est pas un visiteur.
+     verification=sessionGardee()?"echec":"visiteur";verifiePour="";
      premiumActiveState=false;tierState=null;ownerState=false;trialEligible=null;subscriptionState={hasSubscription:false,paymentIssue:false};decorateOffers();
      // Sans session, on est invité : le prénom d'un compte déconnecté n'est plus affiché.
      if(readProfile().guest===false)saveProfile({guest:true});
@@ -390,7 +398,7 @@
    if(error)throw error;
  };
  // Annonce de l'essai seulement si le serveur de paiement sait l'appliquer.
- if(cfg.workerUrl&&typeof fetch==="function")Promise.resolve(fetch(cfg.workerUrl.replace(/\/$/,"")+"/api/offers")).then(res=>res.ok?res.json():null).then(data=>{trialDays=data?.trialDays===7?7:0;offersInfo=data;decorateOffers();decorateFounders();}).catch(()=>{});
+ if(cfg.workerUrl&&typeof fetch==="function")Promise.resolve(fetch(cfg.workerUrl.replace(/\/$/,"")+"/api/offers")).then(res=>res.ok?res.json():null).then(data=>{trialDays=data?.trialDays===7?7:0;offersInfo=data;decorateOffers();decorateFounders();document.dispatchEvent(new CustomEvent("maths2:services"));}).catch(()=>{});
  document.getElementById("trialStart")?.addEventListener("click",()=>startCheckout("monthly_flex"));
  // Boutons « Découvrir Premium » et « Signaler une erreur » placés dans les pages.
  document.addEventListener("click",e=>{
@@ -402,7 +410,7 @@
    if(text&&report.dataset.about)text.value="[À propos de : "+report.dataset.about+"] ";
    document.getElementById("reportOpen")?.click();
  });
- window.Maths2Account={openOffers,decorateOffers,savePreferences,report:(category,text)=>callWorker("/api/feedback",{category,rating:3,message:text}),get email(){return session?.user?.email||""},get isPremium(){return premiumActiveState===true},get tier(){return tierState},get isOwner(){return ownerState===true},hasTier:min=>premiumActiveState===true&&!!PL()&&PL().atLeast(tierState||"premium",min),call:(path,body)=>callWorker(path,body),get userId(){return session?.user?.id||""},get accessToken(){return session?.access_token||null},sync:syncProgress,scheduleSync:()=>{clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncProgress(),1800)},checkout:async plan=>callWorker("/api/checkout",{plan})};
+ window.Maths2Account={openOffers,decorateOffers,savePreferences,report:(category,text)=>callWorker("/api/feedback",{category,rating:3,message:text}),get email(){return session?.user?.email||""},get isPremium(){return premiumActiveState===true},get tier(){return tierState},get isOwner(){return ownerState===true},get verification(){return verification},get services(){return offersInfo},verifie:()=>session?refresh(session):Promise.resolve(),ouvre:showAccount,hasTier:min=>premiumActiveState===true&&!!PL()&&PL().atLeast(tierState||"premium",min),call:(path,body)=>callWorker(path,body),get userId(){return session?.user?.id||""},get accessToken(){return session?.access_token||null},sync:syncProgress,scheduleSync:()=>{clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncProgress(),1800)},checkout:async plan=>callWorker("/api/checkout",{plan})};
  if(ready()){
    client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
    client.auth.onAuthStateChange((event,s)=>{
@@ -416,6 +424,8 @@
      if(!data.session&&!readProfile().firstName)showWelcome();
    }).catch(()=>{if(!readProfile().firstName)showWelcome()});
  }else{
+   verification=sessionGardee()?"echec":"visiteur";
+   setTimeout(()=>document.dispatchEvent(new CustomEvent("maths2:subscription-updated",{detail:{active:false,tier:null,owner:false}})),0);
    message("Tu peux utiliser Mathevo en invité. La création de compte sera disponible lorsque le service sera activé.");
    if(!readProfile().firstName)showWelcome();
    const signUp=document.getElementById("accountSignUp");

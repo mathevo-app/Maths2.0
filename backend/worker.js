@@ -11,6 +11,8 @@
    Tâche cron (hebdomadaire) : e-mail aux parents, voir weeklyParentEmails.
    Facultatif : OWNER_USER_IDS (UID Supabase du propriétaire, séparés par des virgules : Premium sans abonnement).
    Facultatif : RESEND_API_KEY (secret) et REPORT_EMAIL, pour recevoir un e-mail à chaque signalement.
+   Facultatif : MAIL_FROM (ex. « MathEvo <suivi@mondomaine.fr> »), une adresse d'un domaine vérifié chez Resend : sans elle, Resend refuse
+   d'écrire aux parents, et l'application ne propose pas l'envoi par e-mail.
    ALLOW_TEST_MODE="true" uniquement pendant les essais : sans elle, une clé Stripe de test n'accorde rien.
 */
 // Statuts pour lesquels un abonnement existe déjà : un second achat provoquerait un double débit.
@@ -188,7 +190,7 @@ async function notifyReport(env,category,message){
   if(!r.ok)console.error("Alerte de signalement refusée (HTTP "+r.status+").");
  }catch(e){console.error("Alerte de signalement impossible :",e);}
 }
-// ===== Coaching (Coach et Élite) et espace parents =====
+// ===== Coaching (Coach et Élite) et suivi des parents =====
 // Ce que chaque palier permet, par mois civil. Les valeurs sont reprises telles quelles dans l'application.
 const COACH_RULES={
  question:{min:"coach",limit:{coach:5,elite:15},max:8000,label:"questions"},
@@ -209,33 +211,61 @@ async function tierOf(env,userId){
  const row=await subscriptionRow(env,userId);
  return entitled(env,row)?tierOfPrice(env,row.price_id):null;
 }
+// Écrire aux parents demande un domaine vérifié chez Resend : l'expéditeur de test n'atteint que le propriétaire du compte.
+const mailParents=env=>!!(env.RESEND_API_KEY&&env.MAIL_FROM);
 // E-mails facultatifs (Resend) : un échec n'interrompt jamais l'action de l'élève.
 async function sendMail(env,to,subject,text){
  if(!env.RESEND_API_KEY||!to)return false;
  try{
-  const r=await fetch("https://api.resend.com/emails",{method:"POST",signal:AbortSignal.timeout(5000),headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:"MathEvo <onboarding@resend.dev>",to:[to],subject,text})});
+  const r=await fetch("https://api.resend.com/emails",{method:"POST",signal:AbortSignal.timeout(5000),headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:env.MAIL_FROM||"MathEvo <onboarding@resend.dev>",to:[to],subject,text})});
   return r.ok;
  }catch(e){console.error("E-mail impossible :",e);return false;}
 }
 // Résumé de progression transmis par l'élève : chaque champ est borné, rien d'autre n'est conservé.
-function cleanSnapshot(raw){
+const JOUR=/^\d{4}-\d{2}-\d{2}$/;
+const jour=v=>JOUR.test(String(v||""))&&!Number.isNaN(Date.parse(v))?String(v):"";
+// Lundi de la semaine en cours (heure universelle).
+const lundi=()=>{const d=new Date();return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-(d.getUTCDay()+6)%7)).toISOString().slice(0,10);};
+// « avant » : le résumé précédent, dont seule l'évolution des notions acquises (un point par semaine) est reprise.
+function cleanSnapshot(raw,avant){
  const s=raw&&typeof raw==="object"?raw:{};
  const num=(v,max=100000)=>Number.isFinite(Number(v))?Math.max(0,Math.min(max,Math.round(Number(v)))):0;
  const list=(v,n,len)=>Array.isArray(v)?v.slice(0,n).map(x=>clip(x,len)).filter(Boolean):[];
  return{
   firstName:clip(s.firstName,40),level:clip(s.level,30),streak:num(s.streak,3650),sessions:num(s.sessions),solvedTotal:num(s.solvedTotal),solvedWeek:num(s.solvedWeek,5000),
-  masteryPct:num(s.masteryPct,100),planPct:s.planPct==null?null:num(s.planPct,100),goalDate:/^\d{4}-\d{2}-\d{2}$/.test(String(s.goalDate||""))?s.goalDate:"",
+  masteryPct:num(s.masteryPct,100),planPct:s.planPct==null?null:num(s.planPct,100),goalDate:jour(s.goalDate),
   strong:list(s.strong,6,60),fragile:list(s.fragile,6,60),
   bacs:Array.isArray(s.bacs)?s.bacs.slice(0,4).map(b=>({title:clip(b?.title,80),score:Math.max(0,Math.min(20,Math.round(Number(b?.score)*10)/10||0)),date:clip(b?.date,10)})):[],
+  ...suivi(s,avant,num,list),
   generatedAt:new Date().toISOString()
  };
 }
+// Ce que la mini app des parents affiche en plus (25 déc. 2026) : régularité, notions acquises et en difficulté, prochain contrôle.
+function suivi(s,avant,num,list){
+ const acquired=s.acquired==null?null:num(s.acquired,300),semaine=lundi();
+ const passe=(Array.isArray(avant?.history)?avant.history:[]).filter(p=>p&&jour(p.s)&&p.s<semaine&&Number.isFinite(p.a)).map(p=>({s:p.s,a:p.a}));
+ return{
+  days:list(s.days,7,10).filter(jour),lastDay:jour(s.lastDay),
+  weeks:Array.isArray(s.weeks)?s.weeks.slice(-8).filter(w=>jour(w?.s)).map(w=>({s:w.s,j:num(w.j,7),n:num(w.n,5000)})):[],
+  blocked:s.blocked==null?null:num(s.blocked,6),acquired,chapters:s.chapters==null?null:num(s.chapters,300),
+  goalTopics:list(s.goalTopics,5,60),goalKind:["controle","examen"].includes(s.goalKind)?s.goalKind:"",
+  history:acquired===null?passe.slice(-12):[...passe,{s:semaine,a:acquired}].slice(-12)
+ };
+}
+// Le jeton est placé après « # » : le navigateur ne l'envoie ni au site, ni aux services qui préparent l'aperçu d'un lien.
+const parentLink=(env,token)=>new URL(env.APP_URL).origin+"/parents/#t="+token;
 function parentMailText(link,snap,note){
  const name=snap?.firstName||"votre enfant";
  const lines=["Bonjour,","","Voici le point MathEvo de "+name+" :"];
- if(snap){lines.push("- "+snap.streak+" jour(s) de suite d'activité, "+snap.solvedWeek+" exercice(s) cette semaine","- Maîtrise des notions du niveau : "+snap.masteryPct+" %");if(snap.planPct!=null)lines.push("- Plan de travail réalisé : "+snap.planPct+" %");if(snap.fragile?.length)lines.push("- À consolider : "+snap.fragile.join(", "));}
- if(note)lines.push("","Mot du coach : "+note);
- lines.push("","Le détail, sans mot de passe : "+link,"","Ce lien est secret : "+name+" peut le désactiver à tout moment depuis l'application.");
+ if(snap){
+  lines.push("- Questions et exercices travaillés en 7 jours : "+snap.solvedWeek);
+  if(snap.days?.length)lines.push("- Jours de travail sur les 7 derniers : "+snap.days.length);
+  if(snap.chapters)lines.push("- Notions acquises : "+snap.acquired+" sur "+snap.chapters);else lines.push("- Notions du niveau acquises : "+snap.masteryPct+" %");
+  if(snap.planPct!=null)lines.push("- Plan de travail réalisé : "+snap.planPct+" %");
+  if(snap.fragile?.length)lines.push("- À consolider : "+snap.fragile.join(", "));
+ }
+ if(note)lines.push("","Le mot de Fabien : "+note);
+ lines.push("","Le détail, sans mot de passe : "+link,"","Ce lien est secret : "+name+" peut le désactiver à tout moment depuis MathEvo.");
  return lines.join("\n");
 }
 async function parentSummary(request,env,url){
@@ -245,19 +275,22 @@ async function parentSummary(request,env,url){
  if(!/^[0-9a-f]{48}$/.test(token))throw new PublicError("Lien invalide ou désactivé.",404);
  const row=(await db(env,"parent_links?select=user_id,snapshot,snapshot_at&token=eq."+token))?.[0];
  if(!row||!row.snapshot)throw new PublicError("Lien invalide ou désactivé, ou aucun résumé n'a encore été envoyé.",404);
+ // Le lien vit avec l'abonnement : sans Coach ni Élite, plus rien n'est montré, mais le lien n'est pas perdu.
+ const tier=await tierOf(env,row.user_id);
+ if(!atLeast(tier,"coach"))throw new PublicError("Le suivi est en pause : il fait partie de MathEvo Coach et Élite.",403);
  const notes=await db(env,"coach_threads?select=reply_payload,replied_at&kind=eq.bilan&status=eq.done&order=replied_at.desc&limit=5&user_id=eq."+encodeURIComponent(row.user_id));
  const note=(notes||[]).find(n=>n.reply_payload?.parentNote);
- return json({snapshot:row.snapshot,snapshotAt:row.snapshot_at,coachNote:note?{text:clip(note.reply_payload.parentNote,1200),at:note.replied_at}:null},200,env);
+ return json({snapshot:row.snapshot,snapshotAt:row.snapshot_at,tier,coachNote:note?{text:clip(note.reply_payload.parentNote,1200),at:note.replied_at}:null},200,env);
 }
 // Envoi hebdomadaire aux parents qui l'ont demandé (déclencheur cron de Cloudflare, voir backend/README.md).
 async function weeklyParentEmails(env){
- if(!env.RESEND_API_KEY)return;
+ if(!mailParents(env))return;
  const since=new Date(Date.now()-6*86400000).toISOString();
  const rows=await db(env,"parent_links?select=user_id,token,parent_email,snapshot,last_sent_at&weekly=eq.true&parent_email=not.is.null&limit=200");
  for(const row of rows||[]){
   if(!row.snapshot||(row.last_sent_at&&row.last_sent_at>since))continue;
-  if(!await tierOf(env,row.user_id))continue;
-  const link=new URL(env.APP_URL).origin+"/parent.html?t="+row.token;
+  if(!atLeast(await tierOf(env,row.user_id),"coach"))continue;
+  const link=parentLink(env,row.token);
   if(await sendMail(env,row.parent_email,"MathEvo : le point de la semaine",parentMailText(link,row.snapshot,null)))
    await db(env,"parent_links?user_id=eq."+encodeURIComponent(row.user_id),{method:"PATCH",body:JSON.stringify({last_sent_at:new Date().toISOString()})});
  }
@@ -320,17 +353,20 @@ async function coachRoutes(request,env,url){
  }
  // ---- lien pour les parents ----
  if(path==="/api/parent/link"){
-  if(!tier)throw new PublicError("L'espace parents est inclus dans MathEvo Coach et Élite.",403);
   const body=await readJson(request),action=body.action||"status";
-  const current=(await db(env,"parent_links?select=token,parent_email,weekly,snapshot_at,last_sent_at&user_id=eq."+uid))?.[0];
+  // Voir ou couper son lien reste possible après la fin de l'abonnement ; tout le reste demande Coach ou Élite.
+  if(!atLeast(tier,"coach")&&!["status","revoke"].includes(action))throw new PublicError("Le suivi parents est inclus dans MathEvo Coach et Élite.",403);
+  const current=(await db(env,"parent_links?select=token,parent_email,weekly,snapshot,snapshot_at,last_sent_at&user_id=eq."+uid))?.[0];
   const view=row=>row?{exists:true,token:row.token,email:row.parent_email||"",weekly:!!row.weekly,snapshotAt:row.snapshot_at,lastSentAt:row.last_sent_at}:{exists:false};
   if(action==="status")return json(view(current),200,env);
   if(action==="revoke"){await db(env,"parent_links?user_id=eq."+uid,{method:"DELETE"});return json({exists:false},200,env);}
+  // Une mise à jour automatique ne recrée jamais un lien que l'élève a coupé.
+  if(action!=="create"&&!current)return json({exists:false},200,env);
   const patch={};
-  if(body.snapshot)Object.assign(patch,{snapshot:cleanSnapshot(body.snapshot),snapshot_at:new Date().toISOString()});
+  if(body.snapshot)Object.assign(patch,{snapshot:cleanSnapshot(body.snapshot,current?.snapshot),snapshot_at:new Date().toISOString()});
   if(typeof body.email==="string"){const e=body.email.trim();if(e&&!/^\S+@\S+\.\S+$/.test(e))throw new PublicError("Adresse e-mail du parent invalide.");patch.parent_email=e||null;}
   if(typeof body.weekly==="boolean")patch.weekly=body.weekly;
-  if(action==="create"||!current){
+  if(action==="create"){
    const bytes=crypto.getRandomValues(new Uint8Array(24)),token=[...bytes].map(b=>b.toString(16).padStart(2,"0")).join("");
    const row=(await db(env,"parent_links?on_conflict=user_id",{method:"POST",body:JSON.stringify({user_id:user.id,token,weekly:false,...patch})}))?.[0];
    return json(view(row),200,env);
@@ -339,14 +375,14 @@ async function coachRoutes(request,env,url){
   return json(view(current),200,env);
  }
  if(path==="/api/parent/send"){
-  if(!tier)throw new PublicError("L'espace parents est inclus dans MathEvo Coach et Élite.",403);
+  if(!atLeast(tier,"coach"))throw new PublicError("Le suivi parents est inclus dans MathEvo Coach et Élite.",403);
   rateLimit("parent-send:"+user.id,3);
   const row=(await db(env,"parent_links?select=token,parent_email,snapshot&user_id=eq."+uid))?.[0];
   if(!row?.parent_email)throw new PublicError("Indique d'abord l'adresse e-mail d'un parent.");
-  if(!env.RESEND_API_KEY)throw new PublicError("L'envoi d'e-mails n'est pas encore activé. Copie le lien et envoie-le toi-même.",503);
+  if(!mailParents(env))throw new PublicError("L'envoi d'e-mails n'est pas encore activé. Copie le lien et envoie-le toi-même.",503);
   const notes=await db(env,"coach_threads?select=reply_payload&kind=eq.bilan&status=eq.done&order=replied_at.desc&limit=5&user_id=eq."+uid);
   const note=(notes||[]).find(n=>n.reply_payload?.parentNote)?.reply_payload.parentNote;
-  const ok=await sendMail(env,row.parent_email,"MathEvo : le point de "+(row.snapshot?.firstName||"ton enfant"),parentMailText(new URL(env.APP_URL).origin+"/parent.html?t="+row.token,row.snapshot,note));
+  const ok=await sendMail(env,row.parent_email,"MathEvo : le point de "+(row.snapshot?.firstName||"ton enfant"),parentMailText(parentLink(env,row.token),row.snapshot,note));
   if(!ok)throw new PublicError("L'e-mail n'a pas pu être envoyé.",502);
   await db(env,"parent_links?user_id=eq."+uid,{method:"PATCH",body:JSON.stringify({last_sent_at:new Date().toISOString()})});
   return json({ok:true},200,env);
@@ -413,7 +449,7 @@ export default {
    if(url.pathname==="/api/offers"&&request.method==="GET"){
     const founders={};
     for(const tier of Object.keys(FOUNDER_COUPONS))founders[tier]=testBlocked(env)?null:await founderLeft(env,tier);
-    return json({trialDays:testBlocked(env)||!env[PLANS[TRIAL_PLAN]]?0:TRIAL_DAYS,founders,founderPlaces:FOUNDER_PLACES,available:{coach:!!env.STRIPE_PRICE_COACH_MONTHLY,elite:!!env.STRIPE_PRICE_ELITE_MONTHLY}},200,env);
+    return json({trialDays:testBlocked(env)||!env[PLANS[TRIAL_PLAN]]?0:TRIAL_DAYS,founders,founderPlaces:FOUNDER_PLACES,available:{coach:!!env.STRIPE_PRICE_COACH_MONTHLY,elite:!!env.STRIPE_PRICE_ELITE_MONTHLY},parents:{version:2,mail:mailParents(env)}},200,env);
    }
    if(url.pathname==="/api/parent/summary"&&request.method==="GET")return await parentSummary(request,env,url);
    if(url.pathname==="/api/checkout"&&request.method==="POST"){

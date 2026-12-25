@@ -95,3 +95,9 @@ create table if not exists public.parent_links (
   created_at timestamptz not null default now()
 );
 alter table public.parent_links enable row level security;
+
+-- Rien n'est ouvert au navigateur ; le Worker, lui, doit pouvoir lire et écrire.
+revoke all on public.coach_threads, public.coach_live_sessions, public.coach_live_registrations, public.parent_links from anon, authenticated;
+grant all on public.coach_threads, public.coach_live_sessions, public.coach_live_registrations, public.parent_links to service_role;
+-- Les nouvelles tables sont visibles tout de suite par l'API, sans attendre.
+notify pgrst, 'reload schema';

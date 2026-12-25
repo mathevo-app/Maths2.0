@@ -1,4 +1,4 @@
-/* Met à jour les numéros de version (?v=) de app.html, sw.js, des pages légales et du labo d'après le contenu des
+/* Met à jour les numéros de version (?v=) de app.html, sw.js, des pages légales, du labo et du suivi des parents d'après le contenu des
    fichiers : un fichier modifié change de numéro, les autres le gardent. À lancer avant chaque mise en ligne :
    node scripts/version.cjs */
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
@@ -21,10 +21,19 @@ const labVersion = hash(LAB.map(read).join(""));
 write("lab-loader.js", read("lab-loader.js").replace(/VERSION\s*=\s*"[^"]*"/, 'VERSION="' + labVersion + '"'));
 const versionOf = file => LAB.includes(file) ? labVersion : hash(read(file));
 
-const stamp = text => text.replace(/(src|href)="([^"?]+\.(?:js|css))(?:\?v=[^"]*)?"/g, (all, attr, file) => local(file) ? attr + '="' + file + "?v=" + versionOf(file) + '"' : all);
+// dossier : celui de la page, quand ses adresses ne partent pas de la racine.
+const stamp = (text, dossier = "") => text.replace(/(src|href)="([^"?]+\.(?:js|css))(?:\?v=[^"]*)?"/g, (all, attr, file) => local(file) ? attr + '="' + file + "?v=" + versionOf(path.posix.join(dossier, file)) + '"' : all);
 let app = stamp(read("app.html"));
 write("app.html", app);
-for (const page of ["privacy.html", "legal.html", "parent.html"]) write(page, stamp(read(page)));
+for (const page of ["privacy.html", "legal.html"]) write(page, stamp(read(page)));
+
+/* Suivi des parents (parents/) : sa page, son propre cache, et les polices et icônes qu'elle affiche. */
+const suivi = stamp(read("parents/index.html"), "parents");
+write("parents/index.html", suivi);
+const images = ["manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"], polices = ["inter-latin-wght-normal", "playwrite-fr-moderne-latin-400-normal"].map(f => "../assets/fonts/" + f + ".woff2");
+const coreSuivi = ["./", ...[...suivi.matchAll(/(?:src|href)="([^"]+\.(?:js|css)\?v=[^"]+)"/g)].map(m => m[1]), ...images, ...polices];
+const empreinte = hash(suivi + images.map(f => crypto.createHash("sha1").update(fs.readFileSync(path.join(root, "parents", f))).digest("hex")).join());
+write("parents/sw.js", read("parents/sw.js").replace(/const CACHE = "[^"]*", CORE = \[[^\]]*\];/, () => 'const CACHE = "parents-' + empreinte + '", CORE = ' + JSON.stringify(coreSuivi) + ";"));
 
 /* Fichiers gardés pour le mode hors ligne : tout ce que charge app.html, plus les pages et les polices. */
 const loaded = [...app.matchAll(/(?:src|href)="([^"]+\.(?:js|css)\?v=[^"]+)"/g)].map(m => m[1]).filter(local);

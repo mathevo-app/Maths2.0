@@ -53,6 +53,8 @@ for (const file of ["app.js", "sujets.js"]) replace(file, /https:\/\/cdn\.jsdeli
 /* ---------- pages légales : ne pas annoncer un achat qui n'existe pas dans l'application */
 replace("privacy.html", "MathEvo est une application en bêta, utilisable en invité.", "MathEvo est utilisable en invité.");
 replace("privacy.html", /Des formules Premium payantes sont affichées ;[^.]*\./, "");
+// Ce qui n'existe que sur le site : le jeu DÉRIVE et le suivi des parents (réservés à un abonnement).
+replace("privacy.html", /<!--site-->[\s\S]*?<!--\/site-->\s*/, "");
 replace("legal.html", /Version bêta — /, "Version du ");
 replace("legal.html", /Cette version est une bêta expérimentale\.[\s\S]*?offre payante\./, "Cette application est gratuite et ne propose aucun achat.");
 replace("legal.html", "<h2>État du service</h2>", "<h2>État du service</h2>", { optional: true });

@@ -201,3 +201,56 @@ test("les paliers du site correspondent à ceux du Worker", () => {
   assert.match(P.founderLine(4), /Plus que 4 places à −80 %/); assert.match(P.founderLine(null), /10 premiers clients : −80 %/);
   assert.match(source, /question:\{min:"coach",limit:\{coach:5,elite:15\}/);
 });
+
+/* ---------- Suivi des parents (mini application, 25 déc. 2026) ---------- */
+const RESUME = { firstName: "Léa", level: "Terminale", streak: 3, solvedWeek: 56, masteryPct: 17, goalDate: "2027-01-08", goalKind: "controle", goalTopics: ["Suites numériques"], strong: ["Trigonométrie"], fragile: ["Suites numériques", "Limites"], blocked: 1, acquired: 2, chapters: 12, days: ["2026-12-24", "2026-12-25"], lastDay: "2026-12-25", weeks: [{ s: "2026-12-14", j: 2, n: 14 }, { s: "2026-12-21", j: 4, n: 42 }], bacs: [{ title: "Contrôle", score: 14.5, date: "2026-12-22" }] };
+const lit = (w, token) => w.call("/api/parent/summary?t=" + token, {}, null, "GET");
+test("suivi des parents : Premium n'y a pas droit, même en appelant le serveur directement", async () => {
+  const w = await world({ u1: "price_mf", u2: "price_coach", u3: "price_elite" });
+  for (const action of ["create", "update"]) assert.equal((await w.call("/api/parent/link", { action, snapshot: RESUME }, "u1")).status, 403);
+  assert.equal((await w.call("/api/parent/send", {}, "u1")).status, 403); assert.equal(w.tables.parent_links.length, 0);
+  for (const u of ["u2", "u3", "owner1"]) assert.equal((await w.call("/api/parent/link", { action: "create", snapshot: RESUME }, u)).status, 200, u);
+});
+
+test("suivi des parents : en pause quand l'abonnement s'arrête, et l'élève peut toujours le couper", async () => {
+  const w = await world({ u2: "price_coach" }), lien = await w.call("/api/parent/link", { action: "create", snapshot: RESUME }, "u2");
+  assert.equal((await lit(w, lien.token)).status, 200);
+  for (const fin of [{ status: "canceled" }, { status: "active", price_id: "price_mf" }]) {
+    Object.assign(w.tables.user_subscriptions[0], { price_id: "price_coach" }, fin);
+    const r = await lit(w, lien.token); assert.equal(r.status, 403); assert.match(r.error, /en pause/); assert.equal(r.snapshot, undefined);
+    assert.equal((await w.call("/api/parent/link", { action: "update", snapshot: RESUME }, "u2")).status, 403); assert.equal((await w.call("/api/parent/link", { action: "status" }, "u2")).token, lien.token);
+  }
+  assert.deepEqual(await w.call("/api/parent/link", { action: "revoke" }, "u2"), { status: 200, exists: false }); assert.equal(w.tables.parent_links.length, 0, "le résumé est effacé, pas seulement masqué");
+});
+
+test("suivi des parents : un envoi automatique ne recrée jamais un lien coupé, et changer de lien tue l'ancien", async () => {
+  const w = await world({ u2: "price_coach" });
+  assert.deepEqual(await w.call("/api/parent/link", { action: "update", snapshot: RESUME }, "u2"), { status: 200, exists: false }); assert.equal(w.tables.parent_links.length, 0);
+  const un = await w.call("/api/parent/link", { action: "create", snapshot: RESUME }, "u2"); w.tables.parent_links.length = 1;
+  const deux = await w.call("/api/parent/link", { action: "create", snapshot: RESUME }, "u2"); w.tables.parent_links = w.tables.parent_links.filter(r => r.token === deux.token); // la base ne garde qu'une ligne par élève (clé user_id)
+  assert.notEqual(un.token, deux.token); assert.equal((await lit(w, un.token)).status, 404); assert.equal((await lit(w, deux.token)).status, 200);
+});
+
+test("suivi des parents : les nouveaux champs sont gardés, bornés, et rien d'autre ne passe", async () => {
+  const w = await world({ u2: "price_coach" }), lien = await w.call("/api/parent/link", { action: "create", snapshot: RESUME }, "u2"), r = await lit(w, lien.token);
+  for (const [k, v] of Object.entries(RESUME)) assert.deepEqual(r.snapshot[k], v, k);
+  assert.equal(r.tier, "coach"); assert.equal(JSON.stringify(r).includes("u2"), false, "aucun identifiant de compte");
+  await w.call("/api/parent/link", { action: "update", snapshot: { ...RESUME, email: "x@y.fr", days: Array(40).fill("2026-12-25").concat("<b>"), weeks: Array(30).fill({ s: "2026-12-21", j: 99, n: 1e9, secret: 1 }).concat(null, { s: "hier" }), blocked: 50, acquired: -3, goalKind: "autre", goalTopics: Array(20).fill("z".repeat(200)), lastDay: "2026-13-45" } }, "u2");
+  const s = (await lit(w, lien.token)).snapshot;
+  assert.equal(s.email, undefined); assert.equal(s.days.length, 7); assert.ok(s.weeks.length <= 8 && s.weeks.every(x => x.j === 7 && x.n === 5000 && x.secret === undefined)); assert.equal(s.blocked, 6); assert.equal(s.acquired, 0); assert.equal(s.goalKind, ""); assert.equal(s.goalTopics.length, 5); assert.equal(s.goalTopics[0].length, 60); assert.equal(s.lastDay, "");
+});
+
+test("suivi des parents : l'évolution garde un point par semaine, sans dépendre de ce qu'envoie l'élève", async () => {
+  const w = await world({ u2: "price_coach" }), lien = await w.call("/api/parent/link", { action: "create", snapshot: { ...RESUME, acquired: 2, history: [{ s: "2020-01-06", a: 99 }] } }, "u2");
+  const semaine = (await lit(w, lien.token)).snapshot.history; assert.equal(semaine.length, 1, "l'élève ne fournit pas l'historique"); assert.equal(new Date(semaine[0].s + "T12:00:00Z").getUTCDay(), 1);
+  w.tables.parent_links[0].snapshot.history = Array.from({ length: 14 }, (_, i) => ({ s: new Date(Date.parse(semaine[0].s) - (14 - i) * 7 * 864e5).toISOString().slice(0, 10), a: i }));
+  for (const acquired of [3, 5]) await w.call("/api/parent/link", { action: "update", snapshot: { ...RESUME, acquired } }, "u2");
+  const h = (await lit(w, lien.token)).snapshot.history; assert.equal(h.length, 12); assert.deepEqual(h.at(-1), { s: semaine[0].s, a: 5 }, "la semaine en cours est remplacée, pas ajoutée"); assert.ok(h.every((p, i) => !i || p.s > h[i - 1].s));
+});
+
+test("suivi des parents : l'e-mail n'est proposé que si le serveur sait vraiment écrire aux parents", async () => {
+  assert.deepEqual((await (await world()).call("/api/offers", {}, null, "GET")).parents, { version: 2, mail: false });
+  assert.deepEqual((await (await world({}, { env: { RESEND_API_KEY: "re" } })).call("/api/offers", {}, null, "GET")).parents, { version: 2, mail: false }, "sans domaine vérifié, Resend n'écrit qu'au propriétaire");
+  assert.deepEqual((await (await world({}, { env: { RESEND_API_KEY: "re", MAIL_FROM: "MathEvo <a@b.fr>" } })).call("/api/offers", {}, null, "GET")).parents, { version: 2, mail: true });
+  assert.match(source, /"\/parents\/#t="\+token/, "le lien envoyé garde le jeton hors de l'adresse demandée au site");
+});

@@ -28,7 +28,7 @@ function persist(){
  if(!result.ok){
   console.warn("Sauvegarde locale impossible",result.error);
   if(Date.now()-storageWarned>15000){storageWarned=Date.now();toast("Sauvegarde impossible : stockage saturé ou bloqué. Exporte tes données maintenant.");}
- }else{clearTimeout(syncDelay);syncDelay=setTimeout(()=>window.Maths2Account?.scheduleSync?.(),300);}
+ }else{clearTimeout(syncDelay);syncDelay=setTimeout(()=>{window.Maths2Account?.scheduleSync?.();window.MathEvoSuivi?.avance?.();},300);} // avance : le suivi des parents suit la progression (suivi.js)
  return result.ok;
 }
 // Pendant la saisie, on regroupe les écritures ; elles sont forcées quand la page est masquée ou fermée.
@@ -236,7 +236,7 @@ const isCollege=()=>myLevel()===COLLEGE;
 // Les notions comptées dans la progression : celles du collège pour un élève de 3ème, les autres sinon.
 const scopedTopics=()=>{const level=myLevel();return level===COLLEGE?TOPICS.filter(t=>t.level===COLLEGE):level?TOPICS.filter(t=>t.level!==COLLEGE):TOPICS;};
 const ALL_EXAM_LEVELS=["L1","3ème","Seconde","Première","Terminale","Sup","Spé"];
-const VIEW_NAMES={controles:"Contrôles blancs",fiches:"Fiches de révision",preuves:"Démonstrations",home:"Accueil",courses:"Cours",exercises:"Exercices",exams:"Examens",colles:"Colles",tutor:"Tuteur IA",visio:"Cours en visio",visuals:"Laboratoire visuel",training:"Entraînement infini",presentation:"Découvrir MathEvo",review:"Révisions",progress:"Ma progression",premium:"Abonnements MathEvo",coach:"Coaching",settings:"Paramètres"};
+const VIEW_NAMES={controles:"Contrôles blancs",fiches:"Fiches de révision",preuves:"Démonstrations",home:"Accueil",courses:"Cours",exercises:"Exercices",exams:"Examens",colles:"Colles",tutor:"Tuteur IA",visio:"Cours en visio",visuals:"Laboratoire visuel",training:"Entraînement infini",presentation:"Découvrir MathEvo",review:"Révisions",progress:"Ma progression",premium:"Abonnements MathEvo",coach:"Coaching",suivi:"Suivi parents",settings:"Paramètres"};
 let navLevel=null;
 const currentView=()=>document.querySelector(".view.active")?.id.replace("view-","")||"home";
 // Cours et exercices partagent la même bibliothèque (chapitres.js) : un niveau, un domaine facultatif, puis un chapitre ouvert.
@@ -296,13 +296,13 @@ function openMenu(view){
 }
 function openCourseDomain(category){resetCourses();courseDomain=category;go("courses");}
 function openExerciseDomain(category){resetExercises();exDomain=category;go("exercises");}
-const VIEWS=["controles","fiches","preuves","premium","coach","home","training","visio","courses","exercises","exams","colles","tutor","visuals","presentation","review","progress","settings"];
+const VIEWS=["controles","fiches","preuves","premium","coach","suivi","home","training","visio","courses","exercises","exams","colles","tutor","visuals","presentation","review","progress","settings"];
 // Les anciens liens vers la page « Animations » mènent au labo, où se trouvent maintenant les vidéos.
 const viewFromHash=()=>{const hash=location.hash.slice(1),name=hash==="animations"?"visuals":hash;return VIEWS.includes(name)&&document.getElementById("view-"+name)?name:null;};
 function go(view,options){
  flushPending();
  const currentLeft=currentView();
- if(STORE_BUILD&&["tutor","colles","premium","coach","visio"].includes(view))view="home";
+ if(STORE_BUILD&&["tutor","colles","premium","coach","suivi","visio"].includes(view))view="home";
  if(options?.history!==false&&viewFromHash()!==view)history[options?.replace?"replaceState":"pushState"]({view},"",location.pathname+location.search+"#"+view);
  $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));
  $$(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
@@ -314,6 +314,7 @@ function go(view,options){
  if(view==="progress")renderProgress();
  if(view==="premium")window.MathEvoPremiumPreview?.show();
  if(view==="coach")window.MathEvoCoaching?.show();
+ if(view==="suivi")window.MathEvoSuivi?.show();else if(currentLeft==="suivi")window.MathEvoSuivi?.leave();
  if(view==="tutor"){renderTutorGate();renderTutorContext();}
  if(view==="visuals")LAB.show();else LAB.pause();
  if(view==="training")window.MathEvoTraining?.show();else window.MathEvoTraining?.leave();

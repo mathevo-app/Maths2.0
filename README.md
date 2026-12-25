@@ -27,6 +27,7 @@ Les corrections sont structurées dans l'interface à partir des réponses rédi
 - **Gratuit** : cours, fiches, démonstrations, laboratoire, entraînement infini, exercices faciles et intermédiaires, carnet d'erreurs, défis, interros éclair sans limite, un contrôle ou un devoir par semaine (du lundi au dimanche) et sept sujets complets.
 - **Premium** ajoute : contrôles et devoirs sans limite, les six autres sujets complets (`premium: true` dans `sujets-blancs-2.js`), l'impression, les exercices avancés et les fonctions d'IA.
 - `config.js` décide quand ces limites s'appliquent. Vente fermée (`salesEnabled:false`) et `premiumOffert:true` : contrôles, sujets et impression restent ouverts à tous, avec la mention « Premium, offert en ce moment ». Vente ouverte, ou `premiumOffert:false` : la version gratuite est limitée.
+- **Réservés quoi qu'il arrive**, vente fermée comprise : le jeu DÉRIVE (Premium et au-dessus) et le suivi des parents (Coach et Élite). `acces.js` (`droitDe`, `demande`) distingue un refus certain d'une réponse pas encore arrivée ou d'un service muet : on ne dit jamais « il faut un abonnement » à un abonné parce que le serveur tarde. Le dernier accès confirmé vaut 7 jours, pour le hors ligne. La version web du jeu applique la même règle.
 - Pour voir la version limitée en local : `app.html?essai=gratuit`. Le nombre de contrôles par semaine est `PAR_SEMAINE` dans `acces.js` ; le tableau de la page Abonnements (`plans.js`) doit annoncer la même chose, `tests/acces.test.cjs` le vérifie.
 
 ## Navigation et expérience
@@ -80,7 +81,10 @@ Cette version est une bêta technique avancée, mais pas encore prête pour une 
 | `entrainement.js`, `entrainement-lycee.js`, `entrainement-sup.js`, `entrainement-plus-*.js` | Moteur et catalogue de l'entraînement infini (fonctions pures). |
 | `entrainement-page.js` | Page de l'entraînement, question et correction. |
 | `controles.js`, `carnet.js`, `defis.js`, `impression.js` | Contrôles blancs, carnet d'erreurs, défis par lien (et petites fenêtres), impression. |
-| `acces.js`, `plans.js`, `premium-preview.js` | Limites de la version gratuite, contenu des abonnements, page Abonnements. |
+| `acces.js`, `plans.js`, `premium-preview.js` | Limites de la version gratuite, services réservés (DÉRIVE, suivi des parents), contenu des abonnements, page Abonnements. |
+| `suivi.js`, `suivi.css` | Suivi des parents côté élève : résumé de la progression, envoi automatique, page « Suivi parents ». Styles du bouton DÉRIVE et des fenêtres d'abonnement. |
+| `parents/` | Application des parents : page, textes en six langues, phrases « en clair », hors ligne. `parent.html` y redirige les anciens liens. |
+| `derive/` | Le jeu DÉRIVE, fabriqué ailleurs (`Derive/build.mjs` puis `web.mjs`) et copié ici : ne pas le modifier à la main. |
 | `fiches.js`, `fiches-page.js`, `fiches-{college,lycee,sup}.js` | Fiches de révision : lecture et recherche, page, contenus. |
 | `preuves.js`, `preuves-page.js`, `preuves-contenu.js` | Démonstrations à reconstituer. |
 | `revisions.js`, `progression.js`, `recherche.js` | Page Révisions, page « Ma progression », recherche partout. |
@@ -95,7 +99,7 @@ Cette version est une bêta technique avancée, mais pas encore prête pour une 
 | `adaptive-engine/`, `adaptive-ui.js` | Parcours adaptatif et bilans Proof. |
 | `backend/` | Worker de paiement et schéma SQL (déploiement séparé). |
 
-`app-notebook.html` et `landing.html` ne sont plus que des redirections. Après toute modification d'un fichier, lancer `node scripts/version.cjs` : les numéros de version et la liste des fichiers hors ligne sont calculés d'après le contenu (le contrôle qualité vérifie leur cohérence).
+`app-notebook.html` et `landing.html` ne sont plus que des redirections. Après toute modification d'un fichier, lancer `node scripts/version.cjs` : les numéros de version et la liste des fichiers hors ligne sont calculés d'après le contenu (le contrôle qualité vérifie leur cohérence). MathEvo, DÉRIVE et le suivi des parents ont chacun leur service worker et leurs caches (`mathevo-*`, `derive-*`, `parents-*`) sur la même adresse : aucun n'efface ceux des autres.
 
 **Habillage « Cahier ».** Les couleurs, polices et formes sont définies dans `cahier.css`, avec un thème clair et un thème nuit ; les pages plus récentes (contrôles, fiches, démonstrations, progression…) sont dans `atelier.css`, chargé en dernier. Les autres feuilles n'utilisent que ses jetons (`var(--surface)`, `var(--blue)`…) : ne pas y écrire de couleur en dur. Les polices (Inter et Playwrite France, licence OFL ; KaTeX pour les nombres du labo, licence MIT) sont dans `assets/fonts`.
 
@@ -123,4 +127,4 @@ Parcours navigateur : servir le dépôt sur `localhost`, puis ouvrir `/tests/e2e
 
 
 ## Coach et Élite
-Les abonnements Coach et Élite, l'espace Coaching et l'espace parents sont décrits dans [COACHING.md](backend/COACHING.md).
+Les abonnements Coach et Élite, l'espace Coaching et le suivi des parents sont décrits dans [COACHING.md](backend/COACHING.md).

@@ -37,14 +37,15 @@ const PAGES = [
   ["training", "Entraînement infini", "questions automatismes serie chrono", "infini"], ["exercises", "Exercices", "entrainer probleme", "crayon"], ["review", "Révisions", "flashcards cartes memoire", "cartes"],
   ["controles", "Contrôles blancs", "interro ds devoir note", "note"], ["exams", "Examens", "bac brevet sujet annales concours", "copie"], ["visuals", "Laboratoire visuel", "labo animation courbe experience", "labo"],
   ["progress", "Ma progression", "statistiques suivi niveau notes", "courbe"], ["settings", "Paramètres", "langue theme texte compte sauvegarde nuit", "reglages"],
-  ...(ferme ? [] : [["tutor", "Tuteur IA", "aide question intelligence", "tuteur"], ["visio", "Cours en visio", "professeur particulier fabien", "camera"], ["coach", "Coaching", "accompagnement plan", "boussole"], ["premium", "Abonnements", "prix offre premium", "etoile"]])
+  ...(ferme ? [] : [["tutor", "Tuteur IA", "aide question intelligence", "tuteur"], ["visio", "Cours en visio", "professeur particulier fabien", "camera"], ["coach", "Coaching", "accompagnement plan", "boussole"], ["suivi", "Suivi parents", "famille mere pere lien partager", "famille"], ["premium", "Abonnements", "prix offre premium", "etoile"]])
 ];
 
 function construit() {
   const TOPICS = root.TOPICS || [], T = root.MathEvoTraining, E = root.MathEvoEntrainement, F = root.MathEvoFichesData, P = root.MathEvoPreuvesData;
   const niveaux = new Map(TOPICS.map(t => [t.id, B.NIVEAUX.map(n => n[0]).filter(n => B.range([t], n).length)])), topic = new Map(TOPICS.map(t => [t.id, t]));
   const nomNiveau = t => t.level === "Maths Expertes" ? "Maths expertes" : t.level === "Lycée" ? "Terminale" : t.level === "Prépa" ? "Prépa" : B.nomNiveau(t.level);
-  const l = PAGES.map(([vue, titre, texte, ico]) => ({ type: "page", titre, texte, ico, sous: "", va: () => root.MathEvoNav.go(vue) }));
+  const l = PAGES.map(([vue, titre, texte, ico]) => ({ type: "page", titre, texte, ico, sous: "", va: () => vue === "suivi" ? root.MathEvoAcces.demande("suivi") : root.MathEvoNav.go(vue) }));
+  if (!ferme) l.push({ type: "page", titre: "DÉRIVE", texte: "jeu jouer 3d surf vecteurs premium", ico: "derive", sous: "", va: () => root.MathEvoAcces.demande("derive") });
   l.push({ type: "page", titre: "Carnet d’erreurs", texte: "fautes reprendre", ico: "carnet", sous: "", va: () => { root.MathEvoNav.go("training"); T.showCarnet(); } });
   TOPICS.forEach(t => {
     l.push({ type: "chapitre", titre: t.title, texte: [t.chapter, t.summary, ...(t.definitions || []).map(d => d[0]), ...(t.theorems || []).map(x => x.title)].join(" "), tuile: t.id, sous: nomNiveau(t), niveaux: niveaux.get(t.id), va: () => App().openCourseTheme(t.id, "course") });

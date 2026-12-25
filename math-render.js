@@ -57,7 +57,7 @@ function mathifyTextNodes(root){
  const nodes=[];
  while(walker.nextNode()){
   const n=walker.currentNode,p=n.parentElement;
-  if(!p||p.closest(".sidebar,.topbar,.dv-tabbar,.founder-badge,.subscription-price,.pv-pr,.pv-price,.avatar,mjx-container,script,style,textarea,pre,code,input,option,.course-back,.exercise-back,.plan-btn,.course-page-foot,.tq-keys,.tq-ecran,.mp,.tq-aide-saisie,kbd,.studio-tete,.sujet-liens,.sujet-cartes"))continue;
+  if(!p||p.closest(".sidebar,.topbar,.dv-tabbar,.founder-badge,.subscription-price,.pv-pr,.pv-price,.avatar,mjx-container,script,style,textarea,pre,code,input,option,.course-back,.exercise-back,.plan-btn,.course-page-foot,.tq-keys,.tq-ecran,.mp,.tq-aide-saisie,kbd,.studio-tete,.sujet-liens,.sujet-cartes,.pv-plans,.pv-compare,.pv-derive,.subscription-card,.ac-fenetre,#suiviRoot"))continue; // « un jeu en 3D » n’est pas une formule
   nodes.push(n);
  }
  const delimiters=/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/g;

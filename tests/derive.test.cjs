@@ -1,0 +1,43 @@
+"use strict";
+/* DÉRIVE dans MathEvo : le jeu en ligne est réservé à Premium. La règle est écrite deux fois, dans l'application (acces.js) et dans le jeu
+   (derive/, fabriqué ailleurs) : ces tests vérifient qu'elles disent la même chose, et que le jeu publié est bien la version verrouillée. */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const A = require("../acces.js"), P = require("../plans.js");
+const racine = path.join(__dirname, ".."), lis = f => fs.readFileSync(path.join(racine, f), "utf8"), jeu = lis("derive/index.html"), JOUR = 864e5;
+const partie = nom => { const i = jeu.indexOf("// ==== " + nom + " ===="); assert.ok(i > 0, nom); return jeu.slice(i, jeu.indexOf("// ==== ", i + 10)); };
+
+test("le jeu publié est la version web, avec son verrou et son retour vers MathEvo", () => {
+  assert.match(jeu, /window\.DERIVE_WEB=1/); const v = partie("22b-verrou.js");
+  assert.match(v, /demande l'abonnement MathEvo Premium/); assert.match(v, /Impossible de vérifier ton abonnement/); assert.match(v, /← MathEvo/); assert.match(v, /\?jeu=derive#account/);
+  assert.match(partie("99-demarrage.js"), /\(VERROU\?VERROU\.ouvre\(\):Promise\.resolve\(\)\)\.then\(demarre\)/, "le jeu ne démarre pas avant le verrou");
+  // Le verrou n'existe que dans la version web : le même code, en local, laisse jouer.
+  assert.match(v, /const VERROU=APPLI\.on\?/); assert.match(partie("22-appli.js"), /const APPLI=\{on:!!window\.DERIVE_WEB/);
+});
+
+test("même règle dans le jeu et dans l'application", () => {
+  const regle = vm.runInNewContext(jeu.match(/\/\*verrou\*\/([\s\S]*?)\/\*fin verrou\*\//)[1] + ";({ accesGarde, VERROU_JOURS })"), t = Date.UTC(2026, 11, 25, 20);
+  assert.equal(regle.VERROU_JOURS, A.GARDE_JOURS);
+  const g = (o = {}) => ({ userId: "u1", at: t - JOUR, subscription: { active: true, tier: "premium" }, ...o });
+  const cas = [["u1", g(), true], ["u1", g({ at: t - 6.9 * JOUR }), true], ["u1", g({ at: t - 7.1 * JOUR }), false], ["u1", g({ at: t + 9 * JOUR }), false], ["u2", g(), false], ["", g(), false], [undefined, g(), false], ["u1", null, false], ["u1", {}, false],
+    ["u1", g({ subscription: { active: false } }), false], ["u1", g({ subscription: null }), false], ["u1", g({ subscription: { active: "oui" } }), false], ["u1", g({ at: "hier" }), false], ["u1", g({ subscription: { active: true, tier: "elite", owner: true } }), true]];
+  for (const [compte, garde, attendu] of cas) { assert.equal(regle.accesGarde(compte, garde, t), attendu, JSON.stringify([compte, garde])); assert.equal(A.dernierAcces(compte, garde, t) !== null, attendu, JSON.stringify([compte, garde])); }
+});
+
+test("le jeu utilise les mêmes comptes que l'application, sans adresse recopiée", () => {
+  const app = lis("app.html").match(/src="(https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^"]+)" integrity="([^"]+)"/), v = partie("22b-verrou.js");
+  assert.ok(v.includes('LIB=["' + app[1] + '","' + app[2] + '"]'), "bibliothèque de comptes différente de celle d'app.html : reconstruire le jeu");
+  assert.match(v, /script\("\.\.\/config\.js"\)/); assert.doesNotMatch(v, /supabase\.co|workers\.dev|sb_publishable/);
+  for (const cle of ["mathevo_sub_cache_v1"]) { assert.ok(v.includes(cle)); assert.ok(lis("account.js").includes(cle)); assert.ok(lis("acces.js").includes(cle)); }
+});
+
+test("annonces : 84 niveaux, dans Premium et au-dessus, jamais « offert »", () => {
+  const compte = f => (partie(f).match(/\{nom:"[^"]+",\s*mot:"[^"]+"/g) || []).length;
+  assert.equal(compte("17-niveaux.js") + compte("17c-niveaux2.js") + compte("25b-vol-niveaux.js"), P.NIVEAUX_DERIVE);
+  for (const f of ["acces.js", "premium-preview.js", "derive/index.html"]) assert.ok(lis(f).includes(P.NIVEAUX_DERIVE + " niveaux"), f);
+  const ligne = P.COMPARATIF.flatMap(g => g[1]).find(l => l[0].startsWith("DÉRIVE")); assert.deepEqual(ligne.slice(1), [0, 1, 1, 1]);
+  assert.equal(A.RESERVES.derive, "premium"); assert.ok(P.PLANS.premium.features.some(f => f.startsWith("DÉRIVE")));
+});

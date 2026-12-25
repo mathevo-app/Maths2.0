@@ -1,5 +1,5 @@
 /* Espace Coaching (MathEvo Coach et Élite) : plan de travail, questions à Fabien, bilan mensuel, bacs blancs,
-   séances en direct, espace parents, garantie progression, et espace propriétaire.
+   séances en direct, garantie progression, et espace propriétaire. Le suivi des parents a sa propre page (suivi.js).
    Les échanges passent par le Worker (backend/worker.js, routes /api/coach/* et /api/parent/*).
    Ouvrir l'application avec ?coachDemo=1 pour essayer tout l'espace sans compte : rien n'est envoyé. */
 (function (root) {
@@ -19,7 +19,7 @@
   /* ---------- règles par palier (identiques à COACH_RULES du Worker) ---------- */
   const LIMITS = { question: { coach: 5, elite: 15 }, bilan: { elite: 1 }, copie: { elite: 1 }, garantie: { elite: 1 } };
 
-  /* ---------- données locales : plan de travail, bacs blancs, dernier envoi aux parents ---------- */
+  /* ---------- données locales : plan de travail et bacs blancs ---------- */
   const KEY = "mathevo_coach_v1";
   const readLocal = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } };
   let data = readLocal(); data.bacs = data.bacs || {};
@@ -84,8 +84,8 @@
     if (path === "/api/parent/link") {
       const act = body.action || "status";
       if (act === "revoke") db.parent = null;
-      else if (act === "create" || !db.parent) db.parent = { token: "d3m0".repeat(12), email: body.email || "", weekly: !!body.weekly, snapshotAt: new Date(now).toISOString() };
-      else { if (typeof body.email === "string") db.parent.email = body.email; if (typeof body.weekly === "boolean") db.parent.weekly = body.weekly; if (body.snapshot) db.parent.snapshotAt = new Date(now).toISOString(); }
+      else if (act === "create") db.parent = { token: "d3m0".repeat(12), email: body.email || "", weekly: !!body.weekly, snapshotAt: new Date(now).toISOString() };
+      else if (db.parent) { if (typeof body.email === "string") db.parent.email = body.email; if (typeof body.weekly === "boolean") db.parent.weekly = body.weekly; if (body.snapshot) db.parent.snapshotAt = new Date(now).toISOString(); }
       dwrite(db); return db.parent ? { exists: true, ...db.parent } : { exists: false };
     }
     if (path === "/api/parent/send") return { ok: true };
@@ -110,7 +110,7 @@
 
   /* ---------- état de l'interface ---------- */
   let remote = null, remoteError = "", built = false, timerId = 0;
-  const ui = { tab: "plan", status: "", kind: "", bac: null, evals: {}, run: null, owner: null, parent: null, planForm: null, photos: [], busy: false };
+  const ui = { tab: "plan", status: "", kind: "", bac: null, evals: {}, run: null, owner: null, planForm: null, photos: [], busy: false };
 
   const root_ = () => $("#coachRoot");
   const panelEl = () => $("#ccPanel");
@@ -184,19 +184,9 @@
     data.plan = buildPlan({ examDate: p.examDate && p.examDate >= today() ? p.examDate : "", days: p.days, minutes: p.minutes }, p); persist(); return true;
   }
 
-  /* ---------- résumé de progression (parents, bilan, garantie) ---------- */
+  /* ---------- résumé de progression (parents, bilan, garantie) : fabriqué par suivi.js ---------- */
   function bacAttempts() { return Object.entries(data.bacs).flatMap(([id, v]) => (v.attempts || []).map(a => ({ ...a, id }))).sort((a, b) => a.at - b.at); }
-  function buildSnapshot() {
-    const b = bridge(), st = b.state(), scope = scopeTopics(), now = Date.now();
-    const mastered = scope.filter(t => b.mastered(t.id)), fragile = scope.filter(t => !b.mastered(t.id) && st.attempts && st.attempts[t.id] && st.attempts[t.id].total > 0);
-    const events = ((st.adaptive && st.adaptive.events) || []).filter(e => e.at > now - 7 * DAY).length;
-    return {
-      firstName: b.firstName(), level: b.level() || "", streak: st.streak || 0, sessions: st.sessions || 0, solvedTotal: (st.solved || []).length, solvedWeek: events,
-      masteryPct: scope.length ? Math.round(100 * mastered.length / scope.length) : 0, planPct: planPct(), goalDate: (data.plan && data.plan.examDate) || defaultExam(),
-      strong: mastered.slice(0, 6).map(t => t.title), fragile: fragile.slice(0, 6).map(t => t.title),
-      bacs: bacAttempts().slice(-3).map(a => ({ title: (C.byId(a.id) || {}).title || "Bac blanc", score: a.score, date: ymd(new Date(a.at)) }))
-    };
-  }
+  const buildSnapshot = () => root.MathEvoSuivi.collecte();
 
   /* ---------- composants ---------- */
   const status = () => '<p class="cc-status" id="ccStatus" role="status" data-kind="' + esc(ui.kind) + '">' + esc(ui.status) + "</p>";
@@ -385,21 +375,11 @@
       (past.length ? '<section class="cc-card"><h3>Replays</h3>' + past.map(liveCard).join("") + "</section>" : "");
   }
 
-  /* ---------- espace parents ---------- */
-  const parentUrl = token => new URL("parent.html", root.location.href).href.split("?")[0] + "?t=" + token;
+  /* ---------- suivi des parents ---------- */
   function panelParents() {
     if (!has("coach")) return locked("parents");
-    const l = ui.parent, s = buildSnapshot();
-    const preview = '<div class="cc-preview"><div class="cc-eyebrow">CE QUE VOIENT TES PARENTS</div><b>' + esc(s.firstName || "Ton résumé") + "</b><p style='margin:6px 0 0'>" + nb(s.streak, "jour", "jours") + " de suite · " + nb(s.solvedWeek, "action", "actions") + " cette semaine · maîtrise " + s.masteryPct + " %" + (s.planPct !== null ? " · plan réalisé " + s.planPct + " %" : "") + (s.fragile.length ? "<br>À consolider : " + esc(s.fragile.join(", ")) : "") + "</p></div>";
-    if (!l) return '<section class="cc-card"><div class="cc-eyebrow">ESPACE PARENTS</div><h3>Rassure tes parents, sans partager ton compte</h3><p>Tu génères un lien secret. Ils y voient ton résumé (régularité, progression, notions à consolider), jamais ton mot de passe ni tes copies. Tu peux le désactiver à tout moment.</p>' + preview +
-      '<div class="cc-field" style="margin-top:14px"><label for="ccPEmail">E-mail d\'un parent (facultatif)</label><input type="email" id="ccPEmail" placeholder="parent@exemple.fr" autocomplete="off"></div><div class="cc-field"><label><input type="checkbox" id="ccPWeekly"> Envoyer un point par e-mail chaque semaine</label></div><button type="button" class="cc-btn" data-act="parent-create">Créer le lien</button>' + status() + "</section>";
-    const url = parentUrl(l.token);
-    return '<section class="cc-card"><div class="cc-eyebrow">ESPACE PARENTS</div><h3>Ton lien de suivi</h3><div class="cc-link"><span style="flex:1">' + esc(url) + '</span><button type="button" class="cc-btn small" data-act="parent-copy">Copier</button></div><p class="cc-muted" style="margin-top:8px">Dernière mise à jour : ' + (l.snapshotAt ? esc(fmt(new Date(l.snapshotAt), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })) : "jamais") + ". Quiconque a ce lien voit le résumé : ne le publie pas." + (has("elite") ? " Le mot de Fabien après chaque bilan y est ajouté." : "") + "</p>" + preview +
-      '<div class="cc-grid2" style="margin-top:14px"><div class="cc-field"><label for="ccPEmail">E-mail d\'un parent</label><input type="email" id="ccPEmail" value="' + esc(l.email || "") + '" autocomplete="off"></div><div class="cc-field"><label>&nbsp;</label><label style="font-weight:500"><input type="checkbox" id="ccPWeekly"' + (l.weekly ? " checked" : "") + "> Point hebdomadaire par e-mail</label></div></div>" +
-      '<div class="cc-row"><button type="button" class="cc-btn small" data-act="parent-save">Enregistrer</button><button type="button" class="cc-btn small ghost" data-act="parent-refresh">Mettre à jour le résumé</button><button type="button" class="cc-btn small ghost" data-act="parent-send">Envoyer maintenant</button><button type="button" class="cc-btn small ghost" data-act="parent-revoke">Désactiver le lien</button></div>' + status() + "</section>";
+    return '<section class="cc-card"><div class="cc-eyebrow">SUIVI PARENTS</div><h3>L’application de tes parents</h3><p>Tu crées le lien, tu vois exactement ce qu’ils voient, et tu coupes quand tu veux. Leurs chiffres se mettent à jour tout seuls quand tu travailles.</p><button type="button" class="cc-btn" data-act="parents">Ouvrir le suivi parents →</button></section>';
   }
-  async function loadParent() { if (!has("coach")) return; try { const r = await call("/api/parent/link", { action: "status" }); ui.parent = r.exists ? r : null; } catch (e) { say(String(e.message || e), "error"); } }
-  async function pushSnapshot(extra) { const r = await call("/api/parent/link", { action: extra && extra.action || "update", snapshot: buildSnapshot(), ...(extra || {}) }); ui.parent = r.exists ? r : null; data.parentPushedAt = Date.now(); persist(); return r; }
 
   /* ---------- garantie progression ---------- */
   function guaranteeState() {
@@ -457,7 +437,7 @@
   function hero() {
     const t = tier(), plan = t && P.PLANS[t];
     const badge = plan ? '<span class="cc-badge t-' + t + '">' + plan.glyph + " " + plan.name.toUpperCase() + "</span>" : '<span class="cc-badge">✦ COACHING</span>';
-    const text = has("coach") ? "Ton plan, tes questions, tes bacs blancs et Fabien à portée de main : tout ce qu'il faut pour transformer le travail en résultats." : "Plan de travail sur mesure, questions à Fabien, bacs blancs corrigés, directs, espace parents… Voici ce que débloquent MathEvo Coach et Élite.";
+    const text = has("coach") ? "Ton plan, tes questions, tes bacs blancs et Fabien à portée de main : tout ce qu'il faut pour transformer le travail en résultats." : "Plan de travail sur mesure, questions à Fabien, bacs blancs corrigés, directs, suivi parents… Voici ce que débloquent MathEvo Coach et Élite.";
     return '<section class="cc-hero' + (t === "elite" ? " t-elite" : "") + '"><span class="cc-orb a"></span><span class="cc-orb b"></span>' + badge + "<h1>Ton espace <em>Coaching</em></h1><p>" + text + "</p>" +
       (has("coach") ? "" : '<div style="margin-top:16px"><button type="button" class="cc-btn gold" data-act="plans">Voir les abonnements →</button></div>') + "</section>";
   }
@@ -491,7 +471,6 @@
   }
   async function openTab(id) {
     ui.tab = id; ui.status = ""; ui.kind = ""; renderPanel();
-    if (id === "parents" && has("coach")) { await loadParent(); if (ui.parent && Date.now() - (data.parentPushedAt || 0) > 6 * 3600000) { try { await pushSnapshot({ action: "update" }); } catch (e) { /* la prochaine ouverture réessaiera */ } } if (ui.tab === "parents") renderPanel(); }
     if (id === "owner") { await loadOwner(); if (ui.tab === "owner") renderPanel(); }
   }
 
@@ -503,6 +482,7 @@
   const val = id => { const el = $("#" + id); return el ? el.value.trim() : ""; };
   const picked = g => $$all('[data-g="' + g + '"].on').map(b => b.dataset.v);
   const ACTIONS = {
+    parents() { root.MathEvoAcces.demande("suivi"); },
     plans() { const b = bridge(); (root.MathEvoNav ? root.MathEvoNav.go("premium") : (root.location.hash = "premium")); },
     "chip-day"(el) { const f = ui.planForm, v = Number(el.dataset.v); f.days = f.days.includes(v) ? f.days.filter(x => x !== v) : [...f.days, v]; el.classList.toggle("on"); },
     "chip-min"(el) { ui.planForm.minutes = Number(el.dataset.v); $$all('[data-act="chip-min"]').forEach(b => b.classList.toggle("on", b === el)); },
@@ -557,12 +537,6 @@
       const s = remote.live.find(x => x.id === el.dataset.id); if (!s) return;
       const a = doc.createElement("a"); a.href = URL.createObjectURL(new Blob([ics(s)], { type: "text/calendar" })); a.download = "mathevo-direct.ics"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     },
-    "parent-create"() { busy(async () => { await pushSnapshot({ action: "create", email: val("ccPEmail"), weekly: !!($("#ccPWeekly") && $("#ccPWeekly").checked) }); renderPanel(); }, "Lien créé ✓"); },
-    "parent-copy"() { navigator.clipboard.writeText(parentUrl(ui.parent.token)).then(() => say("Lien copié.", "ok"), () => say("Copie impossible : sélectionne le lien à la main.", "error")); },
-    "parent-save"() { busy(async () => { await pushSnapshot({ action: "update", email: val("ccPEmail"), weekly: !!$("#ccPWeekly").checked }); renderPanel(); }, "Enregistré ✓"); },
-    "parent-refresh"() { busy(async () => { await pushSnapshot({ action: "update" }); renderPanel(); }, "Résumé mis à jour ✓"); },
-    "parent-send"() { busy(async () => { await pushSnapshot({ action: "update", email: val("ccPEmail") }); await call("/api/parent/send", {}); renderPanel(); }, "E-mail envoyé ✓"); },
-    "parent-revoke"() { if (!confirm("Désactiver ce lien ? Tes parents ne pourront plus l'ouvrir.")) return; busy(async () => { await call("/api/parent/link", { action: "revoke" }); ui.parent = null; renderPanel(); }, "Lien désactivé."); },
     "garantie-send"() { busy(async () => {
       const g = guaranteeState(); if (!g.eligible) throw new Error("Les conditions ne sont pas encore toutes remplies.");
       await call("/api/coach/thread", { kind: "garantie", title: "Demande de garantie progression", payload: { snapshot: buildSnapshot(), planPct: g.pct, bilans: g.bilans, gain: g.gain, bacs: g.att.map(a => ({ at: a.at, score: a.score, id: a.id })) } });
@@ -614,5 +588,10 @@
     doc.addEventListener("maths2:subscription-updated", () => { if ($("#view-coach") && $("#view-coach").classList.contains("active")) show(); else remote = null; });
   }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init); else init();
-  root.MathEvoCoaching = { show, buildPlan, guaranteeState, buildSnapshot, demo: DEMO };
+  root.MathEvoCoaching = {
+    show, buildPlan, guaranteeState, buildSnapshot, demo: DEMO,
+    // Pour le suivi des parents (suivi.js) : le Worker ou sa démonstration, et ce qui n'est enregistré qu'ici.
+    appel: call, planPct, examen: () => (data.plan && data.plan.examDate) || "",
+    bacs: () => bacAttempts().map(a => ({ at: a.at, score: a.score, title: (C.byId(a.id) || {}).title || "Bac blanc" }))
+  };
 })(window);

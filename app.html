@@ -62,6 +62,7 @@
   <link rel="stylesheet" href="cahier.css?v=a769f120">
   <link rel="stylesheet" href="reperes.css?v=64144691">
   <link rel="stylesheet" href="atelier.css?v=ad683129">
+  <link rel="stylesheet" href="suivi.css?v=77ae64d2">
   <script>window.MATHS4_AI_ENDPOINT="https://shiny-credit-68ac.mathevoapp.workers.dev/api/tutor";</script>
   <script>
 window.MathJax = {
@@ -128,12 +129,14 @@ window.__mathJaxReady = new Promise(resolve => {
         </div>
       </div>
       <button class="nav-link" data-view="review"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4.5" width="11.5" height="13" rx="2"/><path d="M5 8v10a2 2 0 0 0 2 2h8.5"/></svg></span> Révisions</button>
+      <button type="button" class="nav-link nav-derive" data-reserve="derive"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.500C5.500 11.500 7.500 8.700 10 8.700c4 0 5 8.800 11 8.800"/><circle cx="12.600" cy="9.900" r="1.900"/><path d="m7.500 5 3.700 3.600M14 11.300l4.500 4.400"/></svg></span><span class="nav-derive-nom"><b data-no-i18n>DÉRIVE</b><small>Le jeu</small></span><i class="nav-verrou"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.500" y="10.500" width="13" height="9.500" rx="2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500M12 14.200v2.200"/></svg><span class="sr">Premium</span></i></button>
       <div class="nav-title">Se tester</div>
       <button type="button" class="nav-link" data-view="controles"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5C9 3.300 4 6.800 4 12c0 4.600 3.600 7.700 8.300 7.700 4.500 0 7.700-3 7.700-7.200 0-4.600-3.700-7.500-8.200-7.300"/><path d="m8.600 12.200 2.500 2.600 4.500-5.200"/></svg></span> Contrôles blancs</button>
       <button class="nav-link" data-view="exams"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h8.5L19 8.5V20H6zM14.2 4v4.8H19M9 13h7M9 16.4h5"/></svg></span> Examens</button>
       <button class="nav-link" data-view="colles" id="navColles"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-6.5L8 20v-4H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z"/></svg></span> Colles</button>
       <div class="nav-title">Aide et suivi</div>
       <button class="nav-link" data-view="progress"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5V20h16M7.5 15.5c2.5 0 3-6 5.500-6s2.500 3 6.500-3.500"/></svg></span> Ma progression</button>
+      <button type="button" class="nav-link nav-suivi" data-view="suivi" data-reserve="suivi"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.700" r="3.200"/><path d="M3.300 19.500c.500-3.900 2.600-6 5.700-6 1.700 0 3.100.600 4.100 1.800"/><circle cx="17" cy="13.300" r="2.200"/><path d="M13.200 20c.400-2.200 1.800-3.300 3.800-3.300s3.400 1.100 3.800 3.300"/></svg></span><span class="nav-suivi-nom">Suivi parents</span><i class="nav-verrou"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.500" y="10.500" width="13" height="9.500" rx="2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500M12 14.200v2.200"/></svg><span class="sr">MathEvo Coach</span></i></button>
       <button class="nav-link" data-view="tutor"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l1.7 5.1L19 11l-5.3 1.9L12 18l-1.7-5.1L5 11l5.3-1.9zM18.5 16.5v4M16.5 18.5h4"/></svg></span> Tuteur IA</button>
       <button class="nav-link" data-view="visio"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="11.5" height="10" rx="2"/><path d="m15 11 5.5-3v8L15 13"/></svg></span> Cours en visio</button>
       <button class="nav-link nav-coach" data-view="coach"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.200"/><path d="m15.300 8.700-2 4.600-4.600 2 2-4.600z"/></svg></span> Coaching</button>
@@ -256,6 +259,7 @@ window.__mathJaxReady = new Promise(resolve => {
 
     <section class="view" id="view-premium"><div id="premiumRoot" class="pv"></div></section>
     <section class="view" id="view-coach" aria-label="Coaching"><div id="coachRoot" class="cc"></div></section>
+    <section class="view" id="view-suivi"><div class="page-intro"><h1>Suivi parents</h1><p>Une petite application pour tes parents : ils voient où tu en es, toi tu gardes la main.</p></div><div id="suiviRoot"></div></section>
 
     <section class="view" id="view-settings">
       <div class="page-intro"><div class="eyebrow">TON ESPACE</div><h1>Paramètres</h1><p>Apparence, langue, compte et données. Chaque changement s’applique immédiatement.</p></div>
@@ -348,7 +352,7 @@ window.__mathJaxReady = new Promise(resolve => {
         </article>
         <article class="subscription-card premium">
           <span class="subscription-kicker">OFFRE PREMIUM</span><h4>Premium</h4><span class="founder-badge" data-founder="premium">Les 10 premiers clients : −80 %</span><div class="subscription-price"><small>dès</small> 14,99 € <small>/ mois</small></div>
-          <ul><li>Tout le contenu gratuit</li><li>Tuteur IA guidé</li><li>Contrôles blancs sans limite</li><li>Tous les sujets complets</li><li>Exercices avancés avec corrections</li><li>Fiches et corrigés à imprimer</li><li>Démonstrations relues ligne par ligne (bêta)</li><li>Examens blancs et colles préparés avec l’IA (bêta)</li><li>Copies photographiées et PDF lus par l’IA</li></ul><p class="subscription-note">Les fonctions IA dépendent de la disponibilité du service et peuvent se tromper.</p>
+          <ul><li>Tout le contenu gratuit</li><li>Tuteur IA guidé</li><li>DÉRIVE, le jeu de maths en 3D</li><li>Contrôles blancs sans limite</li><li>Tous les sujets complets</li><li>Exercices avancés avec corrections</li><li>Fiches et corrigés à imprimer</li><li>Démonstrations relues ligne par ligne (bêta)</li><li>Examens blancs et colles préparés avec l’IA (bêta)</li><li>Copies photographiées et PDF lus par l’IA</li></ul><p class="subscription-note">Les fonctions IA dépendent de la disponibilité du service et peuvent se tromper.</p>
           <div class="trial-banner" id="trialBanner" hidden><b>✨ 7 jours gratuits</b><p>Sur le mensuel sans engagement, puis 16,99 € par mois. La carte est demandée ; résilie avant la fin de l’essai pour ne rien payer.</p><button class="btn primary" type="button" id="trialStart">Commencer mon essai gratuit</button></div>
           <p class="plan-note" id="planNote" role="status" hidden></p>
           <div class="offer-groups"><details class="offer-group" name="offer"><summary><b>Sans engagement</b><small>Tu restes libre</small></summary><div class="offer-body"><div class="plan-list"><button class="btn secondary plan-btn" type="button" data-plan="monthly_flex" disabled><b>Mensuel sans engagement · 16,99 €/mois</b><small>Résiliable à tout moment</small></button><button class="btn secondary plan-btn" type="button" data-plan="annual_flex" disabled><b>Annuel sans engagement · 144,99 €</b><small>Un an d’accès, sans reconduction</small></button></div></div></details><details class="offer-group" name="offer"><summary><b>Avec engagement</b><small>Prix réduit</small></summary><div class="offer-body"><div class="plan-list"><button class="btn primary plan-btn" type="button" data-plan="monthly_commit" disabled><b>Mensuel avec engagement · 14,99 €/mois</b><small>12 mois minimum, soit 179,88 € au total</small></button><button class="btn primary plan-btn" type="button" data-plan="annual_commit" disabled><b>Annuel avec engagement · 125,99 €/an</b><small>Reconduit chaque année jusqu’à résiliation</small></button></div></div></details></div>
@@ -356,7 +360,7 @@ window.__mathJaxReady = new Promise(resolve => {
         <article class="subscription-card tier-coach" data-tier-card="coach">
           <span class="subscription-kicker">OFFRE COACH</span><h4>MathEvo Coach</h4><div class="subscription-price">39,99 € <small>/ mois</small></div>
           <span class="founder-badge" data-founder="coach">Les 10 premiers clients : −80 %</span>
-          <ul><li>Tout MathEvo Premium</li><li>Plan de travail sur mesure, ajusté chaque semaine</li><li>5 questions par mois à Fabien, réponse sous 48 h</li><li>Bacs blancs chronométrés avec correction détaillée</li><li>Replays de toutes les séances en direct</li><li>Espace parents : un lien de suivi, sans mot de passe</li></ul>
+          <ul><li>Tout MathEvo Premium</li><li>Plan de travail sur mesure, ajusté chaque semaine</li><li>5 questions par mois à Fabien, réponse sous 48 h</li><li>Bacs blancs chronométrés avec correction détaillée</li><li>Replays de toutes les séances en direct</li><li>Suivi parents : leur propre application, à jour toute seule</li></ul>
           <div class="tier-cta" data-tier-cta="coach"><button class="btn primary plan-btn" type="button" data-plan="coach_monthly" disabled><b>Choisir Coach</b><small>39,99 € par mois · sans engagement</small></button></div>
         </article>
         <article class="subscription-card tier-elite" data-tier-card="elite">
@@ -418,7 +422,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="adaptive-engine/proof.js?v=662403e2"></script>
   <script defer src="adaptive-ui.js?v=95984366"></script>
   <script defer src="store.js?v=87e0f1e6"></script>
-  <script defer src="icones.js?v=03f85974"></script>
+  <script defer src="icones.js?v=bff80179"></script>
   <script defer src="vignettes.js?v=d5e10c24"></script>
   <script defer src="chapitres.js?v=f14c43d1"></script>
   <script defer src="parcours.js?v=41125681"></script>
@@ -444,7 +448,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="proof-flow.js?v=3d06eb99"></script>
   <script defer src="formules.js?v=57a37998"></script>
   <script defer src="lignes.js?v=12d2fc4f"></script>
-  <script defer src="math-render.js?v=4db31148"></script>
+  <script defer src="math-render.js?v=4bf86b49"></script>
   <script defer src="videos.js?v=9a911185"></script>
   <script defer src="schemas.js?v=5b952fdf"></script>
   <script defer src="schemas-lycee.js?v=e47311b0"></script>
@@ -456,7 +460,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="lab-loader.js?v=6bfa4565"></script>
   <script defer src="locales.js?v=955da5a0"></script>
   <script defer src="locales-extra.js?v=c3eafd47"></script>
-  <script defer src="locales-atelier.js?v=39f6b876"></script>
+  <script defer src="locales-atelier.js?v=93d55cd1"></script>
   <script defer src="i18n.js?v=9b49e61f"></script>
   <script defer src="content-i18n/en.js?v=cf3492d4"></script>
   <script defer src="content-i18n/es.js?v=74aa7d22"></script>
@@ -464,14 +468,14 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="content-i18n/de.js?v=4966eebe"></script>
   <script defer src="content-i18n/it.js?v=75cc844c"></script>
   <script defer src="content-i18n.js?v=60e0b7d8"></script>
-  <script defer src="plans.js?v=68982231"></script>
-  <script defer src="premium-preview.js?v=a9836c55"></script>
+  <script defer src="plans.js?v=62600e51"></script>
+  <script defer src="premium-preview.js?v=3c260e5f"></script>
   <script defer src="sujets.js?v=942c91f9"></script>
   <script defer src="sujets-blancs.js?v=235e8ddb"></script>
   <script defer src="sujets-blancs-2.js?v=11a441b6"></script>
-  <script defer src="app.js?v=ec6aa185"></script>
+  <script defer src="app.js?v=5f8e0792"></script>
   <script defer src="carnet.js?v=5b4706e8"></script>
-  <script defer src="acces.js?v=8d19fb8a"></script>
+  <script defer src="acces.js?v=cc7b5ca1"></script>
   <script defer src="impression.js?v=0234fa65"></script>
   <script defer src="clavier.js?v=e288492c"></script>
   <script defer src="entrainement-page.js?v=1f4d3ea3"></script>
@@ -479,21 +483,22 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="fiches-page.js?v=c2e8fc0f"></script>
   <script defer src="preuves-page.js?v=d8a930f4"></script>
   <script defer src="defis.js?v=cb23b6e2"></script>
-  <script defer src="recherche.js?v=463039bb"></script>
+  <script defer src="recherche.js?v=98b4a89e"></script>
   <script defer src="agenda.js?v=4d10e886"></script>
   <script defer src="accueil.js?v=64ceaa24"></script>
   <script defer src="revisions.js?v=f4d2fabd"></script>
   <script defer src="progression.js?v=df1331e2"></script>
   <script defer src="onboarding.js?v=2a1c226c"></script>
-  <script defer src="account.js?v=ee25fc1b"></script>
+  <script defer src="account.js?v=8f106839"></script>
   <script defer src="transitions.js?v=40c2aaad"></script>
   <script defer src="devices.js?v=f1c1243e"></script>
   <script defer src="visio.js?v=594179e1"></script>
   <script defer src="coaching-content.js?v=1556951e"></script>
-  <script defer src="coaching.js?v=029b1557"></script>
+  <script defer src="coaching.js?v=430f7ced"></script>
+  <script defer src="suivi.js?v=2f6d9cb7"></script>
   <script defer src="settings.js?v=a784e4ba"></script>
   <script defer src="math-bg.js?v=d5323845"></script>
-  <script defer src="reperes.js?v=8c7030d4"></script>
+  <script defer src="reperes.js?v=5ee6c148"></script>
   <script defer src="ui-polish.js?v=0b88004e"></script>
   <script defer src="plein-ecran.js?v=19adda4c"></script>
 

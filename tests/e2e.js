@@ -8,7 +8,7 @@
     summary.textContent = "Refusé : ces tests ne s'exécutent que sur un serveur local.";
     return;
   }
-  const KEYS = ["maths4_studio_v1", "maths4_studio_v1__illisible", "maths4_studio_v1__avant_remplacement", "maths2_profile_v1", "maths2_sync_v1", "mathevo_prefs_v1"];
+  const KEYS = ["maths4_studio_v1", "maths4_studio_v1__illisible", "maths4_studio_v1__avant_remplacement", "maths2_profile_v1", "maths2_sync_v1", "mathevo_prefs_v1", "mathevo_accueil_v1"];
   const original = KEYS.map(k => [k, localStorage.getItem(k)]);
   const frame = document.getElementById("app"), results = [], errors = [], aiCalls = [];
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -84,6 +84,7 @@
   }
 
   KEYS.forEach(k => localStorage.removeItem(k));
+  localStorage.setItem("mathevo_accueil_v1", "1"); // l'écran « Bonjour ! » de la première visite masquerait la recherche
   localStorage.setItem("maths2_profile_v1", JSON.stringify({ firstName: "Test", guest: true }));
   try {
     await test("démarrage sans erreur", async () => { await boot(); check(view() === "home", "vue " + view()); check(q("#dailyTitle").textContent.length > 5, "recommandation vide"); });
@@ -888,6 +889,8 @@
       await wait(200); return paper;
     };
     await test("contrôle blanc : copie rendue, note exacte, erreurs au carnet, jumeau", async () => {
+      // Le carnet repart vide : les parcours d'entraînement y ont peut-être déjà laissé une erreur.
+      await boot(); frame.src = "about:blank"; await wait(200); const neuf = state(); if (neuf.training) { neuf.training.carnet = {}; localStorage.setItem("maths4_studio_v1", JSON.stringify(neuf)); }
       await boot(); await setLevel("Terminale"); await nav("controles"); q('[data-chap="term-logarithm"]').click(); q('[data-format="' + w.MathEvoControles.FORMATS[0].id + '"]').click(); q("[data-distribuer]").click(); await until(".cq");
       check(q("#cbTemps").textContent.includes(":"), "chronomètre absent"); const paper = await fillPaper(i => i === 0);
       const total = paper.items.reduce((sum, x) => sum + x.pts, 0); check(total === 20, "barème : " + total);
@@ -937,6 +940,30 @@
       check(!q(".cb-format.ferme"), "abonné limité"); q("[data-imprimer]").click(); await wait(900); check(printed === 1 && !fenetre(), "impression refusée à un abonné"); w.dispatchEvent(new w.Event("afterprint"));
       await nav("exams"); check(!q("#blancs .ac-marque"), "étiquette inutile"); q('[data-blanc="bac-2"]').click(); await wait(300); check(q("[data-correct]"), "sujet refusé à un abonné"); q("[data-leave]").click();
     }));
+    /* DÉRIVE et le suivi des parents : réservés même quand la vente est fermée, sans jamais refuser dans le doute. */
+    const compte = (verification, tier = null) => { w.Maths2Account = { isPremium: !!tier, tier, verification, userId: "essai", accessToken: null, scheduleSync() {}, openOffers() {}, verifie() {}, ouvre() { q("#accountModal").hidden = false; } }; d.dispatchEvent(new w.CustomEvent("maths2:subscription-updated")); };
+    const verrou = nom => visible(".nav-" + nom + " .nav-verrou"), ouvre = async nom => { q(".at-fermer")?.click(); q(".nav-" + nom).click(); await wait(250); return fenetre()?.textContent.replace(/\s+/g, " ") || ""; };
+    await test("réservés : visiteur, compte gratuit et Premium, chaque refus explique et mène aux abonnements", async () => {
+      await boot(); compte("visiteur"); check(verrou("derive") && verrou("suivi"), "cadenas absents pour un visiteur");
+      let t = await ouvre("derive"); check(/MathEvo Premium/.test(t) && /bientôt/.test(t) && /Se connecter/.test(t), "DÉRIVE, visiteur : " + t);
+      t = await ouvre("suivi"); check(/MathEvo Coach/.test(t) && q('.ac-fenetre a[href="parents/?demo=1"]') && view() === "home", "suivi, visiteur : " + t);
+      compte("confirme"); t = await ouvre("derive"); check(/MathEvo Premium/.test(t) && !/Se connecter/.test(t), "DÉRIVE, compte gratuit : " + t);
+      q(".ac-fenetre [data-voir]").click(); await wait(500); check(!fenetre() && view() === "premium", "« Voir MathEvo Premium » mène à " + view());
+      compte("confirme", "premium"); check(!verrou("derive") && verrou("suivi"), "cadenas d'un abonné Premium"); t = await ouvre("suivi"); check(/MathEvo Coach/.test(t), "suivi, Premium : " + t); q(".at-fermer").click();
+      compte("confirme", "coach"); check(!verrou("derive") && !verrou("suivi"), "cadenas d'un abonné Coach"); await boot();
+    });
+    await test("réservés : réponse en attente ou service muet, jamais « il te faut un abonnement »", async () => {
+      await boot(); compte("attente"); check(!verrou("derive") && !verrou("suivi"), "cadenas affiché avant la réponse");
+      let t = await ouvre("suivi"); check(/Un instant/.test(t) && !/demande/.test(t), "en attente : " + t);
+      compte("confirme", "coach"); await wait(400); check(!fenetre() && view() === "suivi", "la suite ne se fait pas toute seule : " + view());
+      await nav("home"); compte("echec"); t = await ouvre("derive"); check(/Impossible de vérifier/.test(t) && !/demande l’abonnement/.test(t) && q(".ac-fenetre [data-encore]"), "service muet : " + t); await boot();
+    });
+    await test("suivi parents : créer le lien, voir l'application des parents, couper (démonstration)", async () => {
+      localStorage.removeItem("mathevo_coach_demo_v1"); await boot("&coachDemo=1#suivi"); await until("#suiviRoot [data-sv=cree]"); check(view() === "suivi" && !q(".sv-actif"), "un lien existe déjà");
+      const parents = () => q(".sv-telephone iframe").contentDocument; for (let n = 0; n < 40 && !parents()?.querySelector(".verdict"); n++) await wait(100); check(parents().querySelector(".onglets"), "aperçu vide");
+      q("[data-sv=cree]").click(); await until(".sv-actif"); check(q(".sv-adresse input").value.endsWith("/parents/?demo=1"), "adresse : " + q(".sv-adresse input").value);
+      q("[data-sv=coupe]").click(); await until("[data-sv=cree]"); check(!q(".sv-actif"), "lien toujours actif"); localStorage.removeItem("mathevo_coach_demo_v1"); await boot();
+    });
     await test("carnet : une erreur revient, se refait et disparaît de la liste du jour", async () => {
       await boot(); frame.src = "about:blank"; await wait(200); const saved = state(); Object.values(saved.training.carnet).forEach(e => { e.j = 1; }); localStorage.setItem("maths4_studio_v1", JSON.stringify(saved)); await boot();
       check(q("[data-home-carnet]"), "l'accueil ne rappelle pas l'erreur"); q("[data-home-carnet]").click(); await wait(400); check(view() === "training" && qq(".ce-erreur").length === 1, "carnet non ouvert");
@@ -996,7 +1023,7 @@
         const measure = name => { const extra = d.documentElement.scrollWidth - d.documentElement.clientWidth; if (extra > 1) wide.push(name + " +" + extra); };
         for (const name of ["home", "courses", "fiches", "preuves", "training", "exercises", "controles", "tutor", "visuals", "review", "progress", "visio", "coach", "premium"]) { await nav(name); await wait(250); measure(name); }
         w.MathEvoFiches.ouvre("term-vectors"); await wait(700); measure("fiche"); w.MathEvoPreuves.ouvre(w.MathEvoPreuves.duTheme("term-logarithm")[0].id); await wait(700); measure("démonstration");
-        for (const name of ["exams", "colles"]) { w.location.hash = name; await wait(500); check(view() === name, name); measure(name); }
+        for (const name of ["exams", "colles", "suivi"]) { w.location.hash = name; await wait(500); check(view() === name, name); measure(name); }
         await openExercise(); q("#solutionBtn").click(); await wait(600); measure("correction");
         check(!wide.length, wide.join(", "));
       });

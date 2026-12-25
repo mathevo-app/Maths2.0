@@ -83,3 +83,33 @@ test("la synchronisation est activée dans la configuration publiée, sans clé 
   assert.ok(source.includes('LOCAL_ONLY=["notes","activeExam"'));
   assert.ok(source.includes("const local=forCloud(loaded.state)"));
 });
+
+/* ---------- Où en est la vérification de l'abonnement (acces.js s'en sert pour DÉRIVE et le suivi des parents) ---------- */
+async function verification({ session = null, reponses = [], garde = null, sdk = true, jeton = null }) {
+  const data = new Map([["maths2_profile_v1", JSON.stringify({ firstName: "Test" })]]), vues = [], compte = { access_token: "x", user: { id: "u1", email: "e@test.invalid", user_metadata: {} } };
+  if (garde) data.set("mathevo_sub_cache_v1", JSON.stringify(garde)); if (jeton) data.set("sb-test-auth-token", JSON.stringify(jeton));
+  const element = () => ({ hidden: true, textContent: "", value: "", addEventListener() {}, focus() {} }), elements = { accountModal: element(), accountOpen: element(), accountStatus: element() };
+  const stockage = new Proxy({ getItem: k => data.has(k) ? data.get(k) : null, setItem: (k, v) => data.set(k, String(v)), removeItem: k => data.delete(k) }, { ownKeys: () => [...data.keys()], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
+  const context = vm.createContext({ console: { ...console, warn() {} }, setTimeout: (f, t) => setTimeout(f, Math.min(t || 0, 5)), clearTimeout, URLSearchParams, location: { search: "", hash: "" }, CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } }, localStorage: stockage,
+    document: { getElementById: id => elements[id] || null, querySelectorAll: () => [], addEventListener() {}, dispatchEvent: e => { if (e.type === "maths2:subscription-updated") vues.push(context.window.Maths2Account ? context.window.Maths2Account.verification + "/" + context.window.Maths2Account.tier : "?"); } },
+    fetch: async url => { if (String(url).endsWith("/api/offers")) return new Response("{}"); const r = reponses.shift() ?? 500; return typeof r === "number" ? new Response(JSON.stringify({ error: "panne" }), { status: r }) : new Response(JSON.stringify(r)); },
+    window: { MATHS2_CONFIG: { accountsEnabled: true, progressSyncEnabled: false, supabaseUrl: "https://sb.test", supabaseAnonKey: "publique", workerUrl: "https://w.test" }, MathEvoStore: Store, MathEvoPlans: require("../plans.js"), ...(sdk ? { supabase: { createClient: () => ({ auth: { onAuthStateChange() {}, getSession: async () => ({ data: { session: session ? compte : null } }) } }) } } : {}) } });
+  vm.runInContext(source, context); const avant = context.window.Maths2Account.verification;
+  await new Promise(resolve => setTimeout(resolve, 90)); const a = context.window.Maths2Account;
+  return { avant, apres: a.verification, palier: a.tier, vues };
+}
+const PREMIUM = { active: true, tier: "premium", status: "active" };
+test("vérification : « attente » d'abord, puis la réponse du serveur", async () => {
+  assert.deepEqual(await verification({ session: true, reponses: [PREMIUM] }), { avant: "attente", apres: "confirme", palier: "premium", vues: ["confirme/premium"] });
+  assert.deepEqual(await verification({ session: true, reponses: [{ active: false, tier: null }] }), { avant: "attente", apres: "confirme", palier: null, vues: ["confirme/null"] });
+  const visiteur = await verification({}); assert.equal(visiteur.avant, "attente"); assert.equal(visiteur.apres, "visiteur");
+});
+test("vérification : un service en panne est un « échec », jamais un refus", async () => {
+  const panne = await verification({ session: true, reponses: [500, 500, 500] }); assert.equal(panne.apres, "echec"); assert.equal(panne.palier, null);
+  const memoire = await verification({ session: true, reponses: [500, 500, 500], garde: { userId: "u1", at: Date.now() - 864e5, subscription: { active: true, tier: "coach" } } }); assert.equal(memoire.apres, "echec"); assert.equal(memoire.palier, "coach");
+  assert.equal((await verification({ session: true, reponses: [500, PREMIUM] })).apres, "confirme", "la deuxième tentative suffit");
+});
+test("vérification : hors ligne, un compte enregistré n'est pas un visiteur", async () => {
+  const jeton = { access_token: "x", user: { id: "u1" } };
+  assert.equal((await verification({ jeton })).apres, "echec", "session gardée, mais impossible à renouveler"); assert.equal((await verification({ sdk: false, jeton })).apres, "echec", "bibliothèque de comptes non chargée"); assert.equal((await verification({ sdk: false })).apres, "visiteur");
+});
