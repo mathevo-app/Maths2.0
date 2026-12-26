@@ -35,7 +35,7 @@
      accolades sont comptés dans le contenu (premium-preview.js) ; celui des expériences, chargées à la demande, est écrit ici et
      contrôlé par tests/labo.test.cjs ; les niveaux de DÉRIVE aussi (derive/, tests/derive.test.cjs). offert : ouvert à tous tant que la vente est fermée (acces.js applique ces limites). */
   const SANS_LIMITE = "sans limite";
-  const EXPERIENCES = 62, NIVEAUX_DERIVE = 84;
+  const EXPERIENCES = 62, NIVEAUX_DERIVE = 165;
   const COMPARATIF = [
     ["Apprendre", [["{chapitres} chapitres de cours, de la 3ème à la prépa", 1, 1, 1, 1], ["Fiches de révision, avec un mode « Me tester »", 1, 1, 1, 1], ["Démonstrations à reconstituer étape par étape", 1, 1, 1, 1], ["Laboratoire : {experiences} expériences à manipuler", 1, 1, 1, 1]]],
     ["S’entraîner", [["Entraînement infini sur {competences} compétences", 1, 1, 1, 1], ["{exercices} exercices corrigés pas à pas", 1, 1, 1, 1], ["Carnet d’erreurs, qui ressort la question au bon moment", 1, 1, 1, 1], ["{avances} exercices avancés, avec corrections", 0, 1, 1, 1], ["DÉRIVE, le jeu de maths en 3D : {niveauxDerive} niveaux", 0, 1, 1, 1]]],

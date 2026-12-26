@@ -34,9 +34,11 @@ test("le jeu utilise les mêmes comptes que l'application, sans adresse recopié
   for (const cle of ["mathevo_sub_cache_v1"]) { assert.ok(v.includes(cle)); assert.ok(lis("account.js").includes(cle)); assert.ok(lis("acces.js").includes(cle)); }
 });
 
-test("annonces : 84 niveaux, dans Premium et au-dessus, jamais « offert »", () => {
-  const compte = f => (partie(f).match(/\{nom:"[^"]+",\s*mot:"[^"]+"/g) || []).length;
-  assert.equal(compte("17-niveaux.js") + compte("17c-niveaux2.js") + compte("25b-vol-niveaux.js"), P.NIVEAUX_DERIVE);
+test("annonces : le vrai nombre de niveaux, dans Premium et au-dessus, jamais « offert »", () => {
+  // Chaque niveau a un identifiant et un niveau scolaire (de 0, la 3ème, à 5, la prépa spé) : on compte les identifiants, sans doublon.
+  const anciens = f => [...partie(f).matchAll(/\["([a-z0-9]+)",[0-5],"/g)].map(m => m[1]), neufs = f => [...partie(f).matchAll(/\{id:"([a-z0-9]+)",\s*ec:[0-5],/g)].map(m => m[1]);
+  const ids = [...anciens("17z-parcours.js"), ...anciens("29z-parcours-vol.js"), ...["17k-niveaux3.js", "25d-vol-niveaux3.js", "29c-vertige-niveaux.js"].flatMap(neufs)];
+  assert.equal(new Set(ids).size, ids.length, "deux niveaux ont le même identifiant : la sauvegarde les confondrait"); assert.equal(ids.length, P.NIVEAUX_DERIVE);
   for (const f of ["acces.js", "premium-preview.js", "derive/index.html"]) assert.ok(lis(f).includes(P.NIVEAUX_DERIVE + " niveaux"), f);
   const ligne = P.COMPARATIF.flatMap(g => g[1]).find(l => l[0].startsWith("DÉRIVE")); assert.deepEqual(ligne.slice(1), [0, 1, 1, 1]);
   assert.equal(A.RESERVES.derive, "premium"); assert.ok(P.PLANS.premium.features.some(f => f.startsWith("DÉRIVE")));

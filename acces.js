@@ -81,7 +81,7 @@ function droit(min) {
 const SERVICES = {
   derive: {
     palier: "premium", nom: "MathEvo Premium", titre: "DÉRIVE demande l’abonnement MathEvo Premium",
-    texte: "Surfe la courbe d’une fonction, vole sur des vecteurs, traverse la 4e dimension : 84 niveaux où chaque geste est une idée de maths.",
+    texte: "Surfe la courbe d’une fonction, vole sur des vecteurs, traverse la 4e dimension : 165 niveaux où chaque geste est une idée de maths.",
     image: "assets/derive.jpg?v=1", va: () => { root.location.href = "derive/"; }
   },
   suivi: {
