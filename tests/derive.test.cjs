@@ -44,6 +44,18 @@ test("annonces : le vrai nombre de niveaux, dans Premium et au-dessus, jamais «
   assert.equal(A.RESERVES.derive, "premium"); assert.ok(P.PLANS.premium.features.some(f => f.startsWith("DÉRIVE")));
 });
 
+test("duel : la même adresse publique que l'application, un code sans ambiguïté, et rien d'un inconnu n'arrive dans la page", () => {
+  const cfg = {}; vm.runInNewContext(lis("config.js"), { window: cfg }); const src = partie("31-liaison.js"), page = partie("32-duel.js");
+  const D = vm.runInNewContext("const {floor,round,abs,min,max,pow}=Math,mel=(a,b,u)=>a+(b-a)*u;" + src + ";({ DUEL_SERVEUR, DUEL_ADRESSE, DUELV, LETTRES, litEtat, litCode, PSEUDOS, REACTIONS })", { window: {}, performance, crypto: globalThis.crypto, setTimeout, clearTimeout, setInterval, clearInterval, WebSocket: class {} });
+  assert.equal(D.DUEL_SERVEUR.url, cfg.MATHS2_CONFIG.supabaseUrl); assert.equal(D.DUEL_SERVEUR.cle, cfg.MATHS2_CONFIG.supabaseAnonKey); assert.match(D.DUEL_ADRESSE, /^https:\/\/mathevo\.mathevoapp\.workers\.dev\/derive\/$/);
+  assert.doesNotMatch(D.LETTRES, /[ILO01]/); assert.equal(D.litCode("abcde"), "ABCDE"); assert.equal(D.litCode("<img>"), null);
+  const bon = { v: D.DUELV, i: "abcdefghjk", s: 1, n: 1, r: 0, f: 0, p: 2 }; assert.equal(D.litEtat(bon).p, 2);
+  for (const sale of [null, [], "x", { ...bon, i: "<b>" }, { ...bon, p: 999 }, { ...bon, f: "3" }, { ...bon, n: NaN }]) assert.equal(D.litEtat(sale), null);
+  // Un champ inconnu ou un texte ne ressort jamais de la lecture : la page n'affiche que ses propres phrases.
+  const e = D.litEtat({ ...bon, nom: "Paul", o: 1, R: { u: "surf", w: "<script>", g: 1, go: 0 } }); assert.ok(!("nom" in e)); assert.equal(e.R, null);
+  assert.match(page, /DUEL_Q=\d/); assert.match(lis("privacy.html"), /pendant un duel/);
+});
+
 test("l'image du jeu est gardée hors ligne, à la même adresse partout : la fenêtre ne montre jamais un cadre vide", () => {
   const image = lis("acces.js").match(/assets\/derive\.jpg\?v=\w+/)[0], garde = JSON.parse(lis("sw.js").match(/const CORE = (\[[^\]]*\]);/)[1]);
   assert.ok(garde.includes("./" + image)); assert.ok(lis("premium-preview.js").includes('src="' + image + '"')); assert.ok(fs.statSync(path.join(racine, "assets/derive.jpg")).size < 60000);
