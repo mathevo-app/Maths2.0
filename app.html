@@ -51,18 +51,18 @@
 })();
   </script>
   <script src="prefs.js?v=2255c972"></script>
-  <link rel="stylesheet" href="style.css?v=34bcadf4">
-  <link rel="stylesheet" href="onboarding.css?v=e0b4529a">
-  <link rel="stylesheet" href="design.css?v=fb7c3ba1">
-  <link rel="stylesheet" href="brevet.css?v=5c7c14ff">
+  <link rel="stylesheet" href="style.css?v=efcfb425">
+  <link rel="stylesheet" href="onboarding.css?v=f346fe03">
+  <link rel="stylesheet" href="design.css?v=f7244e0c">
+  <link rel="stylesheet" href="brevet.css?v=9d25b0b7">
   <link rel="stylesheet" href="devices.css?v=564155ab">
   <link rel="stylesheet" href="visio.css?v=6887caf7">
   <link rel="stylesheet" href="coaching.css?v=6e9b759e">
   <link rel="stylesheet" href="exercise-pages.css?v=f824bfc9">
-  <link rel="stylesheet" href="cahier.css?v=a769f120">
-  <link rel="stylesheet" href="reperes.css?v=64144691">
-  <link rel="stylesheet" href="atelier.css?v=ad683129">
-  <link rel="stylesheet" href="suivi.css?v=4dc81c73">
+  <link rel="stylesheet" href="cahier.css?v=4a23f366">
+  <link rel="stylesheet" href="reperes.css?v=e2654808">
+  <link rel="stylesheet" href="atelier.css?v=b98c1089">
+  <link rel="stylesheet" href="suivi.css?v=424adcf9">
   <script>window.MATHS4_AI_ENDPOINT="https://shiny-credit-68ac.mathevoapp.workers.dev/api/tutor";</script>
   <script>
 window.MathJax = {
@@ -100,50 +100,52 @@ window.__mathJaxReady = new Promise(resolve => {
   <aside class="sidebar" id="sidebar">
     <div class="brand-row"><a class="brand" href="#" data-view="home"><img class="brand-mark" src="assets/icon.svg?v=2" alt="" width="38" height="38"><span><b>MathEvo</b></span></a><button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Masquer le menu" title="Masquer le menu">‹</button></div>
     <div class="nav-level">
-      <label for="navLevel">Mon niveau</label>
+      <label class="sr" for="navLevel">Mon niveau</label>
       <select id="navLevel"><option value="">Tous les niveaux</option><option value="3ème">3ème</option><option value="Seconde">Seconde</option><option value="Première">Première</option><option value="Terminale">Terminale</option><option value="L1">L1</option><option value="Sup">Prépa Sup</option><option value="Spé">Prépa Spé</option></select>
     </div>
     <nav class="nav" aria-label="Menu principal">
       <button type="button" class="nav-link nav-recherche" data-recherche><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.800" cy="10.800" r="6"/><path d="m15.300 15.300 4.700 4.700"/></svg></span> Rechercher</button>
-      <button class="nav-link" data-view="home"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.6v-5.4H9.6V20H5a1 1 0 0 1-1-1z"/></svg></span> Accueil</button>
-      <div class="nav-title">Apprendre</div>
-      <div class="nav-group" data-group="courses">
-        <button class="nav-link nav-parent" data-view="courses"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.4C10 5 7.4 4.6 4 4.7v13c3.4-.1 6 .4 8 1.8 2-1.4 4.6-1.9 8-1.8v-13c-3.4-.1-6 .3-8 1.7zM12 6.4v13.1"/></svg></span> Cours</button>
-        <div class="nav-sub">
-          <button type="button" class="nav-sublink" data-nav-course="Analyse">Analyse</button>
-          <button type="button" class="nav-sublink" data-nav-course="Algèbre">Algèbre</button>
-          <button type="button" class="nav-sublink" data-nav-course="Probabilités">Probabilités</button>
-        </div>
+      <button type="button" class="nav-link" data-view="home"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.6v-5.4H9.6V20H5a1 1 0 0 1-1-1z"/></svg></span> Accueil</button>
+      <div class="nav-group" data-group="courses fiches preuves visuals">
+        <button type="button" class="nav-link nav-toggle" aria-expanded="false" aria-controls="navApprendre"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.4C10 5 7.4 4.6 4 4.7v13c3.4-.1 6 .4 8 1.8 2-1.4 4.6-1.9 8-1.8v-13c-3.4-.1-6 .3-8 1.7zM12 6.4v13.1"/></svg></span> Apprendre<i class="nav-chevron" aria-hidden="true"></i></button>
+        <div class="nav-sub" id="navApprendre"><div>
+          <button type="button" class="nav-link nav-sublink" data-view="courses">Cours</button>
+          <button type="button" class="nav-link nav-sublink" data-view="fiches">Fiches de révision</button>
+          <button type="button" class="nav-link nav-sublink" data-view="preuves">Démonstrations</button>
+          <button type="button" class="nav-link nav-sublink" data-view="visuals">Laboratoire visuel</button>
+        </div></div>
       </div>
-      <button type="button" class="nav-link" data-view="fiches"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9.5h16M7.500 13h9M7.500 16h5.500"/></svg></span> Fiches de révision</button>
-      <button type="button" class="nav-link" data-view="preuves"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 6h15v3.500h-15zM7 11.500h12.500V15H7zM4.500 17h12v2.500h-12z"/></svg></span> Démonstrations</button>
-      <button type="button" class="nav-link" data-view="visuals"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16M5.500 18C9 18 9 7 12.500 7S16 14.500 19 14.500"/></svg></span> Laboratoire visuel</button>
-      <div class="nav-title">S'entraîner</div>
-      <button class="nav-link" data-view="training"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-1.8-2.6-3.4-3.9-5-3.9a3.9 3.9 0 0 0 0 7.8c1.6 0 3.2-1.3 5-3.9zm0 0c1.8 2.6 3.4 3.9 5 3.9a3.9 3.9 0 0 0 0-7.8c-1.6 0-3.2 1.3-5 3.9z"/></svg></span> Entraînement infini</button>
-      <div class="nav-group" data-group="exercises">
-        <button class="nav-link nav-parent" data-view="exercises"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 19.5 1-4.2L16.3 4.5a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.7 18.5zM14.5 6.3l3.2 3.2"/></svg></span> Exercices</button>
-        <div class="nav-sub">
-          <button type="button" class="nav-sublink" data-nav-exercise="Analyse">Analyse</button>
-          <button type="button" class="nav-sublink" data-nav-exercise="Algèbre">Algèbre</button>
-          <button type="button" class="nav-sublink" data-nav-exercise="Probabilités">Probabilités</button>
-        </div>
+      <div class="nav-group" data-group="training exercises review">
+        <button type="button" class="nav-link nav-toggle" aria-expanded="false" aria-controls="navEntrainer"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 19.5 1-4.2L16.3 4.5a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.7 18.5zM14.5 6.3l3.2 3.2"/></svg></span> S'entraîner<i class="nav-chevron" aria-hidden="true"></i></button>
+        <div class="nav-sub" id="navEntrainer"><div>
+          <button type="button" class="nav-link nav-sublink" data-view="training">Entraînement infini</button>
+          <button type="button" class="nav-link nav-sublink" data-view="exercises">Exercices</button>
+          <button type="button" class="nav-link nav-sublink" data-view="review">Révisions</button>
+        </div></div>
       </div>
-      <button class="nav-link" data-view="review"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4.5" width="11.5" height="13" rx="2"/><path d="M5 8v10a2 2 0 0 0 2 2h8.5"/></svg></span> Révisions</button>
+      <div class="nav-group" data-group="controles exams colles">
+        <button type="button" class="nav-link nav-toggle" aria-expanded="false" aria-controls="navTester"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5C9 3.300 4 6.800 4 12c0 4.600 3.600 7.700 8.300 7.700 4.500 0 7.700-3 7.700-7.200 0-4.600-3.700-7.500-8.200-7.300"/><path d="m8.600 12.200 2.500 2.600 4.500-5.200"/></svg></span> Se tester<i class="nav-chevron" aria-hidden="true"></i></button>
+        <div class="nav-sub" id="navTester"><div>
+          <button type="button" class="nav-link nav-sublink" data-view="controles">Contrôles blancs</button>
+          <button type="button" class="nav-link nav-sublink" data-view="exams">Examens</button>
+          <button type="button" class="nav-link nav-sublink" data-view="colles" id="navColles">Colles</button>
+        </div></div>
+      </div>
+      <button type="button" class="nav-link" data-view="progress"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5V20h16M7.5 15.5c2.5 0 3-6 5.500-6s2.500 3 6.500-3.500"/></svg></span> Ma progression</button>
       <button type="button" class="nav-link nav-derive" data-reserve="derive"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.500C5.500 11.500 7.500 8.700 10 8.700c4 0 5 8.800 11 8.800"/><circle cx="12.600" cy="9.900" r="1.900"/><path d="m7.500 5 3.700 3.600M14 11.300l4.500 4.400"/></svg></span><span class="nav-derive-nom"><b data-no-i18n>DÉRIVE</b><small>Le jeu</small></span><i class="nav-verrou"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.500" y="10.500" width="13" height="9.500" rx="2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500M12 14.200v2.200"/></svg><span class="sr">Premium</span></i></button>
-      <div class="nav-title">Se tester</div>
-      <button type="button" class="nav-link" data-view="controles"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5C9 3.300 4 6.800 4 12c0 4.600 3.600 7.700 8.300 7.700 4.500 0 7.700-3 7.700-7.200 0-4.600-3.700-7.500-8.200-7.300"/><path d="m8.600 12.200 2.500 2.600 4.500-5.200"/></svg></span> Contrôles blancs</button>
-      <button class="nav-link" data-view="exams"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h8.5L19 8.5V20H6zM14.2 4v4.8H19M9 13h7M9 16.4h5"/></svg></span> Examens</button>
-      <button class="nav-link" data-view="colles" id="navColles"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-6.5L8 20v-4H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z"/></svg></span> Colles</button>
-      <div class="nav-title">Aide et suivi</div>
-      <button class="nav-link" data-view="progress"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5V20h16M7.5 15.5c2.5 0 3-6 5.500-6s2.500 3 6.500-3.500"/></svg></span> Ma progression</button>
-      <button type="button" class="nav-link nav-suivi" data-view="suivi" data-reserve="suivi"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.700" r="3.200"/><path d="M3.300 19.500c.500-3.900 2.600-6 5.700-6 1.700 0 3.100.600 4.100 1.800"/><circle cx="17" cy="13.300" r="2.200"/><path d="M13.200 20c.400-2.200 1.800-3.300 3.800-3.300s3.400 1.100 3.800 3.300"/></svg></span><span class="nav-suivi-nom">Suivi parents</span><i class="nav-verrou"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.500" y="10.500" width="13" height="9.500" rx="2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500M12 14.200v2.200"/></svg><span class="sr">MathEvo Coach</span></i></button>
-      <button class="nav-link" data-view="tutor"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l1.7 5.1L19 11l-5.3 1.9L12 18l-1.7-5.1L5 11l5.3-1.9zM18.5 16.5v4M16.5 18.5h4"/></svg></span> Tuteur IA</button>
-      <button class="nav-link" data-view="visio"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="11.5" height="10" rx="2"/><path d="m15 11 5.5-3v8L15 13"/></svg></span> Cours en visio</button>
-      <button class="nav-link nav-coach" data-view="coach"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.200"/><path d="m15.300 8.700-2 4.600-4.600 2 2-4.600z"/></svg></span> Coaching</button>
-      <button class="nav-link nav-premium" data-view="premium"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4.500 2.300 4.800 5.200.7-3.800 3.600.9 5.200-4.600-2.500-4.600 2.500.9-5.200L4.500 10l5.200-.7z"/></svg></span> Abonnements</button>
+      <div class="nav-group" data-group="tutor visio coach suivi">
+        <button type="button" class="nav-link nav-toggle" aria-expanded="false" aria-controls="navAide"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-6.5L8 20v-4H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z"/></svg></span> Aide et suivi<i class="nav-chevron" aria-hidden="true"></i></button>
+        <div class="nav-sub" id="navAide"><div>
+          <button type="button" class="nav-link nav-sublink" data-view="tutor">Tuteur IA</button>
+          <button type="button" class="nav-link nav-sublink" data-view="visio">Cours en visio</button>
+          <button type="button" class="nav-link nav-sublink" data-view="coach">Coaching</button>
+          <button type="button" class="nav-link nav-sublink nav-suivi" data-view="suivi" data-reserve="suivi"><span class="nav-suivi-nom">Suivi parents</span><i class="nav-verrou"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.500" y="10.500" width="13" height="9.500" rx="2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500M12 14.200v2.200"/></svg><span class="sr">MathEvo Coach</span></i></button>
+          <button type="button" class="nav-link nav-sublink" id="reportOpen">Signaler une erreur</button>
+        </div></div>
+      </div>
     </nav>
     <div class="sidebar-bottom">
-      <button type="button" class="report-link" id="reportOpen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20.500V4.500h11l-2 3.700 2 3.800H6"/></svg> Signaler une erreur</button>
+      <button type="button" class="nav-link nav-premium" data-view="premium"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4.500 2.300 4.800 5.200.7-3.800 3.600.9 5.200-4.600-2.500-4.600 2.500.9-5.200L4.500 10l5.200-.7z"/></svg></span> Abonnements</button>
       <button type="button" class="profile" data-go="settings" aria-label="Ouvrir les paramètres"><div class="avatar">M</div><div><b>Mon espace</b><small>Progression locale</small></div><span class="profile-gear" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span></button>
     </div>
   </aside>
@@ -473,7 +475,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="sujets.js?v=942c91f9"></script>
   <script defer src="sujets-blancs.js?v=235e8ddb"></script>
   <script defer src="sujets-blancs-2.js?v=11a441b6"></script>
-  <script defer src="app.js?v=5f8e0792"></script>
+  <script defer src="app.js?v=393f095d"></script>
   <script defer src="carnet.js?v=5b4706e8"></script>
   <script defer src="acces.js?v=bd0841fe"></script>
   <script defer src="impression.js?v=0234fa65"></script>
@@ -488,7 +490,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="accueil.js?v=64ceaa24"></script>
   <script defer src="revisions.js?v=f4d2fabd"></script>
   <script defer src="progression.js?v=df1331e2"></script>
-  <script defer src="onboarding.js?v=2a1c226c"></script>
+  <script defer src="onboarding.js?v=3b29ce9c"></script>
   <script defer src="account.js?v=8f106839"></script>
   <script defer src="transitions.js?v=40c2aaad"></script>
   <script defer src="devices.js?v=f1c1243e"></script>

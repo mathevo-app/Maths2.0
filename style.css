@@ -1057,8 +1057,6 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
  body.sidebar-collapsed .topbar .mobile-menu{display:block;margin-right:12px}
 }
 @media(max-width:800px){.sidebar-toggle{display:none}}
-.report-link{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:9px 12px;border-radius:12px;border:1px dashed var(--line);background:transparent;color:var(--ink-2);font-size:15px;text-align:left}
-.report-link:hover,.report-link:focus-visible{background:var(--amber-soft);border-color:var(--amber-line);color:var(--ink)}
 .link-btn{display:block;margin:12px 0 0;padding:0;border:0;background:none;color:var(--blue);font-size:15px;text-decoration:underline;cursor:pointer}
 .link-btn:disabled{opacity:.5;cursor:default}
 #reportModal select,#reportModal textarea{width:100%}

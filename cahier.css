@@ -1,7 +1,6 @@
 /* MathEvo — « Cahier ». Chargé en dernier : il fixe les couleurs, les polices et les formes de toute l'application.
    Les autres feuilles n'utilisent que les jetons définis ici ; aucune couleur n'y est écrite en dur.
-   Repère : le stylo quatre couleurs. Bleu = agir ou définition, vert = correction, juste ou propriété, violet = théorème, rouge = erreur, encre = texte.
-   Seul l'écran de bienvenue (onboarding.css) garde ses propres couleurs. */
+   Repère : le stylo quatre couleurs. Bleu = agir ou définition, vert = correction, juste ou propriété, violet = théorème, rouge = erreur, encre = texte. */
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-latin-wght-normal.woff2) format("woff2")}
 @font-face{font-family:"Playwrite FR";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/playwrite-fr-moderne-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"MathEvo Maths";font-display:swap;src:url(assets/fonts/katex-main-regular.woff2) format("woff2")}
@@ -75,29 +74,50 @@ body.sidebar-collapsed .main{margin-left:auto}
 .brand b{font-size:19px;font-weight:500;letter-spacing:-.02em;color:var(--ink)}
 .brand small{display:none}
 .sidebar-toggle{color:var(--ink-2)}
-.nav-level{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 14px}
-.nav-level label{font-size:12.5px;color:var(--ink-2);text-transform:none;letter-spacing:0}
-.nav-level select{color:var(--ink);font-size:15.5px}
+/* Menu : peu de lignes, de l'air. Une seule rubrique s'ouvre à la fois ; celle de la page en cours l'est d'office (app.js). */
+.nav-level{margin:0 0 12px}
+.nav-level select{display:block;width:100%;height:40px;padding:0 10px;border:0;border-radius:12px;background:var(--surface-2);color:var(--ink);font-size:15px;cursor:pointer}
 .nav-level select option{background:var(--surface);color:var(--ink)}
-.nav{gap:2px}
-.nav .nav-link{display:flex;align-items:center;gap:12px;min-height:42px;padding:8px 12px;border-radius:11px;font-size:15.5px;font-weight:400;color:var(--ink-2);background:none;box-shadow:none;border:0;transition:background-color .15s,color .15s}
-.nav .nav-link:hover{transform:none;background:var(--surface-2);color:var(--ink)}
+.nav{display:flex;flex-direction:column;gap:3px}
+.sidebar .nav-link{display:flex;align-items:center;gap:13px;flex:none;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--ink);font-size:15.5px;font-weight:400;line-height:1.3;text-align:left;transition:background-color .15s,color .15s}
+.sidebar .nav-link:hover{transform:none;background:var(--surface-2);color:var(--ink)}
+.sidebar .nav-link.active{background:var(--blue-soft);color:var(--blue);font-weight:500}
+.sidebar .nav-link.active::after{content:none}
 .nav-link:hover span{transform:none;color:inherit}
-.nav .nav-link.active{background:var(--blue-soft);color:var(--blue);font-weight:500;box-shadow:none}
-.nav-link.active::after{content:none}
 .nav-link.active span{color:inherit}
-.nav-link>span:first-child{display:grid;place-items:center;width:22px;height:22px;flex:none;color:inherit}
+.nav-link:not(.nav-sublink)>span:first-child{display:grid;place-items:center;width:22px;height:22px;flex:none;color:var(--ink-3)}
+.nav-link.active>span:first-child{color:inherit!important}
 .nav-link svg,.dv-tab svg,.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.nav .nav-parent::before{right:12px;color:var(--ink-3)}
-.nav-title{margin:14px 12px 4px;font-size:13px;font-weight:500;color:var(--ink-3);letter-spacing:0;text-transform:none}
-.nav-sub{margin-left:22px;border-left:1px solid var(--line)}
-.nav-sublink,.nav .nav-link.nav-sublink{min-height:36px;font-size:14.5px;color:var(--ink-2)}
-.nav-sublink.active,.nav .nav-link.nav-sublink.active{background:var(--blue-soft);color:var(--blue)}
-.nav .nav-link.nav-premium,.nav .nav-link.nav-coach{margin:0;border:0;background:none;color:var(--ink-2);font-weight:400}
-.nav .nav-link.nav-premium span{color:inherit}
-.nav .nav-link.nav-premium.active{background:var(--blue-soft);color:var(--blue)}
-.sidebar-bottom{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
-.report-link{border:0;background:none;color:var(--ink-2);font-size:14px;text-align:left;padding:8px 12px}
+.nav-chevron{flex:none;width:7px;height:7px;margin:-4px 5px 0 auto;border:solid var(--ink-3);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);transition:transform .25s,margin .25s}
+.nav-group.open .nav-chevron{margin-top:4px;transform:rotate(-135deg)}
+.nav-group:not(.open):has(.nav-sublink.active)>.nav-toggle,.nav-group:not(.open):has(.nav-sublink.active)>.nav-toggle>span:first-child{color:var(--blue)}
+.nav-sub{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+.nav-sub>div{display:flex;flex-direction:column;gap:1px;min-height:0;overflow:hidden}
+.nav-group.open .nav-sub{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.sidebar .nav-link.nav-sublink{min-height:38px;padding:6px 12px 6px 47px;font-size:15px;color:var(--ink-2)}
+.sidebar .nav-link.nav-sublink:hover{color:var(--ink)}
+.sidebar .nav-link.nav-sublink.active{color:var(--blue)}
+.nav-sublink:last-child{margin-bottom:6px}
+.sidebar .nav-link>:is(.nav-suivi-nom,.nav-derive-nom){width:auto;font-size:inherit;text-align:left}
+.nav-derive-nom{display:flex;align-items:baseline;gap:9px}
+.nav-derive-nom b{letter-spacing:.06em}.nav-derive-nom small{font-size:13.5px;color:var(--ink-3)}
+.nav-verrou{display:none;margin-left:auto;font-style:normal;color:var(--amber)}
+.nav-verrou .ico{width:17px;height:17px}
+html[data-derive="non"] .nav-derive .nav-verrou,html[data-suivi="non"] .nav-suivi .nav-verrou{display:grid;place-items:center}
+.nav-recherche{display:none!important}
+html[data-device="phone"] .nav-recherche{display:flex!important}
+.nav-link.nav-premium>span:first-child{color:var(--amber)}
+.sidebar-bottom{flex:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+/* Le bas du menu (abonnements, mon espace) reste toujours visible : seule la liste défile. */
+.sidebar{overflow:hidden}
+.sidebar .nav{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-right:-8px;padding-right:8px}
+html[data-device="phone"] .sidebar{width:min(calc(100vw - 48px),340px);padding:16px 14px calc(74px + env(safe-area-inset-bottom))}
+html[data-device="phone"] .sidebar .nav-link{min-height:48px;font-size:16.5px}
+html[data-device="phone"] .sidebar .nav-link.nav-sublink{min-height:44px;font-size:16px}
+html[data-device="tablet"] .sidebar .nav-link.nav-sublink{min-height:44px}
+html[data-device="phone"] .sidebar-toggle{display:none}
+/* Téléphone couché : tout le menu défile, bas compris, pour ne pas réduire la liste à deux lignes. */
+@media(max-height:520px){.sidebar{overflow-y:auto}.sidebar .nav{flex:none;overflow:visible}}
 .profile{border:0;background:none;border-radius:12px;padding:8px 10px;color:var(--ink)}
 .profile:hover,.sidebar .profile.active{background:var(--surface-2)}
 .profile b{font-size:15px}.profile small{font-size:13px;color:var(--ink-2)}
@@ -725,13 +745,6 @@ h4.pv-grand{margin-top:44px;font-size:23px}
 .solution-box .ad-finished{display:flex;align-items:flex-start;gap:10px;margin:0;padding:0 16px 16px;color:inherit;line-height:1.5}.solution-box .ad-finished input{flex:none;margin-top:.25em}
 @media(max-width:350px){.dv-tab{font-size:10.5px;letter-spacing:-.02em}}
 
-/* Menu : « Abonnements » se remarque sans crier (fond ambré léger, icône dorée, pas d'animation). */
-.nav .nav-link.nav-premium{margin-top:10px;border:1px solid var(--amber-line);background:linear-gradient(100deg,var(--amber-soft),color-mix(in srgb,var(--amber-soft) 35%,var(--surface)));color:var(--ink);font-weight:500}
-.nav .nav-link.nav-premium>span:first-child{color:var(--amber)}
-.nav .nav-link.nav-premium:is(:hover,.active){border-color:var(--amber-fill);background:var(--amber-soft);color:var(--ink)}
-/* Écran peu haut : le menu défile, mais « Abonnements » reste accroché en bas, toujours visible. */
-.nav .nav-link.nav-premium{position:sticky;bottom:0;z-index:2;flex:none;box-shadow:0 0 0 4px var(--surface),0 13px 0 0 var(--surface),0 -12px 14px 2px var(--surface)}
-html[data-device="phone"] .sidebar{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 /* Téléphone : les trois offres viennent juste sous le titre, avant les démonstrations. */
 
 /* Figures des corrections : léger halo de la couleur du fond, pour que les nombres restent lisibles sur une courbe. */

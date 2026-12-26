@@ -2,7 +2,6 @@
 .brevet-home{display:flex;flex-direction:column;gap:18px;margin-bottom:22px}
 .brevet-home[hidden]{display:none}
 html[data-level="3ème"] #view-home>.hero,html[data-level="3ème"] #view-home>.plan-teasers{display:none}
-html[data-level="3ème"] .nav-sub [data-nav-course],html[data-level="3ème"] .nav-sub [data-nav-exercise]{display:none}
 /* La carte « 3ème » n'apparaît pas à un élève d'un autre niveau. */
 html[data-level]:not([data-level=""]):not([data-level="3ème"]) [data-course-category="Brevet"],
 html[data-level]:not([data-level=""]):not([data-level="3ème"]) [data-review-category="Brevet"]{display:none}
@@ -77,4 +76,3 @@ html[data-level]:not([data-level=""]):not([data-level="3ème"]) [data-review-cat
 html[data-motion="off"] .brevet-hero-art span{animation:none}
 
 /* 3ème : le menu « Exercices » n’a pas de sous-rubrique. */
-html[data-level="3ème"] .nav-group[data-group="exercises"] .nav-parent::after{display:none}

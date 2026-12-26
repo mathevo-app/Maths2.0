@@ -149,19 +149,6 @@ html[data-device="phone"] .tr-rang{margin-left:0}
 html[data-device="phone"] .tr-carreaux.grand{margin-left:auto}
 @media(max-width:380px){.dom-part{width:64px}.tr-jauge{max-width:48px}}
 
-/* ---------- Menu du téléphone : toutes les pages d'un coup d'œil, sur deux colonnes ---------- */
-html[data-device="phone"] .sidebar{width:min(calc(100vw - 36px),420px);padding:14px 14px calc(78px + env(safe-area-inset-bottom))}
-html[data-device="phone"] .brand{padding-bottom:10px!important}
-html[data-device="phone"] .nav-level{margin-bottom:8px;padding:6px 12px}
-html[data-device="phone"] .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
-html[data-device="phone"] .nav-title{grid-column:1/-1;margin:6px 4px -2px}
-html[data-device="phone"] .nav>.nav-link:first-child{grid-column:1/-1}
-html[data-device="phone"] .nav .nav-link{min-height:50px;width:100%;margin:0;padding:6px 10px;gap:10px;border:1px solid var(--line);font-size:15px;line-height:1.2;color:var(--ink)}
-html[data-device="phone"] .nav .nav-link.active{border-color:var(--blue-line);color:var(--blue)}
-html[data-device="phone"] .nav .nav-link:not(.active,.nav-premium)>span:first-child{color:var(--blue)}
-html[data-device="phone"] .nav-sub{display:none!important}
-html[data-device="phone"] .nav .nav-parent::before{content:none}
-html[data-device="phone"] .nav .nav-link.nav-premium{position:static;grid-column:1/-1;border-color:var(--amber-line);box-shadow:none}
 
 /* ---------- Finitions ---------- */
 html[data-device="phone"] .view{padding-top:4px}
@@ -173,7 +160,6 @@ html[data-device="phone"] #view-home{padding-top:0}
 .tr-legende .vu{border-color:var(--blue);background:linear-gradient(90deg,var(--blue) 50%,transparent 50%)}.tr-legende .ok{border-color:var(--green-fill);background:var(--green-fill)}
 html[data-device="phone"] .tq-actions{gap:2px 18px}
 html[data-device="phone"] .tq-actions .ico{display:none}
-html[data-device="phone"] .nav .nav-link:is([data-view="review"],#navColles){grid-column:1/-1}
 html[data-device="phone"] body.sidebar-open .dv-tab.active:not([data-dv-view="menu"]){background:none;color:var(--ink-2)}
 html[data-device="phone"] body.sidebar-open .dv-tab[data-dv-view="menu"]{background:var(--blue-soft);color:var(--blue)}
 .ad-mastery>summary{gap:12px}.ad-mastery>summary>.tuile{width:46px;height:38px;padding:3px;border-radius:10px}.ad-mastery>summary>span:not(.ad-chip){flex:1;min-width:0}

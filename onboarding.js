@@ -11,25 +11,29 @@
   const still = () => document.documentElement.dataset.motion === "off" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const shuffle = list => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
+  // Couleurs : les encres du cahier (cahier.css), jamais de code couleur ici.
+  const icon = name => window.MathEvoIcon?.(name) || "";
+  const maths = text => '<i class="in-maths">' + text + '</i>';
+  const visage = bouche => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M9.200 9.600v.8M14.800 9.600v.8"/><path d="' + bouche + '"/></svg>';
   const LEVELS = [
-    { id: "3ème", label: "3ème", desc: "Cap sur le brevet", icon: "π", color: "#ff9f6e" },
-    { id: "Seconde", label: "Seconde", desc: "Lycée", icon: "x²", color: "#4fe3c1" },
-    { id: "Première", label: "Première", desc: "Spécialité maths", icon: "f′", color: "#52c7ff" },
-    { id: "Terminale", label: "Terminale", desc: "Cap sur le bac", icon: "ln", color: "#8f9bff" },
-    { id: "L1", label: "Licence 1", desc: "Université", icon: "∑", color: "#b98cff" },
-    { id: "Sup", label: "Prépa Sup", desc: "Première année", icon: "∫", color: "#ff8fd0" },
-    { id: "Spé", label: "Prépa Spé", desc: "Cap sur les concours", icon: "∂", color: "#ffc15e" }
+    { id: "3ème", label: "3ème", desc: "Cap sur le brevet", icon: maths("π"), color: "amber" },
+    { id: "Seconde", label: "Seconde", desc: "Lycée", icon: maths("x²"), color: "green" },
+    { id: "Première", label: "Première", desc: "Spécialité maths", icon: maths("f′"), color: "blue" },
+    { id: "Terminale", label: "Terminale", desc: "Cap sur le bac", icon: maths("ln"), color: "purple" },
+    { id: "L1", label: "Licence 1", desc: "Université", icon: maths("∑"), color: "blue" },
+    { id: "Sup", label: "Prépa Sup", desc: "Première année", icon: maths("∫"), color: "green" },
+    { id: "Spé", label: "Prépa Spé", desc: "Cap sur les concours", icon: maths("∂"), color: "amber" }
   ];
   const goalsFor = level => [
-    { id: "controles", icon: "📝", label: "Réussir mes contrôles", desc: "Ne plus stresser le jour J", color: "#52c7ff" },
-    { id: "examen", icon: "🎯", label: level === "Sup" || level === "Spé" ? "Préparer les concours" : level === "L1" ? "Réussir mes partiels" : level === "3ème" ? "Réussir le brevet" : "Préparer le bac", desc: "Viser haut, avec méthode", color: "#b98cff" },
-    { id: "lacunes", icon: "🧩", label: "Combler mes lacunes", desc: "Reprendre les bases, à mon rythme", color: "#4fe3c1" },
-    { id: "loin", icon: "🚀", label: "Aller plus loin", desc: "Des défis à ma hauteur", color: "#ff8fd0" }
+    { id: "controles", icon: icon("note"), label: "Réussir mes contrôles", desc: "Ne plus stresser le jour J", color: "blue" },
+    { id: "examen", icon: icon("copie"), label: level === "Sup" || level === "Spé" ? "Préparer les concours" : level === "L1" ? "Réussir mes partiels" : level === "3ème" ? "Réussir le brevet" : "Préparer le bac", desc: "Viser haut, avec méthode", color: "purple" },
+    { id: "lacunes", icon: icon("puzzle"), label: "Combler mes lacunes", desc: "Reprendre les bases, à mon rythme", color: "green" },
+    { id: "loin", icon: icon("drapeau"), label: "Aller plus loin", desc: "Des défis à ma hauteur", color: "amber" }
   ];
   const FEELINGS = [
-    { id: "dur", icon: "😵‍💫", label: "J’ai du mal", desc: "Je décroche souvent", color: "#ff8f8f" },
-    { id: "moyen", icon: "🙂", label: "Ça dépend", desc: "Certains chapitres passent, d’autres non", color: "#ffc15e" },
-    { id: "aise", icon: "😎", label: "Je suis à l’aise", desc: "J’aime quand ça résiste un peu", color: "#4fe3c1" }
+    { id: "dur", icon: visage("M9 15.800c1.600-1.700 4.400-1.700 6 0"), label: "J’ai du mal", desc: "Je décroche souvent", color: "amber" },
+    { id: "moyen", icon: visage("M9 15c1-.900 2-.900 3 0s2 .900 3 0"), label: "Ça dépend", desc: "Certains chapitres passent, d’autres non", color: "blue" },
+    { id: "aise", icon: visage("M8.700 13.800c1.600 2.600 5 2.600 6.600 0"), label: "Je suis à l’aise", desc: "J’aime quand ça résiste un peu", color: "green" }
   ];
 
   let root = null, stage = null, step = 0, busy = false;
@@ -39,8 +43,24 @@
   const rise = index => ' class="in-rise" style="--i:' + index + '"';
   const heading = (title, lead) => '<h2 class="in-rise" style="--i:0" tabindex="-1">' + title + '</h2>' + (lead ? '<p class="in-lead in-rise" style="--i:1">' + lead + '</p>' : "");
   const cards = (items, kind, selected) => '<div class="in-grid in-grid-' + kind + '">' + items.map((item, i) =>
-    '<button type="button" class="in-card in-rise' + (selected === item.id ? " picked" : "") + '" style="--i:' + (i + 2) + ';--c:' + item.color + '" data-pick="' + esc(item.id) + '">' +
-    '<span class="in-icon">' + item.icon + '</span><b>' + item.label + '</b><small>' + item.desc + '</small></button>').join("") + '</div>';
+    '<button type="button" class="in-card in-rise' + (selected === item.id ? " picked" : "") + '" style="--i:' + (i + 2) + '" data-encre="' + item.color + '" data-pick="' + esc(item.id) + '">' +
+    '<span class="in-icon">' + item.icon + '</span><span class="in-texte"><b>' + item.label + '</b><small>' + item.desc + '</small></span></button>').join("") + '</div>';
+
+  /* Le paysage du bas : des collines qui sont de vraies courbes, le soleil le jour, la lune le soir. Un point suit la
+     courbe en cloche avec sa tangente. Simple décor, caché aux lecteurs d'écran. */
+  function paysage() {
+    const W = 1440, H = 340, cloche = x => 250 - 170 * Math.exp(-(((x - 830) / 185) ** 2)) - 62 * Math.exp(-(((x - 150) / 170) ** 2)) - 78 * Math.exp(-(((x - 1370) / 150) ** 2)), sinus = x => 266 + 25 * Math.sin((x - 130) / 98), pre = x => 306 + 17 * Math.cos(x / 176);
+    const trace = (y, de = 0, a = W) => { let d = ""; for (let x = de; x <= a; x += 10) d += (d ? "L" : "M") + x + " " + y(x).toFixed(1); return d; };
+    const colline = (y, encre) => '<g data-encre="' + encre + '"><path class="in-fond" d="' + trace(y) + "V" + H + 'H0Z"/><path class="in-trait" pathLength="1" d="' + trace(y) + '"/></g>';
+    const nuit = evening(), rayons = Array.from({ length: 12 }, (_, i) => '<path d="M0 -60V-' + (i % 2 ? 71 : 77) + '" transform="rotate(' + i * 30 + ')"/>').join("");
+    const astre = nuit ? '<path class="in-lune" d="M14 -44A46 46 0 1 0 44 16 36 36 0 0 1 14 -44Z"/>' : '<circle r="45"/><g class="in-rayons">' + rayons + '</g>';
+    const etoiles = nuit ? '<g class="in-etoiles">' + [[150, 60, "+"], [330, 130, "×"], [505, 40, "+"], [905, 44, "×"], [1010, 70, "+"], [1180, 30, "×"], [1330, 120, "+"]].map(([x, y, s], i) => '<text x="' + x + '" y="' + y + '" style="--d:' + i * .7 + 's">' + s + '</text>').join("") + '</g>' : "";
+    const x0 = 690, pente = Math.atan((cloche(x0 + 1) - cloche(x0 - 1)) / 2) * 180 / Math.PI;
+    const point = '<g class="in-point"' + (still() ? ' transform="translate(' + x0 + " " + cloche(x0).toFixed(1) + ") rotate(" + pente.toFixed(1) + ')"' : "") + '><path d="M-62 0H62"/><circle r="6.500"/>' +
+      (still() ? "" : '<animateMotion dur="18s" repeatCount="indefinite" rotate="auto" calcMode="spline" keyPoints="0;1;0" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" path="' + trace(cloche, 570, 930) + '"/>') + '</g>';
+    return '<svg class="in-paysage" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">' + etoiles +
+      '<g transform="translate(590 150)"><g class="in-astre">' + astre + '</g></g>' + colline(cloche, "blue") + point + colline(sinus, "purple") + colline(pre, "green") + '</svg>';
+  }
 
   function pickable(el, key, next) {
     el.querySelectorAll("[data-pick]").forEach(button => button.addEventListener("click", () => {
@@ -56,12 +76,12 @@
   const STEPS = {
     name: {
       progress: 1,
-      html: () => '<div class="in-orb in-rise" style="--i:0" aria-hidden="true"><span>' + (evening() ? "🌙" : "👋") + '</span></div>' +
-        '<h1 class="in-rise" style="--i:1" tabindex="-1">' + (evening() ? "Bonsoir" : "Bonjour") + ' !</h1>' +
-        '<p class="in-lead in-rise" style="--i:2">Moi, c’est <strong>MathEvo</strong>. Comment t’appelles-tu ?</p>' +
-        '<form class="in-form in-rise" style="--i:3" novalidate><input type="text" maxlength="40" autocomplete="given-name" placeholder="Ton prénom" aria-label="Ton prénom" value="' + esc(answers.name || "") + '"><button class="in-btn" type="submit">Continuer →</button></form>' +
+      html: () => '<img class="in-logo in-rise" style="--i:0" src="assets/icon.svg?v=2" alt="" width="60" height="60">' +
+        '<h1 class="in-bonjour" tabindex="-1"><span>' + (evening() ? "Bonsoir" : "Bonjour") + ' !</span></h1>' +
+        '<p class="in-lead in-rise" style="--i:6">Moi, c’est <strong>MathEvo</strong>. Comment t’appelles-tu ?</p>' +
+        '<form class="in-form in-rise" style="--i:8" novalidate><input type="text" maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" spellcheck="false" placeholder="Ton prénom" aria-label="Ton prénom" value="' + esc(answers.name || "") + '"><button class="in-btn" type="submit">Continuer</button></form>' +
         '<p class="in-error" role="alert"></p>' +
-        '<button type="button" class="in-link in-rise" style="--i:4" data-act="login">J’ai déjà un compte</button>',
+        '<button type="button" class="in-link in-rise" style="--i:10" data-act="login">J’ai déjà un compte</button>',
       bind: el => {
         const form = el.querySelector("form"), input = el.querySelector("input");
         form.addEventListener("submit", event => {
@@ -72,7 +92,8 @@
           go("level");
         });
         el.querySelector('[data-act="login"]').addEventListener("click", () => finish({ account: true }));
-        setTimeout(() => input.focus({ preventScroll: true }), still() ? 0 : 500);
+        // Au doigt, le clavier cacherait la moitié de l'écran : il ne s'ouvre que si l'élève touche la ligne.
+        if (window.matchMedia?.("(pointer: fine)").matches) setTimeout(() => input.focus({ preventScroll: true }), still() ? 0 : 900);
       }
     },
     level: {
@@ -92,9 +113,9 @@
     },
     quizIntro: {
       progress: 5, back: "feeling",
-      html: () => '<div class="in-orb in-rise" style="--i:0" aria-hidden="true"><span>🧠</span></div>' +
+      html: () => '<div class="in-rond in-rise" style="--i:0" aria-hidden="true">' + icon("ampoule") + '</div>' +
         heading("Petit défi de <em>" + QUESTIONS + " questions</em>", "Pour repérer ce qu’il faut travailler en premier. Ce n’est pas une note : si tu ne sais pas, dis-le.") +
-        '<button type="button" class="in-btn in-rise" style="--i:2" data-act="start">C’est parti →</button>' +
+        '<button type="button" class="in-btn in-rise" style="--i:2" data-act="start">C’est parti</button>' +
         '<button type="button" class="in-link in-rise" style="--i:3" data-act="pass">Passer le défi</button>',
       bind: el => {
         el.querySelector('[data-act="start"]').addEventListener("click", () => { answers.quiz = buildQuiz(answers.level); answers.index = 0; go(answers.quiz.length ? "question" : "loading"); });
@@ -129,7 +150,7 @@
           const last = answers.index === answers.quiz.length - 1;
           const box = el.querySelector(".in-feedback");
           box.innerHTML = '<div class="in-note ' + (item.correct ? "good" : "info") + '"><b>' + (item.correct ? "Bien joué !" : "Pas grave, voici pourquoi") + '</b><span>' + esc((chosen && !chosen.correct ? chosen.note + " " : "") + (right?.note || "")) + '</span></div>' +
-            '<button type="button" class="in-btn">' + (last ? "Voir mon parcours →" : "Question suivante →") + '</button>';
+            '<button type="button" class="in-btn">' + (last ? "Voir mon parcours" : "Question suivante") + '</button>';
           typeset(box);
           box.querySelector("button").addEventListener("click", () => {
             if (last) return go("loading");
@@ -142,7 +163,7 @@
     },
     loading: {
       progress: 6,
-      html: () => '<div class="in-loader" aria-hidden="true"><i></i><i></i><i></i><span>∑</span></div>' + heading("Je prépare ton <em>parcours</em>…", "Quelques exercices choisis pour toi."),
+      html: () => '<svg class="in-loader" viewBox="0 0 220 130" aria-hidden="true"><path class="in-axes" d="M14 112H208M32 124V10"/><path class="in-courbe" pathLength="1" d="M32 104C78 104 84 58 112 58s34 26 54 10 24-44 36-50"/></svg>' + heading("Je prépare ton <em>parcours</em>…", "Quelques exercices choisis pour toi."),
       bind: () => { const mine = root; setTimeout(() => { if (root === mine) go("result"); }, still() ? 100 : 1900); }
     },
     result: {
@@ -152,11 +173,11 @@
         const list = recommend();
         const message = !total ? "Voici de quoi bien démarrer." : score === total ? "Sans faute ! On passe à la vitesse supérieure." : score >= total / 2 ? "Belle base. On consolide les points qui ont résisté." : "On reprend pas à pas, en commençant par l’essentiel.";
         const signedIn = !!window.Maths2Account?.accessToken;
-        return (total ? '<div class="in-ring in-rise" style="--i:0;--offset:' + (327 - 327 * score / total) + '"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="inGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f7bff"/><stop offset="1" stop-color="#4fe3c1"/></linearGradient></defs><circle cx="60" cy="60" r="52"/><circle class="value" cx="60" cy="60" r="52"/></svg><b>' + score + "/" + total + '</b></div>' : '<div class="in-orb in-rise" style="--i:0" aria-hidden="true"><span>✨</span></div>') +
+        return (total ? '<div class="in-ring in-rise" style="--i:0;--offset:' + (327 - 327 * score / total) + '"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="value" cx="60" cy="60" r="52"/></svg><b>' + score + "/" + total + '</b></div>' : '<div class="in-rond in-rise" style="--i:0" aria-hidden="true">' + icon("drapeau") + '</div>') +
           '<h2 class="in-rise" style="--i:1" tabindex="-1">Ton parcours est prêt, <em>' + esc(answers.name || "à toi de jouer") + '</em> !</h2>' +
           '<p class="in-lead in-rise" style="--i:2">' + message + '</p>' +
-          '<div class="in-recs">' + list.map((rec, i) => '<button type="button" class="in-rec in-rise" style="--i:' + (i + 3) + '" data-ex="' + esc(rec.id) + '"><i>' + (i + 1) + '</i><span><b>' + esc(rec.topic) + '</b><small>' + esc(rec.difficulty + " · " + rec.reason) + '</small></span><em>Commencer →</em></button>').join("") + '</div>' +
-          '<button type="button" class="in-btn in-rise" style="--i:6" data-act="home">Découvrir mon espace →</button>' +
+          '<div class="in-recs">' + list.map((rec, i) => '<button type="button" class="in-rec in-rise" style="--i:' + (i + 3) + '" data-ex="' + esc(rec.id) + '"><i>' + (i + 1) + '</i><span><b>' + esc(rec.topic) + '</b><small>' + esc(rec.difficulty + " · " + rec.reason) + '</small></span><em>Commencer</em></button>').join("") + '</div>' +
+          '<button type="button" class="in-btn in-rise" style="--i:6" data-act="home">Découvrir mon espace</button>' +
           (signedIn ? "" : '<button type="button" class="in-link in-rise" style="--i:7" data-act="signup">Créer un compte pour garder ma progression</button>');
       },
       bind: el => {
@@ -211,7 +232,8 @@
     el.innerHTML = screen.html();
     stage.replaceChildren(el);
     root.scrollTop = 0;
-    root.querySelector(".in-progress span").style.width = (screen.progress / 6 * 100) + "%";
+    root.dataset.step = name;
+    root.querySelectorAll(".in-progress i").forEach((square, i) => square.classList.toggle("on", i < screen.progress));
     const back = root.querySelector(".in-back");
     back.style.visibility = screen.back ? "visible" : "hidden";
     root.querySelector(".in-skip").style.visibility = name === "result" || name === "loading" ? "hidden" : "visible";
@@ -239,7 +261,7 @@
     for (let i = 0; i < 40; i++) {
       const piece = document.createElement("i");
       piece.textContent = symbols[i % symbols.length];
-      piece.style.cssText = "left:" + Math.random() * 100 + "%;--d:" + (Math.random() * .6) + "s;--x:" + (Math.random() * 160 - 80) + "px;color:" + LEVELS[i % LEVELS.length].color;
+      piece.style.cssText = "left:" + Math.random() * 100 + "%;--d:" + (Math.random() * .6) + "s;--x:" + (Math.random() * 160 - 80) + "px;color:var(--" + LEVELS[i % LEVELS.length].color + "-fill)";
       layer.appendChild(piece);
     }
     root.appendChild(layer);
@@ -282,10 +304,8 @@
     root.setAttribute("role", "dialog");
     root.setAttribute("aria-modal", "true");
     root.setAttribute("aria-label", "Bienvenue sur MathEvo");
-    const symbols = ["∑", "∫", "π", "√", "∞", "Δ", "∂", "θ", "λ", "ℝ", "x²", "f′", "≈", "φ"];
-    root.innerHTML = '<div class="in-aurora" aria-hidden="true"><i></i><i></i><i></i></div>' +
-      '<div class="in-symbols" aria-hidden="true">' + symbols.map((s, i) => '<i style="left:' + ((i * 7.3 + 3) % 96) + '%;--t:' + (14 + (i * 5) % 13) + 's;--d:-' + ((i * 3.7) % 20) + 's;font-size:' + (18 + (i * 11) % 30) + 'px">' + s + '</i>').join("") + '</div>' +
-      '<header class="in-top"><button type="button" class="in-back" aria-label="Revenir en arrière">←</button><div class="in-progress" aria-hidden="true"><span></span></div><button type="button" class="in-skip">Passer</button></header>' +
+    root.innerHTML = paysage() +
+      '<header class="in-top"><button type="button" class="in-back" aria-label="Revenir en arrière"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="in-progress" aria-hidden="true">' + "<i></i>".repeat(6) + '</div><button type="button" class="in-skip">Passer</button></header>' +
       '<main class="in-stage"></main>';
     document.body.appendChild(root);
     document.body.classList.add("intro-open");

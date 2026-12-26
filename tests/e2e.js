@@ -1036,6 +1036,26 @@
       }
       check(!wide.length, wide.join(", "));
     });
+    await test("menu : peu de lignes, une rubrique ouverte à la fois, toutes les pages accessibles", async () => {
+      await boot(); await nav("home"); const lignes = () => qq(".sidebar .nav-link").filter(b => b.checkVisibility({ visibilityProperty: true })), ouvertes = () => qq(".nav-group.open").map(g => g.querySelector(".nav-sub").id).join();
+      check(ouvertes() === "" && lignes().length === 8, "au repos : " + lignes().map(b => b.textContent.trim()).join(", "));
+      q("[aria-controls=navApprendre]").click(); await wait(400); check(ouvertes() === "navApprendre" && lignes().length === 12 && view() === "home", "Apprendre : " + ouvertes());
+      q("[aria-controls=navTester]").click(); await wait(400); check(ouvertes() === "navTester" && q("[aria-controls=navApprendre]").getAttribute("aria-expanded") === "false", "deux rubriques ouvertes : " + ouvertes());
+      q("[aria-controls=navTester]").click(); await wait(400); check(ouvertes() === "", "rubrique restée ouverte");
+      w.MathEvoNav.go("review"); await wait(300); check(ouvertes() === "navEntrainer" && q(".nav-sublink.active").dataset.view === "review", "page en cours non montrée : " + ouvertes());
+      const vues = qq(".sidebar [data-view]").map(b => b.dataset.view), manque = ["home", "courses", "fiches", "preuves", "visuals", "training", "exercises", "review", "controles", "exams", "colles", "progress", "tutor", "visio", "coach", "suivi", "premium"].filter(v => !vues.includes(v)); check(!manque.length, "absent du menu : " + manque);
+      q("#reportOpen").click(); check(!q("#reportModal").hidden, "signalement fermé"); q("#reportClose").click(); await nav("home");
+    });
+    await test("bienvenue : prénom, niveau, objectif, ressenti, puis l'espace de l'élève", async () => {
+      const garde = ["mathevo_accueil_v1", "maths2_profile_v1"].map(k => [k, localStorage.getItem(k)]);
+      try {
+        await boot("&accueil=1", 375); const intro = () => q("#intro"), etape = async s => { for (let n = 0; n < 40 && intro()?.dataset.step !== s; n++) await wait(100); check(intro()?.dataset.step === s, "étape attendue " + s + ", vue " + intro()?.dataset.step); await wait(250); check(intro().scrollWidth <= intro().clientWidth + 1, s + " déborde"); };
+        await etape("name"); check(/^Bon(jour|soir) !$/.test(q("#intro h1").textContent), "salutation"); q("#intro input").value = ""; q("#intro .in-form .in-btn").click(); check(q("#intro .in-error").textContent, "prénom vide accepté");
+        q("#intro input").value = "Léa"; q("#intro .in-form .in-btn").click(); await etape("level"); check(q("#intro h2").textContent.includes("Léa") && qq("#intro .in-card").length === 7, "niveaux");
+        q('#intro [data-pick="Terminale"]').click(); await etape("goal"); q('#intro [data-pick="examen"]').click(); await etape("feeling"); q('#intro [data-pick="moyen"]').click(); await etape("quizIntro"); q("#intro [data-act=pass]").click(); await etape("loading"); await etape("result"); check(qq("#intro .in-rec").length === 3, "exercices conseillés");
+        q("#intro [data-act=home]").click(); await wait(800); check(!intro() && q("#navLevel").value === "Terminale" && q("#view-home h1").textContent.includes("Léa"), "accueil : " + q("#view-home h1").textContent);
+      } finally { garde.forEach(([k, v]) => v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)); }
+    });
     await test("menu mobile : ouverture, choix d'une vue, fermeture", async () => {
       await boot("", 375); q("#mobileMenu").click(); await wait(200); check(q("#sidebar").classList.contains("open"), "menu fermé");
       await nav("review"); check(!q("#sidebar").classList.contains("open") && view() === "review", "menu resté ouvert");

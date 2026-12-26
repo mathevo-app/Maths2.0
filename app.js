@@ -249,6 +249,9 @@ function resetExercises(){exLevel="";exDomain="";exTopic="";exDifficulty="";acti
 // Les exercices de chaque chapitre, du plus simple au plus exigeant.
 const RANK={Facile:0,"Intermédiaire":1,"Avancé":2};
 const exercisesOf=(()=>{let map=null,size=-1;return id=>{if(size!==EXERCISES.length){map=new Map();EXERCISES.forEach(e=>{if(!map.has(e.topic))map.set(e.topic,[]);map.get(e.topic).push(e);});map.forEach(list=>list.sort((a,b)=>RANK[a.difficulty]-RANK[b.difficulty]));size=EXERCISES.length;}return map.get(id)||[];};})();
+// Menu : une seule rubrique ouverte à la fois. Changer de page ouvre la sienne ; ensuite, l'élève ouvre et ferme comme il veut.
+let navView=null;
+function openNavGroup(group){$$(".nav-group").forEach(g=>{const on=g===group;g.classList.toggle("open",on);g.querySelector(".nav-toggle").setAttribute("aria-expanded",String(on));});}
 function syncNav(){
  const view=currentView(),parts=[VIEW_NAMES[view]||view];
  if(view==="courses")parts.push(BIB.nomNiveau(shownCourseLevel()),topic(activeTopic)?topic(activeTopic).title:courseDomain);
@@ -256,9 +259,7 @@ function syncNav(){
  if(view==="review")parts.push(BIB.nomNiveau(reviewLevel()),topic(reviewScope.topic)?topic(reviewScope.topic).title:reviewScope.domaine);
  const crumb=$("#crumb"),text=parts.filter(Boolean).join(" · ");
  if(crumb&&crumb.dataset.source!==text){crumb.dataset.source=text;crumb.textContent=text;}
- $$("[data-nav-course]").forEach(b=>b.classList.toggle("active",view==="courses"&&(topic(activeTopic)?topic(activeTopic).category:courseDomain)===b.dataset.navCourse));
- $$("[data-nav-exercise]").forEach(b=>b.classList.toggle("active",view==="exercises"&&(topic(exTopic)?topic(exTopic).category:exDomain)===b.dataset.navExercise));
- $$(".nav-group").forEach(g=>g.classList.toggle("open",g.dataset.group.split(" ").includes(view)));
+ if(view!==navView){navView=view;openNavGroup($$(".nav-group").find(g=>g.dataset.group.split(" ").includes(view)));}
  $(".sidebar .profile")?.classList.toggle("active",view==="settings");
 }
 function syncLevel(){
@@ -294,8 +295,6 @@ function openMenu(view){
  if(view==="colles")presetColles();
  go(view);
 }
-function openCourseDomain(category){resetCourses();courseDomain=category;go("courses");}
-function openExerciseDomain(category){resetExercises();exDomain=category;go("exercises");}
 const VIEWS=["controles","fiches","preuves","premium","coach","suivi","home","training","visio","courses","exercises","exams","colles","tutor","visuals","presentation","review","progress","settings"];
 // Les anciens liens vers la page « Animations » mènent au labo, où se trouvent maintenant les vidéos.
 const viewFromHash=()=>{const hash=location.hash.slice(1),name=hash==="animations"?"visuals":hash;return VIEWS.includes(name)&&document.getElementById("view-"+name)?name:null;};
@@ -1437,13 +1436,12 @@ function init(){
  presetExams();presetColles();
  initThemePicker();
  $$("[data-view]").forEach(b=>b.addEventListener("click",()=>b.closest(".sidebar")&&!b.closest(".brand-row")?openMenu(b.dataset.view):go(b.dataset.view)));
- $$("[data-nav-course]").forEach(b=>b.addEventListener("click",()=>openCourseDomain(b.dataset.navCourse)));
- $$("[data-nav-exercise]").forEach(b=>b.addEventListener("click",()=>openExerciseDomain(b.dataset.navExercise)));
+ $$(".nav-toggle").forEach(b=>b.addEventListener("click",()=>{const group=b.closest(".nav-group");const ouvre=!group.classList.contains("open");openNavGroup(ouvre?group:null);if(ouvre)setTimeout(()=>group.scrollIntoView({block:"nearest",behavior:window.MathEvoPrefs.scrollBehavior()}),300);}));
  $("#navLevel")?.addEventListener("change",event=>adaptiveContext().updateAdaptive({level:event.target.value}));
  document.addEventListener("click",()=>syncNav());
  $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
  // Sur ordinateur, le menu se replie pour laisser plus de place au contenu ; le choix est mémorisé.
- const SIDE_KEY="mathevo_menu_replie",narrow=()=>window.matchMedia("(max-width:800px)").matches;
+ const SIDE_KEY="mathevo_menu_replie",narrow=()=>window.matchMedia("(max-width:800px)").matches||document.documentElement.dataset.device==="phone"; // un téléphone couché dépasse 800 px, mais garde son menu en tiroir
  const setCollapsed=value=>{
   document.body.classList.toggle("sidebar-collapsed",value);
   const toggle=$("#sidebarToggle");

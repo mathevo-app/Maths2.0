@@ -154,24 +154,7 @@ html{scrollbar-color:var(--line-2) transparent}
 .sidebar{overflow-y:auto;overscroll-behavior:contain;padding-top:20px;scrollbar-width:thin}
 .sidebar .brand{padding-bottom:16px}
 .sidebar>*{flex-shrink:0}
-.nav-level{margin:0 0 12px;padding:9px 11px;border:1px solid var(--blue-line);border-radius:13px;background:var(--blue-soft)}
-.nav-level label{display:block;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--ink-2);margin-bottom:3px}
-.nav-level select{width:100%;border:0;background:transparent;color:var(--ink);font-size:15.5px;font-weight:600;padding:2px 0;cursor:pointer}
-.nav-level select option{background:var(--surface);color:var(--ink)}
-.nav{gap:2px}
-.nav .nav-link{padding:9px 12px}
 .nav .nav-link[hidden]{display:none}
-.nav-title{margin:11px 12px 3px;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-3)}
-.nav-group{display:grid;gap:2px}
-.nav .nav-parent::before{content:"▸";position:absolute;right:27px;top:50%;transform:translateY(-50%);font-size:13.5px;color:var(--ink-3)}
-.nav-group.open .nav-parent::before{content:"▾"}
-.nav-sub{display:none;gap:1px;margin:0 0 3px 21px;padding-left:10px;border-left:1px solid var(--blue-line)}
-.nav-group.open .nav-sub{display:grid}
-.nav-sublink,.nav .nav-link.nav-sublink{display:block;width:100%;border:0;background:transparent;color:var(--ink-2);text-align:left;font-size:14px;padding:7px 11px;border-radius:9px}
-.nav-sublink:hover{background:var(--blue-soft);color:var(--ink)}
-.nav-sublink.active,.nav .nav-link.nav-sublink.active{background:var(--blue-soft);color:var(--ink);box-shadow:none}
-.nav .nav-link.nav-sublink.active::after{display:none}
-.sidebar-bottom{padding-top:16px}
 .profile-gear{margin-left:auto;font-size:17px;color:var(--ink-2)}
 .sidebar .profile.active .profile-gear{color:var(--cyan)}
 
@@ -219,8 +202,6 @@ html{scrollbar-color:var(--line-2) transparent}
 .subscription-card .sales-soon{width:100%;margin-top:14px;cursor:default}
 
 /* ---------- Aperçu Premium ---------- */
-.nav .nav-link.nav-premium{margin-top:8px;border:1px solid var(--amber-line);background:var(--amber-soft);color:var(--ink);font-weight:600}
-.nav .nav-link.nav-premium span{color:var(--amber)}
 .premium-teaser{display:flex;align-items:center;gap:16px;width:100%;margin:18px 0 0;padding:17px 20px;text-align:left;color:var(--ink);border:1px solid transparent;border-radius:20px;
   background:var(--surface);box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s}
 .premium-teaser:hover{transform:translateY(-3px);box-shadow:var(--shadow)}

@@ -1,34 +1,6 @@
-/* DÉRIVE dans le menu, fenêtres des services réservés (acces.js) et page « Suivi parents » (suivi.js).
-   Les couleurs viennent des jetons de cahier.css, sauf le bouton de DÉRIVE : il porte le ciel du soir du jeu, en clair comme en nuit. */
+/* Fenêtres des services réservés (acces.js) et page « Suivi parents » (suivi.js).
+   Les couleurs viennent des jetons de cahier.css. */
 
-/* ---------- Menu : DÉRIVE se voit comme un jeu, sans néon ---------- */
-.nav .nav-link.nav-derive{position:relative;isolation:isolate;flex:none;margin:4px 0 2px;color:#fff;background:linear-gradient(102deg,#111a3f,#24377c 62%,#3b4f95);overflow:hidden}
-.nav .nav-link.nav-derive::before{content:"";position:absolute;inset:0;z-index:-1;background:no-repeat right bottom/118px 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 118 44' preserveAspectRatio='none'%3E%3Cpath d='M0 44C22 42 34 17 56 17c20 0 27 17 62 12v15z' fill='%23d9a05b' opacity='.55'/%3E%3Cpath d='M28 44c22 0 36-14 58-14 13 0 22 4 32 7v7z' fill='%23f0c078' opacity='.5'/%3E%3C/svg%3E");transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-origin:right bottom}
-.nav .nav-link.nav-derive:is(:hover,:focus-visible){background:linear-gradient(102deg,#16214d,#2b4190 62%,#4660ad);color:#fff}
-.nav .nav-link.nav-derive:hover::before{transform:scale(1.14)}
-.nav .nav-link.nav-derive>span:first-child{color:#ffd27a}
-.nav-derive-nom{display:flex;align-items:baseline;gap:9px;min-width:0;white-space:nowrap}
-.nav-derive-nom b{font-size:15.5px;font-weight:500;letter-spacing:.09em}
-.nav-derive-nom small{font-size:13px;color:rgba(255,255,255,.82)}
-.nav .nav-link>:is(.nav-suivi-nom,.nav-derive-nom){width:auto;font-size:inherit;text-align:left;white-space:nowrap}
-.nav-verrou{display:none;margin-left:auto;font-style:normal;color:var(--amber)}
-.nav-verrou .ico{width:17px;height:17px}
-html[data-derive="non"] .nav-derive .nav-verrou,html[data-suivi="non"] .nav-suivi .nav-verrou{display:grid;place-items:center}
-.nav-derive .nav-verrou{width:24px;height:24px;margin-right:-4px;border-radius:8px;background:rgba(17,26,63,.72);color:#ffd27a}
-.nav-derive .nav-verrou .ico{width:15px;height:15px}
-@media(min-width:801px) and (max-height:800px){.nav .nav-link.nav-derive{margin:2px 0 1px}}
-/* Deux entrées de plus : sur un ordinateur, les lignes se resserrent un peu plus tôt, pour que le menu tienne toujours presque sans défiler. */
-@media(min-width:801px) and (min-height:941px) and (max-height:1120px) and (hover:hover) and (pointer:fine){.sidebar{padding-top:12px}.brand{padding-bottom:8px!important}.nav-level{margin-bottom:8px;padding:5px 12px}.nav .nav-link{min-height:36px;padding-top:4px;padding-bottom:4px;font-size:15px}.nav-title{margin:8px 12px 2px;font-size:12.5px}.nav{gap:1px}.sidebar-bottom{padding-top:6px}.report-link{display:none}.profile{padding:5px 10px}}
-@media(min-width:801px) and (min-height:801px) and (max-height:940px) and (hover:hover) and (pointer:fine){.nav-level{display:flex;align-items:center;gap:10px;margin-bottom:6px;padding:4px 12px}.nav-level label{flex:none;margin:0}.nav-level select{flex:1;min-width:0;font-size:15px}.nav .nav-link{min-height:32px;padding-top:2px;padding-bottom:2px;font-size:14.8px}.nav-title{margin:6px 12px 1px;font-size:12px}}
-html[data-device="phone"] .nav .nav-link.nav-derive{grid-column:1/-1;min-height:54px;border:0;color:#fff}
-html[data-device="phone"] .nav .nav-link.nav-derive>span:first-child{color:#ffd27a}
-html[data-device="phone"] .nav .nav-link.nav-derive .nav-derive-nom b{font-size:16.5px}
-html[data-device="phone"] .nav .nav-suivi .nav-verrou{margin-left:auto}
-html[data-device="phone"] .nav .nav-link>.nav-suivi-nom{white-space:normal}
-html[data-motion="off"] .nav .nav-link.nav-derive::before{transition:none}
-/* Petits téléphones : aucun mot du menu n'est coupé. Sous 346 px, une seule colonne. */
-@media(max-width:405px){html[data-device="phone"] .nav .nav-link:not(.nav-derive,.nav-recherche,[data-view="home"]){padding:6px 7px;gap:7px;font-size:13.7px}}
-@media(max-width:345px){html[data-device="phone"] .nav{grid-template-columns:minmax(0,1fr)}html[data-device="phone"] .nav .nav-link:not(.nav-derive){min-height:44px;padding:5px 12px;gap:11px;font-size:15px}}
 
 /* ---------- Fenêtres « ce service demande un abonnement » ---------- */
 a.btn{text-decoration:none}
