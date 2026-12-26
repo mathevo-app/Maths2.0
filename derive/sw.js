@@ -1,5 +1,5 @@
 // DÉRIVE hors ligne. Ne touche qu'à ses propres fichiers : le reste du site a son propre cache.
-const C="derive-72474bf1e0",F=["./","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
+const C="derive-bec1be338a",F=["./","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting())));
 // Nouvelle version installée : la page ouverte est prévenue. Si elle répond, elle se rechargera d'elle-même à l'écran titre, jamais en pleine partie.
 // Sans réponse, c'est une page d'avant cette règle : on la recharge d'ici. Pas d'attente sur navigate : sa requête ne passe qu'une fois l'activation finie.
