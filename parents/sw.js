@@ -1,6 +1,6 @@
 /* Suivi des parents, hors ligne. Ne touche qu'à ses propres fichiers et à son propre cache : MathEvo et DÉRIVE ont les leurs.
    Le nom du cache et la liste des fichiers sont remplis par scripts/version.cjs. Le résumé de l'élève ne passe jamais par ce cache. */
-const CACHE = "parents-89d51e1b", CORE = ["./","parents.css?v=2ba09bf1","../config.js?v=2b1eaceb","../icones.js?v=bff80179","textes.js?v=f38c1a1a","notions.js?v=0b3944b5","parents.js?v=482571c7","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","../assets/fonts/inter-latin-wght-normal.woff2","../assets/fonts/playwrite-fr-moderne-latin-400-normal.woff2"];
+const CACHE = "parents-16d8f30a", CORE = ["./","parents.css?v=2ba09bf1","../config.js?v=2b1eaceb","../icones.js?v=bff80179","textes.js?v=f38c1a1a","notions.js?v=0b3944b5","parents.js?v=482571c7","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","../assets/fonts/inter-latin-wght-normal.woff2","../assets/fonts/playwrite-fr-moderne-latin-400-normal.woff2"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => Promise.all(CORE.map(async url => {
   const r = await fetch(url, { cache: "reload" }); if (!r.ok) throw new Error("Préchargement impossible : " + url);
   // Une réponse redirigée ne peut pas servir une navigation : on en garde une copie propre.

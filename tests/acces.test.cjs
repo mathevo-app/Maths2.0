@@ -63,10 +63,10 @@ test("réglages : l'offre de lancement s'arrête avec un seul mot dans config.js
   for (const cle of ["salesEnabled", "premiumOffert"]) assert.equal(typeof c.window.MATHS2_CONFIG[cle], "boolean", cle);
 });
 
-/* ---------- Services réservés quoi qu'il arrive : DÉRIVE (Premium) et le suivi des parents (Coach) ---------- */
+/* ---------- Service réservé quoi qu'il arrive : le suivi des parents (Coach). DÉRIVE est gratuit ---------- */
 const droit = (verification, palier, min, garde) => A.droitDe({ verification, palier, garde }, min);
 test("droit d'accès : chaque palier ouvre ce qu'il doit ouvrir, et rien de plus", () => {
-  const table = { premium: { derive: "oui", suivi: "non" }, coach: { derive: "oui", suivi: "oui" }, elite: { derive: "oui", suivi: "oui" }, null: { derive: "non", suivi: "non" } };
+  const table = { premium: { suivi: "non" }, coach: { suivi: "oui" }, elite: { suivi: "oui" }, null: { suivi: "non" } };
   for (const [palier, attendu] of Object.entries(table)) for (const [service, reponse] of Object.entries(attendu)) assert.equal(droit("confirme", palier === "null" ? null : palier, A.RESERVES[service]), reponse, palier + " → " + service);
   assert.equal(droit("visiteur", null, "premium"), "visiteur"); assert.equal(droit("visiteur", null, "coach"), "visiteur");
 });
@@ -90,10 +90,10 @@ test("dernier accès confirmé : quelques jours, pour le compte connecté sur ce
   for (const mauvais of [null, undefined, {}, "x", garde({ at: "hier" }), garde({ at: NaN }), garde({ subscription: null }), garde({ subscription: { active: false, tier: "elite" } })]) assert.equal(A.dernierAcces("u", mauvais, t), null);
 });
 
-test("vente fermée : l'offre « ouvert à tous » ne concerne ni DÉRIVE ni le suivi des parents", () => {
+test("vente fermée : l'offre « ouvert à tous » ne concerne pas le suivi des parents, et DÉRIVE est gratuit", () => {
   const ligne = debut => P.COMPARATIF.flatMap(g => g[1]).find(l => l[0].startsWith(debut));
-  assert.deepEqual(ligne("DÉRIVE").slice(1), [0, 1, 1, 1], "pas de cinquième colonne : jamais « offert en ce moment »"); assert.deepEqual(ligne("Suivi parents").slice(1), [0, 0, 1, 1]);
-  assert.deepEqual(A.RESERVES, { derive: "premium", suivi: "coach" });
+  assert.deepEqual(ligne("DÉRIVE").slice(1), [1, 1, 1, 1], "gratuit pour tout le monde"); assert.deepEqual(ligne("Suivi parents").slice(1), [0, 0, 1, 1]);
+  assert.deepEqual(A.RESERVES, { suivi: "coach" });
   assert.ok(P.PLANS.coach.features.some(f => f.startsWith("Suivi parents")) && !P.PLANS.premium.features.some(f => /parents/i.test(f)));
   const source = fs.readFileSync(path.join(__dirname, "..", "acces.js"), "utf8"), regle = source.slice(source.indexOf("function droit(min)"), source.indexOf("const SERVICES"));
   assert.doesNotMatch(regle, /salesEnabled|premiumOffert|offert/, "la règle d'accès ne dépend pas de la vente");

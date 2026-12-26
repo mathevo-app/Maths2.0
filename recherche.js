@@ -45,7 +45,7 @@ function construit() {
   const niveaux = new Map(TOPICS.map(t => [t.id, B.NIVEAUX.map(n => n[0]).filter(n => B.range([t], n).length)])), topic = new Map(TOPICS.map(t => [t.id, t]));
   const nomNiveau = t => t.level === "Maths Expertes" ? "Maths expertes" : t.level === "Lycée" ? "Terminale" : t.level === "Prépa" ? "Prépa" : B.nomNiveau(t.level);
   const l = PAGES.map(([vue, titre, texte, ico]) => ({ type: "page", titre, texte, ico, sous: "", va: () => vue === "suivi" ? root.MathEvoAcces.demande("suivi") : root.MathEvoNav.go(vue) }));
-  if (!ferme) l.push({ type: "page", titre: "DÉRIVE", texte: "jeu jouer 3d surf vecteurs premium", ico: "derive", sous: "", va: () => root.MathEvoAcces.demande("derive") });
+  if (!ferme) l.push({ type: "page", titre: "DÉRIVE", texte: "jeu jouer 3d surf vecteurs gratuit", ico: "derive", sous: "", va: () => root.MathEvoAcces.demande("derive") });
   l.push({ type: "page", titre: "Carnet d’erreurs", texte: "fautes reprendre", ico: "carnet", sous: "", va: () => { root.MathEvoNav.go("training"); T.showCarnet(); } });
   TOPICS.forEach(t => {
     l.push({ type: "chapitre", titre: t.title, texte: [t.chapter, t.summary, ...(t.definitions || []).map(d => d[0]), ...(t.theorems || []).map(x => x.title)].join(" "), tuile: t.id, sous: nomNiveau(t), niveaux: niveaux.get(t.id), va: () => App().openCourseTheme(t.id, "course") });

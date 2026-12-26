@@ -2,7 +2,7 @@
    « ouvert » : abonné, ou version App Store (rien n'y est vendu, donc rien n'y est limité) ;
    « offert » : la vente est fermée, personne ne peut s'abonner, alors tout reste ouvert à tous ;
    « limite » : version gratuite, une fois la vente ouverte (salesEnabled) ou si premiumOffert vaut false dans config.js.
-   Deux services échappent à cette offre et demandent toujours leur abonnement : le jeu DÉRIVE (Premium) et le suivi des parents (Coach).
+   Un service échappe à cette offre et demande toujours son abonnement : le suivi des parents (Coach). Le jeu DÉRIVE est gratuit.
    « etatDe », « lundi », « restants », « dernierAcces » et « droitDe » sont des fonctions pures, vérifiées par tests/acces.test.cjs. */
 (function (root) {
 "use strict";
@@ -15,9 +15,9 @@ const restants = (controles, now = Date.now()) => Math.max(0, PAR_SEMAINE - (Arr
 
 /* ---------- Services réservés quoi qu'il arrive ---------- */
 const P = root.MathEvoPlans || (typeof require !== "undefined" ? require("./plans.js") : null);
-const RESERVES = { derive: "premium", suivi: "coach" };
+const RESERVES = { suivi: "coach" };
 /* Dernier accès confirmé par le serveur (gardé par account.js), valable quelques jours : une panne ou une coupure d'internet ne ferme
-   pas la porte à un abonné. Il ne vaut que pour le compte encore connecté sur cet appareil. Le jeu applique la même règle (derive/). */
+   pas la porte à un abonné. Il ne vaut que pour le compte encore connecté sur cet appareil. */
 const GARDE_JOURS = 7;
 const dernierAcces = (compte, garde, now = Date.now()) => compte && garde && garde.userId === compte && Number.isFinite(garde.at) && Math.abs(now - garde.at) < GARDE_JOURS * 864e5 && garde.subscription?.active === true ? garde.subscription.tier || "premium" : null;
 /* Ce compte a-t-il le palier demandé ? « oui », « non », « visiteur », « attente » (réponse pas encore arrivée) ou « echec » (service muet).
@@ -67,7 +67,7 @@ function phrase() {
     : "Ton contrôle de la semaine est fait, le prochain t’attend lundi. Les interros éclair restent sans limite.") + '</span></p>';
 }
 
-/* ---------- DÉRIVE et le suivi des parents ---------- */
+/* ---------- DÉRIVE (gratuit) et le suivi des parents ---------- */
 const json = cle => { try { return JSON.parse(root.localStorage.getItem(cle) || "null"); } catch (error) { return null; } };
 // Compte connecté sur cet appareil : la session de Supabase reste enregistrée même hors ligne.
 const compteGarde = () => { try { const cle = Object.keys(root.localStorage).find(k => /^sb-.+-auth-token$/.test(k)); return cle ? json(cle)?.user?.id || "" : ""; } catch (error) { return ""; } };
@@ -79,11 +79,7 @@ function droit(min) {
   return droitDe({ verification: a?.verification || "attente", palier: a?.tier, garde: dernierAcces(compteGarde(), json("mathevo_sub_cache_v1")) }, min);
 }
 const SERVICES = {
-  derive: {
-    palier: "premium", nom: "MathEvo Premium", titre: "DÉRIVE demande l’abonnement MathEvo Premium",
-    texte: "Surfe la courbe d’une fonction, vole sur des vecteurs, traverse la 4e dimension : 165 niveaux où chaque geste est une idée de maths.",
-    image: "assets/derive.jpg?v=1", va: () => { root.location.href = "derive/"; }
-  },
+  derive: { va: () => { root.location.href = "derive/"; } }, // gratuit, sans compte : aucun palier
   suivi: {
     palier: "coach", nom: "MathEvo Coach", titre: "Le suivi parents demande MathEvo Coach",
     texte: "Tes parents ont leur propre petite application : en dix secondes, ils voient si tu travailles et où tu bloques, sans accès à ton compte. Tu choisis de partager, et tu coupes quand tu veux.",
@@ -102,13 +98,13 @@ function demande(id) {
   const s = SERVICES[id]; if (!s || boutique) return;
   fermeVoulu?.(); voulu = "";
   if (doc.body.classList.contains("sidebar-open")) doc.getElementById("sidebarBackdrop")?.click();
-  const d = droit(s.palier);
+  const d = s.palier ? droit(s.palier) : "oui";
   if (d === "oui") { s.va(); return; }
   const bientot = (root.MATHS2_CONFIG || {}).salesEnabled === false, F = root.MathEvoDefis.fenetre;
-  const marque = '<span class="ac-marque">' + s.nom + '</span>', tete = s.image && (d === "non" || d === "visiteur") ? '<img class="ac-image" src="' + s.image + '" width="960" height="420" alt="">' : "";
+  const marque = '<span class="ac-marque">' + s.nom + '</span>';
   const corps = d === "attente" ? marque + '<h2>Un instant…</h2><p role="status">Je vérifie ton abonnement.</p><div class="ac-attente" aria-hidden="true"><i></i></div>'
     : d === "echec" ? marque + '<h2>Impossible de vérifier ton abonnement</h2><p>' + (root.navigator.onLine === false ? "Tu es hors ligne. Reconnecte-toi à internet, puis réessaie." : "Le service ne répond pas pour le moment. Ce n’est pas ton compte : réessaie dans un instant.") + '</p><div class="tq-suite"><button type="button" class="btn primary" data-encore data-focus>Réessayer</button></div>'
-    : tete + marque + '<h2>' + s.titre + '</h2><p>' + s.texte + '</p>' + (bientot ? '<p class="ac-bientot">Les abonnements ne sont pas encore ouverts : c’est pour bientôt.</p>' : "") +
+    : marque + '<h2>' + s.titre + '</h2><p>' + s.texte + '</p>' + (bientot ? '<p class="ac-bientot">Les abonnements ne sont pas encore ouverts : c’est pour bientôt.</p>' : "") +
       '<div class="tq-suite"><button type="button" class="btn primary" data-voir data-focus>Voir ' + s.nom + '</button>' + (s.exemple ? '<a class="btn ghost" href="' + s.exemple[1] + '" target="_blank" rel="noopener">' + s.exemple[0] + '</a>' : "") + '</div>' +
       (d === "visiteur" ? '<p class="ac-connexion">Déjà abonné ? <button type="button" class="text-btn" data-connexion>Se connecter</button></p>' : "");
   const { box, ferme } = F(corps, s.titre, () => { if (fermeVoulu === ferme) { fermeVoulu = null; if (d === "attente" || d === "echec") voulu = ""; } });
@@ -126,7 +122,7 @@ function demande(id) {
 /* Le menu suit : un cadenas doré sur ce qui demande un abonnement, rien tant qu'on ne sait pas. */
 function suitReserves() {
   if (boutique) return;
-  for (const [id, s] of Object.entries(SERVICES)) { const d = droit(s.palier); doc.documentElement.dataset[id] = d === "visiteur" ? "non" : d; }
+  for (const [id, s] of Object.entries(SERVICES)) { if (!s.palier) continue; const d = droit(s.palier); doc.documentElement.dataset[id] = d === "visiteur" ? "non" : d; }
   if (!voulu) return;
   const id = voulu, d = droit(SERVICES[id].palier); if (d === "attente") return;
   const modal = doc.getElementById("accountModal");
@@ -137,12 +133,6 @@ doc.addEventListener("click", event => {
   const b = event.target.closest?.("[data-reserve]"); if (!b) return;
   event.preventDefault(); event.stopImmediatePropagation(); demande(b.dataset.reserve);
 }, true);
-// Arrivée depuis le jeu verrouillé (« Se connecter ») : on y retourne dès que l'abonnement est confirmé.
-if (new URLSearchParams(root.location.search).get("jeu") === "derive") {
-  attendConnexion("derive");
-  try { const u = new URL(root.location.href); u.searchParams.delete("jeu"); root.history.replaceState(root.history.state, "", u.pathname + u.search + u.hash); } catch (error) { /* adresse inchangée */ }
-}
-
 /* L'abonnement est confirmé après l'ouverture de l'application : ce qui est affiché suit, sans toucher à une copie en cours. */
 let connu = "";
 function suit() {

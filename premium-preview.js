@@ -63,11 +63,6 @@
       copie.map(([consigne, q, r, pts, juste], i) => '<li style="--i:' + i + '"><div><span>' + consigne + ' :</span> ' + rich(q) + '</div><p class="' + (juste ? "non" : "ok") + '">' + (juste ? CROIX : COCHE) + "<span>" + rich(r) + "</span>" + (juste ? '<b>' + rich(juste) + "</b>" : "") + "<i>" + pts + "</i></p></li>").join("") + "</ol></div></article>";
   }
 
-  /* Le jeu : l'image mène au jeu pour un abonné, à l'explication pour les autres (acces.js). */
-  const derive = () => '<article class="pv-card pv-reveal pv-large pv-derive"><div>' + head(icon("derive"), "LE JEU", "DÉRIVE : les maths se pilotent", "Tu surfes la courbe d’une fonction, tu voles sur des vecteurs, tu traverses la 4e dimension. Chaque geste est une idée de maths.") +
-    '<ul class="pv-coches">' + ["165 niveaux en 3D, de la 3ème à la prépa spé", "Une jauge de vie, et les bonnes réponses expliquées", "Sur ordinateur et sur téléphone, même sans internet"].map(t => "<li>" + icon("coche") + "<span>" + t + "</span></li>").join("") + '</ul></div>' +
-    '<button type="button" class="pv-jeu" data-reserve="derive"><img src="assets/derive.jpg?v=1" width="960" height="420" alt="Le jeu : un surfeur glisse sur une dune qui est la courbe d’une fonction" loading="lazy"><span>Jouer</span></button></article>';
-
   function markup() {
     const { count, picked } = advanced();
     const chat = [["eleve", "Je bloque : la limite de sin(x)/x en 0. J’obtiens 0/0, je fais quoi ?"],
@@ -88,7 +83,7 @@
       '</section>' +
 
       plansMarkup() +
-      '<h4 class="pv-grand pv-titre">Premium, en exemples</h4>' + controles() + derive() +
+      '<h4 class="pv-grand pv-titre">Premium, en exemples</h4>' + controles() +
       '<article class="pv-card pv-reveal">' + head("✳", "TUTEUR IA", "Il te fait trouver, il ne fait pas à ta place", "Des indices progressifs, au rythme de ton raisonnement.") +
         '<div class="pv-stage pv-chat">' + chat.map(([who, text], i) => '<p class="pv-msg ' + who + '" style="--i:' + i + '">' + text + '</p>').join("") + '</div></article>' +
 

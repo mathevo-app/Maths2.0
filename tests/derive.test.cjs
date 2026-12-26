@@ -1,6 +1,6 @@
 "use strict";
-/* DÉRIVE dans MathEvo : le jeu en ligne est réservé à Premium. La règle est écrite deux fois, dans l'application (acces.js) et dans le jeu
-   (derive/, fabriqué ailleurs) : ces tests vérifient qu'elles disent la même chose, et que le jeu publié est bien la version verrouillée. */
+/* DÉRIVE dans MathEvo : le jeu en ligne est gratuit, sans compte. Le verrou Premium reste dans le jeu (derive/, fabriqué ailleurs), éteint ;
+   ces tests vérifient qu'il l'est bien, et qu'il dirait la même chose que l'application s'il était rallumé. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -10,12 +10,13 @@ const A = require("../acces.js"), P = require("../plans.js");
 const racine = path.join(__dirname, ".."), lis = f => fs.readFileSync(path.join(racine, f), "utf8"), jeu = lis("derive/index.html"), JOUR = 864e5;
 const partie = nom => { const i = jeu.indexOf("// ==== " + nom + " ===="); assert.ok(i > 0, nom); return jeu.slice(i, jeu.indexOf("// ==== ", i + 10)); };
 
-test("le jeu publié est la version web, avec son verrou et son retour vers MathEvo", () => {
+test("le jeu publié est la version web, gratuite, avec son retour vers MathEvo", () => {
+  assert.match(partie("22b-verrou.js"), /const VERROU_ACTIF=false;/); assert.equal(A.RESERVES.derive, undefined);
   assert.match(jeu, /window\.DERIVE_WEB=1/); const v = partie("22b-verrou.js");
   assert.match(v, /demande l'abonnement MathEvo Premium/); assert.match(v, /Impossible de vérifier ton abonnement/); assert.match(v, /← MathEvo/); assert.match(v, /\?jeu=derive#account/);
   assert.match(partie("99-demarrage.js"), /\(VERROU\?VERROU\.ouvre\(\):Promise\.resolve\(\)\)\.then\(demarre\)/, "le jeu ne démarre pas avant le verrou");
   // Le verrou n'existe que dans la version web : le même code, en local, laisse jouer.
-  assert.match(v, /const VERROU=APPLI\.on\?/); assert.match(partie("22-appli.js"), /const APPLI=\{on:!!window\.DERIVE_WEB/);
+  assert.match(v, /const VERROU=APPLI\.on&&VERROU_ACTIF\?/); assert.match(partie("22-appli.js"), /const APPLI=\{on:!!window\.DERIVE_WEB/);
 });
 
 test("même règle dans le jeu et dans l'application", () => {
@@ -34,14 +35,14 @@ test("le jeu utilise les mêmes comptes que l'application, sans adresse recopié
   for (const cle of ["mathevo_sub_cache_v1"]) { assert.ok(v.includes(cle)); assert.ok(lis("account.js").includes(cle)); assert.ok(lis("acces.js").includes(cle)); }
 });
 
-test("annonces : le vrai nombre de niveaux, dans Premium et au-dessus, jamais « offert »", () => {
+test("annonces : le vrai nombre de niveaux, et un jeu gratuit pour tous", () => {
   // Chaque niveau a un identifiant et un niveau scolaire (de 0, la 3ème, à 5, la prépa spé) : on compte les identifiants, sans doublon.
   const anciens = f => [...partie(f).matchAll(/\["([a-z0-9]+)",[0-5],"/g)].map(m => m[1]), neufs = f => [...partie(f).matchAll(/\{id:"([a-z0-9]+)",\s*ec:[0-5],/g)].map(m => m[1]);
   const ids = [...anciens("17z-parcours.js"), ...anciens("29z-parcours-vol.js"), ...["17k-niveaux3.js", "25d-vol-niveaux3.js", "29c-vertige-niveaux.js"].flatMap(neufs)];
   assert.equal(new Set(ids).size, ids.length, "deux niveaux ont le même identifiant : la sauvegarde les confondrait"); assert.equal(ids.length, P.NIVEAUX_DERIVE);
-  for (const f of ["acces.js", "premium-preview.js", "derive/index.html"]) assert.ok(lis(f).includes(P.NIVEAUX_DERIVE + " niveaux"), f);
-  const ligne = P.COMPARATIF.flatMap(g => g[1]).find(l => l[0].startsWith("DÉRIVE")); assert.deepEqual(ligne.slice(1), [0, 1, 1, 1]);
-  assert.equal(A.RESERVES.derive, "premium"); assert.ok(P.PLANS.premium.features.some(f => f.startsWith("DÉRIVE")));
+  for (const f of ["derive/index.html"]) assert.ok(lis(f).includes(P.NIVEAUX_DERIVE + " niveaux"), f);
+  const ligne = P.COMPARATIF.flatMap(g => g[1]).find(l => l[0].startsWith("DÉRIVE")); assert.deepEqual(ligne.slice(1), [1, 1, 1, 1]);
+  assert.ok(!P.PLANS.premium.features.some(f => f.startsWith("DÉRIVE")), "un jeu gratuit ne se vend pas");
 });
 
 test("duel : la même adresse publique que l'application, un code sans ambiguïté, et rien d'un inconnu n'arrive dans la page", () => {
@@ -54,9 +55,4 @@ test("duel : la même adresse publique que l'application, un code sans ambiguït
   // Un champ inconnu ou un texte ne ressort jamais de la lecture : la page n'affiche que ses propres phrases.
   const e = D.litEtat({ ...bon, nom: "Paul", o: 1, R: { u: "surf", w: "<script>", g: 1, go: 0 } }); assert.ok(!("nom" in e)); assert.equal(e.R, null);
   assert.match(page, /DUEL_Q=\d/); assert.match(lis("privacy.html"), /pendant un duel/);
-});
-
-test("l'image du jeu est gardée hors ligne, à la même adresse partout : la fenêtre ne montre jamais un cadre vide", () => {
-  const image = lis("acces.js").match(/assets\/derive\.jpg\?v=\w+/)[0], garde = JSON.parse(lis("sw.js").match(/const CORE = (\[[^\]]*\]);/)[1]);
-  assert.ok(garde.includes("./" + image)); assert.ok(lis("premium-preview.js").includes('src="' + image + '"')); assert.ok(fs.statSync(path.join(racine, "assets/derive.jpg")).size < 60000);
 });

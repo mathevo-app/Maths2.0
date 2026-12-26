@@ -940,15 +940,14 @@
       check(!q(".cb-format.ferme"), "abonné limité"); q("[data-imprimer]").click(); await wait(900); check(printed === 1 && !fenetre(), "impression refusée à un abonné"); w.dispatchEvent(new w.Event("afterprint"));
       await nav("exams"); check(!q("#blancs .ac-marque"), "étiquette inutile"); q('[data-blanc="bac-2"]').click(); await wait(300); check(q("[data-correct]"), "sujet refusé à un abonné"); q("[data-leave]").click();
     }));
-    /* DÉRIVE et le suivi des parents : réservés même quand la vente est fermée, sans jamais refuser dans le doute. */
+    /* Le suivi des parents : réservé même quand la vente est fermée (DÉRIVE, lui, est gratuit), sans jamais refuser dans le doute. */
     const compte = (verification, tier = null) => { w.Maths2Account = { isPremium: !!tier, tier, verification, userId: "essai", accessToken: null, scheduleSync() {}, openOffers() {}, verifie() {}, ouvre() { q("#accountModal").hidden = false; } }; d.dispatchEvent(new w.CustomEvent("maths2:subscription-updated")); };
     const verrou = nom => visible(".nav-" + nom + " .nav-verrou"), ouvre = async nom => { q(".at-fermer")?.click(); q(".nav-" + nom).click(); await wait(250); return fenetre()?.textContent.replace(/\s+/g, " ") || ""; };
     await test("réservés : visiteur, compte gratuit et Premium, chaque refus explique et mène aux abonnements", async () => {
-      await boot(); compte("visiteur"); check(verrou("derive") && verrou("suivi"), "cadenas absents pour un visiteur");
-      let t = await ouvre("derive"); check(/MathEvo Premium/.test(t) && /bientôt/.test(t) && /Se connecter/.test(t), "DÉRIVE, visiteur : " + t);
-      t = await ouvre("suivi"); check(/MathEvo Coach/.test(t) && q('.ac-fenetre a[href="parents/?demo=1"]') && view() === "home", "suivi, visiteur : " + t);
-      compte("confirme"); t = await ouvre("derive"); check(/MathEvo Premium/.test(t) && !/Se connecter/.test(t), "DÉRIVE, compte gratuit : " + t);
-      q(".ac-fenetre [data-voir]").click(); await wait(500); check(!fenetre() && view() === "premium", "« Voir MathEvo Premium » mène à " + view());
+      await boot(); compte("visiteur"); check(!verrou("derive") && verrou("suivi"), "DÉRIVE est gratuit, le suivi non");
+      let t = await ouvre("suivi"); check(/MathEvo Coach/.test(t) && q('.ac-fenetre a[href="parents/?demo=1"]') && view() === "home", "suivi, visiteur : " + t);
+      compte("confirme"); t = await ouvre("suivi"); check(/MathEvo Coach/.test(t) && !/Se connecter/.test(t), "suivi, compte gratuit : " + t);
+      q(".ac-fenetre [data-voir]").click(); await wait(500); check(!fenetre() && view() === "premium", "« Voir MathEvo Coach » mène à " + view());
       compte("confirme", "premium"); check(!verrou("derive") && verrou("suivi"), "cadenas d'un abonné Premium"); t = await ouvre("suivi"); check(/MathEvo Coach/.test(t), "suivi, Premium : " + t); q(".at-fermer").click();
       compte("confirme", "coach"); check(!verrou("derive") && !verrou("suivi"), "cadenas d'un abonné Coach"); await boot();
     });
@@ -956,7 +955,7 @@
       await boot(); compte("attente"); check(!verrou("derive") && !verrou("suivi"), "cadenas affiché avant la réponse");
       let t = await ouvre("suivi"); check(/Un instant/.test(t) && !/demande/.test(t), "en attente : " + t);
       compte("confirme", "coach"); await wait(400); check(!fenetre() && view() === "suivi", "la suite ne se fait pas toute seule : " + view());
-      await nav("home"); compte("echec"); t = await ouvre("derive"); check(/Impossible de vérifier/.test(t) && !/demande l’abonnement/.test(t) && q(".ac-fenetre [data-encore]"), "service muet : " + t); await boot();
+      await nav("home"); compte("echec"); t = await ouvre("suivi"); check(/Impossible de vérifier/.test(t) && !/demande l’abonnement/.test(t) && q(".ac-fenetre [data-encore]"), "service muet : " + t); await boot();
     });
     await test("suivi parents : créer le lien, voir l'application des parents, couper (démonstration)", async () => {
       localStorage.removeItem("mathevo_coach_demo_v1"); await boot("&coachDemo=1#suivi"); await until("#suiviRoot [data-sv=cree]"); check(view() === "suivi" && !q(".sv-actif"), "un lien existe déjà");

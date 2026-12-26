@@ -3296,12 +3296,14 @@ async function veille(){const veut=["surf","sculpte","choix","prono","rembobine"
 if(matchMedia("(pointer:coarse)").matches)setInterval(()=>{if(!VEILLE.refus)veille();},2000);
 
 // ==== 22b-verrou.js ====
-// ---------- Le jeu en ligne fait partie de MathEvo Premium ----------
+// ---------- Le jeu en ligne est gratuit ; le verrou Premium reste là, éteint ----------
+// VERROU_ACTIF=true le rallume (il faut aussi remettre « derive » dans RESERVES, acces.js de MathEvo).
 // Version web seulement (window.DERIVE_WEB) : DERIVE.html en local et la page privée n'ont pas de verrou.
 // Même règle que dans MathEvo (acces.js) : le dernier accès confirmé par le serveur vaut 7 jours, pour le compte encore connecté sur cet
 // appareil. C'est ce qui permet de jouer sans internet. Un doute (service muet) n'est jamais présenté comme un refus.
 /*verrou*/const VERROU_JOURS=7,accesGarde=(compte,garde,t)=>!!compte&&!!garde&&garde.userId===compte&&Number.isFinite(garde.at)&&Math.abs(t-garde.at)<VERROU_JOURS*864e5&&!!garde.subscription&&garde.subscription.active===true;/*fin verrou*/
-const VERROU=APPLI.on?(()=>{
+const VERROU_ACTIF=false;
+const VERROU=APPLI.on&&VERROU_ACTIF?(()=>{
   const APP="../app.html",GARDE="mathevo_sub_cache_v1",LIB=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js","sha256-Qdi7c0qBLEG4dqVb60EP6Be185EO/6LAyuUZnv3R5HQ="];
   const lis=k=>{try{return JSON.parse(localStorage.getItem(k)||"null");}catch{return null;}},session=()=>{try{const k=Object.keys(localStorage).find(k=>/^sb-.+-auth-token$/.test(k));return k?lis(k):null;}catch{return null;}};
   const script=(src,o={})=>new Promise((ok,ko)=>{const s=document.createElement("script");Object.assign(s,o,{src,onload:ok,onerror:()=>{s.remove();ko(new Error("chargement"));}});document.head.append(s);});
