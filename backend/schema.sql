@@ -101,3 +101,52 @@ revoke all on public.coach_threads, public.coach_live_sessions, public.coach_liv
 grant all on public.coach_threads, public.coach_live_sessions, public.coach_live_registrations, public.parent_links to service_role;
 -- Les nouvelles tables sont visibles tout de suite par l'API, sans attendre.
 notify pgrst, 'reload schema';
+
+-- ===== Durcissement et quota du tuteur (audit de sécurité du 27 déc. 2026) =====
+-- À EXÉCUTER À LA MAIN dans Supabase SQL Editor, après vérification : voir SECURITY_AUDIT.md.
+-- 1. Quota des messages gratuits du tuteur. Le Worker (routes /api/ai-quota/*) et la suppression de compte
+--    (/api/account/delete) utilisent cette table : sans elle, la suppression d'un compte échouerait.
+--    Si la table et les fonctions existent déjà en production, vérifie leur contenu avant de relancer ce bloc.
+create table if not exists public.ai_message_usage (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  messages_used integer not null default 0 check (messages_used >= 0),
+  updated_at timestamptz not null default now()
+);
+alter table public.ai_message_usage enable row level security;
+revoke all on public.ai_message_usage from anon, authenticated;
+grant all on public.ai_message_usage to service_role;
+
+-- Réserve un message gratuit (20 au plus) : renvoie le nombre utilisé, ou NULL si la limite est atteinte.
+create or replace function public.reserve_ai_message(p_user_id uuid) returns integer
+language plpgsql security definer set search_path = public as $$
+declare used integer;
+begin
+  insert into public.ai_message_usage as u (user_id, messages_used) values (p_user_id, 1)
+  on conflict (user_id) do update set messages_used = u.messages_used + 1, updated_at = now()
+    where u.messages_used < 20
+  returning u.messages_used into used;
+  return used;
+end $$;
+
+-- Rend un message réservé quand l'appel à l'IA a échoué.
+create or replace function public.release_ai_message(p_user_id uuid) returns integer
+language plpgsql security definer set search_path = public as $$
+declare used integer;
+begin
+  update public.ai_message_usage set messages_used = greatest(0, messages_used - 1), updated_at = now()
+  where user_id = p_user_id returning messages_used into used;
+  return used;
+end $$;
+
+-- Ces fonctions donnent des droits : seul le Worker (service role) peut les appeler, jamais un navigateur.
+revoke all on function public.reserve_ai_message(uuid), public.release_ai_message(uuid) from public, anon, authenticated;
+grant execute on function public.reserve_ai_message(uuid), public.release_ai_message(uuid) to service_role;
+
+-- 2. Défense en profondeur : le navigateur (anon / authenticated) n'a besoin que de lire et écrire sa propre progression
+--    et de lire son abonnement. Les règles RLS filtrent déjà les lignes ; on retire en plus les droits inutiles.
+revoke all on public.user_progress from anon;
+revoke delete, truncate, references, trigger on public.user_progress from authenticated;
+revoke all on public.user_subscriptions from anon;
+revoke all on public.beta_feedback from anon, authenticated;
+grant all on public.beta_feedback to service_role;
+notify pgrst, 'reload schema';

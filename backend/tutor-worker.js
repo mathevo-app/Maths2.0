@@ -42,7 +42,20 @@ async function checkPremium(token, env) {
   return (await response.json()).active === true;
 }
 
+/* Limitation de débit par compte, au mieux : le compteur est propre à chaque instance du Worker. Elle borne le coût d'un compte
+   Premium qui répète les appels (script, copie du jeton). Pour une limite exacte, ajouter une règle « Rate limiting » Cloudflare
+   sur /api/tutor (voir SECURITY_AUDIT.md). */
+const RATE = { windowMs: 10 * 60 * 1000, asks: 30, images: 10, tracked: 5000 };
+const recentAsks = new Map();
+function throttle(kind, userId, max) {
+  const now = Date.now(), key = kind + ":" + userId, recent = (recentAsks.get(key) || []).filter(t => now - t < RATE.windowMs);
+  if (recent.length >= max) { recentAsks.set(key, recent); throw new Refusal(429, "Tu as beaucoup posé de questions : réessaie dans quelques minutes."); }
+  recent.push(now); recentAsks.set(key, recent);
+  if (recentAsks.size > RATE.tracked) for (const [k, v] of recentAsks) if (now - v[v.length - 1] > RATE.windowMs) recentAsks.delete(k);
+}
+
 async function readPayload(request) {
+  if (Number(request.headers.get("Content-Length") || 0) > LIMITS.body) throw new Refusal(413, "Message ou photo trop volumineux.");
   const raw = await request.text();
   if (raw.length > LIMITS.body) throw new Refusal(413, "Message ou photo trop volumineux.");
   let payload;
@@ -235,8 +248,10 @@ export default {
       }
       if (!env.GEMINI_API_KEY) throw new Refusal(503, "La clé Gemini n'est pas encore installée sur le serveur du tuteur (secret GEMINI_API_KEY).");
       const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-      await authenticate(token, env);
+      const user = await authenticate(token, env);
+      throttle("tutor", user.id, RATE.asks);
       const { mode, text, image, messages } = await readPayload(request);
+      if (image) throttle("image", user.id, RATE.images);
 
       if (!(await checkPremium(token, env))) throw new Refusal(403, "Le tuteur IA est réservé à MathEvo Premium.", { code: "premium" });
 

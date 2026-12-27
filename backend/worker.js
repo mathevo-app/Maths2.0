@@ -202,6 +202,14 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const monthStart=()=>{const d=new Date();return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)).toISOString();};
 const httpsUrl=v=>{try{const u=new URL(String(v||""));return u.protocol==="https:"?u.toString():"";}catch{return "";}};
 const clip=(v,n)=>String(v??"").trim().slice(0,n);
+const PHOTO=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+// Trois photos au plus, uniquement des images encodées dans la demande.
+function cleanPhotos(value){
+ if(value===undefined)return [];
+ const list=Array.isArray(value)?value:[null];
+ if(list.length>3||list.some(u=>typeof u!=="string"||!PHOTO.test(u)))throw new PublicError("Photos de copie invalides : ajoute jusqu'à 3 images (JPEG, PNG ou WebP).");
+ return list;
+}
 async function readJsonMax(request,max){
  const text=await readText(request,max);
  try{const data=JSON.parse(text);return data&&typeof data==="object"?data:{};}catch{return {};}
@@ -326,12 +334,15 @@ async function coachRoutes(request,env,url){
  // ---- création d'un fil ----
  if(path==="/api/coach/thread"){
   const body=await readJsonMax(request,1600000);
-  const rule=COACH_RULES[body.kind];
+  const rule=Object.hasOwn(COACH_RULES,body.kind)?COACH_RULES[body.kind]:null;
   if(!rule)throw new PublicError("Demande inconnue.");
   if(!tier||!atLeast(tier,rule.min))throw new PublicError("Ce service n'est pas inclus dans ton abonnement.",403);
   const title=clip(body.title,120);
   if(title.length<3)throw new PublicError("Donne un titre à ta demande.");
-  const payload=body.payload&&typeof body.payload==="object"?body.payload:{};
+  const payload=body.payload&&typeof body.payload==="object"&&!Array.isArray(body.payload)?body.payload:{};
+  // Les photos d'une copie sont affichées dans l'espace du propriétaire : rien d'autre qu'une image encodée n'est accepté
+  // (ni adresse « javascript: », ni lien vers un site tiers qui révélerait l'adresse IP de celui qui regarde).
+  if(body.kind==="copie")payload.photos=cleanPhotos(payload.photos);
   if(JSON.stringify(payload).length>rule.max)throw new PublicError("Demande trop volumineuse.",413);
   const limit=rule.limit[tier]||0;
   const existing=await db(env,"coach_threads?select=id,created_at,status&kind=eq."+body.kind+"&user_id=eq."+uid+(rule.open?"&status=eq.open":"&created_at=gte."+encodeURIComponent(monthStart())));
