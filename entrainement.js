@@ -79,7 +79,8 @@ function evaluate(text, vars = []) {
   return f;
 }
 function toNumber(text, keepUnit) {
-  let source = clean(text).replace(/^[a-zA-Z](?:_?\w)?\s*=\s*/, "");
+  // « S = {2} » et « 1,5 x 10^3 », comme sur une copie.
+  let source = clean(text).replace(/^[a-zA-Z](?:_?\w)?\s*=\s*/, "").replace(/^\{([^{}]*)\}$/, "$1").replace(/(\d)\s*x\s*(?=10\s*\^)/gi, "$1*");
   if (!keepUnit) source = unit(source);
   if (/[a-df-hj-oq-wyz]/i.test(source.replace(/sqrt|exp|ln|log|pi|cos|sin|tan|arctan|abs/g, ""))) throw new Error("Écris seulement un nombre.");
   const value = compile(source, ["x"])({ x: NaN });
@@ -87,7 +88,8 @@ function toNumber(text, keepUnit) {
   return value;
 }
 // « 2 ; -3 », « 2 et -3 », « x = 2 ou x = -3 », « (2, 5) » n'est pas accepté avec une virgule : elle est décimale.
-const splitList = text => clean(text).replace(/^[{(\[]|[})\]]$/g, "").split(/\s*(?:;|\bet\b|\bou\b)\s*/i).map(s => s.trim()).filter(Boolean);
+// « S = {-3 ; 2} » est accepté. Une virgule suivie d'un espace ou d'un signe moins ne peut pas être décimale : elle sépare deux valeurs.
+const splitList = text => clean(text).replace(/^S\s*=\s*/i, "").replace(/^[{(\[]|[})\]]$/g, "").split(/\s*(?:;|,(?=\s|-)|\bet\b|\bou\b)\s*/i).map(s => s.trim()).filter(Boolean);
 function toComplex(text) {
   const source = unit(clean(text)).replace(/^z\s*=\s*/, "").replace(/\s+/g, "");
   if (!source) throw new Error("Écris un nombre complexe, par exemple 3-2i.");
@@ -154,7 +156,7 @@ function corrige(item, answer) {
       return { etat: close(re, item.rep[0], 1e-7) && close(im, item.rep[1], 1e-7) ? "juste" : "faux", message: "" };
     }
     const name = item.v || "x";
-    const source = clean(text).replace(/^[a-zA-Z]'?\s*(\([a-z]\)|_\w)?\s*=\s*/, "");
+    const source = clean(text).replace(/^[a-zA-Z]'?\s*(\([a-z]\)|_\w)?\s*=\s*/, "").split(name.toUpperCase()).join(name);
     const user = compile(source, [name]), target = compile(item.rep, [name]);
     if (!sameFunction(user, target, name)) return { etat: "faux", message: "" };
     if (item.forme && !wellShaped(source, item.forme)) return { etat: "presque", message: item.forme === "developpee" ? "C’est égal, mais pas encore développé et réduit." : "C’est égal, mais ce n’est pas encore un produit de facteurs." };

@@ -195,11 +195,11 @@ const ferme = s => !!s.premium && !root.MathEvoAcces.permet("sujet");
 
 function list() {
   const host = $("blancs"); if (!host) return;
-  const level = B().level(), mine = SUJETS.filter(s => s.niveaux.includes(level)), done = B().blancs();
+  const level = B().level(), tous = B().sansNiveau(), mine = tous ? SUJETS : SUJETS.filter(s => s.niveaux.includes(level)), done = B().blancs();
   host.hidden = !mine.length;
   $("view-exams").dataset.mode = "";
   host.innerHTML = '<h2>Sujets complets corrigés</h2><p class="subtle">Dans les conditions de l’épreuve, avec le chronomètre. Tu te notes ensuite avec le corrigé et son barème.</p><div class="sujet-cartes">' + mine.map(s =>
-    '<button type="button" data-blanc="' + s.id + '"' + (done[s.id] ? ' class="fait"' : ferme(s) ? ' class="ferme"' : "") + '><b>' + esc(s.titre) + '</b><span>' + hours(s.duree) + ' · ' + s.parties.length + ' parties</span>' + (s.premium ? root.MathEvoAcces.marque() : "") + (done[s.id] ? '<span class="cb-rond">' + num(done[s.id].score) + '/20</span>' : "") + '</button>').join("") +
+    '<button type="button" data-blanc="' + s.id + '"' + (done[s.id] ? ' class="fait"' : ferme(s) ? ' class="ferme"' : "") + '><b>' + esc(s.titre) + '</b><span>' + (tous ? esc(s.niveaux[0]) + ' · ' : "") + hours(s.duree) + ' · ' + s.parties.length + ' parties</span>' + (s.premium ? root.MathEvoAcces.marque() : "") + (done[s.id] ? '<span class="cb-rond">' + num(done[s.id].score) + '/20</span>' : "") + '</button>').join("") +
     '<button type="button" class="vers-controles" data-vers-controles><b>Contrôle blanc</b><span>10 à 55 min, sur les chapitres de ton choix</span></button></div>';
   host.querySelector("[data-vers-controles]").onclick = () => root.MathEvoNav.go("controles");
   host.querySelectorAll("[data-blanc]").forEach(b => { b.onclick = () => { const s = SUJETS.find(x => x.id === b.dataset.blanc); if (ferme(s)) { root.MathEvoAcces.propose("sujet"); return; } open = s; phase = "sujet"; marks = {}; end = Date.now() + open.duree * 60000; show(true); }; });

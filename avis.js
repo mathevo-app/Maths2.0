@@ -6,7 +6,13 @@
 const MAX = 600, NOMS = ["", "Très déçu", "Déçu", "Moyen", "Bien", "Excellent"];
 /* Largeur, en %, de chaque barre de la répartition (de 5 étoiles à 1). */
 const barres = split => { const total = split.reduce((a, b) => a + b, 0); return [5, 4, 3, 2, 1].map(n => ({ n, combien: split[n - 1], part: total ? Math.round(100 * split[n - 1] / total) : 0 })); };
-const api = { MAX, NOMS, barres };
+/* Invitation sur l'accueil : après trois jours et trente bonnes réponses, deux fois au plus. La même pour tous : elle ne
+   demande jamais si l'élève est content avant de lui proposer de donner son avis. */
+const peutInviter = ({ jours, memo = {}, maintenant = Date.now() }) => {
+  const l = Object.values(jours || {}).map(Number).filter(n => n > 0);
+  return !memo.fini && l.length >= 3 && l.reduce((a, b) => a + b, 0) >= 30 && (!memo.tard || (memo.fois || 1) < 2 && maintenant - memo.tard > 14 * 864e5);
+};
+const api = { MAX, NOMS, barres, peutInviter };
 root.MathEvoAvis = api;
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 const doc = root.document;
@@ -23,7 +29,7 @@ const etoiles = n => '<span class="av-etoiles" role="img" aria-label="' + n + ' 
 const jour = d => new Date(d).toLocaleDateString(langue(), { day: "numeric", month: "long", year: "numeric" });
 
 /* publics et mien : undefined tant qu'on ne sait pas. panne : « bientot » (Worker pas encore à jour), « echec » (service muet). */
-let publics, mien, relecture, motifs = {}, panne = "", panneMien = false, edition = false, brouillon = null, pour = "", travail = false;
+let publics, mien, relecture, motifs = {}, panne = "", panneMien = false, edition = false, brouillon = null, pour = "", travail = false, noteVoulue = 0;
 
 async function lisPublics() {
   if (DEMO) return demo("publics");
@@ -55,7 +61,7 @@ function monAvis() {
   if (mien === undefined) return "";
   if (mien && !edition) return '<section class="panel av-mien"><h2>Ton avis</h2><p class="av-etat ' + mien.status + '">' + ETATS[mien.status] + '</p>' + (mien.status === "refused" && mien.reason ? '<p><span>Motif</span> : <span>' + esc(mien.reason) + '</span></p>' : "") + carte(mien) +
     '<div class="tq-suite"><button type="button" class="btn secondary" data-av="modifie">Modifier</button><button type="button" class="btn ghost" data-av="retire">Retirer mon avis</button></div><p class="av-dit" role="status"></p></section>';
-  const b = brouillon || (brouillon = { rating: mien?.rating || 0, message: mien?.message || "", firstName: mien?.firstName || "" });
+  const b = brouillon || (brouillon = { rating: mien?.rating || noteVoulue, message: mien?.message || "", firstName: mien?.firstName || "" });
   return '<section class="panel av-mien"><h2>' + (mien ? "Modifier ton avis" : "Donne ton avis") + '</h2><form id="avForm" novalidate><fieldset class="av-choix"><legend>Ta note</legend><div>' +
     [1, 2, 3, 4, 5].map(n => '<label title="' + NOMS[n] + '"><input type="radio" name="avNote" value="' + n + '"' + (b.rating === n ? " checked" : "") + ' aria-label="' + n + ' sur 5"><span aria-hidden="true">' + icon("etoile") + '</span></label>').join("") + '</div><output>' + NOMS[b.rating] + '</output></fieldset>' +
     '<label for="avTexte">Ton avis (facultatif)</label><textarea id="avTexte" rows="4" maxlength="' + MAX + '" placeholder="Ce qui t’aide, ce qui te manque…">' + esc(b.message) + '</textarea>' +
@@ -129,8 +135,33 @@ doc.addEventListener("submit", event => {
   if (event.target.id !== "avForm") return;
   event.preventDefault();
   if (!brouillon.rating) { dit("#avMien", "Choisis une note de 1 à 5 étoiles.", "erreur"); return; }
-  agit("#avMien", async () => { mien = (await appel("envoie", brouillon)).review; edition = false; brouillon = null; await charge(); });
+  agit("#avMien", async () => { mien = (await appel("envoie", brouillon)).review; retiens({ fini: true }); edition = false; brouillon = null; await charge(); });
 });
+/* ---------- Invitation sur l'accueil ---------- */
+const CLE = "mathevo_avis_v1";
+const memo = () => { try { return JSON.parse(root.localStorage.getItem(CLE)) || {}; } catch (error) { return {}; } };
+const retiens = m => { try { root.localStorage.setItem(CLE, JSON.stringify(m)); } catch (error) { /* stockage indisponible : la question pourra revenir */ } };
+let invitable = null; // une seule vérification par visite : service ouvert, et pas encore d'avis de cet élève
+async function verifieInvitation() {
+  await lisPublics();
+  if (compte().verification !== "confirme") return true;
+  if ((await appel("mien")).review) { retiens({ fini: true }); return false; }
+  return true;
+}
+api.invite = async hote => {
+  if (!hote || hote.firstChild || compte().isOwner || !DEMO && !peutInviter({ jours: root.MathEvoApp?.training().days, memo: memo() })) return;
+  invitable = invitable || verifieInvitation().catch(() => false);
+  if (!await invitable || !hote.isConnected || hote.firstChild) return;
+  hote.innerHTML = '<section class="panel av-invite" aria-labelledby="avInvite"><div><h2 id="avInvite">Que penses-tu de MathEvo ?</h2><p>Touche une étoile. Ton avis aide les autres élèves, et il aide Fabien à améliorer l’application.</p></div><div class="av-touche">' +
+    [1, 2, 3, 4, 5].map(n => '<button type="button" data-note="' + n + '" title="' + NOMS[n] + '" aria-label="' + n + ' sur 5">' + icon("etoile") + '</button>').join("") + '</div><div class="av-choisir"><button type="button" class="text-btn" data-plus="tard">Plus tard</button><button type="button" class="text-btn" data-plus="fini">Ne plus me le demander</button></div></section>';
+  hote.onclick = event => {
+    const b = event.target.closest("[data-note],[data-plus]"); if (!b) return;
+    // Une étoile touchée sans aller au bout ne relance pas l'élève dès le lendemain.
+    retiens(b.dataset.plus === "fini" ? { fini: true } : { tard: Date.now(), fois: (memo().fois || 0) + 1 });
+    invitable = Promise.resolve(false); hote.innerHTML = "";
+    if (b.dataset.note) { noteVoulue = Number(b.dataset.note); brouillon = null; root.MathEvoNav.go("avis"); }
+  };
+};
 const ouverte = () => !!doc.getElementById("view-avis")?.classList.contains("active");
 doc.addEventListener("maths2:subscription-updated", () => { if (ouverte() && publics) chargeCompte(); });
 api.show = () => { dessine(); charge(); };

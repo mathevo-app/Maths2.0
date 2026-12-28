@@ -189,7 +189,10 @@ input,select,textarea{border-radius:12px}
 ::placeholder{color:var(--ink-3)}
 /* Les copies se rédigent sur des lignes, comme au cahier. */
 #selfAnswer,#examAnswer,#colleAnswer{line-height:32px!important;padding:8px 16px 8px 60px!important;font-size:16px;background-color:var(--surface);background-image:linear-gradient(to right,transparent 47px,var(--margin) 47px,var(--margin) 48px,transparent 48px),linear-gradient(to bottom,transparent 31px,var(--rule) 31px);background-size:100% 100%,100% 32px;background-attachment:local;background-position:0 0,0 8px}
-.toast{border-radius:12px;background:var(--ink);color:var(--page);border:0;font-size:15px;box-shadow:var(--lift)}
+.toast{border-radius:12px;background:var(--ink);color:var(--page);border:0;font-size:15px;box-shadow:var(--lift);z-index:4000}
+/* Téléphone : le message passe au-dessus de la barre du bas ; clavier de maths ouvert, il s'affiche en haut. */
+html[data-device="phone"] .toast{left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center}
+html[data-device="phone"] body.pad-ouvert .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto}
 
 /* Énoncés, indices, corrections */
 .question-box{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-size:17px!important;line-height:1.75}

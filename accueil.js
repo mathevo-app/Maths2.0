@@ -139,12 +139,13 @@ function render(force) {
       (level
         ? '<div class="jour-ligne"><h2 class="feuille-titre" id="homeQuestionNom">Question du jour</h2><span id="homeQuestionFaite" hidden></span></div><p class="jour-phrase" id="homeQuestionTitle"></p><div id="homeQuestion"></div>'
         : '<h2 class="feuille-titre">Ton niveau</h2><p class="jour-phrase">Dis-moi où tu en es, et tout s’adapte à ton programme.</p><div class="jour-niveaux" role="group" aria-label="Ton niveau">' + LEVELS.map(([id, label]) => '<button type="button" data-home-level="' + id + '">' + label + '</button>').join("") + '</div>') +
-    '</div>' + goal() + '</div><div id="homePlan">' + (level ? Agenda.planche() : "") + '</div>' + (level ? nouveautes() : portes);
+    '</div>' + goal() + '</div><div id="homePlan">' + (level ? Agenda.planche() : "") + '</div>' + (level ? '<div id="homeAvis"></div>' + nouveautes() : portes);
   host.querySelectorAll("[data-home-level]").forEach(b => { b.onclick = () => App().setLevel(b.dataset.homeLevel); });
   const go = { courses: () => App().openCourses(), exercises: () => App().openExercises(), exams: () => App().openExams() };
   host.querySelectorAll("[data-home-go]").forEach(b => { b.onclick = () => { const v = b.dataset.homeGo; if (go[v]) go[v](); else root.MathEvoNav.go(v); }; });
   if (level) renderQuestion(level);
   renderProgram(level);
+  root.MathEvoAvis?.invite?.(doc.getElementById("homeAvis"));
 }
 
 /* ---------- Programme du niveau ---------- */

@@ -279,7 +279,7 @@ c-sec-calcul-17 ¦ **Identité.** $(a+b)^2=a^2+2ab+b^2$. ;; **Isolement.** $a^2+
 c-sec-calcul-18 ¦ **Facteur commun.** $x^3-x=x(x^2-1)$. ;; **Différence de carrés.** $x^2-1=(x-1)(x+1)$. ;; **Résultat.** $x(x-1)(x+1)$.
 c-sec-calcul-19 ¦ **Valeur interdite.** $x^2-6x+9=(x-3)^2$ s'annule pour $x=3$. ;; **Factorisation.** $\dfrac{(x-3)(x+3)}{(x-3)^2}$. ;; **Simplification.** Pour $x\neq3$ : $\dfrac{x+3}{x-3}$.
 c-sec-calcul-20 ¦ **Carré positif.** Pour $a,b\ge0$ : $(\sqrt a-\sqrt b)^2\ge0$. ;; **Développement.** $a-2\sqrt{ab}+b\ge0$. ;; **Conclusion.** $\dfrac{a+b}{2}\ge\sqrt{ab}$, avec égalité si et seulement si $a=b$.
-c-sec-equations-0 ¦ **Zéros des facteurs.** $x=\tfrac12$ et $x=-3$. ;; **Signe.** Le trinôme a pour coefficient dominant $2>0$ : il est négatif entre ses racines, positif à l'extérieur. ;; **Solutions.** $S=\left[-3,\tfrac12\right]$, bornes incluses car l'inégalité est large.
+c-sec-equations-0 ¦ **Zéros des facteurs.** $2x-1=0$ pour $x=\tfrac12$ et $x+3=0$ pour $x=-3$. ;; **Signe de chaque facteur.** $x+3$ est négatif avant $-3$, positif après ; $2x-1$ est négatif avant $\tfrac12$, positif après. ;; **Tableau de signes.** Avant $-3$ : deux facteurs négatifs, produit positif. Entre $-3$ et $\tfrac12$ : signes contraires, produit négatif. Après $\tfrac12$ : deux facteurs positifs, produit positif. ;; **Solutions.** $S=\left[-3,\tfrac12\right]$, bornes incluses car l'inégalité est large.
 c-sec-equations-1 ¦ **Équivalences.** $5x-7=8\iff5x=15$. ;; **Division par $5\neq0$.** $x=3$. ;; **Solution.** $S=\{3\}$.
 c-sec-equations-2 ¦ **Développement.** $2x+6=4x$. ;; **Regroupement.** $6=2x$. ;; **Solution.** $x=3$, donc $S=\{3\}$. Contrôle : $2\times6=12=4\times3$.
 c-sec-equations-3 ¦ **Soustraction.** On retranche $4$ aux deux membres : le sens est conservé. ;; **Résultat.** $x\le5$. ;; **Solutions.** $S=\,]-\infty,5]$.
@@ -292,7 +292,7 @@ c-sec-equations-9 ¦ **Carré nul.** $(x-2)^2=0$ si et seulement si $x-2=0$. ;; 
 c-sec-equations-10 ¦ **Double inégalité.** On retranche $3$ aux trois membres : $-4<2x\le4$. ;; **Division par $2>0$.** $-2<x\le2$. ;; **Solutions.** $S=\,]-2,2]$.
 c-sec-equations-11 ¦ **Mise en équation.** Soit $x$ le nombre : $3x-5=x+9$. ;; **Résolution.** $2x=14$. ;; **Conclusion.** Le nombre est $7$. Contrôle : $16=16$.
 c-sec-equations-12 ¦ **Condition.** $x\neq3$. ;; **Quotient nul.** Un quotient est nul si et seulement si son numérateur est nul (dénominateur non nul). ;; **Résolution.** $2x+1=0$, soit $x=-\tfrac12\neq3$. ;; **Solutions.** $S=\left\{-\tfrac12\right\}$.
-c-sec-equations-13 ¦ **Factorisation.** $x^2\le16\iff(x-4)(x+4)\le0$. ;; **Signe.** Le trinôme est négatif entre ses racines $-4$ et $4$. ;; **Solutions.** $S=[-4,4]$, et non seulement $x\le4$.
+c-sec-equations-13 ¦ **Factorisation.** $x^2\le16\iff(x-4)(x+4)\le0$. ;; **Tableau de signes.** Entre $-4$ et $4$, $x-4$ est négatif et $x+4$ positif : le produit est négatif. En dehors, les deux facteurs ont le même signe : il est positif. ;; **Solutions.** $S=[-4,4]$, et non seulement $x\le4$.
 c-sec-equations-15 ¦ **Carrés égaux.** $a^2=b^2\iff a=b$ ou $a=-b$. ;; **Premier cas.** $x-3=2x+1$ donne $x=-4$. ;; **Second cas.** $x-3=-2x-1$ donne $x=\tfrac23$. ;; **Solutions.** $S=\left\{-4,\tfrac23\right\}$.
 c-sec-equations-16 ¦ **Inéquation.** A est plus avantageux quand $20+0{,}5x<0{,}9x$. ;; **Résolution.** $20<0{,}4x$, donc $x>50$. ;; **Conclusion.** Au-delà de $50$ km ; à $50$ km exactement, les deux coûtent $45$ €.
 c-sec-vectors-0 ¦ **Parallélogramme.** Les diagonales ont même milieu : $[AC]$ a pour milieu $(2,4)$, donc $D=(2\times2-5,\,2\times4-3)=(-1,5)$. ;; **Côtés.** $AB^2=20$ et $BC^2=20$ : deux côtés consécutifs égaux, c'est un losange. ;; **Diagonale.** $AC^2=40=AB^2+BC^2$ : l'angle en $B$ est droit. ;; **Conclusion.** $ABCD$ est un carré.
@@ -675,6 +675,9 @@ c-pre-geometry-n14 ¦ **Substitution.** $x^2+(x+3)^2=2$, soit $2x^2+6x+7=0$. ;; 
 c-pre-geometry-n15 ¦ **Forme canonique.** $y=(x-2)^2+3$. ;; **Sommet.** $(2,3)$, un minimum. ;; **Axe.** La droite $x=2$.
 c-spe-symmetric-0 ¦ **Polynôme caractéristique.** $\chi_A=\lambda^2+\lambda-6=(\lambda-2)(\lambda+3)$ : valeurs propres $2$ et $-3$. ;; **Vecteurs propres.** $(2,1)$ pour $2$ et $(1,-2)$ pour $-3$, orthogonaux car $A$ est symétrique. ;; **Base orthonormée.** $\dfrac{(2,1)}{\sqrt5}$ et $\dfrac{(1,-2)}{\sqrt5}$. ;; **Extremums.** Dans cette base, $X^{\top}AX=2a^2-3b^2$ avec $a^2+b^2=1$ : maximum $2$ et minimum $-3$, atteints en ces vecteurs propres.
 `;
+/* « 0,6 » dans une formule : sans accolades, LaTeX ajoute un espace après la virgule. Seulement ces exercices-là : ailleurs, « (1,2) » est un couple de coordonnées. */
+const virgules = text => String(text).replace(/\$[^$]+\$/g, m => m.replace(/(\d),(\d)/g, "$1{,}$2"));
+for (const e of window.EXERCISES) if (/^(?:term-ex-(?:1|5|6|15)|m4-8[12])$/.test(e.id)) { e.question = virgules(e.question); e.solutionSteps = e.solutionSteps.map(virgules); e.answer = virgules(e.answer); }
 const byId = new Map(window.EXERCISES.map(e => [e.id, e]));
 for (const line of DATA.split("\n")) {
   const at = line.indexOf(" ¦ ");
@@ -683,5 +686,114 @@ for (const line of DATA.split("\n")) {
   if (!exercise) throw new Error("Correction sans exercice : " + line.slice(0, at));
   exercise.solutionSteps = line.slice(at + 3).split(" ;; ");
   exercise.answer = exercise.solutionSteps[exercise.solutionSteps.length - 1];
+}
+
+/* Indices propres à chaque exercice, à la place des conseils communs à tout un chapitre (relecture du 28 déc. 2026).
+   Une ligne : identifiant ¦ second indice, ou identifiant ¦ premier indice ¦ second indice. */
+const INDICES = String.raw`
+m4-3 ¦ La limite ℓ, si elle existe, vérifie ℓ = √(2 + ℓ).
+m4-6 ¦ Écris f(x)g(x) − f(a)g(a) = f(x)(g(x) − g(a)) + g(a)(f(x) − f(a)). ¦ Près de a, f est bornée : |f(x)| ≤ |f(a)| + 1.
+m4-7 ¦ Dérive séparément x³ et −2x.
+m4-8 ¦ La tangente a pour équation y = f(2) + f′(2)(x − 2).
+m4-9 ¦ Factorise la dérivée, puis calcule f(−1) et f(1).
+m4-10 ¦ La dérivée du sinus est le cosinus.
+m4-11 ¦ Le point c est inférieur à b : compare les exponentielles.
+m4-12 ¦ Autre voie : quantité conjuguée, puis |x| ≤ √(1 + x²).
+m4-13 ¦ La fonction change de signe entre 0 et 1 : quel théorème utiliser ?
+m4-16 ¦ Pour l'application, choisis u = x et v′ = eˣ.
+m4-19 ¦ La famille est libre si les deux coefficients sont forcément nuls.
+m4-20 ¦ Le second vecteur est-il un multiple du premier ?
+m4-18 ¦ Le noyau d'une application linéaire est toujours un sous-espace vectoriel.
+m4-22 ¦ Additionne les deux équations obtenues.
+m4-23 ¦ Ici a = 3, b = 1, c = 2 et d = 4.
+m4-24 ¦ Pour la réciproque, sépare les cas a ≠ 0 et a = 0.
+m4-25 ¦ Tout vecteur s'écrit (x, y) = (x, 0) + (0, y).
+m4-26 ¦ Attention au signe du second produit.
+m4-27 ¦ Si u et v sont orthogonaux, ‖u + v‖² = ‖u‖² + ‖v‖².
+m4-28 ¦ Pars de ‖x − ty‖² ≥ 0, vrai pour tout réel t.
+m4-29 ¦ Calcule ⟨v₂, u₁⟩ et ‖u₁‖².
+m4-30 ¦ Le premier vecteur est déjà unitaire.
+m4-31 ¦ 4T doit être un multiple de 2π.
+m4-32 ¦ Toutes les dérivées de eˣ valent 1 en 0.
+m4-33 ¦ Pars de ln(1 + x) = x − x²/2 + o(x²).
+m4-34 ¦ Calcule l'image de (1, 0), puis celle de (0, 1).
+m4-37 ¦ Applique le théorème du rang.
+m4-38 ¦ Que devient A¹⁻ᵖ quand A tend vers +∞ ?
+m4-39 ¦ Dans un triangle, un côté est plus court que la somme des deux autres.
+m4-40 ¦ Le carré d'une norme est le produit scalaire du vecteur avec lui-même.
+m4-41 ¦ Vérifie les trois hypothèses : continuité, dérivabilité, valeurs égales aux bornes.
+m4-43 ¦ Une suite convergente est bornée.
+m4-45 ¦ Prends deux points quelconques a et b de l'intervalle, avec a < b.
+m4-46 ¦ Une fonction strictement croissante ne prend chaque valeur qu'une fois.
+m4-47 ¦ L'équation donne z = −x − y : sépare ensuite x et y.
+m4-48 ¦ Trois vecteurs libres en dimension 3 forment une base.
+m4-49 ¦ Le noyau d'une application injective est réduit à 0.
+m4-50 ¦ N'oublie pas de normaliser aussi le second vecteur.
+m4-51 ¦ À la fin, vérifie que le produit scalaire des deux vecteurs est nul.
+m4-54 ¦ Le comportement de ε puissance α + 1 dépend du signe de α + 1.
+m4-55 ¦ Deux inégalités de sens opposés donnent la valeur absolue.
+m4-56 ¦ La limite ℓ vérifie ℓ² = 2.
+m4-57 ¦ Pour le contre-exemple, essaie f(x) = x sur [0, 1].
+m4-58 ¦ Si (t, t, t) appartient à F, que vaut t ?
+m4-59 ¦ Si le noyau est nul, que vaut la dimension de l'image ?
+m4-61 ¦ Le quotient ln t / t tend vers 0 en +∞.
+m4-62 ¦ 4T doit être un multiple de 2π.
+m4-63 ¦ Quelles sont les coordonnées du point du cercle associé à l'angle x ?
+m4-65 ¦ Toutes les dérivées de eˣ valent 1 en 0.
+m4-66 ¦ Pars de ln(1 + x) = x − x²/2 + o(x²).
+m4-67 ¦ Développe (1 − x)(1 + x + x² + x³).
+m4-69 ¦ La suite 1/n est dans l'intervalle : quelle est sa limite ?
+m4-70 ¦ Une partie fermée et bornée de ℝ, non vide, contient ses bornes.
+m4-71 ¦ Le conjugué change le signe de la partie imaginaire.
+m4-73 ¦ i² = −1, et (−i)² aussi.
+m4-74 ¦ Vérifie en développant.
+m4-75 ¦ La somme des multiplicités vaut ici le degré, 3.
+m4-76 ¦ Remplace X par 2.
+m4-77 ¦ Une fois x trouvé, remplace-le dans x − y = 1.
+m4-78 ¦ La deuxième équation donne y = 2x.
+m4-79 ¦ Les deux égalités peuvent-elles être vraies en même temps ?
+m4-80 ¦ Les faces paires sont 2, 4 et 6.
+m4-81 ¦ On divise par la probabilité de la condition, P(B).
+m4-82 ¦ E(X) = p et V(X) = p(1 − p).
+m4-83 ¦ Pour montrer qu'il n'y en a pas d'autres, dérive le produit de y par e⁻³ˣ.
+m4-84 ¦ Remplace x par 0 dans la solution générale.
+m4-85 ¦ Quelles fonctions ont pour dérivée 2x ?
+m4-86 ¦ Attention au signe du second produit.
+m4-87 ¦ Deux vecteurs sont orthogonaux si leur produit scalaire est nul.
+m4-88 ¦ Calcule ⟨v, u⟩ et ‖u‖².
+m4-89 ¦ Si |q| < 1, la somme vaut 1/(1 − q).
+m4-90 ¦ Regroupe 1/3 + 1/4, puis 1/5 + … + 1/8, et minore chaque bloc.
+m4-91 ¦ Pour p > 0, compare la série à une intégrale.
+l1-basis-2 ¦ Additionne les deux équations du système.
+l1-basis-3 ¦ Combien de vecteurs au plus dans une famille libre du plan ?
+l1-series-1 ¦ Si |q| < 1, la somme vaut 1/(1 − q).
+l1-series-2 ¦ Minore chaque bloc par le nombre de termes fois le plus petit.
+l1-matrix-1 ¦ Une matrice est inversible si son déterminant n'est pas nul.
+l1-matrix-2 ¦ Échange a et d, change le signe de b et de c, puis divise par le déterminant.
+l1-matrix-3 ¦ Vérifie ta solution dans les deux équations de départ.
+term-ex-1 ¦ La raison est comprise entre 0 et 1.
+term-ex-2 ¦ La limite ℓ vérifie ℓ = (ℓ + 6)/3.
+term-ex-4 ¦ Une fois le signe de la dérivée connu, calcule f(3).
+term-ex-5 ¦ On divise par la probabilité de la condition, P(B).
+term-ex-6 ¦ Ici n = 5, k = 2 et p = 0,2.
+term-ex-7 ¦ Ajoute 2 et 1, puis 3i et −5i.
+term-ex-8 ¦ La partie réelle est négative et la partie imaginaire positive.
+term-ex-9 ¦ Attention au signe de la troisième coordonnée.
+term-ex-10 ¦ Le vecteur AM a pour coordonnées (x − 1, y − 2, z).
+term-ex-11 ¦ Les solutions sont (5 ± √Δ)/2.
+term-ex-12 ¦ Un trinôme est du signe de a à l'extérieur des racines.
+term-ex-13 ¦ Il y a n + 1 termes, le premier vaut 3 et la raison 1/2.
+term-ex-14 ¦ Le signe de la différence donne la position de la courbe.
+term-ex-15 ¦ Multiplie le long de chaque chemin, puis additionne.
+term-ex-16 ¦ Élever à la puissance 8 multiplie l'argument par 8.
+term-ex-17 ¦ B est dans le plan si ses coordonnées vérifient l'équation.
+term-ex-18 ¦ Factorise m² − m − 2, puis étudie son signe.
+`;
+for (const line of INDICES.split("\n")) {
+  const [id, ...hints] = line.split(" ¦ ");
+  if (!hints.length) continue;
+  const exercise = byId.get(id);
+  if (!exercise) throw new Error("Indice sans exercice : " + id);
+  exercise.hints = hints.length === 2 ? hints : [exercise.hints[0], hints[0]];
 }
 })();

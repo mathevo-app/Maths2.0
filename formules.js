@@ -267,6 +267,11 @@ function seul(j, i, x, contexte) {
   if (j[i - 1]?.t === "ouvre" && j[i - 2]?.t === "mot") return false; // « notion(s) »
   const avant = j[i - 1]?.t === "espace" ? j[i - 2] : j[i - 1], suivant = j[i + 1]?.t === "espace" ? j[i + 2] : j[i + 1], colle = j[i + 1];
   if (UNITES.test(x.v) && (avant?.t === "nombre" || (!avant && contexte.formuleAvant && !/^[=<>≤≥+−-]/.test(suivant?.v || "") && /^[mhsgLlt]$/.test(x.v)))) return false;
+  // « 8 km en m », « 2 m³ en L » : on convertit vers une unité, ce n'est pas une variable.
+  if (UNITES.test(x.v) && avant?.t === "mot" && avant.v === "en") {
+    const debut = j.slice(0, i).filter(y => y.t !== "espace").slice(0, -1), source = debut.at(-1);
+    if (source ? /^(km|hm|dam|dm|cm|mm|kg|hg|mg|cL|mL|cl|ml|min|[mgLhs][²³]?)$/.test(source.v) && (debut.length === 1 ? !!contexte.formuleAvant : debut.at(-2).t === "nombre") : !!contexte.formuleAvant && x.v === "L") return false;
+  }
   if (x.v === "h" && avant?.t === "operateur" && avant.v === "/") return false;
   if (!avant && /^[A-Z]$/.test(x.v) && /^[.)]$/.test(colle?.v || "")) return false;
   if (avant?.t === "mot" && /^(partie|chapitre|tome|annexe|catégorie|vitamine|option|groupe)$/i.test(avant.v)) return false;

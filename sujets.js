@@ -271,7 +271,7 @@ async function ask(action) {
 
 function library() {
   const host = $("examLibrary"); if (!host) return;
-  const level = B().level(), list = LIBRARY.filter(s => s.niveaux.includes(level));
+  const tous = B().sansNiveau(), level = tous ? "" : B().level(), list = tous ? LIBRARY : LIBRARY.filter(s => s.niveaux.includes(level));
   host.hidden = !list.length;
   if (host.dataset.level === level) return;
   host.dataset.level = level;

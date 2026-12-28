@@ -59,6 +59,12 @@ test("lecture des réponses d'élèves", () => {
   const l = (rep, answer, ordre) => E.corrige({ type: "liste", rep, ordre }, answer).etat;
   assert.equal(l([2, -3], "-3 ; 2"), "juste");
   assert.equal(l([2, -3], "x = 2 ou x = -3"), "juste");
+  // Écritures de copie : ensemble des solutions, virgule suivie d'un espace ou d'un signe moins, « x » pour « fois ».
+  for (const answer of ["S = {-3 ; 2}", "S={2;-3}", "2, -3", "2,-3"]) assert.equal(l([2, -3], answer), "juste", answer);
+  assert.equal(l([2.5, 1], "2,5 ; 1"), "juste");
+  assert.equal(l([2, 5], "2,5"), "faux");
+  assert.equal(n(2, "S = {2}"), "juste"); assert.equal(n(-1500, "-1,5 x 10^3"), "juste");
+  assert.equal(e("3x^2-2x+1", "3X²-2X+1", "developpee"), "juste"); assert.equal(e("(x+1)*exp(x)", "(X+1)exp(X)"), "juste");
   assert.equal(l([2, -3], "2"), "presque");
   assert.equal(l([2, -3], "2 ; 3"), "faux");
   assert.equal(l([1, 2], "2 ; 1", true), "faux");

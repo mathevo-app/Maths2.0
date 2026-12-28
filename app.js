@@ -219,7 +219,9 @@ function downgradeSuccess(e,recorded,error,newlySolved){
  if(legacy){legacy.independent=0;legacy.lastScore=0.5;const last=legacy.history?.[legacy.history.length-1];if(last&&last.exerciseId===e.id)last.score=0.5;}
  save();
 }
-function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
+// Le message reste le temps d'être lu ; un nouveau message ne disparaît plus à la fin du délai du précédent.
+let toastTimer=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),Math.min(7000,Math.max(2600,String(msg).length*60)));}
 // Réutilise une transition courte pour chaque changement de niveau ou de contenu.
 function animateContent(el){
  if(!el)return;
@@ -282,7 +284,7 @@ function syncLevel(){
 }
 function presetExams(){
  const level=myLevel(),prepa=level==="Sup"||level==="Spé";
- setExamLevels(!level?ALL_EXAM_LEVELS:prepa?["Sup","Spé"]:[level],level||"L1");
+ setExamLevels(!level?ALL_EXAM_LEVELS:prepa?["Sup","Spé"]:[level],level||$("#examLevel")?.value||"L1");
  if(level===COLLEGE&&$("#examDuration"))$("#examDuration").value="120";
 }
 function presetColles(){const level=myLevel();if((level==="Sup"||level==="Spé")&&$("#colleLevel"))$("#colleLevel").value=level;}
@@ -291,13 +293,12 @@ function openMenu(view){
  const again=currentView()===view;
  if(again&&view==="courses")resetCourses();
  if(again&&view==="exercises")resetExercises();
- if(view==="exams")presetExams();
- if(view==="colles")presetColles();
  go(view);
 }
 const VIEWS=["controles","fiches","preuves","premium","coach","suivi","avis","home","training","visio","courses","exercises","exams","colles","tutor","visuals","presentation","review","progress","settings"];
 // Les anciens liens vers la page « Animations » mènent au labo, où se trouvent maintenant les vidéos.
 const viewFromHash=()=>{const hash=location.hash.slice(1),name=hash==="animations"?"visuals":hash;return VIEWS.includes(name)&&document.getElementById("view-"+name)?name:null;};
+let navigated=false;
 function go(view,options){
  flushPending();
  const currentLeft=currentView();
@@ -308,8 +309,10 @@ function go(view,options){
  closeMobileSidebar();
  if(view==="courses")renderCourses();
  if(view==="exercises")renderExercises();
- if(view==="exams")renderExamView();
- if(view==="colles")renderColleView();
+ // Accueil, recherche, lien direct ou rechargement : la page prend le niveau de l'élève, comme depuis le menu.
+ if(view==="exams"){if(!navigated||currentLeft!=="exams")presetExams();renderExamView();}
+ if(view==="colles"){if(!navigated||currentLeft!=="colles")presetColles();renderColleView();}
+ navigated=true;
  if(view==="progress")renderProgress();
  if(view==="premium")window.MathEvoPremiumPreview?.show();
  if(view==="coach")window.MathEvoCoaching?.show();
@@ -539,9 +542,10 @@ function configureExamPage(){
  fillThemeSelect($("#examCategory"),level);
  const show=(selector,on)=>$$(selector).forEach(node=>{node.hidden=!on;});
  show("#officialSubjects",!seconde);
- show("#view-exams [data-exam-kind=concours]",!lycee&&!college);
- show("#view-exams [data-exam-kind=bac]",lycee);
- show("#view-exams [data-exam-kind=brevet]",college);
+ const tous=!myLevel(); // aucun niveau choisi : on montre les sujets de toutes les classes
+ show("#view-exams [data-exam-kind=concours]",tous||!lycee&&!college);
+ show("#view-exams [data-exam-kind=bac]",tous||lycee);
+ show("#view-exams [data-exam-kind=brevet]",tous||college);
  const bac=$("#view-exams [data-exam-kind=bac]");
  if(bac){const name=bac.querySelector("b"),note=bac.querySelector("small");if(name)name.textContent="Bac de maths";if(note)note.textContent="Annales officielles de mathématiques · Éduscol";}
  const intro=$("#examIntro");
@@ -1338,6 +1342,7 @@ function submitExamPhoto(){
 window.MathEvoExamBridge=Object.freeze({
  exam:()=>state.activeExam,
  level:()=>$("#examLevel")?.value||myLevel()||"Terminale",
+ sansNiveau:()=>!myLevel(),
  setExam:exam=>{state.activeExam=exam;state.examDraft="";const answer=$("#examAnswer");if(answer)answer.value="";save();renderExamView();},
  allowed:feature=>canUsePremiumAI(feature),
  toast:message=>toast(message),

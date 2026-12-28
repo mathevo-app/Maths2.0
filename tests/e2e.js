@@ -8,7 +8,7 @@
     summary.textContent = "Refusé : ces tests ne s'exécutent que sur un serveur local.";
     return;
   }
-  const KEYS = ["maths4_studio_v1", "maths4_studio_v1__illisible", "maths4_studio_v1__avant_remplacement", "maths2_profile_v1", "maths2_sync_v1", "mathevo_prefs_v1", "mathevo_accueil_v1"];
+  const KEYS = ["maths4_studio_v1", "maths4_studio_v1__illisible", "maths4_studio_v1__avant_remplacement", "maths2_profile_v1", "maths2_sync_v1", "mathevo_prefs_v1", "mathevo_accueil_v1", "mathevo_avis_v1"];
   const original = KEYS.map(k => [k, localStorage.getItem(k)]);
   const frame = document.getElementById("app"), results = [], errors = [], aiCalls = [];
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1055,6 +1055,30 @@
         q('#intro [data-pick="Terminale"]').click(); await etape("goal"); q('#intro [data-pick="examen"]').click(); await etape("feeling"); q('#intro [data-pick="moyen"]').click(); await etape("quizIntro"); q("#intro [data-act=pass]").click(); await etape("loading"); await etape("result"); check(qq("#intro .in-rec").length === 3, "exercices conseillés");
         q("#intro [data-act=home]").click(); await wait(800); check(!intro() && q("#navLevel").value === "Terminale" && q("#view-home h1").textContent.includes("Léa"), "accueil : " + q("#view-home h1").textContent);
       } finally { garde.forEach(([k, v]) => v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)); }
+    });
+    await test("examens : la page suit la classe de l'élève, par le menu, l'accueil, un lien ou un rechargement", async () => {
+      await boot(); const attendu = { "3ème": /Brevet blanc/, Seconde: /Contrôle commun/, Terminale: /Bac blanc/, L1: /Partiel|Licence|L1/ }, vus = () => q("#blancs").innerText;
+      for (const [niveau, titre] of Object.entries(attendu)) {
+        await setLevel(niveau); await nav("home"); w.MathEvoNav.go("exams"); await wait(300); check(titre.test(vus()), niveau + ", par un lien : " + vus().slice(0, 80));
+        await boot("#exams"); await wait(300); check(view() === "exams" && titre.test(vus()), niveau + ", après rechargement : " + vus().slice(0, 80));
+      }
+      await setLevel("3ème"); check(/Brevet blanc/.test(vus()) && !/Bac blanc|Partiel/.test(vus()), "classe changée sur place");
+      await setLevel(""); check(/Brevet blanc/.test(vus()) && /Bac blanc/.test(vus()), "sans classe : tous les sujets"); await setLevel("L1");
+    });
+    await test("téléphone : les messages passent au-dessus de la barre du bas et restent le temps d'être lus", async () => {
+      await boot("", 375); w.MathEvoApp.toast("Premier message."); await wait(2000); const long = "Enregistré comme « avec aide » : un indice ou la correction a été consulté."; w.MathEvoApp.toast(long); await wait(1500);
+      const m = q("#toast"), barre = q(".dv-tabbar").getBoundingClientRect(); check(m.classList.contains("show") && m.textContent === long, "message effacé trop tôt");
+      const z = m.getBoundingClientRect(); check(barre.height > 0 && z.bottom <= barre.top && z.left >= 0 && z.right <= 375, "message caché : bas " + z.bottom + ", barre " + barre.top);
+    });
+    await test("accueil : l'invitation à donner son avis attend un vrai usage et un service ouvert", async () => {
+      await boot("", 375); await setLevel("3ème"); await nav("home"); check(!q("#homeAvis").firstChild, "invitation à un débutant");
+      const jours = w.MathEvoApp.training().days, garde = { ...jours }; ["2026-12-01", "2026-12-02", "2026-12-03"].forEach(k => { jours[k] = 20; });
+      const refait = async () => { q("#homeAvis").replaceChildren(); await w.MathEvoAvis.invite(q("#homeAvis")); await wait(200); };
+      const vrai = w.fetch; w.fetch = (u, o) => /api\/avis$/.test(u) ? Promise.resolve(new w.Response(JSON.stringify({ count: 0, average: null, split: [0, 0, 0, 0, 0], reviews: [] }), { status: 200 })) : vrai(u, o);
+      await refait(); check(qq("#homeAvis [data-note]").length === 5 && !qq("#homeAvis mjx-container").length, "invitation absente");
+      q("#homeAvis [data-note='2']").click(); await wait(400); check(view() === "avis", "une étoile ouvre la page"); check(JSON.parse(localStorage.getItem("mathevo_avis_v1")).fois === 1, "relance non notée");
+      await nav("home"); await refait(); check(!q("#homeAvis").firstChild, "invitation répétée");
+      Object.keys(jours).forEach(k => delete jours[k]); Object.assign(jours, garde); localStorage.removeItem("mathevo_avis_v1");
     });
     await test("menu mobile : ouverture, choix d'une vue, fermeture", async () => {
       await boot("", 375); q("#mobileMenu").click(); await wait(200); check(q("#sidebar").classList.contains("open"), "menu fermé");

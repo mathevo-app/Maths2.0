@@ -50,3 +50,14 @@
 .av-relecture details{margin-top:16px}.av-relecture summary,.av-regles summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:32px}
 .av-regles{color:var(--ink-2);font-size:15px}.av-regles ul{margin:8px 0 0;padding-left:20px}.av-regles li{margin-bottom:6px}
 @media(max-width:600px){.av-bilan{grid-template-columns:1fr;gap:18px}.av-liste{padding:18px}.av-choix label{width:46px}}
+/* Invitation sur l'accueil. */
+#homeAvis:empty{display:none}
+.av-invite{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center;margin-top:20px}
+.av-invite h2{margin:0 0 4px;font-size:19px}.av-invite p{margin:0;color:var(--ink-2)}
+.av-touche{display:flex}
+.av-touche button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:12px;background:none;color:var(--amber)}
+.av-touche button:hover{background:var(--amber-soft)}
+.av-touche .ico,.av-touche svg{width:28px;height:28px}
+.av-choisir{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 20px}
+.av-choisir button{min-height:44px}
+@media(max-width:640px){.av-invite{grid-template-columns:minmax(0,1fr)}}

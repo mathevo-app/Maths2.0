@@ -57,7 +57,7 @@ function mathifyTextNodes(root){
  const nodes=[];
  while(walker.nextNode()){
   const n=walker.currentNode,p=n.parentElement;
-  if(!p||p.closest(".sidebar,.topbar,.dv-tabbar,.founder-badge,.subscription-price,.pv-pr,.pv-price,.avatar,mjx-container,script,style,textarea,pre,code,input,option,.course-back,.exercise-back,.plan-btn,.course-page-foot,.tq-keys,.tq-ecran,.mp,.tq-aide-saisie,kbd,.studio-tete,.sujet-liens,.sujet-cartes,.pv-plans,.pv-compare,.subscription-card,.ac-fenetre,#suiviRoot,#avisRoot"))continue;
+  if(!p||p.closest(".sidebar,.topbar,.dv-tabbar,.semaine,#avisRoot,#homeAvis,.founder-badge,.subscription-price,.pv-pr,.pv-price,.avatar,mjx-container,script,style,textarea,pre,code,input,option,.course-back,.exercise-back,.plan-btn,.course-page-foot,.tq-keys,.tq-ecran,.mp,.tq-aide-saisie,kbd,.studio-tete,.sujet-liens,.sujet-cartes,.pv-plans,.pv-compare,.subscription-card,.ac-fenetre,#suiviRoot,#avisRoot"))continue;
   nodes.push(n);
  }
  const delimiters=/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/g;

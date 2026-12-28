@@ -51,8 +51,8 @@ const raise = (mark, table) => (match, braced, single) => {
   return chars.every(c => table[c]) ? chars.map(c => table[c]).join("") : mark + "(" + inner + ")";
 };
 const readable = text => String(text).split("$").map((part, i) => i % 2 ? part : part
-  .replace(/\^(?:\{([^}]*)\}|([A-Za-z0-9θ]))/g, raise("^", SUP))
-  .replace(/_(?:\{([^}]*)\}|([0-9nki]))/g, raise("_", SUB))).join("$");
+  .replace(/\^(?:\{([^}]*)\}|(\d+|[A-Za-zθ]))/g, raise("^", SUP))
+  .replace(/_(?:\{([^}]*)\}|(\d+|[nki]))/g, raise("_", SUB))).join("$");
 
 function create(t, id, [d, kind, title, question, hint1, hint2, steps, check]) {
   window.EXERCISES.push({

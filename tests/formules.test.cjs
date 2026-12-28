@@ -78,6 +78,11 @@ test("les unités qui suivent une formule restent du texte", () => {
   assert.equal(f(" m de long", { formuleAvant: true }), " m de long");
   assert.equal(f(" h, soit", { formuleAvant: true }), " h, soit");
   assert.equal(f(" est la limite de f", { formuleAvant: true }), " est la limite de ⟦f⟧");
+  // Conversions : l'unité d'arrivée non plus.
+  assert.equal(f(" km en m.", { formuleAvant: true }), " km en m.");
+  assert.equal(f(" en L.", { formuleAvant: true }), " en L.");
+  assert.equal(f("Convertir 8 km en m."), "Convertir 8 km en m.");
+  assert.equal(f(" en h", { formuleAvant: true }), " en ⟦h⟧");
 });
 
 test("un texte qui contient déjà du LaTeX n'est pas retouché", () => {

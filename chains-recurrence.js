@@ -17,7 +17,7 @@ const raise = (mark, table) => (match, braced, single) => {
 };
 // Titres et indices sont du texte (hors formules) : « u_n » et « 2^{n+1} » s'écrivent en indices et exposants.
 const readable = text => String(text).split("$").map((part, i) => i % 2 ? part : part
-  .replace(/\^(?:\{([^}]*)\}|([A-Za-z0-9]))/g, raise("^", SUP))
+  .replace(/\^(?:\{([^}]*)\}|(\d+|[A-Za-z]))/g, raise("^", SUP))
   .replace(/_(?:\{([^}]*)\}|([0-9nki]))/g, raise("_", SUB))).join("$");
 
 // [difficulté, nature, titre, énoncé, indice 1, indice 2, [étapes de la correction], vérification]

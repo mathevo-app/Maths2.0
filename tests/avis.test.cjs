@@ -67,6 +67,14 @@ test("page : répartition, démonstration réservée au poste local, traductions
   assert.match(lis("privacy.html"), /<p id="avis">/); assert.match(lis("backend/schema.sql"), /app_reviews enable row level security/); assert.match(lis("app.html"), /data-view="avis"/);
 });
 
+test("invitation : après un vrai usage, deux fois au plus, sans jamais trier les contents", () => {
+  const t0 = Date.UTC(2027, 0, 20), jour = 864e5, i = (jours, memo) => A.peutInviter({ jours, memo, maintenant: t0 }), actif = { a: 12, b: 10, c: 8 };
+  assert.equal(i(actif), true); assert.equal(i({}), false); assert.equal(i(undefined), false); assert.equal(i({ a: 60 }), false, "un seul jour"); assert.equal(i({ a: 5, b: 5, c: 5 }), false, "trop peu"); assert.equal(i({ a: 40, b: 0, c: 0 }), false);
+  assert.equal(i(actif, { fini: true }), false); assert.equal(i(actif, { tard: t0 - 3 * jour, fois: 1 }), false); assert.equal(i(actif, { tard: t0 - 15 * jour, fois: 1 }), true); assert.equal(i(actif, { tard: t0 - 90 * jour, fois: 2 }), false);
+  const js = lis("avis.js"), bloc = js.slice(js.indexOf("Invitation sur l'accueil ----")); assert.doesNotMatch(bloc.slice(0, bloc.indexOf("const ouverte")), /Number\(b\.dataset\.note\)\s*[<>]/, "aucun tri selon la note");
+  assert.match(lis("accueil.js"), /id="homeAvis"/);
+});
+
 test("DÉRIVE retiré : plus aucune annonce, l'ancienne adresse ramène à MathEvo", () => {
   for (const f of ["app.html", "plans.js", "premium-preview.js", "recherche.js", "acces.js", "privacy.html", "locales-atelier.js"]) assert.doesNotMatch(lis(f), /DÉRIVE|data-reserve="derive"/, f);
   assert.match(lis("derive/index.html"), /url=\.\.\/app\.html/); assert.match(lis("derive/sw.js"), /registration\.unregister\(\)/);
