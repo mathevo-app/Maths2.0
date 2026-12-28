@@ -75,7 +75,11 @@ body.intro-open{overflow:hidden}
 /* Cartes de choix */
 #intro .in-grid{display:grid;gap:12px;width:100%;margin-top:28px}
 #intro .in-grid-level{display:flex;flex-wrap:wrap;justify-content:center}
-#intro .in-grid-level .in-card{flex:0 0 calc(25% - 9px)}
+#intro .in-grid-level .in-card{flex:0 1 270px;padding:26px 18px}
+#intro .in-aussi{margin:26px 0 10px;font-size:14.5px;color:var(--ink-2);text-align:center}
+#intro .in-autres{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#intro .in-autre{min-height:44px;padding:8px 16px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px}
+#intro .in-autre:hover,#intro .in-autre.picked{border-color:var(--blue-fill);color:var(--blue);background:var(--blue-soft)}
 #intro .in-grid-goal{grid-template-columns:repeat(2,1fr)}
 #intro .in-grid-feeling{grid-template-columns:repeat(3,1fr)}
 #intro .in-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);transition:transform .25s cubic-bezier(.2,.9,.3,1),border-color .2s,background-color .2s,box-shadow .25s}
@@ -141,8 +145,8 @@ body.intro-open{overflow:hidden}
   #intro .in-form input{font-size:19px}
   #intro .in-form .in-btn{padding:10px 17px}
   #intro .in-grid{gap:10px;margin-top:22px}
-  #intro .in-grid-level{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  #intro .in-grid-level .in-card:last-child{grid-column:1/-1}
+  #intro .in-grid-level{display:grid;grid-template-columns:minmax(0,1fr)}
+  #intro .in-aussi{margin-top:18px}
   #intro .in-grid-level .in-card,#intro .in-grid-goal .in-card,#intro .in-grid-feeling .in-card{flex-direction:row;gap:12px;padding:13px;text-align:left}
   #intro .in-grid-level .in-icon{width:42px;height:42px;border-radius:12px}
   #intro .in-grid-level .in-maths{font-size:23px}

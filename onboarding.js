@@ -16,17 +16,17 @@
   const maths = text => '<i class="in-maths">' + text + '</i>';
   const visage = bouche => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M9.200 9.600v.8M14.800 9.600v.8"/><path d="' + bouche + '"/></svg>';
   const LEVELS = [
+    { id: "Première", label: "Première", desc: "Épreuve anticipée en juin", icon: maths("f′"), color: "blue" },
+    { id: "Terminale", label: "Terminale", desc: "Cap sur le bac", icon: maths("ln"), color: "purple" },
     { id: "3ème", label: "3ème", desc: "Cap sur le brevet", icon: maths("π"), color: "amber" },
     { id: "Seconde", label: "Seconde", desc: "Lycée", icon: maths("x²"), color: "green" },
-    { id: "Première", label: "Première", desc: "Spécialité maths", icon: maths("f′"), color: "blue" },
-    { id: "Terminale", label: "Terminale", desc: "Cap sur le bac", icon: maths("ln"), color: "purple" },
     { id: "L1", label: "Licence 1", desc: "Université", icon: maths("∑"), color: "blue" },
     { id: "Sup", label: "Prépa Sup", desc: "Première année", icon: maths("∫"), color: "green" },
     { id: "Spé", label: "Prépa Spé", desc: "Cap sur les concours", icon: maths("∂"), color: "amber" }
   ];
   const goalsFor = level => [
     { id: "controles", icon: icon("note"), label: "Réussir mes contrôles", desc: "Ne plus stresser le jour J", color: "blue" },
-    { id: "examen", icon: icon("copie"), label: level === "Sup" || level === "Spé" ? "Préparer les concours" : level === "L1" ? "Réussir mes partiels" : level === "3ème" ? "Réussir le brevet" : "Préparer le bac", desc: "Viser haut, avec méthode", color: "purple" },
+    { id: "examen", icon: icon("copie"), label: level === "Sup" || level === "Spé" ? "Préparer les concours" : level === "L1" ? "Réussir mes partiels" : level === "3ème" ? "Réussir le brevet" : level === "Première" ? "Réussir l’épreuve anticipée" : "Préparer le bac", desc: "Viser haut, avec méthode", color: "purple" },
     { id: "lacunes", icon: icon("puzzle"), label: "Combler mes lacunes", desc: "Reprendre les bases, à mon rythme", color: "green" },
     { id: "loin", icon: icon("drapeau"), label: "Aller plus loin", desc: "Des défis à ma hauteur", color: "amber" }
   ];
@@ -98,7 +98,8 @@
     },
     level: {
       progress: 2, back: "name",
-      html: () => heading("Enchanté, <em>" + esc(answers.name || "toi") + "</em> !", "Tu es en quelle classe ?") + cards(LEVELS, "level", answers.level),
+      html: () => heading("Enchanté, <em>" + esc(answers.name || "toi") + "</em> !", "Tu es en quelle classe ? MathEvo t’accompagne surtout en Première et en Terminale.") + cards(LEVELS.slice(0, 2), "level", answers.level) +
+        '<p class="in-aussi in-rise" style="--i:4">Aussi dans MathEvo</p><div class="in-autres in-rise" style="--i:5">' + LEVELS.slice(2).map(l => '<button type="button" class="in-autre' + (answers.level === l.id ? " picked" : "") + '" data-pick="' + esc(l.id) + '">' + l.label + '</button>').join("") + '</div>',
       bind: el => pickable(el, "level", "goal")
     },
     goal: {

@@ -237,7 +237,7 @@ const COLLEGE="3ème",BREVET="Brevet";
 const isCollege=()=>myLevel()===COLLEGE;
 // Les notions comptées dans la progression : celles du collège pour un élève de 3ème, les autres sinon.
 const scopedTopics=()=>{const level=myLevel();return level===COLLEGE?TOPICS.filter(t=>t.level===COLLEGE):level?TOPICS.filter(t=>t.level!==COLLEGE):TOPICS;};
-const ALL_EXAM_LEVELS=["L1","3ème","Seconde","Première","Terminale","Sup","Spé"];
+const ALL_EXAM_LEVELS=["Première","Terminale","3ème","Seconde","L1","Sup","Spé"];
 const VIEW_NAMES={controles:"Contrôles blancs",fiches:"Fiches de révision",preuves:"Démonstrations",home:"Accueil",courses:"Cours",exercises:"Exercices",exams:"Examens",colles:"Colles",tutor:"Tuteur IA",visio:"Cours en visio",visuals:"Laboratoire visuel",training:"Entraînement infini",presentation:"Découvrir MathEvo",review:"Révisions",progress:"Ma progression",premium:"Abonnements MathEvo",coach:"Coaching",suivi:"Suivi parents",avis:"Avis",settings:"Paramètres"};
 let navLevel=null;
 const currentView=()=>document.querySelector(".view.active")?.id.replace("view-","")||"home";
@@ -284,7 +284,7 @@ function syncLevel(){
 }
 function presetExams(){
  const level=myLevel(),prepa=level==="Sup"||level==="Spé";
- setExamLevels(!level?ALL_EXAM_LEVELS:prepa?["Sup","Spé"]:[level],level||$("#examLevel")?.value||"L1");
+ setExamLevels(!level?ALL_EXAM_LEVELS:prepa?["Sup","Spé"]:[level],level||$("#examLevel")?.value||"Première");
  if(level===COLLEGE&&$("#examDuration"))$("#examDuration").value="120";
 }
 function presetColles(){const level=myLevel();if((level==="Sup"||level==="Spé")&&$("#colleLevel"))$("#colleLevel").value=level;}
@@ -550,7 +550,7 @@ function configureExamPage(){
  if(bac){const name=bac.querySelector("b"),note=bac.querySelector("small");if(name)name.textContent="Bac de maths";if(note)note.textContent="Annales officielles de mathématiques · Éduscol";}
  const intro=$("#examIntro");
  if(intro&&STORE_BUILD){intro.textContent="Travaille sur les annales officielles, importe un sujet et rédige ta copie.";return;}
- if(intro)intro.textContent=college?"Deux heures, sur 20 : 20 minutes d’automatismes sans calculatrice, puis 1 h 40 de problèmes avec calculatrice.":seconde?"Entraîne-toi en temps limité, avec un barème et un corrigé détaillé.":level==="Première"?"L’épreuve anticipée dure 2 heures, sans calculatrice : un QCM d’automatismes sur 6 points, puis des exercices sur 14 points.":level==="Terminale"?"L’épreuve de spécialité dure 4 heures. Fais un sujet complet, ou avance exercice par exercice sur une annale.":"Fais un sujet complet, ou avance exercice par exercice sur une annale ou un sujet de ton prof.";
+ if(intro)intro.textContent=college?"Deux heures, sur 20 : 20 minutes d’automatismes sans calculatrice, puis 1 h 40 de problèmes avec calculatrice.":seconde?"Entraîne-toi en temps limité, avec un barème et un corrigé détaillé.":level==="Première"?"L’épreuve anticipée dure 2 heures, sans calculatrice : des automatismes à réponses courtes sur 6 points, puis des exercices sur 14 points. Les sujets de 2026 commençaient encore par un QCM.":level==="Terminale"?"L’épreuve de spécialité dure 4 heures. Fais un sujet complet, ou avance exercice par exercice sur une annale.":"Fais un sujet complet, ou avance exercice par exercice sur une annale ou un sujet de ton prof.";
 }
 // Programme à respecter dans le sujet généré : jamais de notions d'un autre niveau.
 function examProgramme(level){

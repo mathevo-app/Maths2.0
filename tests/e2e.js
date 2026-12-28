@@ -1051,10 +1051,23 @@
       try {
         await boot("&accueil=1", 375); const intro = () => q("#intro"), etape = async s => { for (let n = 0; n < 40 && intro()?.dataset.step !== s; n++) await wait(100); check(intro()?.dataset.step === s, "étape attendue " + s + ", vue " + intro()?.dataset.step); await wait(250); check(intro().scrollWidth <= intro().clientWidth + 1, s + " déborde"); };
         await etape("name"); check(/^Bon(jour|soir) !$/.test(q("#intro h1").textContent), "salutation"); q("#intro input").value = ""; q("#intro .in-form .in-btn").click(); check(q("#intro .in-error").textContent, "prénom vide accepté");
-        q("#intro input").value = "Léa"; q("#intro .in-form .in-btn").click(); await etape("level"); check(q("#intro h2").textContent.includes("Léa") && qq("#intro .in-card").length === 7, "niveaux");
+        q("#intro input").value = "Léa"; q("#intro .in-form .in-btn").click(); await etape("level"); check(q("#intro h2").textContent.includes("Léa") && qq("#intro .in-card").map(c => c.dataset.pick).join() === "Première,Terminale" && qq("#intro [data-pick]").length === 7, "niveaux");
         q('#intro [data-pick="Terminale"]').click(); await etape("goal"); q('#intro [data-pick="examen"]').click(); await etape("feeling"); q('#intro [data-pick="moyen"]').click(); await etape("quizIntro"); q("#intro [data-act=pass]").click(); await etape("loading"); await etape("result"); check(qq("#intro .in-rec").length === 3, "exercices conseillés");
         q("#intro [data-act=home]").click(); await wait(800); check(!intro() && q("#navLevel").value === "Terminale" && q("#view-home h1").textContent.includes("Léa"), "accueil : " + q("#view-home h1").textContent);
       } finally { garde.forEach(([k, v]) => v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)); }
+    });
+    await test("accompagnement : le cap en Première et en Terminale, les autres niveaux en plus", async () => {
+      await boot();
+      for (const niveau of ["Terminale", "3ème", "Première", "L1", "Terminale"]) {
+        await setLevel(niveau); await nav("home");
+        const cible = niveau === "Première" || niveau === "Terminale", cap = q("#homeRoot .cap"), suite = qq("#homeNext");
+        check(!!cap === cible, niveau + " : compte à rebours");
+        check(suite.length === 1 && (cible ? cap.nextElementSibling === suite[0] : suite[0].parentElement.id === "view-home"), niveau + " : place de la prochaine étape");
+        if (cible) check(cap.textContent.includes(niveau) && /Chapitres maîtrisés : 0 \/ \d+|Chapitres maîtrisés : \d+ \/ \d+/.test(cap.textContent), niveau + " : contenu " + cap.textContent);
+      }
+      q('#homeRoot [data-cap="exams"]').click(); await wait(400); check(view() === "exams", "sujets : " + view());
+      await nav("home"); q('#homeRoot [data-cap="visio"]').click(); await wait(400); check(view() === "visio", "visio : " + view());
+      check(qq("#navLevel option").slice(1, 3).map(o => o.value).join() === "Première,Terminale", "menu des niveaux");
     });
     await test("examens : la page suit la classe de l'élève, par le menu, l'accueil, un lien ou un rechargement", async () => {
       await boot(); const attendu = { "3ème": /Brevet blanc/, Seconde: /Contrôle commun/, Terminale: /Bac blanc/, L1: /Partiel|Licence|L1/ }, vus = () => q("#blancs").innerText;

@@ -11,7 +11,23 @@ function duJour(ids, date, niveau) {
   const l = [...ids].sort(), [a, m, j] = date.split("-").map(Number), jour = (new Date(a, m - 1, j).getDay() + 6) % 7;
   return { id: l[empreinte(date + "|" + niveau) % l.length], seed: 1 + empreinte(niveau + "|" + date + "|graine") % 2147483646, d: jour < 2 ? 1 : jour < 5 ? 2 : 3 };
 }
-const api = { duJour };
+/* Les deux années accompagnées. Dates du calendrier officiel 2027 en métropole (BO spécial n° 2 du 25 août 2026) :
+   à remplacer chaque année. Une fois la date passée, le compte à rebours disparaît tout seul. */
+const CAPS = {
+  "Première": { titre: "Cap sur l’épreuve anticipée de maths", quand: "Lundi 21 juin 2027", date: "2027-06-21", court: "Épreuve anticipée de maths" },
+  "Terminale": { titre: "Cap sur le bac de maths", quand: "Épreuves de spécialité du 16 au 18 juin 2027", date: "2027-06-16", court: "Bac de spécialité maths" }
+};
+/* Le rythme à tenir pour avoir tout vu six semaines avant l'épreuve, gardées pour les sujets complets. */
+function rythme(reste, jours) {
+  if (!(jours > 0)) return "";
+  if (!reste) return "Programme bouclé : place aux sujets complets.";
+  const semaines = Math.floor((jours - 42) / 7);
+  if (semaines < 1) return "Dernière ligne droite : des sujets complets, puis les chapitres qui te coûtent des points.";
+  if (reste > semaines) return Math.ceil(reste / semaines) + " chapitres par semaine pour finir six semaines avant l’épreuve.";
+  const toutes = Math.floor(semaines / reste);
+  return toutes > 1 ? "Un chapitre toutes les " + toutes + " semaines suffit pour finir six semaines avant l’épreuve." : "Un chapitre par semaine suffit pour finir six semaines avant l’épreuve.";
+}
+const api = { duJour, rythme, CAPS };
 root.MathEvoHome = api;
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 const doc = root.document, icon = root.MathEvoIcon;
@@ -23,10 +39,10 @@ const LEVELS = [["3ème", "3ème"], ["Seconde", "Seconde"], ["Première", "Premi
 const GOAL = 10;
 const EXAMS = {
   "3ème": { titre: "Le brevet de maths", texte: "2 heures, noté sur 20.", parts: [["Automatismes", "20 minutes, 6 points, sans calculatrice"], ["Raisonnement et problèmes", "1 h 40, 14 points, calculatrice autorisée"]] },
-  "Première": { titre: "L’épreuve anticipée de maths", texte: "2 heures, coefficient 2, sans calculatrice.", parts: [["Automatismes", "Un QCM, 6 points"], ["Exercices", "Deux ou trois exercices indépendants, 14 points"]] },
+  "Première": { titre: "L’épreuve anticipée de maths", texte: "2 heures, coefficient 2, sans calculatrice.", parts: [["Automatismes", "Des questions à réponses courtes, 6 points"], ["Exercices", "Deux ou trois exercices indépendants, 14 points"]] },
   "Terminale": { titre: "Le bac de spécialité", texte: "4 heures, noté sur 20, coefficient 16.", parts: [["Exercices indépendants", "Analyse, probabilités, géométrie dans l’espace"], ["Rédaction", "Chaque résultat se justifie : les points sont dans le raisonnement"]] }
 };
-const V = root.MathEvoVignettes;
+const V = root.MathEvoVignettes, B = root.MathEvoChapitres;
 // Au tout premier affichage, l'appareil n'est pas encore reconnu par devices.js : on se fie à la largeur.
 const phone = () => (doc.documentElement.dataset.device || (root.innerWidth < 700 ? "phone" : "")) === "phone";
 // Domaines du programme : dépliés sur grand écran, repliés sur téléphone ; le choix de l’élève est gardé pendant la visite.
@@ -85,12 +101,36 @@ function firstName() {
 
 // Ces blocs sont réécrits après chaque réponse : les clics sont écoutés une fois pour toutes sur la page.
 doc.addEventListener("click", event => {
-  const t = event.target.closest?.("[data-home-due],[data-home-carnet],[data-nouveau-lu],[data-nouveau]"); if (!t) return;
-  if (t.matches("[data-home-due]")) App().openReview();
+  const t = event.target.closest?.("[data-home-due],[data-home-carnet],[data-nouveau-lu],[data-nouveau],[data-cap]"); if (!t) return;
+  if (t.matches("[data-cap]")) { if (t.dataset.cap === "exams") App().openExams(); else root.MathEvoNav.go("visio"); }
+  else if (t.matches("[data-home-due]")) App().openReview();
   else if (t.matches("[data-home-carnet]")) carnet();
   else if (t.matches("[data-nouveau]")) NOUVEAUTES[t.dataset.nouveau][3]();
   else { try { root.localStorage.setItem("mathevo_nouveautes", NOUVEAU); } catch (error) { /* la carte reviendra */ } t.closest(".nouveau").remove(); }
 });
+
+/* En Première et en Terminale, l'accueil commence par là : combien de jours, où l'élève en est, à quel rythme avancer. */
+const joursAvant = level => CAPS[level] ? Agenda.joursAvant(CAPS[level].date) : null;
+function cap(level) {
+  const c = CAPS[level], jours = joursAvant(level);
+  if (jours === null || jours < 0) return "";
+  // L'option Maths expertes n'est pas au programme de l'épreuve.
+  const etapes = App().program().filter(t => t.group !== B.EXPERTES).map(t => P.de(t.id)), faits = etapes.filter(e => P.acquis(e)).length;
+  return '<section class="cap" aria-label="Ton accompagnement">' +
+    '<p class="cap-jours">' + (jours ? '<b>' + jours + '</b><span>' + (jours > 1 ? "jours" : "jour") + '</span>' : '<b>J</b><span>aujourd’hui</span>') + '</p>' +
+    '<div class="cap-texte"><p class="cap-sur">Ton accompagnement en ' + level + '</p><h2>' + c.titre + '</h2><p class="cap-quand">' + c.quand + '</p></div>' +
+    '<div class="cap-suivi"><p class="cap-rythme">' + rythme(etapes.length - faits, jours) + '</p><span class="prog-barre" aria-hidden="true"><i style="width:' + (etapes.length ? Math.round(100 * faits / etapes.length) : 0) + '%"></i></span><p class="cap-part">Chapitres maîtrisés : ' + faits + " / " + etapes.length + '</p></div>' +
+    '<div class="cap-actions"><button type="button" class="btn ghost" data-cap="exams">' + icon("copie") + '<span>Les sujets d’entraînement</span></button>' +
+    // La version App Store ne propose aucun service en dehors de l'application.
+    (root.MATHEVO_STORE_BUILD === true ? "" : '<button type="button" class="btn ghost" data-cap="visio">' + icon("camera") + '<span>Un cours avec Fabien</span></button>') + '</div></section>';
+}
+/* Sans niveau connu : Première et Terminale d'abord, les autres niveaux en plus. */
+function choixNiveau() {
+  const annee = id => { const jours = joursAvant(id); return '<button type="button" data-home-level="' + id + '"><b>' + id + '</b><span>' + CAPS[id].court + '</span>' + (jours > 1 ? '<small>Dans ' + jours + ' jours</small>' : "") + '</button>'; };
+  return '<h2 class="feuille-titre">Ton accompagnement</h2><p class="jour-phrase">Tu es en Première ou en Terminale ? MathEvo t’aide à avancer jusqu’au jour de l’épreuve.</p>' +
+    '<div class="jour-niveaux cible" role="group" aria-label="Première ou Terminale">' + B.CIBLE.map(annee).join("") + '</div>' +
+    '<p class="jour-aussi">Aussi dans MathEvo</p><div class="jour-niveaux" role="group" aria-label="Autres niveaux">' + LEVELS.filter(([id]) => !B.CIBLE.includes(id)).map(([id, label]) => '<button type="button" data-home-level="' + id + '">' + label + '</button>').join("") + '</div>';
+}
 
 /* La question du jour, puis autant d'autres questions que l'on veut, choisies d'après les résultats de l'élève. */
 const faite = level => { const j = App().training().jour; return j && j.k === dayKey() && j.lv === level ? j : null; };
@@ -127,19 +167,23 @@ function render(force) {
   const date = new Intl.DateTimeFormat(language(), { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   const signature = [level, name, hello, date, language()].join("|");
   if (host.dataset.signature === signature) {
-    const side = host.querySelector(".jour-but"), plan = doc.getElementById("homePlan"); if (side) side.outerHTML = goal();
+    const side = host.querySelector(".jour-but"), plan = doc.getElementById("homePlan"), bloc = host.querySelector(".cap"); if (side) side.outerHTML = goal();
+    if (bloc) bloc.outerHTML = cap(level);
     if (plan && (force || plan.innerHTML)) plan.innerHTML = Agenda.planche();
     renderProgram(level); return;
   }
   host.dataset.signature = signature; question = null;
   const portes = '<nav class="portes" aria-label="Que veux-tu faire ?">' + doors(level).map(([view, ico, title]) => '<button type="button" class="porte" data-home-go="' + view + '"><span class="porte-ico">' + icon(ico) + '</span><b>' + title + '</b></button>').join("") + '</nav>';
+  const suite = doc.getElementById("homeNext");
+  if (suite && host.contains(suite)) host.after(suite); // sinon la réécriture de la page l'effacerait
   host.innerHTML = '<header class="jour-tete"><p class="jour-date" id="todayLabel">' + esc(date[0].toUpperCase() + date.slice(1)) + '</p>' +
       '<h1 id="homeGreeting">' + (name ? '<span>' + hello + '</span> ' + esc(name) : hello) + '.</h1></header><button type="button" class="home-cherche" data-recherche>' + icon("loupe") + '<span>Chapitre, formule, exercice…</span></button>' +
-    (level ? portes : "") + '<div class="jour"><div class="jour-page">' +
+    (level ? cap(level) + portes : "") + '<div class="jour"><div class="jour-page">' +
       (level
         ? '<div class="jour-ligne"><h2 class="feuille-titre" id="homeQuestionNom">Question du jour</h2><span id="homeQuestionFaite" hidden></span></div><p class="jour-phrase" id="homeQuestionTitle"></p><div id="homeQuestion"></div>'
-        : '<h2 class="feuille-titre">Ton niveau</h2><p class="jour-phrase">Dis-moi où tu en es, et tout s’adapte à ton programme.</p><div class="jour-niveaux" role="group" aria-label="Ton niveau">' + LEVELS.map(([id, label]) => '<button type="button" data-home-level="' + id + '">' + label + '</button>').join("") + '</div>') +
+        : choixNiveau()) +
     '</div>' + goal() + '</div><div id="homePlan">' + (level ? Agenda.planche() : "") + '</div>' + (level ? '<div id="homeAvis"></div>' + nouveautes() : portes);
+  const bloc = host.querySelector(".cap"); if (bloc && suite) bloc.after(suite);
   host.querySelectorAll("[data-home-level]").forEach(b => { b.onclick = () => App().setLevel(b.dataset.homeLevel); });
   const go = { courses: () => App().openCourses(), exercises: () => App().openExercises(), exams: () => App().openExams() };
   host.querySelectorAll("[data-home-go]").forEach(b => { b.onclick = () => { const v = b.dataset.homeGo; if (go[v]) go[v](); else root.MathEvoNav.go(v); }; });

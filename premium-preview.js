@@ -83,7 +83,7 @@
         '<span class="pv-glyph g1">∑</span><span class="pv-glyph g2">∫</span><span class="pv-glyph g3">π</span><span class="pv-glyph g4">∞</span>' +
         '<span class="pv-badge">✦ Bientôt disponible</span>' +
         '<h1>MathEvo <em>Premium, Coach et Élite</em></h1>' +
-        '<p>Un tuteur qui te fait trouver, un plan de travail sur mesure, Fabien à portée de question, des bacs blancs corrigés. Choisis ton niveau d’accompagnement : voici ce que chaque abonnement apporte.</p>' +
+        '<p>Pensés d’abord pour la Première et la Terminale : un tuteur qui te fait trouver, un plan de travail sur mesure, Fabien à portée de question, des bacs blancs corrigés. Voici ce que chaque abonnement apporte.</p>' +
       '</section>' +
 
       plansMarkup() +

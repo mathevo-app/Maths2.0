@@ -48,3 +48,15 @@ test("question du jour : la même pour tous, différente chaque jour, bien répa
   assert.equal(H.duJour([], "2027-01-01", "L1"), null);
   assert.deepEqual(["2027-01-04", "2027-01-06", "2027-01-10"].map(j => H.duJour(["a"], j, "L1").d), [1, 2, 3], "plus relevée le week-end");
 });
+
+test("accompagnement : le rythme à tenir avant l'épreuve", () => {
+  const { rythme, CAPS } = require("../accueil.js");
+  assert.equal(rythme(12, 0), "");
+  assert.equal(rythme(0, 100), "Programme bouclé : place aux sujets complets.");
+  assert.match(rythme(12, 40), /^Dernière ligne droite/);
+  assert.equal(rythme(12, 170), "Un chapitre par semaine suffit pour finir six semaines avant l’épreuve.");
+  assert.equal(rythme(6, 170), "Un chapitre toutes les 3 semaines suffit pour finir six semaines avant l’épreuve.");
+  assert.equal(rythme(20, 112), "2 chapitres par semaine pour finir six semaines avant l’épreuve.");
+  assert.deepEqual(Object.keys(CAPS), ["Première", "Terminale"]);
+  for (const c of Object.values(CAPS)) assert.match(c.date, /^\d{4}-\d{2}-\d{2}$/);
+});

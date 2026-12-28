@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
   const doc = root.document;
-  const LEVELS = ["3ème", "Seconde", "Première", "Terminale", "L1", "Prépa Sup", "Prépa Spé"];
+  const LEVELS = ["Première", "Terminale", "3ème", "Seconde", "L1", "Prépa Sup", "Prépa Spé"];
   const TOPICS = ["Analyse", "Algèbre", "Probabilités", "Géométrie", "Préparation d'examen", "Autre"];
   const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
   const SLOTS = ["Matin", "Après-midi", "Soirée"];
@@ -22,7 +22,7 @@
       '<section class="vs-hero"><span class="vs-orb a"></span><span class="vs-orb b"></span>' +
         '<span class="vs-badge">◉ Séance en direct</span>' +
         '<h1>Cours en <em>visio</em></h1>' +
-        '<p>Un échange en direct, sur ton chapitre, à ton rythme : on reprend ce qui bloque, on s’entraîne ensemble et on repart avec une méthode.</p>' +
+        '<p>Surtout en Première et en Terminale : un échange en direct, sur ton chapitre, à ton rythme : on reprend ce qui bloque, on s’entraîne ensemble et on repart avec une méthode.</p>' +
         '<a class="btn primary vs-go" href="#vsForm" data-vs-scroll>Demander une séance <span>→</span></a>' +
       '</section>' +
       '<section class="vs-steps" aria-label="Comment ça se passe">' +

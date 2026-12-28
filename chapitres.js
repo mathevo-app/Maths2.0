@@ -5,6 +5,9 @@
 "use strict";
 const NIVEAUX = [["3ème", "3ème"], ["Seconde", "Seconde"], ["Première", "Première"], ["Terminale", "Terminale"], ["L1", "Licence 1"], ["Sup", "Prépa Sup"], ["Spé", "Prépa Spé"]];
 const EXPERTES = "Option Maths expertes";
+/* Les années accompagnées, proposées en premier partout où l'on choisit un niveau. */
+const CIBLE = ["Première", "Terminale"];
+const CHOIX = [...NIVEAUX.filter(([id]) => CIBLE.includes(id)), ...NIVEAUX.filter(([id]) => !CIBLE.includes(id))];
 const nomNiveau = l => (NIVEAUX.find(n => n[0] === l) || [l, l])[1];
 const plat = text => String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, " ").toLowerCase();
 
@@ -51,7 +54,7 @@ function apercu(texte, max = 118) {
   return sortie;
 }
 
-const api = { NIVEAUX, EXPERTES, nomNiveau, plat, motsDe, groupe, range, cherche, apercu };
+const api = { NIVEAUX, CIBLE, CHOIX, EXPERTES, nomNiveau, plat, motsDe, groupe, range, cherche, apercu };
 root.MathEvoChapitres = api;
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 const doc = root.document;
@@ -66,7 +69,7 @@ function niveaux(host, { actif, choisit, cle }) {
   const on = ouvert === cle || !actif; // sans niveau connu, le choix est déjà déplié
   host.className = "tr-niveau" + (on ? " ouvert" : "");
   host.innerHTML = '<button type="button" class="tr-niveau-actuel" aria-expanded="' + on + '"><span>Niveau :</span> <b>' + esc(actif ? nomNiveau(actif) : "à choisir") + '</b><i>Changer</i></button>' +
-    '<div class="tr-niveaux" role="group" aria-label="Niveau">' + NIVEAUX.map(([id, nom]) => '<button type="button" data-niveau="' + id + '" aria-pressed="' + (id === actif) + '"' + (id === actif ? ' class="active"' : "") + '>' + nom + '</button>').join("") + '</div>';
+    '<div class="tr-niveaux" role="group" aria-label="Niveau">' + CHOIX.map(([id, nom], i) => (i === CIBLE.length ? '<span class="niv-aussi">Aussi</span>' : "") + '<button type="button" data-niveau="' + id + '" aria-pressed="' + (id === actif) + '"' + (id === actif ? ' class="active"' : "") + '>' + nom + '</button>').join("") + '</div>';
   host.querySelector(".tr-niveau-actuel").onclick = event => { ouvert = ouvert === cle ? "" : cle; host.classList.toggle("ouvert", ouvert === cle); event.currentTarget.setAttribute("aria-expanded", ouvert === cle); };
   host.querySelectorAll("[data-niveau]").forEach(b => { b.onclick = () => { ouvert = ""; choisit(b.dataset.niveau); }; });
 }

@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="MathEvo">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#f6f8fd">
-  <meta name="description" content="Cours, exercices corrigés, entraînement infini, contrôles blancs notés sur 20 et laboratoire visuel, de la 3ème à la prépa.">
-  <meta property="og:title" content="MathEvo : les maths, de la 3ème à la prépa">
-  <meta property="og:description" content="Cours, exercices corrigés, entraînement infini, contrôles blancs notés sur 20 et laboratoire visuel, de la 3ème à la prépa.">
+  <meta name="description" content="Les maths en Première et en Terminale : un compte à rebours jusqu’à l’épreuve, des cours, des exercices corrigés et des sujets complets. Aussi de la 3ème à la prépa.">
+  <meta property="og:title" content="MathEvo : les maths en Première et en Terminale">
+  <meta property="og:description" content="Les maths en Première et en Terminale : un compte à rebours jusqu’à l’épreuve, des cours, des exercices corrigés et des sujets complets. Aussi de la 3ème à la prépa.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MathEvo">
   <meta property="og:locale" content="fr_FR">
@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://mathevo.mathevoapp.workers.dev/assets/partage.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MathEvo : comprendre, s’entraîner, progresser en maths, de la 3ème à la prépa.">
+  <meta property="og:image:alt" content="MathEvo : comprendre, s’entraîner, progresser en maths en Première et en Terminale.">
   <meta name="twitter:card" content="summary_large_image">
   <title>MathEvo — Maîtriser les mathématiques</title>
   <link rel="manifest" href="manifest.webmanifest?v=3">
@@ -52,14 +52,14 @@
   </script>
   <script src="prefs.js?v=2255c972"></script>
   <link rel="stylesheet" href="style.css?v=efcfb425">
-  <link rel="stylesheet" href="onboarding.css?v=f346fe03">
+  <link rel="stylesheet" href="onboarding.css?v=69cc02d6">
   <link rel="stylesheet" href="design.css?v=f7244e0c">
   <link rel="stylesheet" href="brevet.css?v=9d25b0b7">
   <link rel="stylesheet" href="devices.css?v=564155ab">
   <link rel="stylesheet" href="visio.css?v=6887caf7">
   <link rel="stylesheet" href="coaching.css?v=6e9b759e">
   <link rel="stylesheet" href="exercise-pages.css?v=f824bfc9">
-  <link rel="stylesheet" href="cahier.css?v=4ebc4c9e">
+  <link rel="stylesheet" href="cahier.css?v=a18adf56">
   <link rel="stylesheet" href="reperes.css?v=e2654808">
   <link rel="stylesheet" href="atelier.css?v=b98c1089">
   <link rel="stylesheet" href="suivi.css?v=cd2d7111">
@@ -102,7 +102,7 @@ window.__mathJaxReady = new Promise(resolve => {
     <div class="brand-row"><a class="brand" href="#" data-view="home"><img class="brand-mark" src="assets/icon.svg?v=2" alt="" width="38" height="38"><span><b>MathEvo</b></span></a><button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Masquer le menu" title="Masquer le menu">‹</button></div>
     <div class="nav-level">
       <label class="sr" for="navLevel">Mon niveau</label>
-      <select id="navLevel"><option value="">Tous les niveaux</option><option value="3ème">3ème</option><option value="Seconde">Seconde</option><option value="Première">Première</option><option value="Terminale">Terminale</option><option value="L1">L1</option><option value="Sup">Prépa Sup</option><option value="Spé">Prépa Spé</option></select>
+      <select id="navLevel"><option value="">Tous les niveaux</option><optgroup label="Lycée"><option value="Première">Première</option><option value="Terminale">Terminale</option></optgroup><optgroup label="Aussi"><option value="3ème">3ème</option><option value="Seconde">Seconde</option><option value="L1">L1</option><option value="Sup">Prépa Sup</option><option value="Spé">Prépa Spé</option></optgroup></select>
     </div>
     <nav class="nav" aria-label="Menu principal">
       <button type="button" class="nav-link nav-recherche" data-recherche><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.800" cy="10.800" r="6"/><path d="m15.300 15.300 4.700 4.700"/></svg></span> Rechercher</button>
@@ -216,7 +216,7 @@ window.__mathJaxReady = new Promise(resolve => {
       <section id="examStudio" class="panel exam-studio" hidden></section>
       <div id="examSubjectPreview" class="exam-subject-preview" hidden></div>
       <article class="panel ad-result" id="examResult" hidden></article>
-      <details class="panel intelligent-exam-panel"><summary><span><b>Créer un sujet avec l’IA</b><small>Sur tes points faibles, avec correction de ta copie</small></span><span class="premium-study-tag">PREMIUM</span></summary><p class="subtle">Génère un sujet adapté à ton niveau et à tes lacunes. Rends ensuite ta copie pour obtenir une note sur 20, un barème détaillé et un plan de correction.</p><div class="exam-controls"><label>Niveau<select id="examLevel"><option>L1</option><option>3ème</option><option>Seconde</option><option>Première</option><option>Terminale</option><option>Sup</option><option>Spé</option></select></label><label>Thème<select id="examCategory"><option value="Mixte">Mixte</option><option value="Analyse">Analyse</option><option value="Algèbre">Algèbre</option><option value="Probabilités">Probabilités</option></select></label><label>Durée<select id="examDuration"><option value="45">45 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label></div><button class="btn primary" id="startIntelligentExam" type="button">Générer mon examen blanc</button></details>
+      <details class="panel intelligent-exam-panel"><summary><span><b>Créer un sujet avec l’IA</b><small>Sur tes points faibles, avec correction de ta copie</small></span><span class="premium-study-tag">PREMIUM</span></summary><p class="subtle">Génère un sujet adapté à ton niveau et à tes lacunes. Rends ensuite ta copie pour obtenir une note sur 20, un barème détaillé et un plan de correction.</p><div class="exam-controls"><label>Niveau<select id="examLevel"><option>Première</option><option>Terminale</option><option>3ème</option><option>Seconde</option><option>L1</option><option>Sup</option><option>Spé</option></select></label><label>Thème<select id="examCategory"><option value="Mixte">Mixte</option><option value="Analyse">Analyse</option><option value="Algèbre">Algèbre</option><option value="Probabilités">Probabilités</option></select></label><label>Durée<select id="examDuration"><option value="45">45 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label></div><button class="btn primary" id="startIntelligentExam" type="button">Générer mon examen blanc</button></details>
       <article class="panel exam-workspace">
         <div class="panel-head"><div><div class="eyebrow">TA COPIE</div><h3>Rédige ta solution</h3></div><span class="subtle">Sauvegarde automatique</span></div>
         <label class="exam-answer-label" for="examAnswer">Réponses et démonstrations</label>
@@ -428,7 +428,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="store.js?v=87e0f1e6"></script>
   <script defer src="icones.js?v=b7911f87"></script>
   <script defer src="vignettes.js?v=d5e10c24"></script>
-  <script defer src="chapitres.js?v=f14c43d1"></script>
+  <script defer src="chapitres.js?v=58051d5a"></script>
   <script defer src="parcours.js?v=41125681"></script>
   <script defer src="fiches.js?v=04e796a1"></script>
   <script defer src="fiches-college.js?v=af4eb391"></script>
@@ -464,7 +464,7 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="lab-loader.js?v=6bfa4565"></script>
   <script defer src="locales.js?v=955da5a0"></script>
   <script defer src="locales-extra.js?v=8c4321e7"></script>
-  <script defer src="locales-atelier.js?v=7967ce4b"></script>
+  <script defer src="locales-atelier.js?v=a6d07883"></script>
   <script defer src="i18n.js?v=ecb3590e"></script>
   <script defer src="content-i18n/en.js?v=cf3492d4"></script>
   <script defer src="content-i18n/es.js?v=74aa7d22"></script>
@@ -473,30 +473,30 @@ window.__mathJaxReady = new Promise(resolve => {
   <script defer src="content-i18n/it.js?v=75cc844c"></script>
   <script defer src="content-i18n.js?v=60e0b7d8"></script>
   <script defer src="plans.js?v=8a8ba44f"></script>
-  <script defer src="premium-preview.js?v=6904df91"></script>
+  <script defer src="premium-preview.js?v=fd7d7fd9"></script>
   <script defer src="sujets.js?v=0ba8e0f9"></script>
   <script defer src="sujets-blancs.js?v=680a4272"></script>
   <script defer src="sujets-blancs-2.js?v=11a441b6"></script>
-  <script defer src="app.js?v=08719d9f"></script>
+  <script defer src="app.js?v=6e7b3e0b"></script>
   <script defer src="carnet.js?v=5b4706e8"></script>
   <script defer src="acces.js?v=2b637a45"></script>
   <script defer src="impression.js?v=0234fa65"></script>
   <script defer src="clavier.js?v=e288492c"></script>
-  <script defer src="entrainement-page.js?v=1f4d3ea3"></script>
+  <script defer src="entrainement-page.js?v=9cb5b5fa"></script>
   <script defer src="controles.js?v=033c95ec"></script>
   <script defer src="fiches-page.js?v=c2e8fc0f"></script>
   <script defer src="preuves-page.js?v=d8a930f4"></script>
   <script defer src="defis.js?v=cb23b6e2"></script>
   <script defer src="recherche.js?v=00eb7302"></script>
   <script defer src="agenda.js?v=4d10e886"></script>
-  <script defer src="accueil.js?v=29c69429"></script>
+  <script defer src="accueil.js?v=d9de8f7c"></script>
   <script defer src="revisions.js?v=f4d2fabd"></script>
   <script defer src="progression.js?v=df1331e2"></script>
-  <script defer src="onboarding.js?v=3b29ce9c"></script>
+  <script defer src="onboarding.js?v=5226a3e5"></script>
   <script defer src="account.js?v=e52a58d5"></script>
   <script defer src="transitions.js?v=40c2aaad"></script>
   <script defer src="devices.js?v=f1c1243e"></script>
-  <script defer src="visio.js?v=594179e1"></script>
+  <script defer src="visio.js?v=c5fb6ef5"></script>
   <script defer src="coaching-content.js?v=1556951e"></script>
   <script defer src="coaching.js?v=ff4e0528"></script>
   <script defer src="suivi.js?v=2f6d9cb7"></script>

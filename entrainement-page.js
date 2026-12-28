@@ -163,8 +163,10 @@ function renderHome(options) {
   const erreurs = root.MathEvoCarnet?.liste(store()).filter(e => E.skills.some(s => s.id === e.id)) || [], dues = erreurs.filter(e => e.j <= root.MathEvoCarnet.jour());
   const recent = list.filter(s => stat(s.id).t).sort((a, b) => stat(b.id).t - stat(a.id).t)[0];
   const part = (title, items) => items.length ? '<section class="tr-partie"><h3 class="tr-partie-titre">' + title + '</h3><div class="tr-chapitres">' + items.map(chapterMarkup).join("") + '</div></section>' : "";
+  // Première et Terminale (et son option) d'abord, les autres niveaux ensuite.
+  const devant = ["Première", "Terminale", "Maths Expertes"], autres = E.LEVELS.filter(l => !devant.includes(l)), ordre = [...devant, ...autres];
   box.innerHTML = '<div class="tr-niveau' + (picking ? " ouvert" : "") + '"><button type="button" class="tr-niveau-actuel" aria-expanded="' + picking + '" aria-controls="trNiveaux"><span>Niveau :</span> <b>' + nameOf(level) + '</b><i>Changer</i></button>' +
-    '<div class="tr-niveaux" id="trNiveaux" role="group" aria-label="Niveau">' + E.LEVELS.map(l => '<button type="button" data-level="' + l + '"' + (l === level ? ' class="active" aria-pressed="true"' : "") + '>' + nameOf(l) + '</button>').join("") + '</div></div>' +
+    '<div class="tr-niveaux" id="trNiveaux" role="group" aria-label="Niveau">' + ordre.map(l => (l === autres[0] ? '<span class="niv-aussi">Aussi</span>' : "") + '<button type="button" data-level="' + l + '"' + (l === level ? ' class="active" aria-pressed="true"' : "") + '>' + nameOf(l) + '</button>').join("") + '</div></div>' +
     '<h2 class="tr-titre premier">Lance une série</h2><div class="tr-modes">' +
       '<button type="button" class="tr-mode principal" data-mode="mix">' + icon("melange") + '<b>Mélange</b><span>10 questions sur tout le programme</span></button>' +
       '<button type="button" class="tr-mode" data-mode="clock">' + icon("chrono") + '<b>3 minutes chrono</b><span>' + (store().best?.[level] ? "Ton record : " + pluriel(store().best[level], "réponse") : "Le plus de bonnes réponses possible") + '</span></button>' +
