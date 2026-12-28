@@ -50,7 +50,8 @@
  const decorateFounders=()=>{
    const plans=PL();if(!plans)return;
    document.querySelectorAll("[data-founder]").forEach(node=>{const left=offersInfo?.founders?.[node.dataset.founder];node.textContent=plans.founderLine(left);});
-   document.querySelectorAll("[data-tier-cta]").forEach(node=>{const tier=node.dataset.tierCta;const button=node.querySelector("[data-plan]");if(button&&offersInfo?.available&&offersInfo.available[tier]===false){button.disabled=true;button.textContent="Bientôt disponible";}});
+   // Une formule dont le tarif n'est pas encore réglé sur le serveur ne se choisit pas.
+   if(Array.isArray(offersInfo?.plans))document.querySelectorAll("[data-plan]").forEach(button=>{if(offersInfo.plans.includes(button.dataset.plan))return;button.dataset.absente="1";button.disabled=true;const note=button.querySelector("small");if(note)note.textContent="Bientôt disponible";});
  };
  const openOffers=()=>{if(window.MATHEVO_STORE_BUILD)return;if(!salesOpen){showPreview();return;}showAccount();decorateOffers();const offers=document.querySelector?.(".subscription-preview");setTimeout(()=>offers?.scrollIntoView?.({block:"start",behavior:"smooth"}),60);};
  const firstNameOf=s=>String(s?.user?.user_metadata?.first_name||s?.user?.user_metadata?.full_name||s?.user?.user_metadata?.name||"").trim()||String(readProfile().firstName||"").trim();
@@ -169,7 +170,7 @@
      }
      // Le Worker vérifie lui-même les abonnements déjà actifs lors du checkout. Une panne ponctuelle de lecture du statut ne doit pas bloquer le bouton d'achat.
      // Les boutons restent cliquables : un clic explique pourquoi aucun second achat n'est proposé.
-     upgradeButtons.forEach(button=>{button.disabled=!billingReady;});
+     upgradeButtons.forEach(button=>{button.disabled=!billingReady||!!button.dataset.absente;});
      if(manage){manage.disabled=!billingReady||!(hasSubscription||subscription?.manageable);manage.textContent=hasSubscription||subscription?.manageable?"Gérer mon abonnement":"Aucun abonnement actif";}
      const cancel=document.getElementById("accountCancelPlan");if(cancel)cancel.hidden=!(billingReady&&hasSubscription);
      if(feedback)feedback.disabled=!billingReady;
@@ -188,7 +189,7 @@
      if(form)form.hidden=false;
      if(signed)signed.hidden=true;
      open.textContent="Mon compte";
-     document.querySelectorAll("[data-plan]").forEach(button=>{button.disabled=!ready();});
+     document.querySelectorAll("[data-plan]").forEach(button=>{button.disabled=!ready()||!!button.dataset.absente;});
      message(ready()?"Connecte-toi pour retrouver ton compte.":"La création de compte n'est pas disponible pour le moment. Le mode invité reste accessible.");
    }
  };
@@ -318,10 +319,10 @@
  const startCheckout=async plan=>{
    if(!salesOpen){planMessage("L'abonnement Premium sera bientôt disponible.");return;}
    if(!session){message("Connecte-toi ou crée un compte ci-dessus pour choisir ton abonnement.");const email=document.getElementById("accountEmail");email?.scrollIntoView({block:"center"});email?.focus();return;}
-   if(premiumActiveState){planMessage(plan==="coach_monthly"||plan==="elite_monthly"?"Tu as déjà un abonnement : pour changer d'offre, ouvre « Gérer mon abonnement ».":"Tu as déjà Premium : aucun second abonnement n'est nécessaire.");return;}
+   if(premiumActiveState){planMessage(/^(coach|elite)_/.test(plan)?"Tu as déjà un abonnement : pour changer d'offre, ouvre « Gérer mon abonnement ».":"Tu as déjà Premium : aucun second abonnement n'est nécessaire.");return;}
    if(subscriptionState.paymentIssue){planMessage("Un abonnement est à régulariser : utilise « Gérer mon abonnement » ci-dessus.");return;}
    const trial=plan==="monthly_flex"&&trialAvailable();
-   if(plan==="monthly_commit"&&!confirm("Engagement de 12 mois : 14,99 € par mois, soit 179,88 € au total. La résiliation n'est pas possible avant la fin. Continuer ?"))return;
+   if(plan.endsWith("monthly_commit")){const prix=PL().PLANS[/^(coach|elite)_/.exec(plan)?.[1]||"premium"].tarifs;if(!confirm("Engagement de 12 mois : "+prix.monthly_commit+" par mois, soit "+prix.total+" au total. La résiliation n'est pas possible avant la fin. Continuer ?"))return;}
    if(checkoutPending)return;
    checkoutPending=true;
    const buttons=[...document.querySelectorAll("[data-plan]")];

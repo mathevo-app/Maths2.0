@@ -177,19 +177,19 @@ test("anciens liens parent.html?t=… : redirigés, jeton compris", () => {
   assert.equal(va("?t=" + t), "parents/#t=" + t); assert.equal(va("?x=1&t=" + t.toUpperCase()), "parents/#t=" + t); assert.equal(va("", "#t=" + t), "parents/#t=" + t); assert.equal(va("?t=abc"), "parents/"); assert.equal(va('?t="><script>'), "parents/");
 });
 
-test("trois applications, trois caches : aucune n'efface ceux des autres", async () => {
+test("deux applications, deux caches : aucune n'efface ceux de l'autre, et la copie de l'ancien jeu s'en va", async () => {
   const noms = ["mathevo-runtime-vieux", "mathevo-cdn-v1", "derive-aaaa", "parents-bbbb", "autre"];
   const active = async fichier => {
     const restes = new Set(noms), ecoute = {}, base = "https://x.test/" + (path.posix.dirname(fichier) === "." ? "" : path.posix.dirname(fichier) + "/");
-    const c = vm.createContext({ URL, Promise, console, caches: { keys: async () => [...restes], delete: async k => restes.delete(k), open: async () => ({}) }, self: { location: new URL(base + "sw.js"), registration: { scope: base }, clients: { claim: async () => {}, matchAll: async () => [] }, addEventListener: (n, f) => { ecoute[n] = f; } } });
+    const c = vm.createContext({ URL, Promise, console, caches: { keys: async () => [...restes], delete: async k => restes.delete(k), open: async () => ({}) }, self: { location: new URL(base + "sw.js"), registration: { scope: base, unregister: async () => true }, clients: { claim: async () => {}, matchAll: async () => [] }, skipWaiting: async () => {}, addEventListener: (n, f) => { ecoute[n] = f; } } });
     vm.runInContext(lis(fichier), c); let fin; ecoute.activate({ waitUntil: p => { fin = p; } }); await fin; return { restes: [...restes], ecoute };
   };
-  assert.deepEqual((await active("sw.js")).restes, ["mathevo-cdn-v1", "derive-aaaa", "parents-bbbb"]);
+  assert.deepEqual((await active("sw.js")).restes, ["mathevo-cdn-v1", "parents-bbbb"]);
   assert.deepEqual((await active("parents/sw.js")).restes, ["mathevo-runtime-vieux", "mathevo-cdn-v1", "derive-aaaa", "autre"]);
   assert.deepEqual((await active("derive/sw.js")).restes, ["mathevo-runtime-vieux", "mathevo-cdn-v1", "parents-bbbb", "autre"]);
-  // MathEvo laisse passer les pages de ses voisines, sans les copier (le jeu pèse 2,7 Mo) ni les précharger.
+  // MathEvo laisse passer les pages de sa voisine, sans les copier ni les précharger.
   const { ecoute } = await active("sw.js"), demande = url => { let prise = false; ecoute.fetch({ request: { method: "GET", url, mode: "cors", headers: { has: () => false } }, respondWith: p => { prise = true; Promise.resolve(p).catch(() => {}); }, waitUntil() {} }); return prise; };
-  for (const u of ["https://x.test/derive/", "https://x.test/derive/index.html", "https://x.test/parents/", "https://x.test/parents/parents.js?v=1"]) assert.equal(demande(u), false, u);
+  for (const u of ["https://x.test/parents/", "https://x.test/parents/parents.js?v=1"]) assert.equal(demande(u), false, u);
   const core = JSON.parse(lis("sw.js").match(/const CORE = (\[[^\]]*\]);/)[1]); assert.ok(!core.some(u => /\/(derive|parents)\//.test(u)));
   // Tout ce que l'application des parents précharge existe, dans la version demandée par sa page.
   const suivi = JSON.parse(lis("parents/sw.js").match(/CORE = (\[[^\]]*\]);/)[1]), page = lis("parents/index.html"); assert.ok(suivi.length > 8);

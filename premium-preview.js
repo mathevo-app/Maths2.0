@@ -20,6 +20,10 @@
     return { count: all.length, picked: picked.length ? picked : all.slice(0, 3) };
   }
 
+  // Les quatre formules d'une offre : au mois ou à l'année, avec ou sans engagement.
+  const tarifs = t => '<table class="pv-tarifs"><thead><tr><td></td><th scope="col">Par mois</th><th scope="col">Par an</th></tr></thead><tbody>' +
+    [["Avec engagement", "commit"], ["Sans engagement", "flex"]].map(([nom, k]) => '<tr><th scope="row">' + nom + "</th><td>" + t["monthly_" + k] + "</td><td>" + t["annual_" + k] + "</td></tr>").join("") + "</tbody></table>";
+
   // Les trois abonnements, de plus en plus riches, puis les sept services du coaching.
   function plansMarkup() {
     const L = root.MathEvoPlans; if (!L) return "";
@@ -27,15 +31,15 @@
       const p = L.PLANS[id];
       return '<article class="pv-plan p-' + id + '" id="pvPlan-' + id + '">' + (id === "elite" ? '<span class="pv-ruban">Le plus complet</span>' : "") +
         '<header class="pv-tete"><span class="pv-embleme">' + icon(ICONES[id]) + '</span><div><span class="pv-kick">' + p.kicker + "</span><h4>" + p.name + "</h4></div>" +
-        '<div class="pv-pr">' + (p.from ? "<small>dès</small> " : "") + "<b>" + p.price + "</b> <small>/ mois</small></div>" +
-        '<span class="founder-badge pv-founder" data-founder="' + id + '">Les ' + L.FOUNDERS.places + " premiers clients : −" + L.FOUNDERS.percent + " %</span></header>" +
+        '<div class="pv-pr">' + "<small>dès</small> <b>" + p.price + "</b> <small>/ mois</small></div>" +
+        '<span class="founder-badge pv-founder" data-founder="' + id + '">Les ' + L.FOUNDERS.places + " premiers clients : −" + L.FOUNDERS.percent + " %</span>" + tarifs(p.tarifs) + "</header>" +
         '<div class="pv-corps"><p class="pv-pitch">' + esc(p.pitch) + "</p><ul>" + p.features.map(f => "<li>" + esc(f) + "</li>").join("") + "</ul></div></article>";
     };
     const services = L.SERVICES.map(s => '<div class="pv-service"><b><span aria-hidden="true">' + icon(ICONES_SERVICES[s.id]) + "</span>" + esc(s.title) + "</b><p>" + esc(s.text) + '</p><em class="m-' + s.min + '">' + (s.min === "elite" ? "Élite" : "Coach et Élite") + "</em></div>").join("");
     return '<section class="pv-offer pv-reveal" id="pvPlans"><div class="pv-kicker">LES ABONNEMENTS</div><h3 class="pv-grand">Choisis ton niveau d\'accompagnement</h3>' +
       '<p class="pv-intro">Gratuit pour commencer, Premium pour progresser plus vite, Coach et Élite pour être accompagné. Chaque offre inclut tout ce que donne la précédente.</p>' +
       '<div class="pv-plans">' + L.order.map(card).join("") + "</div>" +
-      '<p class="pv-price" style="margin-top:18px">Premium : 14,99 € par mois avec engagement de 12 mois, 16,99 € sans engagement. Coach et Élite : mensuels, sans engagement.</p>' +
+      '<p class="pv-price" style="margin-top:18px"><span>Avec engagement : 12 mois minimum au mois ; à l’année, reconduit chaque année jusqu’à résiliation.</span> <span>Sans engagement : résiliable à tout moment au mois ; à l’année, un an d’accès sans reconduction.</span></p>' +
       '<button type="button" class="pv-soon" disabled>Bientôt disponible</button>' +
       '<div class="pv-actions"><button type="button" class="btn ghost" data-pv-go="courses">Continuer avec la version gratuite</button></div></section>' +
       comparatif(L) + '<section class="pv-offer pv-reveal pv-coaching"><h4 class="pv-grand">Le coaching, en sept services</h4><div class="pv-services">' + services + "</div></section>";
@@ -45,7 +49,7 @@
   function comparatif(L) {
     const total = (root.EXERCISES || []).length, avances = advanced().count, n = v => Number(v || 0).toLocaleString("fr-FR");
     const sujets = root.MathEvoSujetsBlancs?.SUJETS || [], offert = root.MathEvoAcces?.offertATous() === true;
-    const nombres = { sujets: n(sujets.length), libres: n(sujets.filter(s => !s.premium).length), chapitres: n(root.TOPICS?.length), experiences: n(L.EXPERIENCES), niveauxDerive: n(L.NIVEAUX_DERIVE), competences: n(root.MathEvoEntrainement?.skills.length), exercices: n(total - avances), avances: n(avances) };
+    const nombres = { sujets: n(sujets.length), libres: n(sujets.filter(s => !s.premium).length), chapitres: n(root.TOPICS?.length), experiences: n(L.EXPERIENCES), competences: n(root.MathEvoEntrainement?.skills.length), exercices: n(total - avances), avances: n(avances) };
     const compte = t => t.replace(/\{(\w+)\}/g, (_, k) => nombres[k]);
     const cellule = (v, etoile) => "<td>" + (v === L.SANS_LIMITE ? '<span class="pv-infini">' + icon("infini") + '<span class="sr">Sans limite</span></span>' : v === 1 ? '<span class="pv-oui">' + icon("coche") + '<span class="sr">Inclus</span></span>' : v ? "<span>" + esc(compte(v)) + "</span>" : '<span class="pv-non"><span aria-hidden="true">–</span><span class="sr">Non inclus</span></span>') + (etoile ? ' <span class="pv-etoile" aria-hidden="true">✦</span>' : "") + "</td>";
     return '<section class="pv-offer pv-reveal pv-compare"><h4 class="pv-grand">Comparer les formules</h4>' + (offert ? '<p class="pv-legende"><span class="pv-etoile" aria-hidden="true">✦</span> <span>Offert sans limite à tous, en attendant l’ouverture des abonnements.</span></p>' : "") + '<table><thead><tr><td></td>' + ["Gratuit", "Premium", "Coach", "Élite"].map(x => '<th scope="col">' + x + "</th>").join("") + "</tr></thead>" +

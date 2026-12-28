@@ -101,3 +101,23 @@ revoke all on public.coach_threads, public.coach_live_sessions, public.coach_liv
 grant all on public.coach_threads, public.coach_live_sessions, public.coach_live_registrations, public.parent_links to service_role;
 -- Les nouvelles tables sont visibles tout de suite par l'API, sans attendre.
 notify pgrst, 'reload schema';
+
+-- ===== Avis des élèves (ajout du 27 déc. 2026) =====
+-- Un avis par compte, publié après relecture dans l'application (page « Avis », compte propriétaire). Effacé avec le compte.
+create table if not exists public.app_reviews (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique references auth.users(id) on delete cascade,
+  rating integer not null check (rating between 1 and 5),
+  message text not null default '' check (char_length(message) <= 600),
+  first_name text not null default '' check (char_length(first_name) <= 20),
+  status text not null default 'pending' check (status in ('pending','published','refused')),
+  reason text,
+  reply text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists app_reviews_status_idx on public.app_reviews (status, updated_at desc);
+alter table public.app_reviews enable row level security;
+revoke all on public.app_reviews from anon, authenticated;
+grant all on public.app_reviews to service_role;
+notify pgrst, 'reload schema';

@@ -84,7 +84,7 @@ test("la synchronisation est activée dans la configuration publiée, sans clé 
   assert.ok(source.includes("const local=forCloud(loaded.state)"));
 });
 
-/* ---------- Où en est la vérification de l'abonnement (acces.js s'en sert pour DÉRIVE et le suivi des parents) ---------- */
+/* ---------- Où en est la vérification de l'abonnement (acces.js s'en sert pour le suivi des parents) ---------- */
 async function verification({ session = null, reponses = [], garde = null, sdk = true, jeton = null }) {
   const data = new Map([["maths2_profile_v1", JSON.stringify({ firstName: "Test" })]]), vues = [], compte = { access_token: "x", user: { id: "u1", email: "e@test.invalid", user_metadata: {} } };
   if (garde) data.set("mathevo_sub_cache_v1", JSON.stringify(garde)); if (jeton) data.set("sb-test-auth-token", JSON.stringify(jeton));

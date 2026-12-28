@@ -20,7 +20,8 @@
     const found = index.get(normalized.replace(NUMBER, "{n}"));
     if (!found) return null;
     let n = 0;
-    return found[column].replace(/\{n\}/g, () => numbers[n++] ?? "");
+    const shown = found[column].replace(/\{n\}/g, () => numbers[n++] ?? "");
+    return ORDER[column] === "en" ? shown.replace(/€(\d+),(\d\d)\b/g, "€$1.$2") : shown; // un prix anglais s'écrit €14.99
   }
 
   // D'abord la phrase entière, puis sans ses flèches et puces.

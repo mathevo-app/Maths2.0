@@ -1,0 +1,52 @@
+/* Page « Avis » (avis.js). Les couleurs viennent des jetons de cahier.css. */
+.av-page{display:grid;gap:20px;max-width:760px}
+.av-page>div:empty{display:none}
+#avisRoot h2{margin:0 0 8px;font-size:21px}
+#avisRoot .panel>p{margin:0 0 14px;color:var(--ink-2)}
+.av-demo{max-width:760px;margin:0 0 16px;padding:10px 14px;border:1px solid var(--amber-line);border-radius:12px;background:var(--amber-soft);color:var(--amber)}
+.av-etoiles{display:inline-flex;gap:2px;color:var(--line-2)}
+.av-etoiles i{display:flex}.av-etoiles .ico,.av-etoiles svg{width:20px;height:20px}
+.av-etoiles .pleine{color:var(--amber)}.av-etoiles .pleine svg{fill:var(--amber-fill)}
+.av-bilan{display:grid;grid-template-columns:auto minmax(0,1fr);gap:34px;align-items:center}
+.av-note{display:grid;justify-items:center;gap:4px}
+.av-note>b{font-size:52px;line-height:1.05;letter-spacing:-.02em}.av-note small{color:var(--ink-2);font-size:15px}
+.av-bilan ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.av-bilan li{display:grid;grid-template-columns:34px 1fr 30px;gap:10px;align-items:center;font-size:15px;color:var(--ink-2)}
+.av-bilan li i{height:9px;border-radius:9px;background:var(--surface-3);overflow:hidden}
+.av-bilan li u{display:block;height:100%;border-radius:9px;background:var(--amber-fill)}
+.av-bilan li em{font-style:normal;text-align:right}
+.av-avis{padding:18px 0;border-top:1px solid var(--line)}
+.av-liste{padding:24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.av-liste h2+.av-avis{border-top:0;padding-top:6px}.av-liste .av-avis:last-child{padding-bottom:0}
+.av-avis header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.av-avis time{color:var(--ink-3);font-size:14px}
+.av-avis p{margin:8px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.av-reponse{margin-top:12px;padding:12px 16px;border-left:3px solid var(--blue-line);border-radius:0 12px 12px 0;background:var(--blue-soft)}
+.av-reponse b{font-size:15px;color:var(--blue)}.av-reponse p{margin-top:2px}
+.av-mien .av-avis{padding-bottom:0}
+#avisRoot .av-etat{width:fit-content;margin:0 0 12px;padding:6px 14px;border-radius:12px;background:var(--surface-2);color:var(--ink-2);font-size:15px}
+#avisRoot .av-etat.published{background:var(--green-soft);color:var(--green)}
+#avisRoot .av-etat.refused{background:var(--red-soft);color:var(--red)}
+#avForm{display:grid;gap:8px}
+#avForm>label{margin-top:8px;font-weight:500}
+#avForm :is(textarea,input[type=text]),.av-decide :is(textarea,select){width:100%;padding:11px 14px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);font:inherit}
+#avForm textarea,.av-decide textarea{resize:vertical}
+#avForm input[type=text]{max-width:280px}
+#avForm .subtle{margin:4px 0 0}
+.av-choix{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin:0;padding:0;border:0}
+.av-choix legend{padding:0;font-weight:500}
+.av-choix div{display:flex}
+.av-choix label{position:relative;display:grid;place-items:center;width:48px;height:48px;cursor:pointer;color:var(--line-2)}
+.av-choix input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.av-choix svg{display:block;width:36px;height:36px;transition:transform .15s}
+.av-choix label:hover svg{transform:scale(1.1)}
+.av-choix label:is(:has(input:checked),:has(~ label input:checked)){color:var(--amber)}
+.av-choix label:is(:has(input:checked),:has(~ label input:checked)) svg{fill:var(--amber-fill)}
+.av-choix label:has(input:focus-visible){outline:3px solid var(--blue-fill);border-radius:12px}
+.av-choix output{color:var(--ink-2)}
+#avisRoot .av-dit{margin:10px 0 0;white-space:normal}#avisRoot .av-dit:empty{display:none}
+#avisRoot .av-dit.erreur{color:var(--red)}#avisRoot .av-dit.ok{color:var(--green)}
+.av-decide{margin-top:14px}.av-decide select{width:auto;max-width:100%}
+.av-relecture details{margin-top:16px}.av-relecture summary,.av-regles summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:32px}
+.av-regles{color:var(--ink-2);font-size:15px}.av-regles ul{margin:8px 0 0;padding-left:20px}.av-regles li{margin-bottom:6px}
+@media(max-width:600px){.av-bilan{grid-template-columns:1fr;gap:18px}.av-liste{padding:18px}.av-choix label{width:46px}}

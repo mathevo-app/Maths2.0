@@ -940,19 +940,19 @@
       check(!q(".cb-format.ferme"), "abonné limité"); q("[data-imprimer]").click(); await wait(900); check(printed === 1 && !fenetre(), "impression refusée à un abonné"); w.dispatchEvent(new w.Event("afterprint"));
       await nav("exams"); check(!q("#blancs .ac-marque"), "étiquette inutile"); q('[data-blanc="bac-2"]').click(); await wait(300); check(q("[data-correct]"), "sujet refusé à un abonné"); q("[data-leave]").click();
     }));
-    /* Le suivi des parents : réservé même quand la vente est fermée (DÉRIVE, lui, est gratuit), sans jamais refuser dans le doute. */
+    /* Le suivi des parents : réservé même quand la vente est fermée, sans jamais refuser dans le doute. */
     const compte = (verification, tier = null) => { w.Maths2Account = { isPremium: !!tier, tier, verification, userId: "essai", accessToken: null, scheduleSync() {}, openOffers() {}, verifie() {}, ouvre() { q("#accountModal").hidden = false; } }; d.dispatchEvent(new w.CustomEvent("maths2:subscription-updated")); };
     const verrou = nom => visible(".nav-" + nom + " .nav-verrou"), ouvre = async nom => { q(".at-fermer")?.click(); q(".nav-" + nom).click(); await wait(250); return fenetre()?.textContent.replace(/\s+/g, " ") || ""; };
     await test("réservés : visiteur, compte gratuit et Premium, chaque refus explique et mène aux abonnements", async () => {
-      await boot(); compte("visiteur"); check(!verrou("derive") && verrou("suivi"), "DÉRIVE est gratuit, le suivi non");
+      await boot(); compte("visiteur"); check(verrou("suivi"), "suivi sans cadenas"); check(!q(".nav-derive"), "DÉRIVE encore au menu");
       let t = await ouvre("suivi"); check(/MathEvo Coach/.test(t) && q('.ac-fenetre a[href="parents/?demo=1"]') && view() === "home", "suivi, visiteur : " + t);
       compte("confirme"); t = await ouvre("suivi"); check(/MathEvo Coach/.test(t) && !/Se connecter/.test(t), "suivi, compte gratuit : " + t);
       q(".ac-fenetre [data-voir]").click(); await wait(500); check(!fenetre() && view() === "premium", "« Voir MathEvo Coach » mène à " + view());
-      compte("confirme", "premium"); check(!verrou("derive") && verrou("suivi"), "cadenas d'un abonné Premium"); t = await ouvre("suivi"); check(/MathEvo Coach/.test(t), "suivi, Premium : " + t); q(".at-fermer").click();
-      compte("confirme", "coach"); check(!verrou("derive") && !verrou("suivi"), "cadenas d'un abonné Coach"); await boot();
+      compte("confirme", "premium"); check(verrou("suivi"), "cadenas d'un abonné Premium"); t = await ouvre("suivi"); check(/MathEvo Coach/.test(t), "suivi, Premium : " + t); q(".at-fermer").click();
+      compte("confirme", "coach"); check(!verrou("suivi"), "cadenas d'un abonné Coach"); await boot();
     });
     await test("réservés : réponse en attente ou service muet, jamais « il te faut un abonnement »", async () => {
-      await boot(); compte("attente"); check(!verrou("derive") && !verrou("suivi"), "cadenas affiché avant la réponse");
+      await boot(); compte("attente"); check(!verrou("suivi"), "cadenas affiché avant la réponse");
       let t = await ouvre("suivi"); check(/Un instant/.test(t) && !/demande/.test(t), "en attente : " + t);
       compte("confirme", "coach"); await wait(400); check(!fenetre() && view() === "suivi", "la suite ne se fait pas toute seule : " + view());
       await nav("home"); compte("echec"); t = await ouvre("suivi"); check(/Impossible de vérifier/.test(t) && !/demande l’abonnement/.test(t) && q(".ac-fenetre [data-encore]"), "service muet : " + t); await boot();
@@ -1022,7 +1022,7 @@
         const measure = name => { const extra = d.documentElement.scrollWidth - d.documentElement.clientWidth; if (extra > 1) wide.push(name + " +" + extra); };
         for (const name of ["home", "courses", "fiches", "preuves", "training", "exercises", "controles", "tutor", "visuals", "review", "progress", "visio", "coach", "premium"]) { await nav(name); await wait(250); measure(name); }
         w.MathEvoFiches.ouvre("term-vectors"); await wait(700); measure("fiche"); w.MathEvoPreuves.ouvre(w.MathEvoPreuves.duTheme("term-logarithm")[0].id); await wait(700); measure("démonstration");
-        for (const name of ["exams", "colles", "suivi"]) { w.location.hash = name; await wait(500); check(view() === name, name); measure(name); }
+        for (const name of ["exams", "colles", "suivi", "avis"]) { w.location.hash = name; await wait(500); check(view() === name, name); measure(name); }
         await openExercise(); q("#solutionBtn").click(); await wait(600); measure("correction");
         check(!wide.length, wide.join(", "));
       });
@@ -1038,12 +1038,12 @@
     });
     await test("menu : peu de lignes, une rubrique ouverte à la fois, toutes les pages accessibles", async () => {
       await boot(); await nav("home"); const lignes = () => qq(".sidebar .nav-link").filter(b => b.checkVisibility({ visibilityProperty: true })), ouvertes = () => qq(".nav-group.open").map(g => g.querySelector(".nav-sub").id).join();
-      check(ouvertes() === "" && lignes().length === 8, "au repos : " + lignes().map(b => b.textContent.trim()).join(", "));
-      q("[aria-controls=navApprendre]").click(); await wait(400); check(ouvertes() === "navApprendre" && lignes().length === 12 && view() === "home", "Apprendre : " + ouvertes());
+      check(ouvertes() === "" && lignes().length === 7, "au repos : " + lignes().map(b => b.textContent.trim()).join(", "));
+      q("[aria-controls=navApprendre]").click(); await wait(400); check(ouvertes() === "navApprendre" && lignes().length === 11 && view() === "home", "Apprendre : " + ouvertes());
       q("[aria-controls=navTester]").click(); await wait(400); check(ouvertes() === "navTester" && q("[aria-controls=navApprendre]").getAttribute("aria-expanded") === "false", "deux rubriques ouvertes : " + ouvertes());
       q("[aria-controls=navTester]").click(); await wait(400); check(ouvertes() === "", "rubrique restée ouverte");
       w.MathEvoNav.go("review"); await wait(300); check(ouvertes() === "navEntrainer" && q(".nav-sublink.active").dataset.view === "review", "page en cours non montrée : " + ouvertes());
-      const vues = qq(".sidebar [data-view]").map(b => b.dataset.view), manque = ["home", "courses", "fiches", "preuves", "visuals", "training", "exercises", "review", "controles", "exams", "colles", "progress", "tutor", "visio", "coach", "suivi", "premium"].filter(v => !vues.includes(v)); check(!manque.length, "absent du menu : " + manque);
+      const vues = qq(".sidebar [data-view]").map(b => b.dataset.view), manque = ["home", "courses", "fiches", "preuves", "visuals", "training", "exercises", "review", "controles", "exams", "colles", "progress", "tutor", "visio", "coach", "suivi", "avis", "premium"].filter(v => !vues.includes(v)); check(!manque.length, "absent du menu : " + manque);
       q("#reportOpen").click(); check(!q("#reportModal").hidden, "signalement fermé"); q("#reportClose").click(); await nav("home");
     });
     await test("bienvenue : prénom, niveau, objectif, ressenti, puis l'espace de l'élève", async () => {

@@ -5,7 +5,11 @@
    STRIPE_PRICE_MONTHLY (14,99 €, engagement 12 mois), STRIPE_PRICE_MONTHLY_FLEX (16,99 €, sans engagement),
    STRIPE_PRICE_ANNUAL (125,99 €/an, reconduit), STRIPE_PRICE_ANNUAL_FLEX (144,99 €, un an sans reconduction),
    TUTOR_INTERNAL_SECRET, APP_URL, ALLOWED_ORIGIN.
-   Nouveaux paliers : STRIPE_PRICE_COACH_MONTHLY (39,99 €/mois) et STRIPE_PRICE_ELITE_MONTHLY (80 €/mois), sans engagement.
+   Coach, mêmes quatre formules : STRIPE_PRICE_COACH_MONTHLY (39,99 €, engagement 12 mois), STRIPE_PRICE_COACH_MONTHLY_FLEX (42,99 €),
+   STRIPE_PRICE_COACH_ANNUAL (335,99 €/an, reconduit), STRIPE_PRICE_COACH_ANNUAL_FLEX (366,99 €, un an sans reconduction).
+   Élite : STRIPE_PRICE_ELITE_MONTHLY (79,99 €, engagement 12 mois), STRIPE_PRICE_ELITE_MONTHLY_FLEX (84,99 €),
+   STRIPE_PRICE_ELITE_ANNUAL (671,99 €/an, reconduit), STRIPE_PRICE_ELITE_ANNUAL_FLEX (724,99 €, un an sans reconduction).
+   Une formule sans tarif réglé affiche « Bientôt disponible » ; les autres se vendent normalement.
    Offre « 10 premiers clients à -80 % » : STRIPE_COUPON_PREMIUM, STRIPE_COUPON_COACH, STRIPE_COUPON_ELITE (identifiants de coupons Stripe
    à 80 % avec « max_redemptions » = 10). Un coupon absent ou épuisé n'est simplement pas appliqué.
    Tâche cron (hebdomadaire) : e-mail aux parents, voir weeklyParentEmails.
@@ -26,11 +30,18 @@ const GRACE_MS=3*86400000;
 // Les cartes de test sont publiques : en mode test, personne n'obtient Premium sauf autorisation explicite.
 const testBlocked=env=>/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY||"")&&env.ALLOW_TEST_MODE!=="true";
 // Formule choisie dans l'application → variable contenant son tarif Stripe.
-const PLANS={monthly_flex:"STRIPE_PRICE_MONTHLY_FLEX",monthly_commit:"STRIPE_PRICE_MONTHLY",annual_flex:"STRIPE_PRICE_ANNUAL_FLEX",annual_commit:"STRIPE_PRICE_ANNUAL",coach_monthly:"STRIPE_PRICE_COACH_MONTHLY",elite_monthly:"STRIPE_PRICE_ELITE_MONTHLY"};
-// Paliers : Premium (14,99 €), Coach (39,99 €) et Élite (80 €). Un palier plus haut inclut tout ce que donnent les précédents.
+const PLANS={monthly_flex:"STRIPE_PRICE_MONTHLY_FLEX",monthly_commit:"STRIPE_PRICE_MONTHLY",annual_flex:"STRIPE_PRICE_ANNUAL_FLEX",annual_commit:"STRIPE_PRICE_ANNUAL",
+ coach_monthly_flex:"STRIPE_PRICE_COACH_MONTHLY_FLEX",coach_monthly_commit:"STRIPE_PRICE_COACH_MONTHLY",coach_annual_flex:"STRIPE_PRICE_COACH_ANNUAL_FLEX",coach_annual_commit:"STRIPE_PRICE_COACH_ANNUAL",
+ elite_monthly_flex:"STRIPE_PRICE_ELITE_MONTHLY_FLEX",elite_monthly_commit:"STRIPE_PRICE_ELITE_MONTHLY",elite_annual_flex:"STRIPE_PRICE_ELITE_ANNUAL_FLEX",elite_annual_commit:"STRIPE_PRICE_ELITE_ANNUAL"};
+// Paliers : Premium, Coach et Élite. Un palier plus haut inclut tout ce que donnent les précédents.
 const TIER_RANK={premium:1,coach:2,elite:3};
-const tierOfPlan=plan=>plan==="coach_monthly"?"coach":plan==="elite_monthly"?"elite":"premium";
-const tierOfPrice=(env,priceId)=>priceId&&priceId===env.STRIPE_PRICE_ELITE_MONTHLY?"elite":priceId&&priceId===env.STRIPE_PRICE_COACH_MONTHLY?"coach":"premium";
+const tierOfPlan=plan=>/^(coach|elite)_/.exec(plan)?.[1]||"premium";
+// Formule à laquelle correspond un tarif Stripe ("" s'il est inconnu).
+const planOfPrice=(env,priceId)=>priceId&&Object.keys(PLANS).find(plan=>env[PLANS[plan]]===priceId)||"";
+const tierOfPrice=(env,priceId)=>tierOfPlan(planOfPrice(env,priceId));
+// Mensuel avec engagement de 12 mois ; annuel d'un an, sans reconduction.
+const isCommitted=plan=>plan.endsWith("monthly_commit"),isOneYear=plan=>plan.endsWith("annual_flex");
+const COMMITTED_PRICE={premium:"14,99",coach:"39,99",elite:"79,99"};
 const atLeast=(tier,min)=>(TIER_RANK[tier]||0)>=TIER_RANK[min];
 // Offre de lancement : un coupon Stripe par palier (limité à 10 utilisations dans Stripe), -80 % pour les 10 premiers clients.
 const FOUNDER_COUPONS={premium:"STRIPE_COUPON_PREMIUM",coach:"STRIPE_COUPON_COACH",elite:"STRIPE_COUPON_ELITE"};
@@ -144,9 +155,9 @@ async function committedPortal(env){
  const created=await stripe(env,"billing_portal/configurations",{"features[payment_method_update][enabled]":"true","features[invoice_history][enabled]":"true","features[subscription_cancel][enabled]":"false","metadata[mathevo]":"committed"});
  return created.id;
 }
-// Vrai tant que les douze premiers mois d'un abonnement avec engagement ne sont pas écoulés.
+// Vrai tant que les douze premiers mois d'un abonnement mensuel avec engagement ne sont pas écoulés, quel que soit le palier.
 function underCommitment(env,sub){
- if(!env.STRIPE_PRICE_MONTHLY||sub.items?.data?.[0]?.price?.id!==env.STRIPE_PRICE_MONTHLY)return false;
+ if(!isCommitted(planOfPrice(env,sub.items?.data?.[0]?.price?.id)))return false;
  const start=Number(sub.start_date||sub.created);
  if(!start)return true;
  const end=new Date(start*1000);end.setUTCMonth(end.getUTCMonth()+COMMITMENT_MONTHS);
@@ -157,7 +168,7 @@ async function syncSubscription(env,userId,subscriptionId,customerId,isNew){
  // L'abonnement doit appartenir à cet utilisateur : celui qu'indique Stripe fait foi.
  if(sub.metadata?.supabase_user_id&&sub.metadata.supabase_user_id!==userId)return;
  // Formule annuelle sans reconduction : elle s'arrête d'elle-même à la fin de l'année payée.
- if(isNew&&env.STRIPE_PRICE_ANNUAL_FLEX&&sub.items?.data?.[0]?.price?.id===env.STRIPE_PRICE_ANNUAL_FLEX&&!sub.cancel_at_period_end&&ACTIVE_STATUSES.includes(sub.status)){
+ if(isNew&&isOneYear(planOfPrice(env,sub.items?.data?.[0]?.price?.id))&&!sub.cancel_at_period_end&&ACTIVE_STATUSES.includes(sub.status)){
   await stripe(env,"subscriptions/"+encodeURIComponent(subscriptionId),{cancel_at_period_end:"true"});
  }
  const stored=(await db(env,"user_subscriptions?select=stripe_subscription_id,status&user_id=eq."+encodeURIComponent(userId)))?.[0];
@@ -189,6 +200,53 @@ async function notifyReport(env,category,message){
   const r=await fetch("https://api.resend.com/emails",{method:"POST",signal:AbortSignal.timeout(5000),headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:"MathEvo <onboarding@resend.dev>",to:[env.REPORT_EMAIL],subject:"MathEvo : signalement ("+category+")",text:message+"\n\nTous les signalements : Supabase > Table Editor > beta_feedback."})});
   if(!r.ok)console.error("Alerte de signalement refusée (HTTP "+r.status+").");
  }catch(e){console.error("Alerte de signalement impossible :",e);}
+}
+// ===== Avis des élèves (page « Avis », table app_reviews) =====
+// Un avis par compte, relu par le propriétaire avant publication. Une note basse n'est jamais un motif de refus : les motifs sont fixés ici.
+const AVIS_MAX=600,AVIS_MOTIFS={insulte:"Propos insultants ou haineux",perso:"Information personnelle",horssujet:"Sans rapport avec MathEvo",pub:"Publicité ou lien"};
+const avisPublic=r=>({rating:r.rating,message:r.message||"",firstName:r.first_name||"",date:r.updated_at,reply:r.reply||""});
+const avisMien=r=>r?{...avisPublic(r),status:r.status,reason:AVIS_MOTIFS[r.reason]||""}:null;
+// Moyenne et répartition des avis publiés, sans aucun identifiant de compte. Au-delà de 1000 avis (limite de lecture de Supabase), les 1000 plus récents comptent.
+async function avisPublies(request,env){
+ rateLimit("avis:"+(request.headers.get("CF-Connecting-IP")||"inconnue"),60);
+ const rows=await db(env,"app_reviews?select=rating,message,first_name,reply,updated_at&status=eq.published&order=updated_at.desc&limit=1000")||[];
+ const split=[0,0,0,0,0];for(const r of rows)split[r.rating-1]++;
+ const average=rows.length?Math.round(10*rows.reduce((n,r)=>n+r.rating,0)/rows.length)/10:null;
+ return json({count:rows.length,average,split,reviews:rows.slice(0,50).map(avisPublic)},200,env);
+}
+async function avisRoutes(request,env,url){
+ const user=await userFromRequest(request,env),owner=isOwner(env,user.id),uid=encodeURIComponent(user.id),action=url.pathname.slice("/api/avis/".length);
+ rateLimit("avis-compte:"+user.id,owner?300:20);
+ if(action==="mien")return json({review:avisMien((await db(env,"app_reviews?select=*&user_id=eq."+uid))?.[0])},200,env);
+ if(action==="retire"){await db(env,"app_reviews?user_id=eq."+uid,{method:"DELETE"});return json({review:null},200,env);}
+ if(action==="envoie"){
+  if(owner)throw new PublicError("Tu ne peux pas noter ta propre application.",403);
+  const data=await readJson(request),message=typeof data.message==="string"?data.message.trim():"",name=typeof data.firstName==="string"?data.firstName.trim():"";
+  if(!Number.isInteger(data.rating)||data.rating<1||data.rating>5)throw new PublicError("Choisis une note de 1 à 5 étoiles.");
+  if(message.length>AVIS_MAX)throw new PublicError("Ton avis est trop long.");
+  // Un prénom seul : ni nom de famille, ni pseudo avec des chiffres. Beaucoup d'élèves sont mineurs.
+  if(name&&!/^\p{L}[\p{L}'’-]{0,19}$/u.test(name))throw new PublicError("Écris seulement ton prénom, ou laisse la case vide.");
+  if(/https?:|www\.|\S@\S|(?:\d[\s.-]?){9,}/i.test(message))throw new PublicError("Retire les liens, les adresses e-mail et les numéros de téléphone de ton avis.");
+  const now=new Date().toISOString();
+  const row=(await db(env,"app_reviews?on_conflict=user_id",{method:"POST",body:JSON.stringify({user_id:user.id,rating:data.rating,message,first_name:name,status:"pending",reason:null,reply:null,updated_at:now})}))?.[0];
+  await notifyReport(env,"avis "+data.rating+"/5",(message||"(sans texte)")+"\n\nÀ relire dans MathEvo, page Avis.");
+  return json({review:avisMien(row)},200,env);
+ }
+ if(!owner)throw new PublicError("Réservé au propriétaire de l'application.",403);
+ if(action==="relecture"){
+  const rows=await db(env,"app_reviews?select=id,rating,message,first_name,status,reason,reply,updated_at&order=updated_at.desc&limit=200")||[];
+  return json({reviews:rows.map(r=>({id:r.id,...avisMien(r),version:r.updated_at})),reasons:AVIS_MOTIFS},200,env);
+ }
+ if(action==="decide"){
+  const data=await readJson(request);
+  if(!UUID.test(String(data.id||""))||!["published","refused"].includes(data.status))throw new PublicError("Décision invalide.");
+  if(data.status==="refused"&&!Object.hasOwn(AVIS_MOTIFS,data.reason))throw new PublicError("Choisis un motif de refus.");
+  // « version » : si l'élève a modifié son avis entre-temps, on ne publie pas un texte qui n'a pas été relu.
+  const rows=await db(env,"app_reviews?id=eq."+data.id+"&updated_at=eq."+encodeURIComponent(String(data.version||"")),{method:"PATCH",body:JSON.stringify({status:data.status,reason:data.status==="refused"?data.reason:null,reply:clip(data.reply,AVIS_MAX)||null})});
+  if(!rows?.length)throw new PublicError("Cet avis vient d'être modifié ou retiré. Recharge la page.",409);
+  return json({ok:true},200,env);
+ }
+ return json({error:"Route inconnue."},404,env);
 }
 // ===== Coaching (Coach et Élite) et suivi des parents =====
 // Ce que chaque palier permet, par mois civil. Les valeurs sont reprises telles quelles dans l'application.
@@ -449,15 +507,17 @@ export default {
    if(url.pathname==="/api/offers"&&request.method==="GET"){
     const founders={};
     for(const tier of Object.keys(FOUNDER_COUPONS))founders[tier]=testBlocked(env)?null:await founderLeft(env,tier);
-    return json({trialDays:testBlocked(env)||!env[PLANS[TRIAL_PLAN]]?0:TRIAL_DAYS,founders,founderPlaces:FOUNDER_PLACES,available:{coach:!!env.STRIPE_PRICE_COACH_MONTHLY,elite:!!env.STRIPE_PRICE_ELITE_MONTHLY},parents:{version:2,mail:mailParents(env)}},200,env);
+    return json({trialDays:testBlocked(env)||!env[PLANS[TRIAL_PLAN]]?0:TRIAL_DAYS,founders,founderPlaces:FOUNDER_PLACES,plans:Object.keys(PLANS).filter(plan=>env[PLANS[plan]]),parents:{version:2,mail:mailParents(env)}},200,env);
    }
+   if(url.pathname==="/api/avis"&&request.method==="GET")return await avisPublies(request,env);
+   if(url.pathname.startsWith("/api/avis/")&&request.method==="POST")return await avisRoutes(request,env,url);
    if(url.pathname==="/api/parent/summary"&&request.method==="GET")return await parentSummary(request,env,url);
    if(url.pathname==="/api/checkout"&&request.method==="POST"){
     const user=await userFromRequest(request,env);
     rateLimit("checkout:"+user.id,5);
     if(testBlocked(env))throw new PublicError("L'abonnement n'est pas encore ouvert.",503);
     const payload=await readJson(request);
-    // Une ancienne page ouverte envoie « monthly » ou « annual » : on ne choisit jamais un engagement à sa place.
+    // Une ancienne page ouverte envoie « monthly », « annual » ou « coach_monthly » : on ne choisit jamais un engagement à sa place.
     if(!Object.hasOwn(PLANS,payload.plan))throw new PublicError("Formule invalide. Recharge la page pour voir les formules.");
     const plan=payload.plan,priceId=env[PLANS[plan]];
     if(!priceId)throw new PublicError("Cette formule n'est pas encore disponible.",503);
@@ -468,7 +528,7 @@ export default {
     const alreadyOpen=()=>json({error:"Un abonnement existe déjà sur ce compte. Utilise « Gérer mon abonnement » pour le modifier ou régler un paiement."},409,env);
     if(existing&&OPEN_STATUSES.includes(existing.status))return alreadyOpen();
     // L'engagement n'est vendu que si le portail sans résiliation est disponible.
-    if(plan==="monthly_commit")await committedPortal(env);
+    if(isCommitted(plan))await committedPortal(env);
     let customer=existing?.stripe_customer_id;
     if(!customer){const c=await stripe(env,"customers",{email:user.email,"metadata[supabase_user_id]":user.id},"mathevo-customer-"+user.id+stale);customer=c.id;}
     // La base n'est écrite qu'à l'arrivée du webhook : Stripe fait foi pour un paiement qui vient d'avoir lieu.
@@ -488,7 +548,7 @@ export default {
     // Offre de lancement : le coupon du palier est appliqué tant qu'il reste des places (Stripe refuse au-delà de 10).
     const couponLeft=await founderLeft(env,tierOfPlan(plan));
     const discount=couponLeft?{"discounts[0][coupon]":env[FOUNDER_COUPONS[tierOfPlan(plan)]],"metadata[founder]":"1"}:{};
-    const s=await stripe(env,"checkout/sessions",{mode:"subscription",customer,...discount, "line_items[0][price]":priceId,"line_items[0][quantity]":"1",success_url:withQuery(env.APP_URL,"payment","success"),cancel_url:withQuery(env.APP_URL,"payment","cancelled"),client_reference_id:user.id,"metadata[supabase_user_id]":user.id,"metadata[plan]":plan,"subscription_data[metadata][supabase_user_id]":user.id,...(trial?{"metadata[trial]":"1","subscription_data[trial_period_days]":String(TRIAL_DAYS),"custom_text[submit][message]":"7 jours gratuits, puis 16,99 € par mois. Résilie depuis MathEvo avant la fin de l'essai pour ne rien payer."}:plan==="monthly_commit"?{"custom_text[submit][message]":"Engagement de 12 mois : 14,99 € par mois, sans résiliation possible avant la fin."}:plan==="annual_flex"?{"custom_text[submit][message]":"Un an d'accès, sans reconduction."}:{})},key);
+    const s=await stripe(env,"checkout/sessions",{mode:"subscription",customer,...discount, "line_items[0][price]":priceId,"line_items[0][quantity]":"1",success_url:withQuery(env.APP_URL,"payment","success"),cancel_url:withQuery(env.APP_URL,"payment","cancelled"),client_reference_id:user.id,"metadata[supabase_user_id]":user.id,"metadata[plan]":plan,"subscription_data[metadata][supabase_user_id]":user.id,...(trial?{"metadata[trial]":"1","subscription_data[trial_period_days]":String(TRIAL_DAYS),"custom_text[submit][message]":"7 jours gratuits, puis 16,99 € par mois. Résilie depuis MathEvo avant la fin de l'essai pour ne rien payer."}:isCommitted(plan)?{"custom_text[submit][message]":"Engagement de 12 mois : "+COMMITTED_PRICE[tierOfPlan(plan)]+" € par mois, sans résiliation possible avant la fin."}:isOneYear(plan)?{"custom_text[submit][message]":"Un an d'accès, sans reconduction."}:{})},key);
     return json({url:s.url,trialDays:trial?TRIAL_DAYS:0},200,env);
    }
    if(url.pathname==="/api/subscription"&&request.method==="POST"){
@@ -511,7 +571,7 @@ export default {
     const base={customer,return_url:env.APP_URL},subscriptionId=row.stripe_subscription_id;
     const wantsCancel=(await readJson(request)).flow==="cancel"&&!!subscriptionId;
     // En cas de doute sur l'engagement (lecture impossible), la requête échoue au lieu d'ouvrir la résiliation.
-    const committed=!!subscriptionId&&OPEN_STATUSES.includes(row.status)&&!!env.STRIPE_PRICE_MONTHLY&&row.price_id===env.STRIPE_PRICE_MONTHLY&&underCommitment(env,await readSubscription(env,subscriptionId));
+    const committed=!!subscriptionId&&OPEN_STATUSES.includes(row.status)&&isCommitted(planOfPrice(env,row.price_id))&&underCommitment(env,await readSubscription(env,subscriptionId));
     if(committed){
      if(wantsCancel)throw new PublicError("Engagement en cours : la résiliation sera possible après les 12 premiers mois. Écris-nous en cas de motif légitime.",409);
      base.configuration=await committedPortal(env);

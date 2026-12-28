@@ -98,12 +98,10 @@ body.sidebar-collapsed .main{margin-left:auto}
 .sidebar .nav-link.nav-sublink:hover{color:var(--ink)}
 .sidebar .nav-link.nav-sublink.active{color:var(--blue)}
 .nav-sublink:last-child{margin-bottom:6px}
-.sidebar .nav-link>:is(.nav-suivi-nom,.nav-derive-nom){width:auto;font-size:inherit;text-align:left}
-.nav-derive-nom{display:flex;align-items:baseline;gap:9px}
-.nav-derive-nom b{letter-spacing:.06em}.nav-derive-nom small{font-size:13.5px;color:var(--ink-3)}
+.sidebar .nav-link>.nav-suivi-nom{width:auto;font-size:inherit;text-align:left}
 .nav-verrou{display:none;margin-left:auto;font-style:normal;color:var(--amber)}
 .nav-verrou .ico{width:17px;height:17px}
-html[data-derive="non"] .nav-derive .nav-verrou,html[data-suivi="non"] .nav-suivi .nav-verrou{display:grid;place-items:center}
+html[data-suivi="non"] .nav-suivi .nav-verrou{display:grid;place-items:center}
 .nav-recherche{display:none!important}
 html[data-device="phone"] .nav-recherche{display:flex!important}
 .nav-link.nav-premium>span:first-child{color:var(--amber)}
@@ -688,6 +686,11 @@ h4.pv-grand{margin-top:44px;font-size:23px}
 .pv-plan .pv-pr b{font-size:42px;font-weight:600!important;line-height:1;letter-spacing:-.035em;color:var(--ink)}
 .pv-plan .pv-pr small{font-size:16px;font-weight:400;color:var(--ink-2)}
 .pv-plan .pv-founder,.subscription-card .founder-badge{grid-column:1/-1;justify-self:start;margin:0;padding:6px 13px;border:1px solid var(--amber-line);border-radius:999px;background:var(--amber-soft);color:var(--amber);font-size:14px;font-weight:500;letter-spacing:0;box-shadow:none}
+.pv-tarifs{grid-column:1/-1;width:100%;margin-top:16px;border-collapse:collapse;font-size:15px;line-height:1.35;color:var(--ink)}
+.pv-tarifs :is(th,td){padding:9px 0 9px 14px;border-top:1px solid var(--line);text-align:right;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pv-tarifs thead :is(th,td){padding-top:0;border-top:0}.pv-tarifs th{font-weight:400;color:var(--ink-2)}
+.pv-tarifs tbody th{padding-left:0;text-align:left;white-space:normal}
+.pv-price span{display:block}
 .pv-corps{display:flex;flex-direction:column;flex:1;padding:4px 24px 26px}
 .pv-plan .pv-pitch{margin:0 0 18px;padding-bottom:18px;border-bottom:1px solid var(--line);font-size:16px;line-height:1.55;color:var(--ink-2)}
 .pv-plan ul{gap:12px;margin:0;font-size:15.5px;line-height:1.45}
@@ -729,7 +732,7 @@ h4.pv-grand{margin-top:44px;font-size:23px}
 .subscription-kicker{font-size:13.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink-2)}
 .subscription-card .subscription-price{margin:10px 0 12px;font-size:32px;font-weight:600;letter-spacing:-.03em;color:var(--ink)}
 .subscription-card .subscription-price small{font-size:15px;font-weight:400;letter-spacing:0;color:var(--ink-2)}
-.subscription-card ul{min-height:0;margin:16px 0;padding:0;list-style:none;display:grid;gap:9px;font-size:15px;line-height:1.45;color:var(--ink)}
+.subscription-card ul{min-height:0;align-content:start;margin:16px 0;padding:0;list-style:none;display:grid;gap:9px;font-size:15px;line-height:1.45;color:var(--ink)}
 .subscription-card li{position:relative;padding-left:26px}
 .subscription-card li::before{content:"";position:absolute;left:4px;top:.42em;width:10px;height:5px;border:solid var(--teinte,var(--green));border-width:0 0 2px 2px;transform:rotate(-45deg)}
 .subscription-card.tier-elite .subscription-kicker{color:#f3c969}
@@ -739,6 +742,10 @@ h4.pv-grand{margin-top:44px;font-size:23px}
 .subscription-card .btn:disabled{opacity:.72}
 .subscription-card{display:flex;flex-direction:column}.subscription-card .founder-badge{align-self:flex-start}.subscription-card>ul{flex:1}
 .subscription-card.tier-elite .subscription-note{color:var(--ink-2)}
+.subscription-card.tier-elite .offer-group{border-color:var(--line);background:rgba(255,255,255,.06)}
+.subscription-card.tier-elite .offer-group[open]{border-color:rgba(243,201,105,.55)}
+.subscription-card.tier-elite .offer-group summary::after{color:#f3c969}
+.subscription-card.tier-elite .btn.secondary{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:var(--ink)}
 
 /* Téléphone : une formule plus large que l'écran défile dans sa ligne au lieu d'élargir la page. */
 @media(max-width:760px){.main :not(.tq-ecran)>mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;scrollbar-width:none}}

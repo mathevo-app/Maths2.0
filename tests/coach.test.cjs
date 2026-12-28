@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const source = fs.readFileSync(path.resolve(__dirname, "..", "backend", "worker.js"), "utf8");
-const baseEnv = { SUPABASE_URL: "https://sb.test", SUPABASE_ANON_KEY: "a", SUPABASE_SERVICE_ROLE_KEY: "r", STRIPE_SECRET_KEY: "k", STRIPE_PRICE_MONTHLY: "price_m", STRIPE_PRICE_MONTHLY_FLEX: "price_mf", STRIPE_PRICE_ANNUAL: "price_a", STRIPE_PRICE_ANNUAL_FLEX: "price_af", STRIPE_PRICE_COACH_MONTHLY: "price_coach", STRIPE_PRICE_ELITE_MONTHLY: "price_elite", STRIPE_WEBHOOK_SECRET: "w", APP_URL: "https://app.test/app", ALLOWED_ORIGIN: "https://app.test", OWNER_USER_IDS: "owner1", STRIPE_COUPON_COACH: "FOUND_COACH" };
+const baseEnv = { SUPABASE_URL: "https://sb.test", SUPABASE_ANON_KEY: "a", SUPABASE_SERVICE_ROLE_KEY: "r", STRIPE_SECRET_KEY: "k", STRIPE_PRICE_MONTHLY: "price_m", STRIPE_PRICE_MONTHLY_FLEX: "price_mf", STRIPE_PRICE_ANNUAL: "price_a", STRIPE_PRICE_ANNUAL_FLEX: "price_af", STRIPE_PRICE_COACH_MONTHLY: "price_coach", STRIPE_PRICE_COACH_MONTHLY_FLEX: "price_coach_f", STRIPE_PRICE_ELITE_MONTHLY: "price_elite", STRIPE_PRICE_ELITE_MONTHLY_FLEX: "price_elite_f", STRIPE_WEBHOOK_SECRET: "w", APP_URL: "https://app.test/app", ALLOWED_ORIGIN: "https://app.test", OWNER_USER_IDS: "owner1", STRIPE_COUPON_COACH: "FOUND_COACH" };
 const later = () => new Date(Date.now() + 20 * 86400000).toISOString();
 const uuid = n => "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
 
@@ -159,22 +159,23 @@ test("offre de lancement : places restantes annoncées, coupon appliqué au paie
   const w = await world();
   const offers = await w.call("/api/offers", {}, null, "GET");
   assert.equal(offers.founders.coach, 7); assert.equal(offers.founders.elite, null); assert.equal(offers.founderPlaces, 10);
-  assert.deepEqual(offers.available, { coach: true, elite: true });
-  const pay = await w.call("/api/checkout", { plan: "coach_monthly" }, "u7");
+  // Seules les formules dont le tarif est réglé sont annoncées.
+  assert.ok(offers.plans.includes("coach_monthly_flex") && offers.plans.includes("elite_monthly_commit") && !offers.plans.includes("coach_annual_flex"));
+  const pay = await w.call("/api/checkout", { plan: "coach_monthly_flex" }, "u7");
   assert.equal(pay.status, 200);
   const session = w.stripeCalls.find(c => c.path === "/v1/checkout/sessions");
-  assert.equal(session.body["line_items[0][price]"], "price_coach");
+  assert.equal(session.body["line_items[0][price]"], "price_coach_f");
   assert.equal(session.body["discounts[0][coupon]"], "FOUND_COACH");
-  const elite = await w.call("/api/checkout", { plan: "elite_monthly" }, "u8");
+  const elite = await w.call("/api/checkout", { plan: "elite_monthly_flex" }, "u8");
   assert.equal(elite.status, 200);
   const s2 = w.stripeCalls.filter(c => c.path === "/v1/checkout/sessions").pop();
-  assert.equal(s2.body["line_items[0][price]"], "price_elite"); assert.equal(s2.body["discounts[0][coupon]"], undefined);
+  assert.equal(s2.body["line_items[0][price]"], "price_elite_f"); assert.equal(s2.body["discounts[0][coupon]"], undefined);
 });
 
 test("coupon épuisé : le paiement continue au prix normal", async () => {
   const w = await world({}, { redeemed: 10 });
   assert.equal((await w.call("/api/offers", {}, null, "GET")).founders.coach, null);
-  assert.equal((await w.call("/api/checkout", { plan: "coach_monthly" }, "u7")).status, 200);
+  assert.equal((await w.call("/api/checkout", { plan: "coach_monthly_flex" }, "u7")).status, 200);
   assert.equal(w.stripeCalls.find(c => c.path === "/v1/checkout/sessions").body["discounts[0][coupon]"], undefined);
 });
 
@@ -196,7 +197,6 @@ test("bacs blancs : chaque exercice vaut 5 points, chaque sujet 20", () => {
 test("les paliers du site correspondent à ceux du Worker", () => {
   const P = require("../plans.js");
   assert.deepEqual(P.order, ["premium", "coach", "elite"]);
-  assert.equal(P.PLANS.coach.checkout, "coach_monthly"); assert.equal(P.PLANS.elite.checkout, "elite_monthly");
   assert.ok(P.atLeast("elite", "coach") && P.atLeast("coach", "premium") && !P.atLeast("premium", "coach") && !P.atLeast(null, "premium"));
   assert.match(P.founderLine(4), /Plus que 4 places à −80 %/); assert.match(P.founderLine(null), /10 premiers clients : −80 %/);
   assert.match(source, /question:\{min:"coach",limit:\{coach:5,elite:15\}/);

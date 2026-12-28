@@ -2,7 +2,7 @@
    « ouvert » : abonné, ou version App Store (rien n'y est vendu, donc rien n'y est limité) ;
    « offert » : la vente est fermée, personne ne peut s'abonner, alors tout reste ouvert à tous ;
    « limite » : version gratuite, une fois la vente ouverte (salesEnabled) ou si premiumOffert vaut false dans config.js.
-   Un service échappe à cette offre et demande toujours son abonnement : le suivi des parents (Coach). Le jeu DÉRIVE est gratuit.
+   Un service échappe à cette offre et demande toujours son abonnement : le suivi des parents (Coach).
    « etatDe », « lundi », « restants », « dernierAcces » et « droitDe » sont des fonctions pures, vérifiées par tests/acces.test.cjs. */
 (function (root) {
 "use strict";
@@ -67,7 +67,7 @@ function phrase() {
     : "Ton contrôle de la semaine est fait, le prochain t’attend lundi. Les interros éclair restent sans limite.") + '</span></p>';
 }
 
-/* ---------- DÉRIVE (gratuit) et le suivi des parents ---------- */
+/* ---------- Le suivi des parents ---------- */
 const json = cle => { try { return JSON.parse(root.localStorage.getItem(cle) || "null"); } catch (error) { return null; } };
 // Compte connecté sur cet appareil : la session de Supabase reste enregistrée même hors ligne.
 const compteGarde = () => { try { const cle = Object.keys(root.localStorage).find(k => /^sb-.+-auth-token$/.test(k)); return cle ? json(cle)?.user?.id || "" : ""; } catch (error) { return ""; } };
@@ -79,7 +79,6 @@ function droit(min) {
   return droitDe({ verification: a?.verification || "attente", palier: a?.tier, garde: dernierAcces(compteGarde(), json("mathevo_sub_cache_v1")) }, min);
 }
 const SERVICES = {
-  derive: { va: () => { root.location.href = "derive/"; } }, // gratuit, sans compte : aucun palier
   suivi: {
     palier: "coach", nom: "MathEvo Coach", titre: "Le suivi parents demande MathEvo Coach",
     texte: "Tes parents ont leur propre petite application : en dix secondes, ils voient si tu travailles et où tu bloques, sans accès à ton compte. Tu choisis de partager, et tu coupes quand tu veux.",

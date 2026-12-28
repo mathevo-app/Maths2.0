@@ -1,6 +1,7 @@
 /* Les trois abonnements MathEvo (Premium, Coach, Élite) : une seule source pour les cartes de l'accueil,
    l'aperçu, la fenêtre de compte et l'espace Coaching. Les prix et les quotas du Worker (backend/worker.js,
-   COACH_RULES) doivent rester identiques à ceux d'ici. */
+   COACH_RULES) doivent rester identiques à ceux d'ici. « tarifs » : les quatre formules de chaque offre, au mois ou à l'année, avec
+   ou sans engagement ; « price » est la moins chère au mois, celle qu'annonce « dès ». total : douze mois de la formule avec engagement. */
 (function (root) {
   "use strict";
 
@@ -8,37 +9,37 @@
 
   const PLANS = {
     premium: {
-      id: "premium", rank: 1, name: "MathEvo Premium", short: "Premium", glyph: "✦", price: "14,99 €", per: "/ mois", from: true,
+      id: "premium", rank: 1, name: "MathEvo Premium", short: "Premium", glyph: "✦", price: "14,99 €", per: "/ mois",
+      tarifs: { monthly_commit: "14,99 €", monthly_flex: "16,99 €", annual_commit: "125,99 €", annual_flex: "144,99 €", total: "179,88 €" },
       kicker: "OFFRE PREMIUM", tagline: "Tuteur IA, contrôles sans limite, exercices avancés",
       pitch: "L'essentiel pour progresser plus vite, avec un tuteur qui te fait trouver.",
       features: ["Tout le contenu gratuit", "Tuteur IA guidé", "Contrôles blancs sans limite", "Tous les sujets complets", "Exercices avancés avec corrections", "Fiches et corrigés à imprimer", "Démonstrations relues ligne par ligne (bêta)", "Examens blancs et colles préparés avec l’IA (bêta)", "Copies photographiées et PDF lus par l’IA"],
-      checkout: null
     },
     coach: {
-      id: "coach", rank: 2, name: "MathEvo Coach", short: "Coach", glyph: "✧", price: "39,99 €", per: "/ mois", from: false,
+      id: "coach", rank: 2, name: "MathEvo Coach", short: "Coach", glyph: "✧", price: "39,99 €", per: "/ mois",
+      tarifs: { monthly_commit: "39,99 €", monthly_flex: "42,99 €", annual_commit: "335,99 €", annual_flex: "366,99 €", total: "479,88 €" },
       kicker: "OFFRE COACH", tagline: "Un plan sur mesure et Fabien à portée de question",
       pitch: "Tout Premium, plus un plan de travail construit pour toi et un vrai suivi.",
-      features: ["Tout MathEvo Premium", "Plan de travail sur mesure, ajusté chaque semaine", "5 questions par mois à Fabien, réponse sous 48 h", "Bacs blancs chronométrés avec correction détaillée", "Replays de toutes les séances en direct", "Suivi parents : leur propre application, à jour toute seule"],
-      checkout: "coach_monthly"
+      features: ["Tout MathEvo Premium", "Plan de travail sur mesure, ajusté chaque semaine", "5 questions par mois à Fabien, réponse sous 48 h", "Bacs blancs chronométrés avec correction détaillée", "Replays de toutes les séances en direct", "Suivi parents : leur propre application, à jour toute seule"]
     },
     elite: {
-      id: "elite", rank: 3, name: "MathEvo Élite", short: "Élite", glyph: "♛", price: "80 €", per: "/ mois", from: false,
+      id: "elite", rank: 3, name: "MathEvo Élite", short: "Élite", glyph: "♛", price: "79,99 €", per: "/ mois",
+      tarifs: { monthly_commit: "79,99 €", monthly_flex: "84,99 €", annual_commit: "671,99 €", annual_flex: "724,99 €", total: "959,88 €" },
       kicker: "OFFRE ÉLITE", tagline: "Tout MathEvo, avec Fabien à tes côtés",
       pitch: "L'accompagnement complet : bilan en visio, copies corrigées, séances en direct et garantie.",
-      features: ["Tout MathEvo Coach", "Bilan mensuel de 30 min en visio avec Fabien", "15 questions par mois, réponse sous 24 h", "Séances en direct, avec inscription et replays", "1 copie de bac blanc corrigée par Fabien chaque mois", "Bilan du coach envoyé à tes parents", "Garantie progression (sous conditions)"],
-      checkout: "elite_monthly"
+      features: ["Tout MathEvo Coach", "Bilan mensuel de 30 min en visio avec Fabien", "15 questions par mois, réponse sous 24 h", "Séances en direct, avec inscription et replays", "1 copie de bac blanc corrigée par Fabien chaque mois", "Bilan du coach envoyé à tes parents", "Garantie progression (sous conditions)"]
     }
   };
 
   /* Tableau « Comparer les formules » : [groupe, [[libellé, gratuit, Premium, Coach, Élite, offert ?], …]].
      1 : inclus ; 0 : non inclus ; SANS_LIMITE : signe infini ; un autre texte : la précision à afficher. Les nombres entre
      accolades sont comptés dans le contenu (premium-preview.js) ; celui des expériences, chargées à la demande, est écrit ici et
-     contrôlé par tests/labo.test.cjs ; les niveaux de DÉRIVE aussi (derive/, tests/derive.test.cjs). offert : ouvert à tous tant que la vente est fermée (acces.js applique ces limites). */
+     contrôlé par tests/labo.test.cjs. offert : ouvert à tous tant que la vente est fermée (acces.js applique ces limites). */
   const SANS_LIMITE = "sans limite";
-  const EXPERIENCES = 62, NIVEAUX_DERIVE = 165;
+  const EXPERIENCES = 62;
   const COMPARATIF = [
     ["Apprendre", [["{chapitres} chapitres de cours, de la 3ème à la prépa", 1, 1, 1, 1], ["Fiches de révision, avec un mode « Me tester »", 1, 1, 1, 1], ["Démonstrations à reconstituer étape par étape", 1, 1, 1, 1], ["Laboratoire : {experiences} expériences à manipuler", 1, 1, 1, 1]]],
-    ["S’entraîner", [["Entraînement infini sur {competences} compétences", 1, 1, 1, 1], ["{exercices} exercices corrigés pas à pas", 1, 1, 1, 1], ["Carnet d’erreurs, qui ressort la question au bon moment", 1, 1, 1, 1], ["{avances} exercices avancés, avec corrections", 0, 1, 1, 1], ["DÉRIVE, le jeu de maths en 3D : {niveauxDerive} niveaux", 1, 1, 1, 1]]],
+    ["S’entraîner", [["Entraînement infini sur {competences} compétences", 1, 1, 1, 1], ["{exercices} exercices corrigés pas à pas", 1, 1, 1, 1], ["Carnet d’erreurs, qui ressort la question au bon moment", 1, 1, 1, 1], ["{avances} exercices avancés, avec corrections", 0, 1, 1, 1]]],
     ["Se tester", [["Interros éclair, notées et corrigées", SANS_LIMITE, SANS_LIMITE, SANS_LIMITE, SANS_LIMITE], ["Contrôles et devoirs surveillés, notés sur 20", "1 par semaine", SANS_LIMITE, SANS_LIMITE, SANS_LIMITE, true], ["Sujets complets corrigés, de la 3ème à la Spé", "{libres}", "{sujets}", "{sujets}", "{sujets}", true], ["Annales officielles", 1, 1, 1, 1], ["Fiches, contrôles et corrigés à imprimer", 0, 1, 1, 1, true], ["Examens blancs et colles préparés avec l’IA (bêta)", 0, 1, 1, 1]]],
     ["Être aidé", [["Tuteur IA guidé", 0, 1, 1, 1], ["Démonstrations relues ligne par ligne (bêta)", 0, 1, 1, 1], ["Copies photographiées et PDF lus par l’IA", 0, 1, 1, 1]]],
     ["Être accompagné", [["Plan de travail sur mesure", 0, 0, 1, 1], ["Questions à Fabien", 0, 0, "5 par mois", "15 par mois"], ["Séances en direct", 0, 0, "replays", "direct et replays"], ["Suivi parents : leur propre application", 0, 0, 1, 1], ["Bilan mensuel en visio", 0, 0, 0, 1], ["Copie corrigée par Fabien", 0, 0, 0, "1 par mois"], ["Garantie progression (sous conditions)", 0, 0, 0, 1]]]
@@ -65,7 +66,7 @@
   const atLeast = (tier, min) => rank(tier) >= rank(min);
   const founderLine = (left) => left > 0 && left < FOUNDERS.places ? "Plus que " + left + " place" + (left > 1 ? "s" : "") + " à −" + FOUNDERS.percent + " %" : "Les " + FOUNDERS.places + " premiers clients : −" + FOUNDERS.percent + " %";
 
-  const api = Object.freeze({ PLANS, SERVICES, COMPARATIF, SANS_LIMITE, EXPERIENCES, NIVEAUX_DERIVE, FOUNDERS, GUARANTEE, rank, atLeast, founderLine, order: ["premium", "coach", "elite"] });
+  const api = Object.freeze({ PLANS, SERVICES, COMPARATIF, SANS_LIMITE, EXPERIENCES, FOUNDERS, GUARANTEE, rank, atLeast, founderLine, order: ["premium", "coach", "elite"] });
   root.MathEvoPlans = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

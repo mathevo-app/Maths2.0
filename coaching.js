@@ -195,7 +195,7 @@
     const s = P.SERVICES.find(x => x.id === svcId), min = s.min, plan = P.PLANS[min];
     const lines = Object.entries(s.perTier).map(([t, txt]) => "<li><b>" + P.PLANS[t].short + " :</b> " + esc(txt) + "</li>").join("");
     return '<section class="cc-card cc-lock-panel"><div class="cc-big" aria-hidden="true">' + s.glyph + "</div><h3>" + esc(s.title) + "</h3><p>" + esc(s.text) + "</p><ul>" + lines + "</ul>" +
-      '<p class="cc-muted">Disponible avec <b>' + plan.name + "</b> (" + plan.price + " / mois).</p>" +
+      '<p class="cc-muted">Disponible avec <b>' + plan.name + "</b> (dès " + plan.price + " / mois).</p>" +
       '<button type="button" class="cc-btn' + (min === "elite" ? " gold" : "") + '" data-act="plans">Découvrir ' + plan.name + " →</button></section>";
   }
   const quota = (kind, label) => {
