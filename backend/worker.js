@@ -201,53 +201,6 @@ async function notifyReport(env,category,message){
   if(!r.ok)console.error("Alerte de signalement refusée (HTTP "+r.status+").");
  }catch(e){console.error("Alerte de signalement impossible :",e);}
 }
-// ===== Avis des élèves (page « Avis », table app_reviews) =====
-// Un avis par compte, relu par le propriétaire avant publication. Une note basse n'est jamais un motif de refus : les motifs sont fixés ici.
-const AVIS_MAX=600,AVIS_MOTIFS={insulte:"Propos insultants ou haineux",perso:"Information personnelle",horssujet:"Sans rapport avec MathEvo",pub:"Publicité ou lien"};
-const avisPublic=r=>({rating:r.rating,message:r.message||"",firstName:r.first_name||"",date:r.updated_at,reply:r.reply||""});
-const avisMien=r=>r?{...avisPublic(r),status:r.status,reason:AVIS_MOTIFS[r.reason]||""}:null;
-// Moyenne et répartition des avis publiés, sans aucun identifiant de compte. Au-delà de 1000 avis (limite de lecture de Supabase), les 1000 plus récents comptent.
-async function avisPublies(request,env){
- rateLimit("avis:"+(request.headers.get("CF-Connecting-IP")||"inconnue"),60);
- const rows=await db(env,"app_reviews?select=rating,message,first_name,reply,updated_at&status=eq.published&order=updated_at.desc&limit=1000")||[];
- const split=[0,0,0,0,0];for(const r of rows)split[r.rating-1]++;
- const average=rows.length?Math.round(10*rows.reduce((n,r)=>n+r.rating,0)/rows.length)/10:null;
- return json({count:rows.length,average,split,reviews:rows.slice(0,50).map(avisPublic)},200,env);
-}
-async function avisRoutes(request,env,url){
- const user=await userFromRequest(request,env),owner=isOwner(env,user.id),uid=encodeURIComponent(user.id),action=url.pathname.slice("/api/avis/".length);
- rateLimit("avis-compte:"+user.id,owner?300:20);
- if(action==="mien")return json({review:avisMien((await db(env,"app_reviews?select=*&user_id=eq."+uid))?.[0])},200,env);
- if(action==="retire"){await db(env,"app_reviews?user_id=eq."+uid,{method:"DELETE"});return json({review:null},200,env);}
- if(action==="envoie"){
-  if(owner)throw new PublicError("Tu ne peux pas noter ta propre application.",403);
-  const data=await readJson(request),message=typeof data.message==="string"?data.message.trim():"",name=typeof data.firstName==="string"?data.firstName.trim():"";
-  if(!Number.isInteger(data.rating)||data.rating<1||data.rating>5)throw new PublicError("Choisis une note de 1 à 5 étoiles.");
-  if(message.length>AVIS_MAX)throw new PublicError("Ton avis est trop long.");
-  // Un prénom seul : ni nom de famille, ni pseudo avec des chiffres. Beaucoup d'élèves sont mineurs.
-  if(name&&!/^\p{L}[\p{L}'’-]{0,19}$/u.test(name))throw new PublicError("Écris seulement ton prénom, ou laisse la case vide.");
-  if(/https?:|www\.|\S@\S|(?:\d[\s.-]?){9,}/i.test(message))throw new PublicError("Retire les liens, les adresses e-mail et les numéros de téléphone de ton avis.");
-  const now=new Date().toISOString();
-  const row=(await db(env,"app_reviews?on_conflict=user_id",{method:"POST",body:JSON.stringify({user_id:user.id,rating:data.rating,message,first_name:name,status:"pending",reason:null,reply:null,updated_at:now})}))?.[0];
-  await notifyReport(env,"avis "+data.rating+"/5",(message||"(sans texte)")+"\n\nÀ relire dans MathEvo, page Avis.");
-  return json({review:avisMien(row)},200,env);
- }
- if(!owner)throw new PublicError("Réservé au propriétaire de l'application.",403);
- if(action==="relecture"){
-  const rows=await db(env,"app_reviews?select=id,rating,message,first_name,status,reason,reply,updated_at&order=updated_at.desc&limit=200")||[];
-  return json({reviews:rows.map(r=>({id:r.id,...avisMien(r),version:r.updated_at})),reasons:AVIS_MOTIFS},200,env);
- }
- if(action==="decide"){
-  const data=await readJson(request);
-  if(!UUID.test(String(data.id||""))||!["published","refused"].includes(data.status))throw new PublicError("Décision invalide.");
-  if(data.status==="refused"&&!Object.hasOwn(AVIS_MOTIFS,data.reason))throw new PublicError("Choisis un motif de refus.");
-  // « version » : si l'élève a modifié son avis entre-temps, on ne publie pas un texte qui n'a pas été relu.
-  const rows=await db(env,"app_reviews?id=eq."+data.id+"&updated_at=eq."+encodeURIComponent(String(data.version||"")),{method:"PATCH",body:JSON.stringify({status:data.status,reason:data.status==="refused"?data.reason:null,reply:clip(data.reply,AVIS_MAX)||null})});
-  if(!rows?.length)throw new PublicError("Cet avis vient d'être modifié ou retiré. Recharge la page.",409);
-  return json({ok:true},200,env);
- }
- return json({error:"Route inconnue."},404,env);
-}
 // ===== Coaching (Coach et Élite) et suivi des parents =====
 // Ce que chaque palier permet, par mois civil. Les valeurs sont reprises telles quelles dans l'application.
 const COACH_RULES={
@@ -509,8 +462,6 @@ export default {
     for(const tier of Object.keys(FOUNDER_COUPONS))founders[tier]=testBlocked(env)?null:await founderLeft(env,tier);
     return json({trialDays:testBlocked(env)||!env[PLANS[TRIAL_PLAN]]?0:TRIAL_DAYS,founders,founderPlaces:FOUNDER_PLACES,plans:Object.keys(PLANS).filter(plan=>env[PLANS[plan]]),parents:{version:2,mail:mailParents(env)}},200,env);
    }
-   if(url.pathname==="/api/avis"&&request.method==="GET")return await avisPublies(request,env);
-   if(url.pathname.startsWith("/api/avis/")&&request.method==="POST")return await avisRoutes(request,env,url);
    if(url.pathname==="/api/parent/summary"&&request.method==="GET")return await parentSummary(request,env,url);
    if(url.pathname==="/api/checkout"&&request.method==="POST"){
     const user=await userFromRequest(request,env);

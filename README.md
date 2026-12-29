@@ -84,7 +84,7 @@ Cette version est une bêta technique avancée, mais pas encore prête pour une 
 | `acces.js`, `plans.js`, `premium-preview.js` | Limites de la version gratuite, services réservés (suivi des parents), contenu des abonnements, page Abonnements. |
 | `suivi.js`, `suivi.css` | Suivi des parents côté élève : résumé de la progression, envoi automatique, page « Suivi parents ». Styles des fenêtres d'abonnement. |
 | `parents/` | Application des parents : page, textes en six langues, phrases « en clair », hors ligne. `parent.html` y redirige les anciens liens. |
-| `avis.js`, `avis.css` | Page « Avis » : note en étoiles, avis publiés, relecture par le compte propriétaire. Routes `/api/avis` du Worker, table `app_reviews`. Essai en local, avec des avis fictifs : `app.html?avisDemo=1#avis` (`avisDemo=fabien` pour la relecture). |
+| `avis.js`, `avis.css` | Page « Avis » : note en étoiles, avis publiés, relecture par le compte propriétaire. Aucun Worker : fonctions `avis_*` de la base, tables `app_reviews` et `app_owners` (bloc « Avis » de `backend/schema.sql`, qui dit aussi comment désigner le compte relecteur). Essai en local, avec des avis fictifs : `app.html?avisDemo=1#avis` (`avisDemo=fabien` pour la relecture). |
 | `derive/` | L'ancien jeu DÉRIVE, retiré le 27 déc. 2026 : il ne reste qu'une redirection et un service worker qui efface la copie hors ligne des appareils. |
 | `fiches.js`, `fiches-page.js`, `fiches-{college,lycee,sup}.js` | Fiches de révision : lecture et recherche, page, contenus. |
 | `preuves.js`, `preuves-page.js`, `preuves-contenu.js` | Démonstrations à reconstituer. |

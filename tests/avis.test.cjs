@@ -1,63 +1,65 @@
 "use strict";
-/* Avis des élèves : les routes du Worker (Supabase simulé), la page, et ce qu'il reste du jeu DÉRIVE retiré. */
-const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
-const racine = path.join(__dirname, ".."), lis = f => fs.readFileSync(path.join(racine, f), "utf8"), source = lis("backend/worker.js"), A = require("../avis.js");
-const env = { SUPABASE_URL: "https://sb.test", SUPABASE_ANON_KEY: "a", SUPABASE_SERVICE_ROLE_KEY: "r", STRIPE_SECRET_KEY: "k", APP_URL: "https://app.test/app", ALLOWED_ORIGIN: "https://app.test", OWNER_USER_IDS: "fabien" };
+/* Avis des élèves : les règles écrites dans la base (backend/schema.sql), la page branchée sur elles, et ce qu'il reste du jeu DÉRIVE retiré. */
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
+const racine = path.join(__dirname, ".."), lis = f => fs.readFileSync(path.join(racine, f), "utf8"), A = require("../avis.js");
+const sql = lis("backend/schema.sql").replace(/\r\n/g, "\n"), bloc = sql.slice(sql.indexOf("-- ===== Avis des élèves"));
+const corps = nom => { const i = bloc.indexOf("create or replace function public." + nom + "("); assert.ok(i >= 0, nom); return bloc.slice(i, bloc.indexOf("$$", bloc.indexOf("$$", i) + 2)); };
 
-async function monde() {
-  const worker = (await import("data:text/javascript," + encodeURIComponent(source + "\n//" + Math.random()))).default; let table = [], n = 0;
-  const rep = (d, s = 200) => new Response(JSON.stringify(d), { status: s });
-  const filtre = p => table.filter(r => ["id", "user_id", "status", "updated_at"].every(k => !p.has(k) || p.get(k) === "eq." + r[k]));
-  const faux = async (url, init = {}) => {
-    const u = new URL(url), m = init.method || "GET";
-    if (u.pathname === "/auth/v1/user") { const t = (init.headers.Authorization || "").slice(7); return t ? rep({ id: t }) : rep({}, 401); }
-    assert.ok(u.pathname.endsWith("/app_reviews"), url);
-    if (m === "GET") return rep(filtre(u.searchParams).sort((a, b) => b.updated_at.localeCompare(a.updated_at)));
-    if (m === "DELETE") { const x = filtre(u.searchParams); table = table.filter(r => !x.includes(r)); return new Response(null, { status: 204 }); }
-    const corps = JSON.parse(init.body);
-    if (m === "PATCH") { const x = filtre(u.searchParams); x.forEach(r => Object.assign(r, corps)); return rep(x); }
-    assert.equal(u.searchParams.get("on_conflict"), "user_id"); let r = table.find(x => x.user_id === corps.user_id);
-    if (!r) table.push(r = { id: "00000000-0000-4000-8000-" + String(++n).padStart(12, "0") }); return rep([Object.assign(r, corps)]);
-  };
-  const appel = async (route, corps, jeton, method = "POST") => {
-    const vrai = globalThis.fetch, log = console.error; globalThis.fetch = faux; console.error = () => {};
-    try { const r = await worker.fetch(new Request("https://w.test/api/avis" + route, { method, headers: jeton ? { Authorization: "Bearer " + jeton } : {}, ...(method === "POST" ? { body: JSON.stringify(corps || {}) } : {}) }), env); return { http: r.status, ...(await r.json()) }; }
-    finally { globalThis.fetch = vrai; console.error = log; }
-  };
-  return { appel, publics: () => appel("", null, "", "GET"), table: () => table };
+test("base : tables fermées au navigateur, fonctions protégées, seuls les avis publiés sont ouverts à tous", () => {
+  for (const t of ["app_reviews", "app_owners"]) { assert.match(bloc, new RegExp("alter table public\\." + t + " enable row level security")); assert.match(bloc, new RegExp("revoke all on public\\." + t + " from anon, authenticated")); }
+  const definies = bloc.split("create or replace function ").slice(1).map(f => f.slice(0, f.indexOf("$$"))).filter(f => f.includes("security definer"));
+  assert.equal(definies.length, 7); for (const f of definies) assert.match(f, /set search_path = ''/, f);
+  assert.match(bloc, /revoke all on function [^;]*public\.avis_decide[^;]*from public, anon, authenticated;/);
+  assert.deepEqual(bloc.match(/grant execute on function [^;]* to anon[^;]*;/g), ["grant execute on function public.avis_publics() to anon, authenticated;"]);
+  assert.doesNotMatch(corps("avis_publics"), /user_id|'id'/);
+  assert.match(corps("avis_publics"), /where status = 'published'/);
+});
+
+test("base : un seul avis par compte, jamais celui du créateur, relecture réservée et jamais à l'aveugle", () => {
+  assert.match(bloc, /user_id uuid not null unique references auth\.users\(id\) on delete cascade/);
+  const envoie = corps("avis_envoie");
+  for (const regle of [/Connecte-toi/, /avis_proprietaire\(\) then raise/, /p_note not in \(1, 2, 3, 4, 5\)/, /> 600/, /Écris seulement ton prénom/, /Retire les liens/, /on conflict \(user_id\) do update/, /status = 'pending', reason = null, reply = null/]) assert.match(envoie, regle);
+  for (const f of ["avis_relecture", "avis_decide"]) assert.match(corps(f), /if not public\.avis_proprietaire\(\) then raise/);
+  assert.match(corps("avis_decide"), /Choisis un motif de refus/); assert.match(corps("avis_decide"), /updated_at = p_version::timestamptz/);
+  assert.match(corps("avis_retire"), /where user_id = auth\.uid\(\)/);
+  assert.doesNotMatch(lis("backend/worker.js"), /api\/avis|app_reviews/);
+});
+
+/* La vraie page, avec un document et un compte simulés. */
+async function page(rpc, userId = "u1") {
+  const noeuds = {}, ecoute = {};
+  const noeud = () => ({ innerHTML: "", textContent: "", className: "", dataset: {}, classList: { contains: () => false }, focus() {} });
+  const document = { documentElement: { lang: "fr" }, getElementById: id => id === "view-avis" ? noeud() : (noeuds[id] = noeuds[id] || noeud()), querySelector: s => (noeuds[s] = noeuds[s] || noeud()), querySelectorAll: () => [], addEventListener: (nom, f) => { ecoute[nom] = f; } };
+  const bac = { document, location: { hostname: "app.test", search: "?avisDemo=1" }, URLSearchParams, localStorage: { getItem: () => null, setItem() {} }, MathEvoIcon: () => "",
+    MATHS2_CONFIG: { supabaseUrl: "https://sb.test", supabaseAnonKey: "cle" }, Maths2Account: { userId, verification: userId ? "confirme" : "visiteur", rpc },
+    fetch: async (url, init) => { assert.equal(url, "https://sb.test/rest/v1/rpc/avis_publics"); assert.equal(init.headers.apikey, "cle"); return { ok: true, status: 200, json: async () => ({ count: 0, average: null, split: [0, 0, 0, 0, 0], reviews: [] }) }; } };
+  vm.createContext(bac); vm.runInContext(lis("avis.js"), bac);
+  const attends = async () => { for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r)); };
+  bac.MathEvoAvis.show(); await attends();
+  return { html: id => noeuds[id]?.innerHTML || "", dit: () => noeuds["#avisRoot #avMien .av-dit"]?.textContent, attends,
+    note: n => ecoute.input({ target: { closest: () => true, name: "avNote", value: String(n) } }), envoie: () => ecoute.submit({ target: { id: "avForm" }, preventDefault() {} }) };
 }
-const bon = (o = {}) => ({ rating: 4, message: "Utile pour réviser.", firstName: "Léa", ...o });
 
-test("un avis attend sa relecture, puis il est publié sans rien dire du compte", async () => {
-  const w = await monde(); assert.deepEqual(await w.publics(), { http: 200, count: 0, average: null, split: [0, 0, 0, 0, 0], reviews: [] });
-  assert.equal((await w.appel("/envoie", bon(), "u1")).review.status, "pending"); assert.equal((await w.publics()).count, 0);
-  const [r] = (await w.appel("/relecture", {}, "fabien")).reviews; assert.equal((await w.appel("/decide", { id: r.id, version: r.version, status: "published", reply: "Merci" }, "fabien")).http, 200);
-  await w.appel("/envoie", bon({ rating: 1, firstName: "", message: "" }), "u2"); const s = (await w.appel("/relecture", {}, "fabien")).reviews.find(x => x.rating === 1); await w.appel("/decide", { id: s.id, version: s.version, status: "published" }, "fabien");
-  const p = await w.publics(); assert.equal(p.count, 2); assert.equal(p.average, 2.5); assert.deepEqual(p.split, [1, 0, 0, 1, 0]);
-  for (const x of p.reviews) assert.deepEqual(Object.keys(x).sort(), ["date", "firstName", "message", "rating", "reply"]); assert.doesNotMatch(JSON.stringify(p), /u1|u2|0000-4000/);
+test("page : chaque appel à la base porte un nom et des paramètres qui existent", async () => {
+  const appels = [], p = await page(async (nom, args) => { appels.push([nom, args]); return { data: { review: null, owner: false }, error: null }; });
+  assert.match(p.html("avMien"), /Envoyer mon avis/); assert.equal(p.html("avAtelier"), "");
+  p.note(4); p.envoie(); await p.attends();
+  const envoi = appels.find(a => a[0] === "avis_envoie"); assert.deepEqual(Object.keys(envoi[1]), ["p_note", "p_message", "p_prenom"]); assert.equal(envoi[1].p_note, 4);
+  for (const [nom, args] of appels) for (const cle of Object.keys(args)) assert.ok(corps(nom).includes(cle + " "), nom + " : " + cle);
+  const js = lis("avis.js"); for (const action of ["mien", "envoie", "retire", "relecture", "decide"]) corps("avis_" + action), assert.ok(js.includes('appel("' + action + '"'), action);
+  for (const cle of ["p_id", "p_version", "p_statut", "p_motif", "p_reponse"]) { assert.ok(js.includes(cle + ":"), cle); assert.ok(corps("avis_decide").includes(cle + " "), cle); }
 });
 
-test("un seul avis par compte ; modifié, il repasse en relecture ; retiré, il disparaît", async () => {
-  const w = await monde(); await w.appel("/envoie", bon(), "u1"); w.table()[0].status = "published"; w.table()[0].reply = "Merci";
-  const r = (await w.appel("/envoie", bon({ rating: 2 }), "u1")).review; assert.equal(w.table().length, 1); assert.equal(r.status, "pending"); assert.equal(r.reply, "", "la réponse portait sur l'ancien texte"); assert.equal((await w.publics()).count, 0);
-  assert.equal((await w.appel("/mien", {}, "u2")).review, null); await w.appel("/retire", {}, "u2"); assert.equal(w.table().length, 1); await w.appel("/retire", {}, "u1"); assert.equal(w.table().length, 0);
-});
-
-test("refusés : note absente ou truquée, coordonnées, nom complet, visiteur, propriétaire", async () => {
-  const w = await monde(), refuse = async (o, jeton = "u" + Math.random()) => (await w.appel("/envoie", bon(o), jeton)).http;
-  for (const rating of [0, 6, 4.5, "5", null, undefined]) assert.equal(await refuse({ rating }), 400, String(rating));
-  for (const message of ["voir https://x.test", "www.x.test", "écris à a@b.fr", "appelle le 06 12 34 56 78", "x".repeat(601)]) assert.equal(await refuse({ message }), 400, message.slice(0, 30));
-  for (const firstName of ["Léa Martin", "lea2008", "<b>", "x".repeat(21)]) assert.equal(await refuse({ firstName }), 400, firstName);
-  assert.equal(await refuse({}, ""), 401); assert.equal(await refuse({}, "fabien"), 403); assert.equal(w.table().length, 0);
-  for (const firstName of ["Jean-Noël", "D’Arcy", ""]) assert.equal(await refuse({ firstName, message: "20/20 au contrôle, 2x+1=5" }), 200, firstName);
-});
-
-test("relecture : propriétaire seulement, motif obligatoire, jamais un texte modifié entre-temps", async () => {
-  const w = await monde(); await w.appel("/envoie", bon(), "u1"); const [r] = (await w.appel("/relecture", {}, "fabien")).reviews, d = (o, j = "fabien") => w.appel("/decide", { id: r.id, version: r.version, status: "refused", reason: "pub", ...o }, j);
-  assert.equal((await w.appel("/relecture", {}, "u1")).http, 403); assert.equal((await d({}, "u1")).http, 403);
-  for (const o of [{ reason: "" }, { reason: "mauvaise note" }, { reason: "toString" }, { status: "pending" }, { id: "1&user_id=eq.u1" }]) assert.equal((await d(o)).http, 400, JSON.stringify(o));
-  assert.equal((await d({ version: "2020-01-01T00:00:00.000Z" })).http, 409); assert.equal(w.table()[0].status, "pending");
-  assert.equal((await d({})).http, 200); const m = (await w.appel("/mien", {}, "u1")).review; assert.equal(m.status, "refused"); assert.equal(m.reason, "Publicité ou lien");
+test("page : le relecteur ne note pas, un visiteur doit se connecter, les refus de la base s'affichent", async () => {
+  const chef = await page(async nom => ({ data: nom === "avis_mien" ? { review: null, owner: true } : { reviews: [], reasons: {} }, error: null }));
+  assert.equal(chef.html("avMien"), ""); assert.match(chef.html("avAtelier"), /Avis à relire/);
+  const visiteur = await page(async () => assert.fail("aucun appel sans compte"), "");
+  assert.match(visiteur.html("avMien"), /Se connecter/);
+  for (const [error, attendu] of [[{ code: "P0001", message: "Ton avis est trop long." }, "Ton avis est trop long."], [{ code: "PGRST301", message: "JWT expired" }, /injoignable/], [{ code: "", message: "TypeError: Failed to fetch" }, /connexion à internet/]]) {
+    const p = await page(async nom => nom === "avis_mien" ? { data: { review: null, owner: false }, error: null } : { data: null, error });
+    p.note(5); p.envoie(); await p.attends();
+    typeof attendu === "string" ? assert.equal(p.dit(), attendu) : assert.match(p.dit(), attendu);
+  }
 });
 
 test("page : répartition, démonstration réservée au poste local, traductions, confidentialité", () => {

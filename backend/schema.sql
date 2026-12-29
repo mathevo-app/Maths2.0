@@ -102,8 +102,10 @@ grant all on public.coach_threads, public.coach_live_sessions, public.coach_live
 -- Les nouvelles tables sont visibles tout de suite par l'API, sans attendre.
 notify pgrst, 'reload schema';
 
--- ===== Avis des élèves (ajout du 27 déc. 2026) =====
--- Un avis par compte, publié après relecture dans l'application (page « Avis », compte propriétaire). Effacé avec le compte.
+-- ===== Avis des élèves (page « Avis ») =====
+-- Ce bloc suffit à lui seul : aucun Worker à déployer. Il peut être relancé sans risque.
+-- Un avis par compte, publié après relecture dans l'application. Effacé avec le compte.
+-- Le navigateur n'a jamais accès aux tables : il passe par les fonctions ci-dessous, qui décident qui a le droit de quoi.
 create table if not exists public.app_reviews (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null unique references auth.users(id) on delete cascade,
@@ -120,4 +122,122 @@ create index if not exists app_reviews_status_idx on public.app_reviews (status,
 alter table public.app_reviews enable row level security;
 revoke all on public.app_reviews from anon, authenticated;
 grant all on public.app_reviews to service_role;
+
+-- Le ou les comptes qui relisent les avis. À remplir une fois, à la main :
+-- insert into public.app_owners (user_id) values ('UID du compte (Authentication > Users)') on conflict do nothing;
+create table if not exists public.app_owners (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+alter table public.app_owners enable row level security;
+revoke all on public.app_owners from anon, authenticated;
+grant all on public.app_owners to service_role;
+
+-- Les motifs de refus sont fixés ici. Une note basse n'en est jamais un.
+create or replace function public.avis_motifs() returns json
+language sql immutable set search_path = '' as $$
+  select json_build_object('insulte','Propos insultants ou haineux','perso','Information personnelle','horssujet','Sans rapport avec MathEvo','pub','Publicité ou lien')
+$$;
+
+create or replace function public.avis_proprietaire() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.app_owners where user_id = auth.uid())
+$$;
+
+-- Un avis tel que le voient son auteur et le relecteur.
+create or replace function public.avis_forme(r public.app_reviews) returns jsonb
+language sql stable set search_path = '' as $$
+  select case when r.id is null then null else jsonb_build_object(
+    'rating', r.rating, 'message', r.message, 'firstName', r.first_name, 'date', r.updated_at, 'reply', coalesce(r.reply, ''),
+    'status', r.status, 'reason', coalesce(public.avis_motifs() ->> r.reason, '')) end
+$$;
+
+-- Pour tout le monde : les avis publiés, leur moyenne et leur répartition, sans aucun identifiant de compte.
+create or replace function public.avis_publics() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  with publies as (
+    select rating, message, first_name, reply, updated_at from public.app_reviews
+    where status = 'published' order by updated_at desc limit 1000
+  )
+  select jsonb_build_object(
+    'count', (select count(*) from publies),
+    'average', (select round(avg(rating), 1) from publies),
+    'split', (select jsonb_agg((select count(*) from publies p where p.rating = n) order by n) from generate_series(1, 5) n),
+    'reviews', coalesce((
+      select jsonb_agg(jsonb_build_object('rating', rating, 'message', message, 'firstName', first_name, 'date', updated_at, 'reply', coalesce(reply, '')) order by updated_at desc)
+      from (select * from publies order by updated_at desc limit 50) r), '[]'::jsonb))
+$$;
+
+create or replace function public.avis_mien() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare r public.app_reviews;
+begin
+  if auth.uid() is null then raise exception 'Connecte-toi à ton compte.' using errcode = 'PT401'; end if;
+  select * into r from public.app_reviews where user_id = auth.uid();
+  return jsonb_build_object('review', public.avis_forme(r), 'owner', public.avis_proprietaire());
+end $$;
+
+create or replace function public.avis_envoie(p_note numeric, p_message text default '', p_prenom text default '') returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  moi uuid := auth.uid();
+  texte text := regexp_replace(coalesce(p_message, ''), '^\s+|\s+$', '', 'g');
+  nom text := regexp_replace(coalesce(p_prenom, ''), '^\s+|\s+$', '', 'g');
+  r public.app_reviews;
+begin
+  if moi is null or coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) then raise exception 'Connecte-toi à ton compte.' using errcode = 'PT401'; end if;
+  if public.avis_proprietaire() then raise exception 'Tu ne peux pas noter ta propre application.' using errcode = 'PT403'; end if;
+  if p_note is null or p_note not in (1, 2, 3, 4, 5) then raise exception 'Choisis une note de 1 à 5 étoiles.'; end if;
+  if char_length(texte) > 600 then raise exception 'Ton avis est trop long.'; end if;
+  -- Un prénom seul : ni nom de famille, ni pseudo avec des chiffres. Beaucoup d'élèves sont mineurs.
+  if nom <> '' and nom !~ '^[[:alpha:]][[:alpha:]''’-]{0,19}$' then raise exception 'Écris seulement ton prénom, ou laisse la case vide.'; end if;
+  if texte ~* 'https?:|www\.|\S@\S|(?:\d[\s.-]?){9,}' then raise exception 'Retire les liens, les adresses e-mail et les numéros de téléphone de ton avis.'; end if;
+  -- Modifié, l'avis repasse en relecture et l'ancienne réponse disparaît.
+  insert into public.app_reviews (user_id, rating, message, first_name, status, updated_at)
+  values (moi, p_note::integer, texte, nom, 'pending', clock_timestamp())
+  on conflict (user_id) do update set rating = excluded.rating, message = excluded.message, first_name = excluded.first_name,
+    status = 'pending', reason = null, reply = null, updated_at = excluded.updated_at
+  returning * into r;
+  return jsonb_build_object('review', public.avis_forme(r));
+end $$;
+
+create or replace function public.avis_retire() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'Connecte-toi à ton compte.' using errcode = 'PT401'; end if;
+  delete from public.app_reviews where user_id = auth.uid();
+  return jsonb_build_object('review', null);
+end $$;
+
+create or replace function public.avis_relecture() returns json
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.avis_proprietaire() then raise exception 'Réservé au propriétaire de l''application.' using errcode = 'PT403'; end if;
+  return json_build_object('reviews', coalesce((
+    select jsonb_agg(public.avis_forme(a) || jsonb_build_object('id', a.id, 'version', a.updated_at) order by a.updated_at desc)
+    from public.app_reviews a
+    where a.id in (select id from public.app_reviews order by updated_at desc limit 200)), '[]'::jsonb),
+    'reasons', public.avis_motifs());
+end $$;
+
+-- « p_version » : si l'élève a modifié son avis entre-temps, on ne publie pas un texte qui n'a pas été relu.
+create or replace function public.avis_decide(p_id uuid, p_version text, p_statut text, p_motif text default '', p_reponse text default '') returns jsonb
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.avis_proprietaire() then raise exception 'Réservé au propriétaire de l''application.' using errcode = 'PT403'; end if;
+  if p_statut is null or p_statut not in ('published', 'refused') then raise exception 'Décision invalide.'; end if;
+  if p_statut = 'refused' and (public.avis_motifs() ->> coalesce(p_motif, '')) is null then raise exception 'Choisis un motif de refus.'; end if;
+  update public.app_reviews set status = p_statut,
+    reason = case when p_statut = 'refused' then p_motif end,
+    reply = nullif(left(regexp_replace(coalesce(p_reponse, ''), '^\s+|\s+$', '', 'g'), 600), '')
+  where id = p_id and updated_at = p_version::timestamptz;
+  if not found then raise exception 'Cet avis vient d''être modifié ou retiré. Recharge la page.' using errcode = 'PT409'; end if;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- Supabase ouvre toute nouvelle fonction à tout le monde : on referme, puis on n'ouvre que le nécessaire.
+revoke all on function public.avis_motifs(), public.avis_proprietaire(), public.avis_forme(public.app_reviews), public.avis_publics(), public.avis_mien(),
+  public.avis_envoie(numeric, text, text), public.avis_retire(), public.avis_relecture(), public.avis_decide(uuid, text, text, text, text) from public, anon, authenticated;
+grant execute on function public.avis_publics() to anon, authenticated;
+grant execute on function public.avis_mien(), public.avis_envoie(numeric, text, text), public.avis_retire(), public.avis_relecture(), public.avis_decide(uuid, text, text, text, text) to authenticated;
+
 notify pgrst, 'reload schema';

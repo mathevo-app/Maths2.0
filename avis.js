@@ -1,5 +1,5 @@
 /* Page « Avis » : la note en étoiles, l'avis de l'élève connecté et, pour le compte propriétaire, la relecture avant publication.
-   Tout passe par le Worker (/api/avis) : le navigateur n'a jamais accès à la table. Aucun avis n'est écrit ici : ceux de la
+   Tout passe par les fonctions avis_* de la base (backend/schema.sql) : le navigateur n'a jamais accès à la table. Aucun avis n'est écrit ici : ceux de la
    démonstration (app.html?avisDemo=1) n'existent que sur l'ordinateur de développement, et sont annoncés comme fictifs. */
 (function (root) {
 "use strict";
@@ -22,24 +22,36 @@ if (root.MATHEVO_STORE_BUILD === true) { doc.querySelectorAll('[data-view="avis"
 const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const icon = root.MathEvoIcon, $ = s => doc.querySelector("#avisRoot " + s);
 const DEMO = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(root.location.hostname) ? new URLSearchParams(root.location.search).get("avisDemo") : null;
-const compte = () => DEMO ? { verification: "confirme", userId: "demo", isOwner: DEMO === "fabien" } : root.Maths2Account || { verification: "attente" };
+const compte = () => DEMO ? { verification: "confirme", userId: "demo" } : root.Maths2Account || { verification: "attente" };
 const tr = t => root.MathEvoI18n?.texte ? root.MathEvoI18n.texte(t) : t;
 const langue = () => doc.documentElement.lang || "fr";
 const etoiles = n => '<span class="av-etoiles" role="img" aria-label="' + n + ' sur 5">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (i <= Math.round(n) ? "pleine" : "") + '">' + icon("etoile") + "</i>").join("") + "</span>";
 const jour = d => new Date(d).toLocaleDateString(langue(), { day: "numeric", month: "long", year: "numeric" });
 
-/* publics et mien : undefined tant qu'on ne sait pas. panne : « bientot » (Worker pas encore à jour), « echec » (service muet). */
-let publics, mien, relecture, motifs = {}, panne = "", panneMien = false, edition = false, brouillon = null, pour = "", travail = false, noteVoulue = 0;
+/* publics et mien : undefined tant qu'on ne sait pas. panne : « bientot » (base pas encore prête), « echec » (service muet).
+   proprio : c'est la base qui dit si ce compte relit les avis. */
+let publics, mien, relecture, proprio = false, motifs = {}, panne = "", panneMien = false, edition = false, brouillon = null, pour = "", travail = false, noteVoulue = 0;
 
 async function lisPublics() {
   if (DEMO) return demo("publics");
-  const base = (root.MATHS2_CONFIG || {}).workerUrl; if (!base) throw Object.assign(new Error(), { bientot: true });
-  const r = await fetch(base.replace(/\/$/, "") + "/api/avis"), data = await r.json().catch(() => null);
+  const { supabaseUrl: base, supabaseAnonKey: cle } = root.MATHS2_CONFIG || {}; if (!base || !cle) throw Object.assign(new Error(), { bientot: true });
+  const r = await fetch(base.replace(/\/$/, "") + "/rest/v1/rpc/avis_publics", { method: "POST", headers: { apikey: cle, "Content-Type": "application/json" }, body: "{}" }), data = await r.json().catch(() => null);
   if (r.status === 404) throw Object.assign(new Error(), { bientot: true });
   if (!r.ok || !Array.isArray(data?.reviews)) throw new Error();
   return data;
 }
-const appel = (action, corps = {}) => DEMO ? demo(action, corps) : compte().call("/api/avis/" + action, corps);
+const ARGUMENTS = {
+  envoie: c => ({ p_note: c.rating, p_message: c.message, p_prenom: c.firstName }),
+  decide: c => ({ p_id: c.id, p_version: c.version, p_statut: c.status, p_motif: c.reason || "", p_reponse: c.reply })
+};
+async function appel(action, corps = {}) {
+  if (DEMO) return demo(action, corps);
+  const { data, error } = await compte().rpc("avis_" + action, ARGUMENTS[action]?.(corps) || {});
+  if (!error) return data;
+  // Les refus écrits dans la base (P0001, PT4xx) sont faits pour être lus ; le reste, non.
+  if (/^(P0001|PT\d{3})$/.test(error.code)) throw new Error(error.message);
+  throw new Error(error.code ? "Ton compte est injoignable pour le moment. Réessaie dans un instant." : "Vérifie ta connexion à internet, puis réessaie.");
+}
 
 /* ---------- Affichage ---------- */
 const carte = (r, dessous = "") => '<article class="av-avis"><header>' + etoiles(r.rating) + '<b>' + (r.firstName ? '<span data-no-i18n>' + esc(r.firstName) + '</span>' : "Élève") + '</b><time data-no-i18n>' + esc(jour(r.date)) + '</time></header>' +
@@ -54,9 +66,9 @@ function tete() {
 }
 const ETATS = { pending: "Ton avis est en cours de relecture. Il sera publié ensuite.", published: "Ton avis est publié. Merci !", refused: "Ton avis n’a pas été publié. Tu peux le modifier." };
 function monAvis() {
-  const c = compte(); if (panne || !publics || c.isOwner) return "";
-  if (c.verification === "attente") return "";
-  if (c.verification !== "confirme") return '<section class="panel av-mien"><h2>Donne ton avis</h2><p>' + (c.verification === "echec" ? "Ton compte est injoignable pour le moment. Réessaie dans un instant." : "Il faut un compte MathEvo gratuit : c’est ce qui garantit un seul avis par personne.") + '</p>' + (c.verification === "echec" ? "" : '<button type="button" class="btn primary" data-av="connexion">Se connecter</button>') + '</section>';
+  const c = compte(); if (panne || !publics || proprio) return "";
+  if (!c.userId && c.verification === "attente") return "";
+  if (!c.userId) return '<section class="panel av-mien"><h2>Donne ton avis</h2><p>' + (c.verification === "echec" ? "Ton compte est injoignable pour le moment. Réessaie dans un instant." : "Il faut un compte MathEvo gratuit : c’est ce qui garantit un seul avis par personne.") + '</p>' + (c.verification === "echec" ? "" : '<button type="button" class="btn primary" data-av="connexion">Se connecter</button>') + '</section>';
   if (panneMien) return '<section class="panel av-mien"><h2>Ton avis</h2><p>Impossible de charger ton avis.</p><button type="button" class="btn ghost" data-av="recharge">Réessayer</button></section>';
   if (mien === undefined) return "";
   if (mien && !edition) return '<section class="panel av-mien"><h2>Ton avis</h2><p class="av-etat ' + mien.status + '">' + ETATS[mien.status] + '</p>' + (mien.status === "refused" && mien.reason ? '<p><span>Motif</span> : <span>' + esc(mien.reason) + '</span></p>' : "") + carte(mien) +
@@ -70,7 +82,7 @@ function monAvis() {
     '<div class="tq-suite"><button type="submit" class="btn primary">Envoyer mon avis</button>' + (mien ? '<button type="button" class="btn ghost" data-av="annule">Annuler</button>' : "") + '</div><p class="av-dit" role="status"></p></form></section>';
 }
 function atelier() {
-  if (!compte().isOwner || panne) return "";
+  if (!proprio || panne) return "";
   const l = relecture || [], attente = l.filter(r => r.status === "pending"), faits = l.filter(r => r.status !== "pending");
   const outils = r => '<div class="av-decide" data-id="' + esc(r.id) + '" data-version="' + esc(r.version) + '"><textarea rows="2" maxlength="' + MAX + '" placeholder="Répondre (facultatif, visible par tous)" aria-label="Ta réponse">' + esc(r.reply) + '</textarea><div class="tq-suite"><button type="button" class="btn primary" data-av="publie">' + (r.status === "published" ? "Enregistrer la réponse" : "Publier") + '</button>' +
     '<select aria-label="Motif de refus"><option value="">Refuser : choisis un motif</option>' + Object.entries(motifs).map(([k, v]) => '<option value="' + k + '">' + esc(v) + '</option>').join("") + '</select><button type="button" class="btn ghost" data-av="refuse">Refuser</button></div></div>';
@@ -96,13 +108,13 @@ async function charge() {
   dessine(); if (!panne) await chargeCompte();
 }
 async function chargeCompte() {
-  const c = compte(), id = c.verification === "confirme" ? c.userId : "";
-  if (id !== pour) { pour = id; mien = relecture = undefined; edition = false; brouillon = null; }
+  const id = compte().userId || "";
+  if (id !== pour) { pour = id; mien = relecture = undefined; proprio = false; edition = false; brouillon = null; }
   if (id) try {
-    if (c.isOwner) { const r = await appel("relecture"); if (pour !== id) return; relecture = r.reviews; motifs = r.reasons; }
-    else { const r = await appel("mien"); if (pour !== id) return; mien = r.review; }
+    const r = await appel("mien"); if (pour !== id) return; mien = r.review; proprio = r.owner === true;
+    if (proprio) { const l = await appel("relecture"); if (pour !== id) return; relecture = l.reviews; motifs = l.reasons; }
     panneMien = false;
-  } catch (error) { if (c.isOwner) { relecture = []; dessine(); dit("#avAtelier", error.message, "erreur"); return; } panneMien = true; }
+  } catch (error) { if (proprio) { relecture = []; dessine(); dit("#avAtelier", error.message, "erreur"); return; } panneMien = true; }
   dessine();
 }
 async function agit(ou, f) {
@@ -144,12 +156,14 @@ const retiens = m => { try { root.localStorage.setItem(CLE, JSON.stringify(m)); 
 let invitable = null; // une seule vérification par visite : service ouvert, et pas encore d'avis de cet élève
 async function verifieInvitation() {
   await lisPublics();
-  if (compte().verification !== "confirme") return true;
-  if ((await appel("mien")).review) { retiens({ fini: true }); return false; }
+  if (!compte().userId) return true;
+  const r = await appel("mien");
+  if (r.owner) return false; // on ne demande pas au créateur de noter son application
+  if (r.review) { retiens({ fini: true }); return false; }
   return true;
 }
 api.invite = async hote => {
-  if (!hote || hote.firstChild || compte().isOwner || !DEMO && !peutInviter({ jours: root.MathEvoApp?.training().days, memo: memo() })) return;
+  if (!hote || hote.firstChild || !DEMO && !peutInviter({ jours: root.MathEvoApp?.training().days, memo: memo() })) return;
   invitable = invitable || verifieInvitation().catch(() => false);
   if (!await invitable || !hote.isConnected || hote.firstChild) return;
   hote.innerHTML = '<section class="panel av-invite" aria-labelledby="avInvite"><div><h2 id="avInvite">Que penses-tu de MathEvo ?</h2><p>Touche une étoile. Ton avis aide les autres élèves, et il aide Fabien à améliorer l’application.</p></div><div class="av-touche">' +
@@ -177,6 +191,6 @@ async function demo(action, corps = {}) {
   if (action === "envoie") { faux = faux.filter(r => r.id !== "moi"); faux.unshift({ ...corps, id: "moi", date: hier(0), status: "pending", reply: "" }); }
   if (action === "retire") faux = faux.filter(r => r.id !== "moi");
   if (action === "decide") Object.assign(faux.find(r => r.id === corps.id), { status: corps.status, reply: corps.reply });
-  return { review: moi(), reviews: faux.map(r => ({ ...r, version: r.date })), reasons: { insulte: "Propos insultants ou haineux", perso: "Information personnelle", horssujet: "Sans rapport avec MathEvo", pub: "Publicité ou lien" } };
+  return { review: moi(), owner: DEMO === "fabien", reviews: faux.map(r => ({ ...r, version: r.date })), reasons: { insulte: "Propos insultants ou haineux", perso: "Information personnelle", horssujet: "Sans rapport avec MathEvo", pub: "Publicité ou lien" } };
 }
 })(typeof globalThis !== "undefined" ? globalThis : this);
