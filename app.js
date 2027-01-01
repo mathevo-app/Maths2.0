@@ -19,7 +19,9 @@ let proofAttachment=null;
 const TUTOR=window.MathEvoTutor,TOOLS=window.MathEvoTutorTools,SKILLS=window.MathEvoSkills;
 // Une génération de sujet qui a échoué reste liée à son texte : une autre question ne doit pas la réutiliser.
 let pendingIsolated=null;
-let tutorHintLevel=0,tutorWantsSolution=false;
+let tutorHintLevel=0,tutorWantsSolution=false,tutorOral=null;
+/* Consignes ajoutées quand l'élève appelle le tuteur (voix.js) : la réponse sera lue à voix haute. */
+const ORAL_RULES={aide:"\n\nAPPEL VOCAL : l'élève te parle et ta réponse sera lue par une voix. Réponds comme un professeur au téléphone : 2 à 4 phrases courtes et une seule question à la fin, sans titres, sans listes ni tableaux. Écris les formules entre $…$ : elles s'affichent aussi à l'écran. La reconnaissance vocale peut déformer les mots de maths : interprète-les, et fais préciser en cas de doute.",colle:"\n\nCOLLE ORALE : tu es le colleur et ta voix est lue à l'élève. S'il n'y a pas encore de sujet ni de chapitre, demande-le en une phrase. Ensuite pose une question de cours, puis un petit exercice, puis des relances, une seule question à la fois. Laisse l'élève chercher, corrige brièvement. Quand il dit avoir fini ou demande son bilan, donne une note sur 20 et deux axes de progrès. Réponses de 2 à 4 phrases courtes, sans titres ni listes, formules entre $…$. La reconnaissance vocale peut déformer les mots de maths : interprète-les."};
 let storageWarned=0,typingTimer=null,syncDelay=null;
 function persist(){
  clearTimeout(typingTimer);typingTimer=null;
@@ -841,7 +843,7 @@ function renderTutorMessage(text,role){
  const avatar=document.createElement("span");avatar.className="chat-message-avatar";avatar.textContent=role==="user"?"T":"✳";
  const body=document.createElement("div");body.className="chat-message-body";
  const name=document.createElement("b");name.className="chat-message-name";name.textContent=role==="user"?"TOI":"MATHEVO";
- const content=document.createElement("div");content.className="chat-message-content";content.innerHTML=richText(text);
+ const content=document.createElement("div");content.className="chat-message-content";content.innerHTML=richText(text);div.rawText=text;
  body.append(name,content);div.append(avatar,body);return div;
 }
 function scrollChatToBottom(){
@@ -945,6 +947,25 @@ function openTutorWithContext(message,context=null){tutorHintLevel=0;$("#tutorHi
  $("#tutorStatus").textContent="Contexte préparé : tu peux préciser ta question avant l'envoi.";
 }
 // Le niveau et les notions fragiles ne sont transmis que si le profil adaptatif est activé.
+/* Ce que l'appel vocal (voix.js) a le droit d'utiliser du tuteur. */
+window.MathEvoTutorBridge={
+ richText,typeset,toast,
+ language:()=>aiLanguage(),
+ context:()=>activeTutorContext,
+ // Même règle que pour un message écrit : sans compte ou sans Premium, l'envoi explique quoi faire.
+ allowed(){if(DEMO_TUTOR||(window.Maths2Account?.accessToken&&premiumNow()))return true;if(!$("#chatInput").value.trim())$("#chatInput").value="Je voudrais parler avec le tuteur.";sendChat();return false;},
+ async ask(text,style){
+  if($("#sendChat").disabled)return{error:"Le tuteur répond encore : attends sa réponse."};
+  const showMode=()=>$$("#tutorModes .mode").forEach(b=>b.classList.toggle("active",b.dataset.mode===activeMode));
+  const before=activeMode;
+  activeMode=style==="colle"?"exam":activeMode==="concept"?"concept":"tutor";showMode();
+  tutorOral=style;$("#chatInput").value=text;
+  try{if(!await sendChat())return{error:$("#tutorStatus").textContent};}
+  finally{tutorOral=null;if(activeMode==="exam"&&style==="colle"){activeMode=before;showMode();}}
+  const last=chatHistory[chatHistory.length-1];
+  return last?.role==="assistant"?{text:last.text}:{error:"Le tuteur n’a pas répondu."};
+ }
+};
 // Langue des textes générés : celle de l'interface, sauf choix explicite dans le tuteur.
 const aiLanguage=()=>{const chosen=state.prefs?.aiLanguage;return chosen&&chosen!=="auto"?chosen:window.MathEvoPrefs.get().language;};
 function tutorRules(context,question){
@@ -1010,7 +1031,7 @@ async function sendChat(){
   const requestHeaders={"Content-Type":"application/json"};const authToken=window.Maths2Account?.accessToken;if(authToken)requestHeaders.Authorization="Bearer "+authToken;
   const exerciseContext=["exercise","proof_review_exercise"].includes(contextAtSend?.type)?contextAtSend:null;
   const reviewInstructions=contextAtSend?.type==="intelligent_exam"?"\n\nLe sujet doit être original, cohérent, autonome, sans ambiguïté et de longueur compatible avec 2 pages maximum. Ne donne pas le corrigé.":contextAtSend?.type==="colle"?"\n\nLe sujet doit être conforme à une colle de CPGE Sup/Spé : hypothèses explicites, questions progressives, une question de cours à démontrer, un exercice principal et une relance, sans corrigé.":contextAtSend?.type==="colle_correction"?"\n\nÉvalue la maîtrise des définitions, la rigueur, la qualité des justifications et la progression orale. Signale la première erreur et les trois axes de progrès.":"";
-  const requestText=(contextAtSend?.type==="subject"&&contextAtSend.action?"Réponds exactement à la demande de l’étudiant sur le sujet joint. Les pages du sujet sont en image : elles font foi si le texte extrait est abîmé.":modes[activeMode])+(contextAtSend?"\n\nContexte pédagogique : "+JSON.stringify(contextAtSend)+". Adapte ton explication à ce cours ou à cet exercice, ainsi qu’au niveau indiqué.":"")+reviewInstructions+"\n\nConsignes de rigueur : annoncer les hypothèses avant chaque théorème ; vérifier toutes les hypothèses ; distinguer implication et équivalence ; justifier chaque calcul ; ne jamais inventer un résultat. Adapter le vocabulaire au niveau 3ème, Seconde, Première, Terminale, L1, Sup ou Spé indiqué par l’étudiant. En cas d’incertitude, le signaler."+(["tutor","concept"].includes(activeMode)&&!isolatedRequest(contextAtSend)&&contextAtSend?.action!=="twin"?tutorRules(contextAtSend,outgoing):"")+(["tutor","concept"].includes(activeMode)&&!isolated?"":TUTOR.languageRule(aiLanguage()))+"\n\nDemande de l’étudiant : "+outgoing;
+  const requestText=(contextAtSend?.type==="subject"&&contextAtSend.action?"Réponds exactement à la demande de l’étudiant sur le sujet joint. Les pages du sujet sont en image : elles font foi si le texte extrait est abîmé.":modes[activeMode])+(contextAtSend?"\n\nContexte pédagogique : "+JSON.stringify(contextAtSend)+". Adapte ton explication à ce cours ou à cet exercice, ainsi qu’au niveau indiqué.":"")+reviewInstructions+"\n\nConsignes de rigueur : annoncer les hypothèses avant chaque théorème ; vérifier toutes les hypothèses ; distinguer implication et équivalence ; justifier chaque calcul ; ne jamais inventer un résultat. Adapter le vocabulaire au niveau 3ème, Seconde, Première, Terminale, L1, Sup ou Spé indiqué par l’étudiant. En cas d’incertitude, le signaler."+(["tutor","concept"].includes(activeMode)&&!isolatedRequest(contextAtSend)&&contextAtSend?.action!=="twin"?tutorRules(contextAtSend,outgoing):"")+(["tutor","concept"].includes(activeMode)&&!isolated?"":TUTOR.languageRule(aiLanguage()))+(tutorOral?ORAL_RULES[tutorOral]:"")+"\n\nDemande de l’étudiant : "+outgoing;
   const failed=problem=>Object.assign(new Error(problem.title),{problem});
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
   let res,raw;
