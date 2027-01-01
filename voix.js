@@ -84,7 +84,8 @@
     mic: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3M8 21h8",
     call: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",
     sound: "M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12",
-    stop: "M7 7h10v10H7z"
+    stop: "M7 7h10v10H7z",
+    page: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"
   };
   const say = message => root.MathEvoTutorBridge.toast(message);
   const lang = () => LANGS[bridge.language()] || "fr-FR";
@@ -98,7 +99,7 @@
   };
 
   /* Écoute continue. onText reçoit le texte entendu jusqu'ici ; le navigateur s'arrête seul après un silence, on le relance. */
-  function listen({ onText, onError }) {
+  function listen({ onText, onError, patience = 30 }) {
     let active = true, done = "", current = "", recognition = null, failures = 0;
     const join = (a, b) => (a + " " + b).trim();
     function begin() {
@@ -117,7 +118,7 @@
       recognition.onend = () => {
         done = join(done, current); current = "";
         if (!active) return;
-        if (++failures > 30) { active = false; onError("Le micro s’est mis en veille."); return; }
+        if (++failures > patience) { active = false; onError("Le micro s’est mis en veille."); return; }
         setTimeout(() => { if (active) begin(); }, 200);
       };
       try { recognition.start(); } catch { active = false; onError("Impossible de démarrer le micro."); }
@@ -210,6 +211,7 @@
   /* ---------- L'appel ---------- */
   if (!Recognition || !synth) return;
   const SILENCE = 2600;
+  const PATIENT = "Je t’écoute, prends ton temps. Touche « J’ai fini » à la fin.";
   const entry = doc.createElement("div");
   entry.className = "voix-appel-entree";
   entry.innerHTML = '<button type="button" class="voix-appel" data-style="aide">' + svg(ICONS.call) + '<span><b>Appeler le tuteur</b><small>Tu parles, il te répond</small></span></button>' +
@@ -223,8 +225,10 @@
     '<header><div><b data-v="titre"></b><small data-v="sujet"></small></div><span data-v="chrono">0:00</span></header>' +
     '<div class="voix-tete"><div class="voix-rond" data-v="rond">✳</div><p data-v="etat" role="status" aria-live="polite"></p></div>' +
     '<div class="voix-tableau" data-v="tableau"></div>' +
+    '<div class="voix-feuille" data-v="feuille" hidden><label>Feuille montrée<select data-v="choix"></select></label><div id="voixFeuille"></div></div>' +
     '<p class="voix-moi" data-v="moi"></p>' +
     '<footer><button type="button" data-v="micro" class="voix-rondbtn" aria-pressed="false">' + svg(ICONS.mic) + '<span>Couper le micro</span></button>' +
+    '<button type="button" data-v="page" class="voix-rondbtn" aria-pressed="false">' + svg(ICONS.page) + '<span>Ma page</span></button>' +
     '<button type="button" data-v="action" class="voix-action"></button>' +
     '<button type="button" data-v="fin" class="voix-rondbtn fin">' + svg(ICONS.call) + '<span>Raccrocher</span></button></footer>';
   doc.body.append(dialog);
@@ -242,15 +246,18 @@
     el("action").disabled = state === "reflexion";
   }
   function deafen() { clearTimeout(call?.timer); call?.ear?.stop(); if (call) call.ear = null; }
+  // En colle, ou la feuille sous les yeux, on n'est jamais coupé : seul « J’ai fini » envoie.
+  const patient = () => call.style === "colle" || call.page;
   function hear() {
     if (!call) return;
     deafen(); call.heard = ""; el("moi").textContent = "";
     if (call.muted) { setState("muet"); return; }
-    setState("ecoute");
+    setState("ecoute", patient() ? PATIENT : "");
     call.ear = listen({
+      patience: 400, // écrire en silence pendant de longues minutes est normal
       onText: text => {
         call.heard = text; el("moi").textContent = text;
-        clearTimeout(call.timer); call.timer = setTimeout(submit, SILENCE);
+        clearTimeout(call.timer); if (!patient()) call.timer = setTimeout(submit, SILENCE);
       },
       onError: message => { deafen(); setState("erreur", message); }
     });
@@ -261,34 +268,63 @@
   }
   function speak(text) { setState("parle"); read(text, () => { if (call?.state === "parle") hear(); }); }
 
-  async function ask(text) {
+  async function ask(text, image) {
     if (!call) return;
     const mine = call;
     deafen(); setState("reflexion"); el("moi").textContent = text;
-    const answer = await bridge.ask(text, mine.style);
+    const answer = await bridge.ask(text, mine.style, image);
     if (call !== mine) return;
-    if (!answer.text) { mine.retry = text; setState("erreur", answer.error || "Le tuteur n’a pas répondu."); return; }
+    if (!answer.text) { mine.retry = [text, image]; setState("erreur", answer.error || "Le tuteur n’a pas répondu."); return; }
     mine.retry = null; board(answer.text); speak(answer.text);
   }
-  function submit() {
-    if (!call || call.state !== "ecoute") return;
-    const text = call.heard.trim();
-    if (text) ask(text);
+  async function submit() {
+    if (!call || call.state !== "ecoute" || call.sending) return;
+    const mine = call, text = mine.heard.trim();
+    let image = null;
+    mine.sending = true;
+    try { if (mine.page) image = await bridge.sheetImage(mine.sheet); }
+    catch { say("Ta page n’a pas pu être préparée : réessaie."); return; }
+    finally { mine.sending = false; }
+    if (call !== mine || mine.state !== "ecoute") return;
+    if (image) ask(text || "Voici ma feuille.", image);
+    else if (text) ask(text);
+    else setState("ecoute", "Je n’ai encore rien entendu.");
+  }
+
+  /* La feuille : la même que dans le reste de l'application (colle, exercice, copie), ou celle de l'appel. */
+  function openSheet(key) {
+    if (call.sheet && call.sheet !== key) bridge.refreshSheet(call.sheet, "voixFeuille");
+    call.sheet = key; bridge.openSheet("voixFeuille", key);
+  }
+  function showPage(open) {
+    call.page = open; dialog.toggleAttribute("data-page", open);
+    el("feuille").hidden = !open;
+    el("page").setAttribute("aria-pressed", String(open));
+    el("page").querySelector("span").textContent = open ? "Ranger" : "Ma page";
+    if (open) {
+      const { first, list } = bridge.sheets();
+      const key = list.some(([k]) => k === call.sheet) ? call.sheet : first;
+      el("choix").replaceChildren(...list.map(([value, label]) => new Option(label, value, false, value === key)));
+      openSheet(key);
+      clearTimeout(call.timer);
+    }
+    if (call.state === "ecoute") setState("ecoute", patient() ? PATIENT : "");
   }
 
   function hang() {
     if (!call) return;
     const ending = call; deafen(); call = null;
-    clearInterval(ending.clock); hush(); ending.lock?.release?.().catch(() => {});
+    clearInterval(ending.clock); hush(); if (ending.sheet) bridge.refreshSheet(ending.sheet, "voixFeuille"); bridge.endOral();
+    dialog.removeAttribute("data-page"); el("feuille").hidden = true; el("page").setAttribute("aria-pressed", "false"); el("page").querySelector("span").textContent = "Ma page"; ending.lock?.release?.().catch(() => {});
     if (dialog.open) dialog.close();
   }
 
-  async function start(style) {
+  async function start(style, oral) {
     if (!bridge.allowed()) return;
     stopDictation(); hush();
     // iPhone n'autorise la voix que si elle démarre pendant un toucher.
     synth.speak(new SpeechSynthesisUtterance(" "));
-    const context = bridge.context();
+    const context = oral ? bridge.startOral() : bridge.context();
     call = { style, state: "", heard: "", muted: false, started: Date.now() };
     el("titre").textContent = style === "colle" ? "Colle à l’oral" : "Appel avec le tuteur";
     el("sujet").textContent = context?.title || context?.topic || context?.theme || "Mathématiques";
@@ -299,6 +335,11 @@
     call.clock = setInterval(() => { const s = Math.floor((Date.now() - call.started) / 1000); el("chrono").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 1000);
     const mine = call;
     root.navigator.wakeLock?.request("screen").then(lock => { if (call === mine) mine.lock = lock; else lock.release(); }).catch(() => {});
+    // L'oral d'une colle préparée : le colleur prend la parole, le sujet reste au tableau.
+    if (oral) {
+      const bonjour = "Bonjour. La préparation est terminée : vous commencez par la question de cours. Je vous écoute.";
+      board(bonjour + "\n\n" + context.subject); speak(bonjour); return;
+    }
     const typed = input.value.trim();
     // Une question déjà préparée (depuis un cours ou un exercice) ouvre l'appel.
     if (typed) { ask(typed); return; }
@@ -310,6 +351,8 @@
   entry.querySelectorAll("[data-style]").forEach(button => { button.onclick = () => start(button.dataset.style); });
   el("fin").onclick = hang;
   dialog.addEventListener("close", hang);
+  el("page").onclick = () => showPage(!call.page);
+  el("choix").onchange = () => openSheet(el("choix").value);
   el("micro").onclick = () => {
     call.muted = !call.muted;
     el("micro").setAttribute("aria-pressed", String(call.muted));
@@ -318,11 +361,80 @@
     else if (!call.muted && call.state === "muet") hear();
   };
   el("action").onclick = () => {
-    if (call.state === "ecoute") { if (call.heard.trim()) submit(); else setState("ecoute", "Je n’ai encore rien entendu."); }
+    if (call.state === "ecoute") submit();
     else if (call.state === "parle") { hush(); hear(); }
     else if (call.state === "muet") { el("micro").click(); }
-    else if (call.state === "erreur") { if (call.retry) ask(call.retry); else hear(); }
+    else if (call.state === "erreur") { if (call.retry) ask(...call.retry); else hear(); }
   };
+  /* ---------- Colle : la préparation chronométrée, puis l'oral ---------- */
+  const generator = $("#view-colles .colle-generator");
+  if (generator) {
+    const DUREES = [10, 15, 20], CHOIX = "mathevo_prepa_colle";
+    const bar = doc.createElement("div");
+    bar.className = "colle-prep"; bar.hidden = true;
+    bar.innerHTML = '<div class="colle-prep-temps"><b data-p="temps"></b><small data-p="info" role="status"></small></div>' +
+      '<div class="colle-prep-durees">' + DUREES.map(m => '<button type="button" data-minutes="' + m + '">' + m + ' min</button>').join("") + '</div>' +
+      '<button type="button" class="btn primary" data-p="oral"></button>';
+    generator.before(bar);
+    const part = name => bar.querySelector('[data-p="' + name + '"]');
+    const favorite = () => Number(root.localStorage.getItem(CHOIX)) || 15;
+    let live = null, lock = null, asking = false;
+    const awake = on => {
+      if (!on) { lock?.release().catch(() => {}); lock = null; return; }
+      if (asking || (lock && !lock.released) || doc.hidden || !root.navigator.wakeLock) return;
+      asking = true;
+      root.navigator.wakeLock.request("screen").then(l => { lock = l; }).catch(() => {}).finally(() => { asking = false; });
+    };
+    const begin = (colle, minutes) => bridge.savePrep({ minutes, end: Date.now() + minutes * 60000 });
+    const openOral = () => {
+      const colle = bridge.colle();
+      if (!colle || call) return;
+      bridge.savePrep({ ...colle.prep, minutes: colle.prep?.minutes || favorite(), end: 0, done: true });
+      live = null; root.MathEvoDevice?.exitFullscreen?.();
+      start("colle", true);
+    };
+    const draw = () => {
+      const colle = bridge.colle();
+      bar.hidden = !colle;
+      if (!colle) { live = null; awake(false); return; }
+      // Un sujet qui vient d'être généré lance son chrono tout seul.
+      if (!colle.prep && Date.now() - colle.createdAt < 60000) begin(colle, favorite());
+      const prep = colle.prep, running = !!prep && !prep.done;
+      const left = running ? Math.max(0, Math.ceil((prep.end - Date.now()) / 1000)) : 0;
+      if (running && left) live = colle.id;
+      awake(running && left > 0);
+      part("temps").textContent = running ? Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") : prep ? "0:00" : (favorite() + ":00");
+      part("info").textContent = running && left ? "Préparation : le colleur t’appelle à la fin." : prep ? "Préparation terminée." : "Prépare ta colle, puis passe à l’oral.";
+      part("oral").textContent = running && left ? "Je suis prêt" : prep ? "Passer à l’oral" : "Lancer la préparation";
+      bar.querySelectorAll("[data-minutes]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.minutes) === (prep?.minutes || favorite()))));
+      // À zéro, il appelle de lui-même — seulement si le chrono tournait sous nos yeux.
+      if (running && !left) {
+        if (live === colle.id) openOral();
+        else bridge.savePrep({ ...prep, end: 0, done: true });
+      }
+    };
+    bar.querySelectorAll("[data-minutes]").forEach(button => {
+      button.onclick = () => {
+        const colle = bridge.colle(), minutes = Number(button.dataset.minutes);
+        root.localStorage.setItem(CHOIX, String(minutes));
+        if (colle?.prep && !colle.prep.done) bridge.savePrep({ minutes, end: colle.prep.end + (minutes - colle.prep.minutes) * 60000 });
+        else if (colle?.prep) begin(colle, minutes);
+        draw();
+      };
+    });
+    part("oral").onclick = () => {
+      synth.speak(new SpeechSynthesisUtterance(" "));
+      const colle = bridge.colle();
+      if (colle && !colle.prep) begin(colle, favorite()); else openOral();
+      draw();
+    };
+    // Le toucher sur « Générer » autorise la voix pour plus tard (iPad).
+    $("#generateColle")?.addEventListener("click", () => synth.speak(new SpeechSynthesisUtterance(" ")), true);
+    new MutationObserver(draw).observe($("#colleSubject"), { childList: true });
+    root.setInterval(draw, 1000);
+    draw();
+  }
+
   // Changer d'onglet dans l'application raccroche et coupe le micro.
   new MutationObserver(() => { if (!$("#view-tutor").classList.contains("active")) { stopDictation(); hush(); } }).observe($("#view-tutor"), { attributes: true, attributeFilter: ["class"] });
   root.addEventListener("pagehide", () => { hang(); hush(); });

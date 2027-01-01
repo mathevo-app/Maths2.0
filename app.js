@@ -19,8 +19,10 @@ let proofAttachment=null;
 const TUTOR=window.MathEvoTutor,TOOLS=window.MathEvoTutorTools,SKILLS=window.MathEvoSkills;
 // Une génération de sujet qui a échoué reste liée à son texte : une autre question ne doit pas la réutiliser.
 let pendingIsolated=null;
-let tutorHintLevel=0,tutorWantsSolution=false,tutorOral=null;
+let tutorHintLevel=0,tutorWantsSolution=false,tutorOral=null,tutorOralPage=false;
 /* Consignes ajoutées quand l'élève appelle le tuteur (voix.js) : la réponse sera lue à voix haute. */
+const ORAL_PAGE_RULE="\nL’étudiant te MONTRE sa feuille manuscrite (image jointe) pendant qu’il parle. Lis la feuille ET écoute ce qu’il dit : évalue les deux ensemble, dis ce qui est juste, ce qui manque et la première erreur (en citant la ligne de la feuille), et signale un écart entre l’écrit et l’oral. Un passage illisible : demande-le lui, ne devine pas.";
+const ORAL_SUBJECT_RULE="\nLe sujet de cette colle est dans le contexte (subject) : l’élève vient de le préparer. Suis-le dans l’ordre : question de cours, puis exercice, puis relance. Vouvoie-le comme un vrai colleur. Tu l’as déjà salué et invité à commencer par la question de cours : ne resalue pas. Laisse-le exposer, puis reprends ce qui manque avant de passer à la suite.";
 const ORAL_RULES={aide:"\n\nAPPEL VOCAL : l'élève te parle et ta réponse sera lue par une voix. Réponds comme un professeur au téléphone : 2 à 4 phrases courtes et une seule question à la fin, sans titres, sans listes ni tableaux. Écris les formules entre $…$ : elles s'affichent aussi à l'écran. La reconnaissance vocale peut déformer les mots de maths : interprète-les, et fais préciser en cas de doute.",colle:"\n\nCOLLE ORALE : tu es le colleur et ta voix est lue à l'élève. S'il n'y a pas encore de sujet ni de chapitre, demande-le en une phrase. Ensuite pose une question de cours, puis un petit exercice, puis des relances, une seule question à la fois. Laisse l'élève chercher, corrige brièvement. Quand il dit avoir fini ou demande son bilan, donne une note sur 20 et deux axes de progrès. Réponses de 2 à 4 phrases courtes, sans titres ni listes, formules entre $…$. La reconnaissance vocale peut déformer les mots de maths : interprète-les."};
 let storageWarned=0,typingTimer=null,syncDelay=null;
 function persist(){
@@ -952,16 +954,35 @@ window.MathEvoTutorBridge={
  richText,typeset,toast,
  language:()=>aiLanguage(),
  context:()=>activeTutorContext,
+ // La colle à préparer puis à passer à l'oral (aucune une fois corrigée).
+ colle:()=>state.activeColle?.subject&&!state.activeColle.correction?state.activeColle:null,
+ savePrep(prep){if(state.activeColle){state.activeColle.prep=prep;save();}},
+ startOral(){const c=state.activeColle;activeTutorContext={type:"colle_orale",title:"Colle · "+(c.theme||"Mixte"),level:c.level,theme:c.theme,subject:String(c.subject).slice(0,6000)};return activeTutorContext;},
+ endOral(){if(activeTutorContext?.type==="colle_orale"){activeTutorContext=null;renderTutorContext();}},
  // Même règle que pour un message écrit : sans compte ou sans Premium, l'envoi explique quoi faire.
  allowed(){if(DEMO_TUTOR||(window.Maths2Account?.accessToken&&premiumNow()))return true;if(!$("#chatInput").value.trim())$("#chatInput").value="Je voudrais parler avec le tuteur.";sendChat();return false;},
- async ask(text,style){
+ // Les feuilles manuscrites, pour les montrer pendant l'appel ; « appel » est la feuille propre à l'appel.
+ sheets(){
+  const name=key=>key.startsWith("colle:")?"Brouillon de colle":key.startsWith("exam:")?"Copie d’examen":key.startsWith("exercise:")?"Exercice : "+(proofExercise(key.slice(9))?.title||"en cours"):"Feuille de l’appel";
+  const written=Object.entries(state.notes||{}).filter(([key,n])=>key!=="appel"&&(n?.pages||[]).some(Boolean)).sort((a,b)=>(b[1].updatedAt||0)-(a[1].updatedAt||0));
+  const list=[["appel",name("appel")],...written.map(([key])=>[key,name(key)])];
+  // À l'oral d'une colle, c'est son brouillon qu'on montre.
+  if(activeTutorContext?.type==="colle_orale"){const key="colle:"+state.activeColle?.id;if(!list.some(([k])=>k===key))list.push([key,name(key)]);return{first:key,list};}
+  // La feuille remplie dans les deux dernières heures est proposée d'office.
+  return{first:written[0]&&Date.now()-(written[0][1].updatedAt||0)<72e5?written[0][0]:"appel",list};
+ },
+ openSheet:(hostId,key)=>renderNotebook(hostId,key),
+ sheetImage:async key=>state.notes?.[key]?composeNotebookPages(state.notes[key]):null,
+ // La même feuille déjà affichée ailleurs est redessinée, pour ne pas écraser ce qui vient d'être écrit.
+ refreshSheet(key,except){$$("[data-note-key]").forEach(host=>{if(host.id&&host.id!==except&&host.dataset.noteKey===key)renderNotebook(host.id,key);});},
+ async ask(text,style,image){
   if($("#sendChat").disabled)return{error:"Le tuteur répond encore : attends sa réponse."};
   const showMode=()=>$$("#tutorModes .mode").forEach(b=>b.classList.toggle("active",b.dataset.mode===activeMode));
   const before=activeMode;
   activeMode=style==="colle"?"exam":activeMode==="concept"?"concept":"tutor";showMode();
-  tutorOral=style;$("#chatInput").value=text;
-  try{if(!await sendChat())return{error:$("#tutorStatus").textContent};}
-  finally{tutorOral=null;if(activeMode==="exam"&&style==="colle"){activeMode=before;showMode();}}
+  tutorOral=style;tutorOralPage=!!image;if(image)chatImage=image;$("#chatInput").value=text;
+  try{if(!await sendChat()){if(image)chatImage=null;return{error:$("#tutorStatus").textContent};}}
+  finally{tutorOral=null;tutorOralPage=false;if(activeMode==="exam"&&style==="colle"){activeMode=before;showMode();}}
   const last=chatHistory[chatHistory.length-1];
   return last?.role==="assistant"?{text:last.text}:{error:"Le tuteur n’a pas répondu."};
  }
@@ -1031,7 +1052,7 @@ async function sendChat(){
   const requestHeaders={"Content-Type":"application/json"};const authToken=window.Maths2Account?.accessToken;if(authToken)requestHeaders.Authorization="Bearer "+authToken;
   const exerciseContext=["exercise","proof_review_exercise"].includes(contextAtSend?.type)?contextAtSend:null;
   const reviewInstructions=contextAtSend?.type==="intelligent_exam"?"\n\nLe sujet doit être original, cohérent, autonome, sans ambiguïté et de longueur compatible avec 2 pages maximum. Ne donne pas le corrigé.":contextAtSend?.type==="colle"?"\n\nLe sujet doit être conforme à une colle de CPGE Sup/Spé : hypothèses explicites, questions progressives, une question de cours à démontrer, un exercice principal et une relance, sans corrigé.":contextAtSend?.type==="colle_correction"?"\n\nÉvalue la maîtrise des définitions, la rigueur, la qualité des justifications et la progression orale. Signale la première erreur et les trois axes de progrès.":"";
-  const requestText=(contextAtSend?.type==="subject"&&contextAtSend.action?"Réponds exactement à la demande de l’étudiant sur le sujet joint. Les pages du sujet sont en image : elles font foi si le texte extrait est abîmé.":modes[activeMode])+(contextAtSend?"\n\nContexte pédagogique : "+JSON.stringify(contextAtSend)+". Adapte ton explication à ce cours ou à cet exercice, ainsi qu’au niveau indiqué.":"")+reviewInstructions+"\n\nConsignes de rigueur : annoncer les hypothèses avant chaque théorème ; vérifier toutes les hypothèses ; distinguer implication et équivalence ; justifier chaque calcul ; ne jamais inventer un résultat. Adapter le vocabulaire au niveau 3ème, Seconde, Première, Terminale, L1, Sup ou Spé indiqué par l’étudiant. En cas d’incertitude, le signaler."+(["tutor","concept"].includes(activeMode)&&!isolatedRequest(contextAtSend)&&contextAtSend?.action!=="twin"?tutorRules(contextAtSend,outgoing):"")+(["tutor","concept"].includes(activeMode)&&!isolated?"":TUTOR.languageRule(aiLanguage()))+(tutorOral?ORAL_RULES[tutorOral]:"")+"\n\nDemande de l’étudiant : "+outgoing;
+  const requestText=(contextAtSend?.type==="subject"&&contextAtSend.action?"Réponds exactement à la demande de l’étudiant sur le sujet joint. Les pages du sujet sont en image : elles font foi si le texte extrait est abîmé.":modes[activeMode])+(contextAtSend?"\n\nContexte pédagogique : "+JSON.stringify(contextAtSend)+". Adapte ton explication à ce cours ou à cet exercice, ainsi qu’au niveau indiqué.":"")+reviewInstructions+"\n\nConsignes de rigueur : annoncer les hypothèses avant chaque théorème ; vérifier toutes les hypothèses ; distinguer implication et équivalence ; justifier chaque calcul ; ne jamais inventer un résultat. Adapter le vocabulaire au niveau 3ème, Seconde, Première, Terminale, L1, Sup ou Spé indiqué par l’étudiant. En cas d’incertitude, le signaler."+(["tutor","concept"].includes(activeMode)&&!isolatedRequest(contextAtSend)&&contextAtSend?.action!=="twin"?tutorRules(contextAtSend,outgoing):"")+(["tutor","concept"].includes(activeMode)&&!isolated?"":TUTOR.languageRule(aiLanguage()))+(tutorOral?ORAL_RULES[tutorOral]+(tutorOralPage?ORAL_PAGE_RULE:""):"")+(contextAtSend?.type==="colle_orale"?ORAL_SUBJECT_RULE:"")+"\n\nDemande de l’étudiant : "+outgoing;
   const failed=problem=>Object.assign(new Error(problem.title),{problem});
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
   let res,raw;
@@ -1093,6 +1114,7 @@ function renderNotebook(hostId,key){
  let page=0,drawing=false,last=null,drawingPerformed=false,activeTool="pen",activeColor="#17243a",highlighterColor="#f4d94e";
  let history=[],historyIndex=-1,restoreToken=0,rulerStart=null,rulerBase=null,penPointer=null;
  const reviewLabel=key.startsWith("exercise:")?"Valider et envoyer à MathEvo Proof":"Valider et envoyer à l’IA";
+ host.dataset.noteKey=key;
  host.innerHTML=
   '<div class="notebook-toolbar">'+
    '<button type="button" class="btn ghost" data-note-prev aria-label="Page précédente" title="Page précédente">←</button>'+
@@ -1226,6 +1248,7 @@ function renderNotebook(hostId,key){
  const finish=event=>{
   if(!drawing||event.pointerId!==penPointer)return;
   drawing=false;penPointer=null;last=null;rulerStart=null;rulerBase=null;
+  record.updatedAt=Date.now();
   rememberState();savePage();
  };
  ["pointerup","pointercancel","lostpointercapture"].forEach(name=>canvas.addEventListener(name,finish));

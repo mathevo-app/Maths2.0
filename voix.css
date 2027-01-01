@@ -40,5 +40,42 @@
 .voix-rondbtn.fin svg{background:#e5484d;border-color:#e5484d;color:#fff;transform:rotate(135deg)}
 .voix-action{flex:1;max-width:260px;min-height:50px;border:0;border-radius:16px;background:var(--blue-fill);color:var(--on-fill);font:inherit;font-weight:600;cursor:pointer}
 .voix-action:disabled{opacity:.45;cursor:wait}
+/* La feuille pendant l'appel : l'écran entier, la question reste visible au-dessus (à gauche sur tablette couchée). */
+.voix-dialog[data-page]{width:100vw;height:100dvh;border:0;border-radius:0}
+.voix-dialog[data-page] header{padding:8px 16px}
+.voix-dialog[data-page] .voix-tete{flex-direction:row;justify-content:center;padding:6px 16px 0}
+.voix-dialog[data-page] .voix-rond{width:28px;height:28px;flex-basis:28px;font-size:14px}
+.voix-dialog[data-page] .voix-tableau{flex:0 0 auto;min-height:0;max-height:20dvh;margin:6px 14px;padding:8px 12px}
+.voix-dialog[data-page] .voix-moi{max-height:1.6em}
+.voix-dialog[data-page] footer{padding-top:6px}
+.voix-feuille{flex:1;min-height:0;overflow:auto;padding:4px 44px;overscroll-behavior:contain}
+.voix-feuille[hidden]{display:none}
+.voix-feuille>label{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;opacity:.8}
+.voix-feuille select{max-width:260px;padding:5px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+.voix-feuille #voixFeuille{max-width:760px;margin:0 auto}
+.voix-feuille .notebook-canvas{max-height:none!important;height:auto}
+.voix-feuille :is(.notebook-text,.notebook-help,.notebook-send-row,.dv-fs-btn){display:none}
+.voix-feuille .notebook-toolbar,.voix-feuille .notebook-drawing-tools{margin:6px 0}
+@media (orientation:landscape) and (min-width:900px){
+.voix-dialog[data-page][open]{display:grid;grid-template-columns:minmax(260px,34%) 1fr;grid-template-rows:auto auto minmax(0,1fr) auto auto}
+.voix-dialog[data-page] header{grid-column:1/-1}
+.voix-dialog[data-page] .voix-tete{grid-column:1}
+.voix-dialog[data-page] .voix-tableau{grid-column:1;grid-row:3;max-height:none}
+.voix-dialog[data-page] .voix-moi{grid-column:1;grid-row:4}
+.voix-dialog[data-page] footer{grid-column:1;grid-row:5;flex-wrap:wrap;justify-content:center}
+.voix-dialog[data-page] .voix-action{order:-1;flex-basis:100%;max-width:none}
+.voix-dialog[data-page] .voix-feuille{grid-column:2;grid-row:2/-1;border-left:1px solid var(--line)}
+}
+@media (max-width:600px){.voix-feuille{padding:4px 22px}.voix-dialog footer{gap:4px;padding-left:8px;padding-right:8px}.voix-rondbtn{width:68px}.voix-dialog[data-page] .voix-tableau{max-height:15dvh}}
 @media (max-width:600px){.voix-mic{flex-basis:32px;width:32px;border:0;background:transparent}.voix-mic.on{background:#e5484d}.voix-dialog{width:100vw;height:100dvh;border:0;border-radius:0}.voix-appel-entree{padding:8px 11px 0}.voix-appel small{display:none}.voix-appel{flex:1 1 0;gap:7px;padding:8px 9px;min-width:0}.voix-appel b{font-size:13px}}
 @media (prefers-reduced-motion:reduce){.voix-rond,.voix-mic{animation:none!important}}
+
+/* Colle : le chrono de préparation, toujours sous les yeux pendant qu’on écrit. */
+.colle-prep{position:sticky;top:calc(67px + env(safe-area-inset-top));z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px;padding:12px 16px;border:1px solid var(--blue-line);border-radius:16px;background:var(--surface);color:var(--ink)}
+.colle-prep[hidden]{display:none}
+.colle-prep-temps{flex:1 1 170px}
+.colle-prep-temps b{display:block;font-size:30px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.colle-prep-temps small{display:block;font-size:12px;opacity:.7}
+.colle-prep-durees{display:flex;gap:6px}
+.colle-prep-durees button{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.colle-prep-durees button[aria-pressed="true"]{border-color:var(--blue-line);background:var(--blue-fill);color:var(--on-fill)}
